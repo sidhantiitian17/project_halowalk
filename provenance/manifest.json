@@ -13,9 +13,11 @@
       "source_path": "Codebase/.gitignore"
     },
     "INDEX.md": {
-      "sha256": "b95a7250ccfef456415e40aba2e2c81b7fde039d67fe19f07747c06f613b13bb",
+      "modified_after_export": true,
+      "sha256": "b0bab22f01e34a074c48cfe6d217d1230df90e23dd49f6bbdf8ed2c7d26a492e",
       "source_commit": null,
-      "source_path": "W29 consolidation"
+      "source_path": "W29 consolidation",
+      "source_sha256": "b95a7250ccfef456415e40aba2e2c81b7fde039d67fe19f07747c06f613b13bb"
     },
     "LICENSE.md": {
       "sha256": "81a8185d8d277d98cdfd493738fc3d348bb80fe9855a099353fc6c831229dcea",
@@ -35,9 +37,11 @@
       "source_sha256": "7e368425bd7c059c2477e89aefc62de287d08e96fce3c3a044fea72d1b99242f"
     },
     "README.md": {
-      "sha256": "f595e5a369a0aef5cb7b8ba0ac74661e516b0ce52ba5fe0638881efd8428ca91",
+      "modified_after_export": true,
+      "sha256": "f1c374dae4bf91f72c4ca499dd6cab6ac3442cc718fb551d126df86d2459aaed",
       "source_commit": null,
-      "source_path": "W29 consolidation"
+      "source_path": "W29 consolidation",
+      "source_sha256": "f595e5a369a0aef5cb7b8ba0ac74661e516b0ce52ba5fe0638881efd8428ca91"
     },
     "THIRD_PARTY_LICENSES.md": {
       "sha256": "527982080cd8b36076704e374db883abe06bce4919c96226c494c0623b5fbf29",
@@ -178,6 +182,12 @@
       "sha256": "3f8e2e89de3a6f61add02d22b2d50c75018225b0d8d759021edb1a388eff2b7e",
       "source_commit": null,
       "source_path": "W29 consolidation"
+    },
+    "docs/REQUIREMENTS_MAPPING.md": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "87284c785855382ca973fd9fcd5e7678154332445dc056a7698deee176b7ec5c",
+      "source_commit": null,
+      "source_path": null
     },
     "docs/architecture/README.md": {
       "sha256": "a3c5c3ba51d45b7cf576d7d5564b3acd782bec5e6d7aebce79a26c374ecd3b53",
@@ -410,6 +420,78 @@
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/troubleshooting.md"
     },
+    "docs/images/SOURCES.md": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "2f8d2fa968951ade99abe0db46e973466cd99d693acf6063c137f33d49937d9a",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/dashboard-guest-s6.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "2b6aaa7ff9e0f709acbfa1c858cf087e7f130250ecc2d7c7dc58878c499066d5",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/evidence-traceability.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "e5f882ca61a5f3b3c2a4fa955620556eb6e25bf05089a8cec94620a4cbaf9d0a",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/historical-m01.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "7fb876679ae563e4839df02e79d09a492e326399b419b4f015c2d9afcb2b5650",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/historical-s1-dashboard.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "dbf8d0ad09e3e152e9bcf49de16f95a8d5fa8c6ab8908b01b1be3d66fd581a96",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/kvm-follow-ups.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "f147b5a1933adb6331e2c4741b4388048cefd9a5f2eb3207669fabfa72e9879e",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/kvm-registered.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "f91c897166decfbedb7282300d7ee16cabbb728624e86c5a295b4ba7c83a052f",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/presentation-title.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "6db1cb529dab0885a789126f1d1775e1c85db621060fcd806af603ac1a7a3aa9",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/visualizer-archived.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "c43ef96d237cba809836cd9aaa556644cf4102b18c1f853859986b7b63521e85",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/visualizer.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "f2d5baf75d2eb1229b7f388fd4e56c18e47939147a75dac29dd439cfbb7abbb2",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/w23-hybrid.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "200d002d9a51ba11e8971b58a5d5581dd05f6c36f912b0fad6fe74a575381050",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/w23-physical.png": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "2286efac0ce573fb66793fbfe1b7dcb8f103ebf4d63febcce36a4e3fbff185f2",
+      "source_commit": null,
+      "source_path": null
+    },
     "docs/limitations/LIMITATIONS.md": {
       "modified_after_export": true,
       "sha256": "0ba481c45536dba5fdb341893639cea55301e83da959e8137436cf72ad13352f",
@@ -471,6 +553,12 @@
       "sha256": "c66c9077050bb2029aa16226f0c3cfe0bf0a53c072e03e47d6c4945f2ec57601",
       "source_commit": null,
       "source_path": "W29 consolidation"
+    },
+    "experiments/W30_REPORT.md": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "a31450b1777355367ef96e96a33e585ff017889c6eab6806bf40b5ddf560e4e2",
+      "source_commit": null,
+      "source_path": null
     },
     "experiments/recovery-smoke-f8cf1aa.txt": {
       "sha256": "6832ed48d7512a36d90bb8815e5c8d87680165ba884d7eb9ee97fa4141cd95cd",
@@ -1598,6 +1686,18 @@
       "sha256": "68787e704bdf47c6fba1b61e3f783f53ba0b30373f702d286355c36826e99ed8",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/scripts/make_evidence_archive.sh"
+    },
+    "scripts/make_readme_figures.py": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "51a80100ff1662f68eb1e7abefa4be1e570bbdee09ec1d1d46945e576ab1234d",
+      "source_commit": null,
+      "source_path": null
+    },
+    "scripts/make_requirement_mapping.py": {
+      "note": "added for the detailed README (W30, 2026-12-06)",
+      "sha256": "cbc5a103981f4b44236f824d88096e8e00d54016e6866a8214e506510b47af91",
+      "source_commit": null,
+      "source_path": null
     },
     "scripts/run_full_demo.py": {
       "sha256": "3b1389b02276a04196d693a441b6180ed3bd42ea4479d17d1fb16a3f6b8fc092",
