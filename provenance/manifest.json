@@ -44,7 +44,7 @@
     },
     "README.md": {
       "modified_after_export": true,
-      "sha256": "85a43355187d11c950656c92496f86c3057bff8503e8d0b89bcc067e48f9ed7a",
+      "sha256": "ea9d50406f512299d3db4499a637e806cb2c4dfcf4eeefaba527432e79daf095",
       "source_commit": null,
       "source_path": "W29 consolidation",
       "source_sha256": "f595e5a369a0aef5cb7b8ba0ac74661e516b0ce52ba5fe0638881efd8428ca91"
@@ -427,10 +427,12 @@
       "source_path": "Codebase/docs/troubleshooting.md"
     },
     "docs/images/SOURCES.md": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "2f8d2fa968951ade99abe0db46e973466cd99d693acf6063c137f33d49937d9a",
+      "sha256": "edd6501a395b26f8663445769978e3da276a20c65e1eb6f4853cf4185e005686",
       "source_commit": null,
-      "source_path": null
+      "source_path": null,
+      "source_sha256": "2f8d2fa968951ade99abe0db46e973466cd99d693acf6063c137f33d49937d9a"
     },
     "docs/images/dashboard-guest-s6.png": {
       "note": "added for the detailed README (W30, 2026-12-06)",
@@ -471,6 +473,36 @@
     "docs/images/presentation-title.png": {
       "note": "added for the detailed README (W30, 2026-12-06)",
       "sha256": "6db1cb529dab0885a789126f1d1775e1c85db621060fcd806af603ac1a7a3aa9",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/readme-v4-architecture.svg": {
+      "note": "added after consolidation",
+      "sha256": "42bf52b75c02f68e3ff4bcf38465fb4c72d98456f8aa50a654ce8d16221c6436",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/readme-v4-follow-ups.svg": {
+      "note": "added after consolidation",
+      "sha256": "07d394cb9fe82c1ed6dd6c534f3124d297151422436268fbd12f8f0e683872d2",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/readme-v4-hybrid.svg": {
+      "note": "added after consolidation",
+      "sha256": "4da2f66d6af58d0e142a3ef2fb926ae6480423f83d7917e15bb7557171bbaaa8",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/readme-v4-kvm.svg": {
+      "note": "added after consolidation",
+      "sha256": "ab5618efb76c2cd0b513f0f4261f32e6fcbf09543cd3d31a9488b021ba45608e",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/images/readme-v4-physical.svg": {
+      "note": "added after consolidation",
+      "sha256": "9bcbf02f66afc0b3c9b293fccd530e2c31684424880fea8d1f0b479c81ea6ce3",
       "source_commit": null,
       "source_path": null
     },
