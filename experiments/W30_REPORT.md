@@ -1,10 +1,10 @@
 # W30 README and requirement mapping
 
-The [README](README.md) covers the problem, controller loop, results, testing, replay, limitations and provenance. [INDEX.md](INDEX.md) links the new documentation.
+The [README](README.md) covers the problem, controller loop, results, testing, replay, limitations and provenance. [INDEX.md](../INDEX.md) links the new documentation.
 
-The [full mapping](docs/REQUIREMENTS_MAPPING.md) covers all 134 official IDs, with 55 VERIFIED, 36 PARTIAL, 42 DOCUMENTED and 1 N/A. The generator reads the final verdicts, scope and evidence classes from the [reconciled ledger](research/requirements/REQUIREMENT_STATUS.json). It uses the official registry for requirement text and listed tests, and finds additional component-level test pointers by parsing direct imports in `tests_halo`. Every displayed requirement verdict is substantiated by the ledger. A blank evidence pointer appears as a dash.
+The [full mapping](../docs/REQUIREMENTS_MAPPING.md) covers all 134 official IDs, with 55 VERIFIED, 36 PARTIAL, 42 DOCUMENTED and 1 N/A. The generator reads the final verdicts, scope and evidence classes from the [reconciled ledger](../research/requirements/REQUIREMENT_STATUS.json). It uses the official registry for requirement text and listed tests, and finds additional component-level test pointers by parsing direct imports in `tests_halo`. Every displayed requirement verdict is substantiated by the ledger. A blank evidence pointer appears as a dash.
 
-The [image ledger](docs/images/SOURCES.md) lists every source, run or campaign and generating function. The registered and follow-up figures use the scored JSON and per-run ledger. W23 figures use the checked-in physical and hybrid summaries. The frozen figures in the inspected registered and final guest exports matched the historical Codebase copies, so the two copied analyzer panels are labeled historical.
+The [image ledger](../docs/images/SOURCES.md) lists every source, run or campaign and generating function. The registered and follow-up figures use the scored JSON and per-run ledger. W23 figures use the checked-in physical and hybrid summaries. The frozen figures in the inspected registered and final guest exports matched the historical Codebase copies, so the two copied analyzer panels are labeled historical.
 
 ## Browser capture
 
