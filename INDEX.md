@@ -1,5 +1,7 @@
 # HALO-Walk submission index
 
+> **Start here:** [Final research report and conclusion](FINAL_REPORT.md): the crux, final architecture, best solution, results and limitations in one document.
+
 HALO-Walk addresses the Case Study 3 home gateway problem. A shared bottleneck needs to sustain calls, gaming, voice, adaptive video, downloads, updates and backup as available capacity changes. The prototype aims to protect delay-sensitive traffic, preserve bulk progress and make policy changes observable and reversible. [Official brief citation](research/sources/README.md) · [134-row requirement mapping](docs/REQUIREMENTS_MAPPING.md) · [Reconciled requirement verdicts](research/requirements/REQUIREMENT_STATUS.md)
 
 ## Architecture and algorithms

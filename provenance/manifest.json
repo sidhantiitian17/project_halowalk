@@ -12,9 +12,15 @@
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/.gitignore"
     },
+    "FINAL_REPORT.md": {
+      "note": "final research report (2026-12-06)",
+      "sha256": "61718223499554edece1b2145e478fee6c720085c1457387ec1a82b010039985",
+      "source_commit": null,
+      "source_path": null
+    },
     "INDEX.md": {
       "modified_after_export": true,
-      "sha256": "b0bab22f01e34a074c48cfe6d217d1230df90e23dd49f6bbdf8ed2c7d26a492e",
+      "sha256": "50de5876cb923977debe14c8255660867fbf76a489a7e90db377296cd7214506",
       "source_commit": null,
       "source_path": "W29 consolidation",
       "source_sha256": "b95a7250ccfef456415e40aba2e2c81b7fde039d67fe19f07747c06f613b13bb"
@@ -38,7 +44,7 @@
     },
     "README.md": {
       "modified_after_export": true,
-      "sha256": "f1c374dae4bf91f72c4ca499dd6cab6ac3442cc718fb551d126df86d2459aaed",
+      "sha256": "85a43355187d11c950656c92496f86c3057bff8503e8d0b89bcc067e48f9ed7a",
       "source_commit": null,
       "source_path": "W29 consolidation",
       "source_sha256": "f595e5a369a0aef5cb7b8ba0ac74661e516b0ce52ba5fe0638881efd8428ca91"

@@ -1,0 +1,221 @@
+# HALO-Walk — Final Research Report and Conclusion
+
+**Tata Elxsi Case Study 3: Adaptive QoS Engine for Mixed Home Broadband Traffic**
+Submission revision: tag `v4-submission` (frozen implementation `f0749ea`), repository `sidhantiitian17/project_halowalk`.
+Every number below comes from files in this repository or its Release archive; each section links the source.
+Evidence classes are kept separate throughout: **emulation** (disposable KVM guest), **native** (host-kernel namespaces),
+**hybrid** (real phone over real Wi-Fi, emulated WAN) and **physical** (real phone Wi-Fi, real gateway, real cellular ISP).
+
+---
+
+## 1. The crux in one paragraph
+
+A home broadband link is shared by calls, gaming, video, downloads, updates and backups, and its usable capacity changes
+over time. When a bulk transfer fills the access queue, every packet waits behind it, so calls and games suffer from
+**bufferbloat**, even though the link is "fast". HALO-Walk solves this at the home gateway with one idea: **own the queue**.
+It shapes traffic slightly below the link's *currently estimated* capacity so the queue forms inside the gateway, where Linux
+**CAKE** can schedule it fairly by class and by host. Then it keeps that shaper rate correct as capacity changes, and protects
+interactive traffic using broad, privacy-preserving classification and short user-requested **intents** (leases). Every policy
+change is **verified then committed**, with automatic rollback and a watchdog **SAFE state**. It uses no payload decryption:
+only headers, sizes, timing and kernel counters.
+
+---
+
+## 2. Problem statement (what had to be solved)
+
+| Need from the brief | What it means technically |
+| --- | --- |
+| Protect delay-sensitive traffic (calls, gaming, voice) | Keep queueing delay and jitter low under competing load |
+| Keep adaptive video smooth, let bulk progress | Fair sharing; no starvation of transfers |
+| Link capacity varies | Continuous capacity estimation and fast re-shaping (M4: adapt ≤ 2 s, recover ≤ 30 s) |
+| Understand traffic without breaking privacy | Classify from headers, sizes, timing and counters only, with no payload decryption |
+| Let users express intent | Temporary, bounded priority requests through an API |
+| Safe automation | Bounded, observable, reversible; rollback; known safe state |
+| Open, deployable enforcement | Linux `tc` CAKE and `nftables`, IPv4 and IPv6; controller CPU ≤ 2 % of a core |
+| Deliverables | Working software, dashboard, demo, evidence, setup guide, architecture, presentation, requirement matrix, limitations |
+
+The official PDF defines 134 requirement IDs: 99 mandatory, 17 evaluation, 9 illustrative, 7 descriptive, 1 context and 1 optional.
+They are kept verbatim in [`research/requirements/requirements.json`](research/requirements/requirements.json).
+
+---
+
+## 3. The best solution we built and tested: HALO (configuration **C3**)
+
+Among all evaluated configurations, the best validated solution is **C3 — HALO with the heuristic classifier**:
+**CAKE diffserv4 shaping + a directional delay-based capacity estimator + conservative broad classification +
+metered temporary leases + verify-then-commit transactions + watchdog SAFE state.**
+
+Why C3 and not the alternatives (compared on the same pre-registered matrix):
+
+| Config | What it is | Outcome |
+| --- | --- | --- |
+| C0 | FIFO, no QoS | Baseline: added call p99 **599.57 ms** under bulk download |
+| C1 | Static CAKE at the advertised plan rate | Large gain, but it can't follow capacity drops |
+| C1L | Static CAKE at the true minimum rate | No modem queue, but wastes bulk throughput permanently |
+| C2U | Upstream cake-autorate v3.2.2 (vendored) | Strong open baseline; HALO had lower low-phase call p99 in S2X |
+| **C3** | **HALO, heuristic classifier** | **Best validated: call p99 1.09 ms; adapts; rollback and SAFE verified; CPU 0.37 %** |
+| C4 | HALO with a two-stage XGBoost classifier | Better offline (macro-F1 **0.9333** vs **0.4798**), but the live gate showed no gain, so it stays optional |
+
+---
+
+## 4. Final architecture
+
+![Architecture](docs/architecture/architecture.png)
+
+**Data plane (kernel):** two CAKE `diffserv4` shapers. WAN egress shapes upload; LAN egress shapes download after packets
+cross the access link. An `nftables` table `inet halo` marks packets through a **gated** `chain marks`: priority marking turns
+on only after read-back verification. Per-flow maps, device entries and **metered lease sets with kernel timeouts** select
+marks. Conntrack carries marks to reply traffic. CAKE maps marks to tins Bulk / Best Effort / Video / Voice and isolates hosts.
+
+**Control plane (user space, `halo/`):**
+
+| Module | Role |
+| --- | --- |
+| `capture.py`, `nflog.py` | Observer: bounded header prefixes only (24/28/64-byte IPv4 copies, 58-byte IPv6), plus conntrack counters |
+| `classifier.py` | Broad classes with confidence and abstention; uncertain traffic goes to Best Effort |
+| `estimator.py`, `probe_gov.py` | Per-direction capacity estimation from one-way delay probes; adaptive probe cadence |
+| `controller.py` | Control loop: rate steps, drain and reopen on capacity collapse, transactions, rollback, events |
+| `policy.py` | Shield: rate clamps, slew limits, admission budgets, lease TTL and concurrency checks |
+| `enforcer.py` | Atomic `nft`/`tc` batches, read-back, last-known-good checkpoint |
+| `verifier.py` | Bootstrapped before/after health comparison (p95 delay, loss, throughput) |
+| `watchdog.py`, `owner.py` | Heartbeat watchdog, ownership epoch fencing, SAFE fallback |
+| `api.py`, `dashboard.html` | Token-authenticated REST API (`/v1/intents`, `/v1/overrides`, `/v1/policy`, `/v1/metrics`) and live dashboard `/ui` |
+
+Detailed sequence diagrams: [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md).
+
+---
+
+## 5. How it works end to end (algorithms and maths)
+
+1. **Observe.** Rates come from conntrack counter deltas, `rate = 8·Δbytes / Δt`. Directional one-way delay probes to
+   reflectors give per-direction delay. Only header prefixes are copied, so no payload is ever decrypted or inspected
+   ([capture audit](docs/audits/CAPTURE_AUDIT.md)).
+2. **Classify.** Packet sizes, inter-arrival timing and counter behaviour give a class, a confidence and an abstain flag.
+   Low confidence falls back to Best Effort, so a mistake costs at most priority, never service.
+3. **Estimate capacity.** For each direction: excess delay = observed one-way delay − baseline. Rising excess delay at a
+   given achieved rate means a queue is forming, so capacity is lower. On a suspected collapse the controller **drains**
+   below the estimate, measures delivery while queued, **reopens** at a fraction of the new estimate and probes upward after
+   a hold. Estimator accuracy on fixed-rate emulated links: median error **0.43 % / 0.17 % / 0.062 % / 0.038 %** at
+   10 / 20 / 50 / 100 Mbit/s.
+4. **Decide.** The policy shield clamps rates to configured ranges, limits slew (≤ 6 changes per minute), admits priority
+   only within directional budgets, and bounds leases by TTL and concurrency.
+5. **Enforce.** Changes are applied as atomic batches and read back. A lease's API deadline is `granted_at + TTL`, and its
+   kernel timeout is `max(1, TTL − 1)` s, so a lease can end up to 1 s early but never late.
+6. **Verify.** Explicit policy changes run a bounded scratch-namespace shadow check, are applied tentatively, and are
+   compared before and after (bootstrapped p95 delay change, loss growth, throughput collapse). **Only a measured NEUTRAL or
+   IMPROVED result is committed as last-known-good.** Insufficient evidence, or a timeout, keeps the previous checkpoint.
+7. **Roll back and watch.** A regression triggers rollback with read-back. A failed restore, or a stale controller heartbeat,
+   makes the watchdog fence the controller, close the marking gate and restore fallback shapers. This is the **SAFE** state.
+
+**Fairness metric used:** Jain's index `J = (Σxᵢ)² / (n·Σxᵢ²)` over observed per-device rates.
+
+---
+
+## 6. Results (by evidence class)
+
+### 6.1 Pre-registered KVM emulation: the main, statistically governed matrix
+Paired seed blocks and exact signed-rank tests, with Walsh bounds and Bonferroni thresholds, frozen before running.
+
+| Scenario | Result |
+| --- | --- |
+| **S1: call during bulk download** | Added call p99: FIFO **599.57 ms** → static CAKE **1.16 ms** → HALO **1.09 ms**; jitter 0.7434 → 0.3294 ms; load loss 0.594 % → **0 %** |
+| **S2X: capacity drop** | Lower low-phase call p99 than static CAKE and cake-autorate, at a bulk-goodput cost |
+| **S3: game and TV** | Game latency equivalent to static CAKE; TV fairness inconclusive |
+| **M4: adaptation ≤ 2 s** | **100→20 Mbit/s: PASS (median 1.6 s)**; **50→10 Mbit/s: FAIL (median 2.4 s)**; recovery ≤ 30 s met (≈ 15 s) |
+| **M12: controller CPU ≤ 2 %** | **0.3748 %** of one core (median) |
+| **S9: household day-in-the-life** | 6 trials met all 7 household activity thresholds concurrently |
+
+![KVM registered](docs/images/kvm-registered.png)
+
+### 6.2 Follow-ups on the final code (emulation and native)
+- M4 at 50→10 Mbit/s: **5/6** repetitions met the 2 s limit (adapted in 1.7–1.9 s; one run at 2.40 s).
+- Rollback and SAFE (S6): **3/3**, with regression detected in **1.52 s**, restore 0 s and SAFE in **0.04–0.05 s**.
+- Lease timing contract: **14/14** archived receipts pass.
+- Native host-kernel namespaces: 30/30 gate checks; M4 50→10 met in **3/3** runs (1.80–1.90 s).
+- Final unit suite: **677 passed**, 1 skipped, 1 expected failure.
+
+![KVM follow-ups](docs/images/kvm-follow-ups.png)
+
+### 6.3 Hybrid: a real phone on real Wi-Fi through the HALO gateway, with an emulated WAN bottleneck
+**9/9 trials verified.** Under download load, median UDP-echo RTT p95 was **81 ms with HALO vs 840 ms with static CAKE vs
+862 ms unshaped**, about a 10× reduction, for about 14 % less goodput than unshaped (8.96 vs 10.39 Mbit/s). Upload p95 was
+39.6 / 47.8 / 792.8 ms. (The stage verdict is INCOMPLETE because of a test-harness cleanup ordering defect; the host was
+verified clean.)
+
+![Hybrid](docs/images/w23-hybrid.png)
+
+### 6.4 Physical: real phone Wi-Fi → laptop gateway (HALO) → USB tether → real cellular ISP
+**9/9 trials verified, campaign COMPLETE.** Path counters and CAKE tin counters prove that real traffic **traversed and
+was enforced by** HALO on physical hardware. **No QoS-benefit claim is made:** with 3 runs per setting on a fluctuating
+cellular link, the shaped upload rate was set far below the link's capacity.
+
+### 6.5 Dashboard (live telemetry, archived from the final guest run)
+![Dashboard](docs/images/dashboard-guest-s6.png)
+
+---
+
+## 7. Requirement coverage (reconciled against the final code and two independent audits)
+
+| Category | VERIFIED | PARTIAL | DOCUMENTED |
+| --- | --- | --- | --- |
+| Mandatory (99) | 42 | 23 | 34 |
+| Evaluation (17) | 6 | 10 | 1 |
+| Illustrative (9) | 7 | 2 | 0 |
+
+The line-by-line mapping (requirement → how HALO solves it → tests → runs → status) is in
+[`docs/REQUIREMENTS_MAPPING.md`](docs/REQUIREMENTS_MAPPING.md). No status exceeds what the final re-audit supports.
+
+---
+
+## 8. Validation and assurance process
+- **Pre-registration:** questions, metrics, thresholds and the frozen scorer (`analysis/analyze.py`) were fixed before the confirmatory matrix ran.
+- **Isolation:** every scenario ran in a disposable KVM guest with a host-state diff check; every hardware stage snapshotted and restored the host.
+- **Independent audits:** a final audit found 6 major issues (no critical). All were fixed: lease scorer, verifier promotion rule, replay archive, cohort labels, starvation scope, legacy documents. A re-audit confirmed them resolved, and the last open items were closed and verified.
+- **Reproducibility:** the Release archive and frozen inputs rebuild `EVIDENCE.md` and `evidence.json` **byte for byte**, and both hardware campaigns rescore with no diff ([REPLAY](docs/setup/REPLAY.md)).
+- **Failed experiments are preserved:** W06, the W15 floor candidate, W21 (M4 5/24 vs 17/24, rejected) and throughput candidate `f8cf1aa` (exceeded the +5 ms latency guard), plus the hardware aborts ([experiments](experiments/README.md)).
+
+---
+
+## 9. Honest limitations
+- **M4 at 50→10 Mbit/s fails the pre-registered test** (median 2.4 s). Later follow-ups passed 5/6. The cause: the gateway shapes downloads after the access queue, so TCP bursts refill it on reopen.
+- The ML classifier is better offline but showed **no live gain**, so the heuristic ships.
+- **Overrides and `/v1/policy` are not principal-scoped**: overrides bypass lease admission and have no TTL ceiling. Starvation prevention is therefore claimed only for admitted leases (PARTIAL).
+- **Hardware:** this laptop's Realtek RTL8852AE (rtw89) cannot run Wi-Fi client and hotspot at once on Linux, which is why the USB-tether topology was used. There is no Ethernet or ISP-router test, and embedded CPE CPU and production qualification remain open.
+- The physical run proves enforcement, not QoS benefit. The hybrid stage verdict is INCOMPLETE because of a harness defect.
+
+Full list: [`docs/limitations/LIMITATIONS.md`](docs/limitations/LIMITATIONS.md).
+
+---
+
+## 10. Conclusion
+
+**HALO-Walk (C3) is the best solution we tested for Case Study 3.** By moving the bottleneck queue into the gateway and
+scheduling it with CAKE at a continuously estimated rate, it cuts the delay that bulk traffic imposes on calls from
+**~600 ms to ~1 ms** in pre-registered emulation, and from **~840–860 ms to ~81 ms** with a real phone over real Wi-Fi. It
+does this with **no payload inspection**, under **0.4 % CPU**, with user intents that expire in the kernel, and with every
+policy change verified, reversible and backed by a watchdog SAFE state (rollback detected in about 1.5 s; SAFE reached in
+about 0.05 s). It was proven to enforce on real physical hardware and checked by two independent audits.
+Its main open gap is sub-2 s adaptation on deep capacity drops at low rates (50→10 Mbit/s).
+
+**Product next steps:** principal-scoped overrides and policy; an ingress (IFB) download path to remove the reopen rebound;
+validation on real CPE hardware and ISP links; and broader classifier training data.
+
+---
+
+## 11. Suggested slide outline (for the presentation)
+1. Title: HALO-Walk, intent-aware adaptive QoS
+2. Problem: bufferbloat in a mixed household (§1–2)
+3. Key idea: own the queue (§1)
+4. Final architecture diagram (§4)
+5. Control loop: observe → classify → estimate → decide → enforce → verify → rollback (§5)
+6. Alternatives compared; why C3 (§3)
+7. Result: S1 call delay 600 ms → 1 ms (figure, §6.1)
+8. Result: capacity adaptation, M4 pass and fail with honest framing (§6.1–6.2)
+9. Real-world: hybrid 840 → 81 ms; physical enforcement proof (§6.3–6.4)
+10. Safety: verify-then-commit, rollback 1.5 s, SAFE 0.05 s, privacy (§5–6)
+11. Dashboard and visualizer (§6.5)
+12. Requirement coverage and validation rigour (§7–8)
+13. Limitations and next steps (§9–10)
+14. Conclusion (§10)
+
+The ready-made offline deck is at [`docs/presentation/index.html`](docs/presentation/index.html); the full repository map is in [`INDEX.md`](INDEX.md).

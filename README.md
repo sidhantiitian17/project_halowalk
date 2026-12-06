@@ -1,5 +1,7 @@
 # HALO-Walk
 
+> **Start here:** [Final research report and conclusion](FINAL_REPORT.md): the crux, final architecture, best solution, results and limitations in one document.
+
 HALO-Walk is an intent-aware Linux gateway prototype for mixed home broadband traffic. It observes traffic and link conditions, adapts Linux CAKE shapers, and uses nftables to apply per-flow decisions and temporary device priority. Explicit policy changes go through a health check before the controller promotes a recovery checkpoint. [V2 architecture](docs/ARCHITECTURE_V2.md)
 
 The preregistered KVM matrix scored **228/228 planned runs**. In S1, the median added call p99 was **599.57 ms** with FIFO, **1.16 ms** with static CAKE and **1.09 ms** with HALO. HALO and static CAKE were equivalent on that endpoint within the registered band. A separate physical IPv4 campaign established traversal and enforcement on the tested cellular-tether topology. [Registered S1 results](docs/evidence/EVIDENCE.md#s1) · [Physical trial report](docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md)
