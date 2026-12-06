@@ -1,0 +1,227 @@
+"""HALO v2 dashboard tests using fixed clocks, state files and a fake kernel."""
+import json
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from conftest import FAKE_TOKEN
+from halo import dashboard_metrics, enforcer
+
+AUTH = {"Authorization": "Bearer " + FAKE_TOKEN}
+MALICIOUS_CLASS = "<img src=x onerror=alert(1)>"
+NOW = 1_800_000_000
+
+
+def write_json(path, contents):
+    path.write_text(json.dumps(contents), encoding="utf-8")
+
+
+@pytest.fixture
+def sources(fake_sh, state_dir, tmp_path, monkeypatch):
+    state = Path(state_dir)
+    out = tmp_path / "ctl"
+    out.mkdir()
+    clock = SimpleNamespace(wall=NOW, monotonic=100.0)
+    monkeypatch.setattr(dashboard_metrics, "time", SimpleNamespace(
+        time=lambda: clock.wall, monotonic=lambda: clock.monotonic,
+    ))
+    metrics = dashboard_metrics.DashboardMetrics(state, out, enforcer.Enforcer())
+    return SimpleNamespace(state=state, out=out, clock=clock, metrics=metrics, kernel=fake_sh)
+
+
+@pytest.fixture
+def client(sources, monkeypatch):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from halo import api
+
+    monkeypatch.setattr(api, "dashboard_metrics", sources.metrics)
+    return TestClient(api.app)
+
+
+def write_cake(kernel, sent, packets):
+    tin = {"sent_bytes": sent, "sent_packets": packets, "drops": 7, "backlog_bytes": 25000,
+           "peak_delay_us": 2500, "avg_delay_us": 1250}
+    qdisc = {"kind": "cake", "handle": "1:", "options": {"bandwidth": 2_500_000, "diffserv": "diffserv4"},
+             "tins": [tin, {}, {}, {}]}
+    kernel.responses[r"^tc -s -j qdisc show dev lan0 root$"] = json.dumps([qdisc])
+
+
+def flow(ip, rate, label="call"):
+    return {"key": ["udp", ip, 12345, "10.9.0.3", 443], "cls": label, "rate_dn": rate}
+
+
+def test_metrics_from_controller_files_and_kernel(client, sources):
+    (sources.state / "heartbeat").write_text(f"{NOW - 1} ADAPTING")
+    rows = [
+        "t,r_dl,r_ul,c_dl,c_ul,st_dl,st_ul,ach_dl,ach_ul,d_dl,d_ul,bloat_dl,bloat_ul,fsm",
+        f"{NOW - 61},20,4,30,5,STEADY,STEADY,8,2,777,777,0,0,STEADY",
+        f"{NOW - 60},20,4,30,5,STEADY,STEADY,8,2,1,2,0,0,STEADY",
+        f"{NOW - 1},20,4,25,4.5,DRAIN,STEADY,8,2,3,4,0,0,ADAPTING",
+        f"{NOW},20,4,999,999,DRAIN,STEADY,8,2,999,999,0,0,ADAPTING",  # incomplete write
+    ]
+    (sources.out / "telemetry.csv").write_text("\n".join(rows))
+    write_json(sources.state / "flows.json", {"t": NOW - 1, "flows": [
+        flow("2001:db8::2", 7, MALICIOUS_CLASS), flow("2001:db8::2", 2),
+        flow("192.0.2.2", 3), flow("192.0.2.3", 0),
+    ]})
+    write_json(sources.state / "leases.json", [
+        {"expires_at": NOW + 60, "lease_id": "02:00:00:00:00:01", "owner": "alice",
+         "device": "192.0.2.2", "cls": "call"},
+        {"expires_at": NOW - 1, "lease_id": "02:00:00:00:00:02"},
+    ])
+    events = [{"kind": "start", "t": NOW - 2}, {"kind": "voice_to_video", "t": NOW - 1, "n": 1},
+              {"kind": "rate", "t": NOW - 1, "dir": "dl", "old": 24, "new": 20, "why": "bloat"}]
+    (sources.out / "events.jsonl").write_text("".join(json.dumps(event) + "\n" for event in events) + "{")
+    write_cake(sources.kernel, 2_000_000, 3000)
+    sources.kernel.gate = enforcer.OPEN_GATE
+
+    assert client.get("/v1/metrics").status_code == 401
+    assert not sources.kernel.calls
+    response = client.get("/v1/metrics", headers=AUTH)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    data = response.json()
+    assert data["link"] == {
+        "fsm": "ADAPTING", "heartbeat_age_s": 1.0, "enforcing": True,
+        "dl": {"shaper_mbit": 20.0, "capacity_mbit": 25.0, "estimator_state": "DRAIN"},
+        "ul": {"shaper_mbit": None, "capacity_mbit": 4.5, "estimator_state": "STEADY"},
+    }
+    assert data["latency"]["dl"] == {
+        "excess_owd_p50_ms": 1.0, "excess_owd_p95_ms": 3.0,
+        "owd_p50_ms": None, "owd_p95_ms": None, "jitter_ms": None,
+    }
+    assert data["latency"]["rtt_p95_ms"] is None
+    assert data["latency"]["loss_pct"] is None
+    assert data["tins"]["dl"][0] == {
+        "tin": "Bulk", "sent_bytes": 2_000_000, "sent_packets": 3000, "drops": 7,
+        "throughput_mbit": None, "backlog_bytes": 25000, "backlog_ms": 10.0,
+        "peak_delay_ms": 2.5, "avg_delay_ms": 1.25,
+    }
+    assert data["tins"]["dl"][1]["drops"] is None
+    assert data["tins"]["ul"] is None
+    assert [row["download_mbit"] for row in data["devices"]] == [9, 3]
+    assert data["devices"][0]["top_flow_class"] == MALICIOUS_CLASS
+    assert data["devices"][0]["download_bytes"] is None
+    assert data["fairness"] == {"jain_index": 0.8, "active_hosts": 2}
+    assert data["leases"] == [{"expires_in_s": 60, "lease_id": "02:00:00:00:00:01", "owner": "alice",
+                               "device": "192.0.2.2", "cls": "call", "enforcing": True}]
+    assert [event["kind"] for event in data["events"]] == ["rate", "voice_to_video"]
+    assert data["events"][0]["new_rate_mbit"] == 20
+
+    read_calls = len(sources.kernel.calls)
+    sources.clock.monotonic += 0.9
+    assert client.get("/v1/metrics", headers=AUTH).json() == data
+    assert len(sources.kernel.calls) == read_calls
+
+    sources.clock.monotonic += 1.1
+    sources.clock.wall += 2
+    write_cake(sources.kernel, 2_500_000, 3200)
+    second = client.get("/v1/metrics", headers=AUTH).json()
+    assert second["tins"]["dl"][0]["throughput_mbit"] == 2
+    assert second["leases"][0]["expires_in_s"] == 58
+
+    sources.clock.monotonic += 2
+    sources.clock.wall += 2
+    write_cake(sources.kernel, 9, 1)
+    third = client.get("/v1/metrics", headers=AUTH).json()
+    assert third["tins"]["dl"][0]["throughput_mbit"] is None
+
+
+def test_missing_data_and_failed_reads(sources):
+    (sources.state / "heartbeat").write_text("torn")
+    (sources.state / "flows.json").write_text('{"t":')
+    sources.kernel.responses[r"^tc -s -j qdisc"] = "invalid json"
+    data = sources.metrics.snapshot()
+    assert data["link"]["enforcing"] is None
+    assert data["link"]["fsm"] is None
+    assert data["link"]["dl"]["shaper_mbit"] is None
+    assert data["link"]["ul"]["capacity_mbit"] is None
+    assert data["latency"]["ul"]["excess_owd_p95_ms"] is None
+    assert data["fairness"] == {"jain_index": None, "active_hosts": None}
+    assert data["devices"] is None
+    assert data["events"] is None
+    assert data["leases"] == []
+
+
+def test_intent_write_and_revoke_reflected_in_metrics(client, sources, monkeypatch):
+    from halo import api
+
+    monkeypatch.setattr(api, "STATE_DIR", str(sources.state))
+    monkeypatch.setattr(api, "LEASES", str(sources.state / "leases.json"))
+    monkeypatch.setattr(api, "PRINCIPALS", {FAKE_TOKEN: "alice"})
+    monkeypatch.setattr(api, "time", SimpleNamespace(time=lambda: sources.clock.wall))
+    mac = "02:00:00:00:00:01"
+    sources.kernel.responses[r"^ip neigh show dev lan0$"] = f"192.0.2.2 lladdr {mac} REACHABLE\n"
+    sources.kernel.gate = enforcer.OPEN_GATE
+    request = {"device": "192.0.2.2", "cls": "gaming", "ttl": 60, "owner": "alice"}
+
+    assert client.post("/v1/intents", json=request).status_code == 401
+    grant = client.post("/v1/intents", json=request, headers=AUTH)
+    assert grant.status_code == 201
+    assert grant.json()["lease_id"] == mac
+    leases = client.get("/v1/metrics", headers=AUTH).json()["leases"]
+    assert leases == [{"lease_id": mac, "device": "192.0.2.2", "owner": "alice", "cls": "gaming",
+                       "expires_in_s": 60, "enforcing": True}]
+    assert client.delete(f"/v1/intents/{mac}", headers=AUTH).json() == {"revoked": mac}
+    sources.clock.monotonic += 1
+    assert client.get("/v1/metrics", headers=AUTH).json()["leases"] == []
+
+
+def test_watchdog_safe_overrides_stale_heartbeat(sources):
+    (sources.state / "heartbeat").write_text(f"{NOW - 20} STEADY")
+    write_json(sources.state / "owner.lock", {"epoch": "current", "pid": 1, "start_ticks": 1, "started": NOW - 30})
+    write_json(sources.state / "safe.json", {"epoch": "old", "t": NOW - 5, "verified": True})
+    sources.kernel.gate = []
+    assert sources.metrics.snapshot()["link"]["fsm"] is None
+    write_json(sources.state / "safe.json", {"epoch": "current", "t": NOW - 5, "verified": True})
+    sources.clock.monotonic += 1
+    assert sources.metrics.snapshot()["link"]["fsm"] == "SAFE"
+
+
+def test_concurrent_refresh_and_output_bounds(sources):
+    flows = [flow(f"192.0.2.{i}", i) for i in range(1, 31)]
+    write_json(sources.state / "flows.json", {"t": NOW, "flows": flows})
+    (sources.out / "events.jsonl").write_text(
+        "old line " * 10000 + "\n" + "".join('{"kind":"safe_state","t":%d}\n' % t for t in range(NOW - 100, NOW))
+    )
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        snapshots = list(pool.map(lambda _: sources.metrics.snapshot(), range(24)))
+    assert all(snapshot == snapshots[0] for snapshot in snapshots)
+    assert len(sources.kernel.matching(r"^tc -s -j qdisc show")) == 2
+    data = snapshots[0]
+    assert len(data["devices"]) == dashboard_metrics.TOP_DEVICES
+    assert data["devices"][0]["download_mbit"] == 30
+    assert data["fairness"]["active_hosts"] == 30
+    assert data["fairness"]["jain_index"] == pytest.approx(sum(range(1, 31))**2 / (30 * sum(i*i for i in range(1, 31))))
+    assert [event["t"] for event in data["events"]] == list(range(NOW - 1, NOW - 21, -1))
+
+
+@pytest.mark.parametrize("rates,index", [([], None), ([0, 0], None), ([8, 8], 1), ([9, 3], 0.8), ([0, 0, 5], 1/3)])
+def test_jain_index(rates, index):
+    assert dashboard_metrics.jain_index(rates) == index
+
+
+def test_page_is_self_contained_and_renders_labels_as_text(client, sources):
+    write_json(sources.state / "flows.json", {"t": NOW, "flows": [flow("192.0.2.2", 7, MALICIOUS_CLASS)]})
+    page = client.get("/ui")
+    assert page.status_code == 200
+    assert page.headers["content-type"].startswith("text/html")
+    assert "connect-src 'self'" in page.headers["content-security-policy"]
+    assert "http://" not in page.text and "https://" not in page.text
+    assert FAKE_TOKEN not in page.text and MALICIOUS_CLASS not in page.text
+    assert client.get("/v1/metrics", headers=AUTH).json()["devices"][0]["top_flow_class"] == MALICIOUS_CLASS
+
+    class PageParser(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            assert not {attr for attr, _ in attrs} & {"src", "href", "srcset"}
+
+    PageParser().feed(page.text)
+    # Flow labels are served only as JSON and passed to cellRow's text-node sink.
+    assert "row.device, number(row.download_mbit), number(row.download_bytes, 0), row.top_flow_class," in page.text
+    assert 'const cell = row.insertCell();\n    cell.textContent = value ?? "n/a";' in page.text
+    assert not any(sink in page.text for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"))

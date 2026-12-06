@@ -1,0 +1,386 @@
+{
+  "pdf_sha256": "9eb5875bef8cb6471fae944959ec7bee4434b588341de32984b961dfaa2ec91e",
+  "records": {
+    "CS3-BG-05.1": {
+      "page": 2,
+      "clause": "openly documented interfaces",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md",
+        "docs/SETUP.md"
+      ],
+      "rationale": "The subclause calls for openly documented interfaces. The architecture and setup describe Linux CAKE, nftables and the HTTP API."
+    },
+    "CS3-BG-06": {
+      "page": 2,
+      "clause": null,
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks for a description of the security, performance, hardware and operational boundaries."
+    },
+    "CS3-BG-06.1": {
+      "page": 2,
+      "clause": "security",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks for a description of the LAN API, authorization and deployment security boundary."
+    },
+    "CS3-BG-06.2": {
+      "page": 2,
+      "clause": "performance",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks for a description of the CPU, overhead, latency and throughput measurement scope."
+    },
+    "CS3-BG-06.3": {
+      "page": 2,
+      "clause": "hardware",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks for a description of the hardware, Wi-Fi and access-link boundary."
+    },
+    "CS3-BG-06.4": {
+      "page": 2,
+      "clause": "operational",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks for a description of provisioning, recovery and operational responsibilities."
+    },
+    "CS3-CH-03": {
+      "page": 2,
+      "clause": null,
+      "decision": "implementation_and_tests",
+      "status": "PARTIAL",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md",
+        "tests_halo",
+        "tests_halo/test_w26_verification.py"
+      ],
+      "rationale": "The PDF requires independently testable modules. Separate module suites exercise the controller, estimator, classifier, enforcement, API and watchdog with stubs. Isolated tests demonstrate module behavior within the stated fixtures, with broader coverage tracked by the module and guest evidence."
+    },
+    "CS3-CH-04": {
+      "page": 2,
+      "clause": null,
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the team to define the contracts of each module. The module contract table records them."
+    },
+    "CS3-CH-04.1": {
+      "page": 2,
+      "clause": "inputs",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the team to define module inputs. The module contract table records them."
+    },
+    "CS3-CH-04.2": {
+      "page": 2,
+      "clause": "outputs",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the team to define module outputs. The module contract table records them."
+    },
+    "CS3-CH-04.3": {
+      "page": 2,
+      "clause": "state transitions",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the team to define states and transitions. The module contract table records them."
+    },
+    "CS3-CH-04.4": {
+      "page": 2,
+      "clause": "failure handling",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the team to define failure handling. The module contract table records them."
+    },
+    "CS3-CH-04.5": {
+      "page": 2,
+      "clause": "success conditions",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the team to define success conditions and links to measured criteria. The module contract table records them."
+    },
+    "CS3-CN-01": {
+      "page": 3,
+      "clause": null,
+      "decision": "source_audit",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/CAPTURE_AUDIT.md",
+        "scripts/capture_audit.py"
+      ],
+      "rationale": "The prohibition calls for implementation inspection. The active HALO observation path parses headers and metadata and contains no application decryption. CH-01.3 records the canary measurements of the kernel copy boundary."
+    },
+    "CS3-CN-06": {
+      "page": 3,
+      "clause": null,
+      "decision": "source_audit",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "THIRD_PARTY_LICENSES.md",
+        "docs/LICENSE_AUDIT.md"
+      ],
+      "rationale": "The PDF requires notices and redistribution compliance. The redistribution inventory records licenses and provenance for the checked artifacts. The legacy training CSV lacks a per-capture provenance manifest."
+    },
+    "CS3-CN-06.1": {
+      "page": 3,
+      "clause": "document third-party licenses",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "THIRD_PARTY_LICENSES.md"
+      ],
+      "rationale": "The subclause explicitly asks for published third-party license notices."
+    },
+    "CS3-CN-06.2": {
+      "page": 3,
+      "clause": "must not redistribute code, data or media contrary to its license",
+      "decision": "source_audit",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LICENSE_AUDIT.md",
+        "scripts/license_audit.py"
+      ],
+      "rationale": "The license and provenance audit is the evidence for the redistribution constraint. It records the missing per-capture provenance for the legacy training CSV."
+    },
+    "CS3-CN-08": {
+      "page": 3,
+      "clause": null,
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md",
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The PDF asks the report to label and explain the emulation and describe the hardware boundary."
+    },
+    "CS3-CN-09.2": {
+      "page": 3,
+      "clause": "Example secrets must be clearly fictitious",
+      "decision": "source_audit",
+      "status": "DOCUMENTED",
+      "evidence": [
+        ".env.example"
+      ],
+      "rationale": "This requires inspecting the distributed example. The token values are explicitly marked as fictitious in the file."
+    },
+    "CS3-DL-06": {
+      "page": 3,
+      "clause": null,
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows devices, edge, network, data, analytics and the browser UI."
+    },
+    "CS3-DL-06.1": {
+      "page": 3,
+      "clause": "device",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows household clients and the LAN switch."
+    },
+    "CS3-DL-06.2": {
+      "page": 3,
+      "clause": "edge",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows the gateway controller and shapers."
+    },
+    "CS3-DL-06.3": {
+      "page": 3,
+      "clause": "network",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows the modem, ISP and WAN endpoints."
+    },
+    "CS3-DL-06.4": {
+      "page": 3,
+      "clause": "data",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows raw exports and live metric snapshots."
+    },
+    "CS3-DL-06.5": {
+      "page": 3,
+      "clause": "analytics",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows the offline analysis pipeline."
+    },
+    "CS3-DL-06.6": {
+      "page": 3,
+      "clause": "user-interface",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/ARCHITECTURE_V2.md"
+      ],
+      "rationale": "The requested diagram shows the browser dashboard and its API."
+    },
+    "CS3-DL-07": {
+      "page": 3,
+      "clause": null,
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/SETUP.md",
+        "VERSIONS.lock",
+        "requirements-halo.txt"
+      ],
+      "rationale": "The PDF asks the setup guide to cover prerequisites, versions, commands, configuration and verification."
+    },
+    "CS3-DL-07.1": {
+      "page": 3,
+      "clause": "prerequisites",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/SETUP.md"
+      ],
+      "rationale": "The PDF asks the setup guide to cover Linux, kernel modules and Python prerequisites."
+    },
+    "CS3-DL-07.2": {
+      "page": 3,
+      "clause": "exact versions",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/SETUP.md",
+        "VERSIONS.lock",
+        "requirements-halo.txt"
+      ],
+      "rationale": "The PDF asks the setup guide to cover exact versions of the recorded guest tooling and Python dependencies."
+    },
+    "CS3-DL-07.3": {
+      "page": 3,
+      "clause": "commands",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/SETUP.md"
+      ],
+      "rationale": "The PDF asks the setup guide to cover setup, build, run and demonstration commands."
+    },
+    "CS3-DL-07.4": {
+      "page": 3,
+      "clause": "configuration",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/SETUP.md"
+      ],
+      "rationale": "The PDF asks the setup guide to cover link, API and controller configuration."
+    },
+    "CS3-DL-07.5": {
+      "page": 3,
+      "clause": "verification steps",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/SETUP.md"
+      ],
+      "rationale": "The PDF asks the setup guide to cover tests and expected verification results."
+    },
+    "CS3-DL-09": {
+      "page": 3,
+      "clause": null,
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks the limitations section to explain hardware, certification, deployment scale and proprietary integration."
+    },
+    "CS3-DL-09.1": {
+      "page": 3,
+      "clause": "real product hardware",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks the limitations section to explain OpenWrt targets, physical access links and Wi-Fi hardware."
+    },
+    "CS3-DL-09.2": {
+      "page": 3,
+      "clause": "certification",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks the limitations section to explain device certification and product qualification."
+    },
+    "CS3-DL-09.3": {
+      "page": 3,
+      "clause": "scale testing",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks the limitations section to explain flow-churn, saturation and household scale testing."
+    },
+    "CS3-DL-09.4": {
+      "page": 3,
+      "clause": "proprietary integration",
+      "decision": "documentation",
+      "status": "DOCUMENTED",
+      "evidence": [
+        "docs/LIMITATIONS.md"
+      ],
+      "rationale": "The PDF asks the limitations section to explain ISP provisioning and operational integration."
+    }
+  }
+}

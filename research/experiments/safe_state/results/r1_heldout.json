@@ -1,0 +1,92 @@
+[
+ {
+  "case": "K2 writers are alive",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "case": "K2 gate closed despite writers",
+  "ok": true,
+  "detail": "0.16s"
+ },
+ {
+  "case": "K2 gate never reopened under writers",
+  "ok": true,
+  "detail": "samples_not_closed=0"
+ },
+ {
+  "case": "K2 call is not Voice while writers run",
+  "ok": true,
+  "detail": "v6=False voice_pkts=0 total=100"
+ },
+ {
+  "case": "K2 call is not Voice while writers run",
+  "ok": true,
+  "detail": "v6=True voice_pkts=0 total=101"
+ },
+ {
+  "case": "K2 API override in SAFE says enforcing=false",
+  "ok": true,
+  "detail": "200{\"applied\":true,\"enforcing\":false,\"tin\":\"Voice\",\"expires_at\":1795946732.2687695,\"t_rx\":1795946702.2687695,\"apply_latency_s\":0.001}"
+ },
+ {
+  "case": "K2 API intent in SAFE says enforcing=false",
+  "ok": true,
+  "detail": "201{\"admitted\":true,\"enforcing\":false,\"lease_id\":\"REDACTED_MAC\",\"device\":\"10.0.0.10\",\"ips\":[\"10.0.0.10\",\"fd00::10\"],\"cls\":\"call\",\"owner\":\"alice\",\"reason\":\"t\",\"granted_at\":1795946702.2983766,\"expires"
+ },
+ {
+  "case": "K2 shapers repaired after writers stop",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "case": "K2 still safe 5 s later",
+  "ok": true,
+  "detail": "closed []"
+ },
+ {
+  "case": "K2 trip record verified and fenced",
+  "ok": true,
+  "detail": "{\"t_detect\": 1795946689.2203102, \"t_safe\": 1795946703.6886308, \"verified\": true, \"fenced\": true, \"attempts\": 8, \"errors\": [], \"hb_age\": 0.1552598476409912}"
+ },
+ {
+  "case": "K3 kill control: call is Voice before",
+  "ok": true,
+  "detail": "v6=True voice_pkts=100 total=101"
+ },
+ {
+  "case": "K3 kill call is not Voice after",
+  "ok": true,
+  "detail": "v6=True voice_pkts=0 total=100"
+ },
+ {
+  "case": "K3 kill: external kernel-verified SAFE <= 3 s, N=5",
+  "ok": true,
+  "detail": "[0.044, 0.106, 0.085, 0.091, 0.134]"
+ },
+ {
+  "case": "K3 kill: watchdog t_safe <= 3 s, N=5",
+  "ok": true,
+  "detail": "[0.045, 0.107, 0.086, 0.12, 0.136]"
+ },
+ {
+  "case": "K3 stop control: call is Voice before",
+  "ok": true,
+  "detail": "v6=True voice_pkts=100 total=101"
+ },
+ {
+  "case": "K3 stop call is not Voice after",
+  "ok": true,
+  "detail": "v6=True voice_pkts=0 total=101"
+ },
+ {
+  "case": "K3 stop: external kernel-verified SAFE <= 3 s, N=5",
+  "ok": true,
+  "detail": "[2.08, 2.038, 2.054, 2.065, 2.019]"
+ },
+ {
+  "case": "K3 stop: watchdog t_safe <= 3 s, N=5",
+  "ok": true,
+  "detail": "[2.094, 2.035, 2.055, 2.066, 2.037]"
+ }
+]

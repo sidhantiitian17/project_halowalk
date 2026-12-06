@@ -1,0 +1,7 @@
+rig up: down=20mbit up=4mbit delay=1ms/dir buffer=1500000B nat=1 xtraffic=0mbit jitter=0ms
+nflog source_port=42005 delivered_bytes=24
+nflog source_port=42006 delivered_bytes=28
+nflog source_port=42015 delivered_bytes=64
+mirror source_port=42006 delivered_bytes=58
+PASS: production NFLOG and AF_PACKET delivered exactly through destination ports
+rig_restore=CLEAN

@@ -1,0 +1,716 @@
+{
+ "V1": {
+  "down_loss": 0.0,
+  "down_p99": 22.66,
+  "up_loss": 8.53,
+  "up_p99": 66.86,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 9.66,
+  "tv_mbit": 6.58,
+  "greedy_mbit": 2.99,
+  "n": 3,
+  "clean": 0,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 21.888689999999976,
+    "up_loss": 8.525641025641026,
+    "up_p99": 67.05496,
+    "clean": false,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.811057013948169,
+    "tv_mbit": 6.5754744730849515,
+    "greedy_mbit": 2.9887389417119534
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 23.470839999999995,
+    "up_loss": 8.653846153846153,
+    "up_p99": 66.40984,
+    "clean": false,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.615548064181484,
+    "tv_mbit": 6.584294507048368,
+    "greedy_mbit": 2.988504475931199
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 22.65984999999998,
+    "up_loss": 8.525641025641026,
+    "up_p99": 66.85776,
+    "clean": false,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.664751609923101,
+    "tv_mbit": 6.609490751196615,
+    "greedy_mbit": 2.9831241134735658
+   }
+  ]
+ },
+ "V2": {
+  "down_loss": 0.0,
+  "down_p99": 23.08,
+  "up_loss": 0.0,
+  "up_p99": 12.98,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 9.7,
+  "tv_mbit": 6.57,
+  "greedy_mbit": 2.99,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 23.07655,
+    "up_loss": 0.0,
+    "up_p99": 12.928690000000001,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.661531905884248,
+    "tv_mbit": 6.570298337896696,
+    "greedy_mbit": 2.9891422891501893
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 21.892989999999973,
+    "up_loss": 0.0,
+    "up_p99": 12.97569,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.829114396943933,
+    "tv_mbit": 6.593413344777044,
+    "greedy_mbit": 2.9864011078380086
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 23.426449999999985,
+    "up_loss": 0.0,
+    "up_p99": 12.984100000000002,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.699357745125985,
+    "tv_mbit": 6.5705667163636425,
+    "greedy_mbit": 2.9886342955838088
+   }
+  ]
+ },
+ "V3": {
+  "down_loss": 0.0,
+  "down_p99": 22.4,
+  "up_loss": 0.0,
+  "up_p99": 13.04,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 9.88,
+  "tv_mbit": 6.57,
+  "greedy_mbit": 2.99,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 21.915569999999995,
+    "up_loss": 0.0,
+    "up_p99": 12.9571,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.880902335288987,
+    "tv_mbit": 6.56589001465358,
+    "greedy_mbit": 2.989388286836872
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 22.749129999999994,
+    "up_loss": 0.0,
+    "up_p99": 13.04105,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.895418182913385,
+    "tv_mbit": 6.5712014604719675,
+    "greedy_mbit": 2.989152404302464
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 22.39546,
+    "up_loss": 0.0,
+    "up_p99": 13.04546,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.817139787807848,
+    "tv_mbit": 6.572402027882917,
+    "greedy_mbit": 2.987966575313719
+   }
+  ]
+ },
+ "V4": {
+  "down_loss": 0.0,
+  "down_p99": 23.26,
+  "up_loss": 0.0,
+  "up_p99": 13.06,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 9.81,
+  "tv_mbit": 6.58,
+  "greedy_mbit": 2.99,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 24.151139999999963,
+    "up_loss": 0.0,
+    "up_p99": 13.033059999999999,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.74057368190804,
+    "tv_mbit": 6.596030048172572,
+    "greedy_mbit": 2.9849271460756484
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 23.260659999999966,
+    "up_loss": 0.0,
+    "up_p99": 13.06311,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.854634715772963,
+    "tv_mbit": 6.561167320674728,
+    "greedy_mbit": 2.9886771089413733
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 21.786459999999984,
+    "up_loss": 0.0,
+    "up_p99": 13.10905,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.809558898255549,
+    "tv_mbit": 6.577937291356393,
+    "greedy_mbit": 2.989233267492185
+   }
+  ]
+ },
+ "V5": {
+  "down_loss": 0.0,
+  "down_p99": 22.52,
+  "up_loss": 0.0,
+  "up_p99": 10.37,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 9.98,
+  "tv_mbit": 6.57,
+  "greedy_mbit": 0.0,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 22.520669999999996,
+    "up_loss": 0.0,
+    "up_p99": 10.36041,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.95895373331379,
+    "tv_mbit": 6.568311871812474,
+    "greedy_mbit": 0.0
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 23.522289999999998,
+    "up_loss": 0.0,
+    "up_p99": 10.374,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 10.070010110528079,
+    "tv_mbit": 6.572128394611979,
+    "greedy_mbit": 0.0
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 22.283589999999993,
+    "up_loss": 0.0,
+    "up_p99": 10.37264,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.98101364744754,
+    "tv_mbit": 6.576469675696396,
+    "greedy_mbit": 0.0
+   }
+  ]
+ },
+ "W1": {
+  "down_loss": 0.81,
+  "down_p99": 610.31,
+  "up_loss": 0.0,
+  "up_p99": 10.31,
+  "modem_down_kB": 1394.39,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 3.57,
+  "tv_mbit": 1.5,
+  "greedy_mbit": 13.44,
+  "n": 3,
+  "clean": 0,
+  "runs": [
+   {
+    "down_loss": 0.8597285067873304,
+    "down_p99": 610.3379,
+    "up_loss": 0.0,
+    "up_p99": 10.32882,
+    "clean": false,
+    "modem_down_kB": 1434.1660000000002,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.5700221488602653,
+    "tv_mbit": 1.497455263343059,
+    "greedy_mbit": 13.403167077908064
+   },
+   {
+    "down_loss": 0.7239819004524887,
+    "down_p99": 610.30614,
+    "up_loss": 0.0,
+    "up_p99": 10.308,
+    "clean": false,
+    "modem_down_kB": 1394.3854999999999,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.7577664980441763,
+    "tv_mbit": 1.2634441897820199,
+    "greedy_mbit": 13.444808051043012
+   },
+   {
+    "down_loss": 0.8144796380090498,
+    "down_p99": 610.1969,
+    "up_loss": 0.0,
+    "up_p99": 10.292,
+    "clean": false,
+    "modem_down_kB": 1382.8265000000001,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.252943314982765,
+    "tv_mbit": 1.7350928173467322,
+    "greedy_mbit": 13.474900650302628
+   }
+  ]
+ },
+ "W2": {
+  "down_loss": 0.0,
+  "down_p99": 10.78,
+  "up_loss": 0.0,
+  "up_p99": 10.26,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 0.0,
+  "tv_mbit": 0.0,
+  "greedy_mbit": 13.91,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 10.776,
+    "up_loss": 0.0,
+    "up_p99": 10.24441,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.0,
+    "tv_mbit": 0.0,
+    "greedy_mbit": 13.908066430450004
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 10.76855,
+    "up_loss": 0.0,
+    "up_p99": 10.285820000000001,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.0,
+    "tv_mbit": 0.0,
+    "greedy_mbit": 13.90764383197166
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 10.77564,
+    "up_loss": 0.0,
+    "up_p99": 10.263,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.0,
+    "tv_mbit": 0.0,
+    "greedy_mbit": 13.90773278441986
+   }
+  ]
+ },
+ "W3": {
+  "down_loss": 0.0,
+  "down_p99": 21.46,
+  "up_loss": 0.0,
+  "up_p99": 10.37,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 10.03,
+  "tv_mbit": 6.58,
+  "greedy_mbit": 0.0,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.0,
+    "down_p99": 21.456869999999977,
+    "up_loss": 0.0,
+    "up_p99": 10.36882,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 10.0280518903472,
+    "tv_mbit": 6.588474086958469,
+    "greedy_mbit": 0.0
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 21.079749999999997,
+    "up_loss": 0.0,
+    "up_p99": 10.38341,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 10.04356798609545,
+    "tv_mbit": 6.577594364011916,
+    "greedy_mbit": 0.0
+   },
+   {
+    "down_loss": 0.0,
+    "down_p99": 22.017349999999986,
+    "up_loss": 0.0,
+    "up_p99": 10.36382,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 9.95836597666773,
+    "tv_mbit": 6.584152272197547,
+    "greedy_mbit": 0.0
+   }
+  ]
+ },
+ "W4a": {
+  "down_loss": 0.9,
+  "down_p99": 1425.68,
+  "up_loss": 0.0,
+  "up_p99": 10.32,
+  "modem_down_kB": 597.27,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 2.91,
+  "tv_mbit": 1.89,
+  "greedy_mbit": 13.36,
+  "n": 3,
+  "clean": 0,
+  "runs": [
+   {
+    "down_loss": 0.6334841628959276,
+    "down_p99": 1233.7940000000008,
+    "up_loss": 0.0,
+    "up_p99": 10.29082,
+    "clean": false,
+    "modem_down_kB": 597.2674999999999,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 2.9101287850725313,
+    "tv_mbit": 1.9282013601423829,
+    "greedy_mbit": 13.390027967137364
+   },
+   {
+    "down_loss": 0.9049773755656109,
+    "down_p99": 1425.6815300000005,
+    "up_loss": 0.0,
+    "up_p99": 10.41741,
+    "clean": false,
+    "modem_down_kB": 579.2415,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 2.897818072701235,
+    "tv_mbit": 1.8862424484319436,
+    "greedy_mbit": 13.34332467154686
+   },
+   {
+    "down_loss": 0.995475113122172,
+    "down_p99": 1426.7072100000005,
+    "up_loss": 0.0,
+    "up_p99": 10.31541,
+    "clean": false,
+    "modem_down_kB": 600.8625,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 2.9812644077703614,
+    "tv_mbit": 1.7737421827661235,
+    "greedy_mbit": 13.362785886201296
+   }
+  ]
+ },
+ "W4b": {
+  "down_loss": 0.9,
+  "down_p99": 1403.2,
+  "up_loss": 0.0,
+  "up_p99": 10.3,
+  "modem_down_kB": 580.27,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 2.9,
+  "tv_mbit": 1.84,
+  "greedy_mbit": 13.4,
+  "n": 3,
+  "clean": 0,
+  "runs": [
+   {
+    "down_loss": 0.497737556561086,
+    "down_p99": 1403.1971199999998,
+    "up_loss": 0.0,
+    "up_p99": 10.28223,
+    "clean": false,
+    "modem_down_kB": 580.27,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 2.6912614633443774,
+    "tv_mbit": 2.025705794807549,
+    "greedy_mbit": 13.401049244250398
+   },
+   {
+    "down_loss": 0.9049773755656109,
+    "down_p99": 1448.1466000000007,
+    "up_loss": 0.0,
+    "up_p99": 10.301,
+    "clean": false,
+    "modem_down_kB": 551.0084999999999,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 2.8972858549525915,
+    "tv_mbit": 1.839484761053282,
+    "greedy_mbit": 13.397780589582128
+   },
+   {
+    "down_loss": 1.0407239819004526,
+    "down_p99": 1225.7687199999996,
+    "up_loss": 0.0,
+    "up_p99": 10.31823,
+    "clean": false,
+    "modem_down_kB": 611.803,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.168347403068234,
+    "tv_mbit": 1.6988981414048618,
+    "greedy_mbit": 13.372650592103426
+   }
+  ]
+ },
+ "W4c": {
+  "down_loss": 0.18,
+  "down_p99": 43.35,
+  "up_loss": 0.0,
+  "up_p99": 10.3,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 0.96,
+  "tv_mbit": 1.87,
+  "greedy_mbit": 13.91,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.18099547511312217,
+    "down_p99": 31.691849999999945,
+    "up_loss": 0.0,
+    "up_p99": 10.294229999999999,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9557084694682793,
+    "tv_mbit": 1.8822395930675027,
+    "greedy_mbit": 13.906556685579753
+   },
+   {
+    "down_loss": 0.22624434389140272,
+    "down_p99": 43.35376,
+    "up_loss": 0.0,
+    "up_p99": 10.30382,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9563759823181341,
+    "tv_mbit": 1.864867036457005,
+    "greedy_mbit": 13.905771664250851
+   },
+   {
+    "down_loss": 0.18099547511312217,
+    "down_p99": 46.961549999999846,
+    "up_loss": 0.0,
+    "up_p99": 10.313,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9509773830571262,
+    "tv_mbit": 1.87277897968235,
+    "greedy_mbit": 13.905546351577676
+   }
+  ]
+ },
+ "W4d": {
+  "down_loss": 0.05,
+  "down_p99": 13.27,
+  "up_loss": 0.0,
+  "up_p99": 10.31,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 0.96,
+  "tv_mbit": 1.87,
+  "greedy_mbit": 13.91,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.04524886877828054,
+    "down_p99": 13.27352,
+    "up_loss": 0.0,
+    "up_p99": 10.30528,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9555446217358038,
+    "tv_mbit": 1.8678785361108927,
+    "greedy_mbit": 13.906699435359966
+   },
+   {
+    "down_loss": 0.04524886877828054,
+    "down_p99": 18.857320000000215,
+    "up_loss": 0.0,
+    "up_p99": 10.27623,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9463261850306965,
+    "tv_mbit": 1.865347755124233,
+    "greedy_mbit": 13.90543802270251
+   },
+   {
+    "down_loss": 0.04524886877828054,
+    "down_p99": 13.269000000000002,
+    "up_loss": 0.0,
+    "up_p99": 10.346820000000001,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9592509422015949,
+    "tv_mbit": 1.860299216503286,
+    "greedy_mbit": 13.906877013360212
+   }
+  ]
+ },
+ "W5": {
+  "down_loss": 0.09,
+  "down_p99": 25.67,
+  "up_loss": 0.0,
+  "up_p99": 10.38,
+  "modem_down_kB": 0.0,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 0.94,
+  "tv_mbit": 1.85,
+  "greedy_mbit": 13.91,
+  "n": 3,
+  "clean": 3,
+  "runs": [
+   {
+    "down_loss": 0.09049773755656108,
+    "down_p99": 25.674929999999442,
+    "up_loss": 0.0,
+    "up_p99": 10.378820000000001,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9556716788062005,
+    "tv_mbit": 1.853150658899537,
+    "greedy_mbit": 13.905466597909115
+   },
+   {
+    "down_loss": 0.09049773755656108,
+    "down_p99": 20.78788999999951,
+    "up_loss": 0.0,
+    "up_p99": 10.390229999999999,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9434107912247139,
+    "tv_mbit": 1.859500106440071,
+    "greedy_mbit": 13.90620450769049
+   },
+   {
+    "down_loss": 0.09049773755656108,
+    "down_p99": 26.367849999999436,
+    "up_loss": 0.0,
+    "up_p99": 10.31741,
+    "clean": true,
+    "modem_down_kB": 0.0,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 0.9414636483734377,
+    "tv_mbit": 1.8537562733251731,
+    "greedy_mbit": 13.905793049797524
+   }
+  ]
+ },
+ "W6": {
+  "down_loss": 0.59,
+  "down_p99": 610.19,
+  "up_loss": 0.0,
+  "up_p99": 10.3,
+  "modem_down_kB": 1402.72,
+  "modem_up_kB": 0.0,
+  "pc_mbit": 3.4,
+  "tv_mbit": 1.61,
+  "greedy_mbit": 13.45,
+  "n": 3,
+  "clean": 0,
+  "runs": [
+   {
+    "down_loss": 0.5882352941176471,
+    "down_p99": 610.18516,
+    "up_loss": 0.0,
+    "up_p99": 10.28546,
+    "clean": false,
+    "modem_down_kB": 1375.347,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.3981092860430233,
+    "tv_mbit": 1.6124200183955257,
+    "greedy_mbit": 13.451696756318912
+   },
+   {
+    "down_loss": 0.36199095022624433,
+    "down_p99": 610.1759800000001,
+    "up_loss": 0.0,
+    "up_p99": 10.309,
+    "clean": false,
+    "modem_down_kB": 1402.725,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.380044482312192,
+    "tv_mbit": 1.635720623734912,
+    "greedy_mbit": 13.445365778818326
+   },
+   {
+    "down_loss": 0.7692307692307693,
+    "down_p99": 610.23388,
+    "up_loss": 0.0,
+    "up_p99": 10.297229999999999,
+    "clean": false,
+    "modem_down_kB": 1462.034,
+    "modem_up_kB": 0.0,
+    "pc_mbit": 3.595653779230634,
+    "tv_mbit": 1.4391751690961923,
+    "greedy_mbit": 13.430084211594382
+   }
+  ]
+ }
+}

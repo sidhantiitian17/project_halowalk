@@ -1,0 +1,35 @@
+# Virtual environment & configuration
+venv/
+.venv/
+.env
+.env.local
+.pytest_cache/
+.hypothesis/
+
+# Python bytecode & cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl.bak
+
+# Runtime logs, PIDs, and transient artifacts
+*.log
+*.pid
+logs/*.log
+metrics_log.jsonl
+
+# OS & Editor files
+.DS_Store
+.vscode/
+.idea/
+halo/libhalo_sentinel.so
+/demo/runs/
+/hw/results/
+
+/dist/
+
+# Standalone repository local build and run output
+/results/raw/
+/visualizer/node_modules/
+/visualizer/dist/

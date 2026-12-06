@@ -1,0 +1,698 @@
+#!/usr/bin/env python3
+"""M8 - experiment harness: RESET -> (baseline window) -> INDUCE -> COLLECT -> per-run evidence bundle.
+
+  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S4 S4N S4V6 S5 S5V6 S6 S7 S9 EST<rate> DATAGEN CPU
+                                        config  : C0 FIFO | C1 static CAKE | C2 autorate-only
+                                                  C3 HALO-Walk heuristic | C4 HALO-Walk ML
+                                                  C1L oracle-low CAKE | C2U upstream cake-autorate
+Every impairment and traffic parameter of a run is written to meta.json (reproducibility).
+"""
+import argparse, json, math, os, random, shutil, signal, subprocess, sys, time
+from pathlib import Path
+
+if __package__:
+    from . import baselines
+else:
+    import baselines
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+GEN = os.path.join(ROOT, "halo", "gen.py")
+W4, W6 = "10.9.0.2", "fd00:9::2"
+GW4, GW6 = "10.0.0.1", "fd00::1"
+S9_PLAN = Path(ROOT) / "analysis/plans/s9_thresholds.json"
+COVERAGE_PLAN = Path(ROOT) / "analysis/plans/cov_v1.json"
+MAC = {}
+procs = []
+
+
+def sh(c, check=False):
+    return subprocess.run(c, shell=True, capture_output=True, text=True, check=check).stdout
+
+
+def ns(n, cmd, log=None, env=None):
+    e = dict(os.environ); e.update(env or {})
+    f = open(log, "w") if log else subprocess.DEVNULL
+    p = subprocess.Popen("exec ip netns exec %s %s" % (n, cmd), shell=True, stdout=f, stderr=subprocess.STDOUT, env=e)
+    procs.append(p)
+    return p
+
+
+GLOG = [None, 0]
+
+
+def gen(n, args, log=None, env=None):
+    if log is None and GLOG[0]:
+        GLOG[1] += 1
+        log = os.path.join(GLOG[0], "gen_%02d.log" % GLOG[1])
+    return ns(n, "%s %s %s" % (PY, GEN, args), log, env)
+
+
+def kill_all():
+    for p in procs:
+        try:
+            p.kill()
+        except Exception:
+            pass
+    sh(os.path.join(ROOT, "rig", "rig_down.sh"))
+
+
+def rig_settings():
+    env = os.environ.copy()
+    for key, default in (("RIG_NAT", "1"), ("RIG_XTRAFFIC", "0"), ("RIG_ISPJITTER_MS", "0")):
+        env[key] = env.get(key) or default
+    mode = {"nat": env["RIG_NAT"] == "1", "xtraffic_mbit": float(env["RIG_XTRAFFIC"]),
+            "isp_jitter_ms": float(env["RIG_ISPJITTER_MS"])}
+    return env, mode
+
+
+def setup_rig(down, up, out, env):
+    subprocess.run([os.path.join(ROOT, "rig", "rig_up.sh"), str(down), str(up), "10"], check=True, env=env)
+    with open(os.path.join(out, "modem_tc.jsonl"), "w") as samples, open(os.path.join(out, "modem_sampler.log"), "w") as errors:
+        sampler = subprocess.Popen(["ip", "netns", "exec", "modem", PY, os.path.join(ROOT, "rig", "sample_modem.py"),
+                                    os.path.join(out, "modem_tc_raw_debug.txt")], stdout=samples, stderr=errors)
+    procs.append(sampler)
+    hosts = ["laptop", "gamer", "tv1", "tv2", "tv3", "pc"]
+    if env.get("RIG_EXTRA_LAN_HOSTS") == "1":
+        hosts.extend(("phone", "backup"))
+    for h in hosts:
+        MAC[h] = sh("ip netns exec %s cat /sys/class/net/eth0/address" % h).strip()
+    shutil.rmtree("/tmp/halo_rt", ignore_errors=True)
+    shutil.rmtree("/run/halo", ignore_errors=True)
+    for f in ("/tmp/halo_labels.jsonl",):
+        if os.path.exists(f):
+            os.remove(f)
+    gen("wan", "reflector")
+    gen("wan", "rt_server --ports 3478 3479 16400 27015 3074 443 4500 50001 50002 50003 50004")
+    gen("wan", "chunk_server --ports 80 443 8080 6881")
+    for p in (5201, 5202, 5203):
+        ns("wan", "iperf3 -s -p %d" % p)
+    # warm ARP / ND so the first probes are not delayed
+    for h in hosts:
+        sh("ip netns exec %s ping -c1 -W1 %s; ip netns exec %s ping -6 -c1 -W1 %s" % (h, W4, h, W6))
+    sh("ip netns exec gw ping -c1 -W1 10.9.0.3; ip netns exec gw ping -c1 -W1 10.9.0.4; ip netns exec gw ping -c1 -W1 10.9.0.5; ip netns exec gw ping -6 -c1 -W1 fd00:9::6")
+    time.sleep(0.5)
+    return sampler
+
+
+def set_rate(d, u):
+    sh("%s %s %s" % (os.path.join(ROOT, "rig", "set_rate.sh"), d, u), check=True)
+
+
+CTL = [None]
+
+
+def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, meta=None, api_bind=GW4):
+    """bring up the system under test"""
+    safe = safe or (0.4 * plan_dl, 0.4 * plan_ul)
+    if cfg == "C0":
+        return
+    if cfg == "C1":
+        baselines.install_static(0.95 * plan_dl, 0.95 * plan_ul)
+        return
+    if cfg == "C1L":
+        meta["static_cake"] = baselines.oracle_static(meta["min_dl"], meta["min_ul"])
+        return
+    if cfg == "C2U":
+        return baselines.start_upstream(plan_dl, plan_ul, out, meta)
+    flags = {"C2": "--classifier none", "C3": "--classifier heur", "C4": "--classifier ml"}[cfg]
+    CTL[0] = ns("gw", "%s -m halo.controller --plan-dl %s --plan-ul %s --safe-dl %s --safe-ul %s %s %s --out %s" % (
+        PY, plan_dl, plan_ul, safe[0], safe[1], flags, extra, os.path.join(out, "ctl")), os.path.join(out, "ctl.log"))
+    if watchdog:
+        ns("gw", "%s -m halo.watchdog 2.0 %s %s" % (PY, safe[0], safe[1]), os.path.join(out, "watchdog.log"))
+    ns("gw", "%s -m halo.api" % PY, os.path.join(out, "api.log"),
+       env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000", "HALO_CTL_OUT": os.path.join(out, "ctl"),
+            "HALO_API_BIND": api_bind})
+    for _ in range(120):                       # wait for the first heartbeat (model load is slow in the emulated VM)
+        if CTL[0].poll() is not None:
+            raise RuntimeError("controller exited during startup; see %s" % os.path.join(out, "ctl.log"))
+        if os.path.exists("/run/halo/heartbeat"):
+            break
+        time.sleep(0.5)
+    for _ in range(120):                       # and for the intent API (FastAPI import is slow in the emulated VM)
+        if '"controller_heartbeat_age_s"' in _api("GET", "/v1/health", address=api_bind, timeout=2):
+            break
+        time.sleep(0.5)
+    time.sleep(1.0)
+
+
+def call(host, dur, out, dst=W4, dport=3478, sid="call", seed=1):
+    """video call: 1.0 Mbit/s up, 1.5 Mbit/s down"""
+    return gen(host, "rt_client --dst %s --dport %d --pps_up 120 --size_up 1040 --pps_down 170 --size_down 1100 "
+               "--dur %s --cls call --sid %s --seed %d --out %s" % (dst, dport, dur, sid, seed, out))
+
+
+def game(host, dur, out, dst=W4, dport=27015, sid="game", seed=2):
+    return gen(host, "rt_client --dst %s --dport %d --pps_up 60 --size_up 90 --pps_down 60 --size_down 140 "
+               "--dur %s --cls gaming --sid %s --seed %d --out %s" % (dst, dport, dur, sid, seed, out))
+
+
+def bulk(host, dur, out, n=8, dst=W4, port=5201, up=False):
+    return ns(host, "iperf3 -c %s -p %d %s -P %d -t %d -i 1 -J" % (dst, port, "" if up else "-R", n, int(dur)), out)
+
+
+def finish_w19_s6(out, call_proc, bulk_proc):
+    # Both generators normally finish shortly after the SAFE snapshots.
+    deadline = time.monotonic() + 20
+    for name, proc in (("call", call_proc), ("bulk", bulk_proc)):
+        try:
+            status = proc.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"W19 S6 {name} generator timed out; see {out}") from error
+        if status != 0:
+            raise RuntimeError(f"W19 S6 {name} generator exited with status {status}; see {out}")
+    for filename in ("call.csv", "call.csv.json", "bulk.json"):
+        artifact = Path(out, filename)
+        if not artifact.is_file() or not artifact.stat().st_size:
+            raise RuntimeError(f"W19 S6 generator output missing or empty: {artifact}")
+
+
+def tv(host, dur, out, sid, ladder="1.5 3 5 8", dst=W4):
+    return gen(host, "tv_client --dst %s --dport 443 --dur %s --sid %s --ladder %s --out %s" % (dst, dur, sid, ladder, out))
+
+
+def api(method, path, body=None, host="laptop", *, address=GW4):
+    r = _api(method, path, body, host, address=address)
+    return r if r else _api(method, path, body, host, address=address)
+
+
+def _api(method, path, body=None, host="laptop", *, address=GW4, timeout=20):
+    b = ("-d '%s'" % json.dumps(body)) if body is not None else ""
+    authority = f"[{address}]" if ":" in address else address
+    return sh("ip netns exec %s curl -gs --noproxy '*' -m %s -X %s -H 'Authorization: Bearer EXAMPLE-NOT-A-SECRET-0000' "
+              "-H 'Content-Type: application/json' %s 'http://%s:8080%s'" % (host, timeout, method, b, authority, path))
+
+
+OVR = [None]
+
+
+def ovr_client_start(host="laptop"):
+    """M10: start the override client BEFORE the measurement, inside the client's netns, waiting on a pipe. The measured
+    POST -> response interval then excludes `ip netns exec` / interpreter start-up (about 1 s on the 2-vCPU TCG VM).
+    Returns the process, or None (the caller falls back to the legacy per-request spawn and says so in meta)."""
+    try:
+        p = subprocess.Popen(["ip", "netns", "exec", host, PY, "-u", os.path.join(ROOT, "scenarios", "ovr_client.py")],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        if json.loads(p.stdout.readline()).get("ready"):
+            procs.append(p)
+            return p
+    except Exception:
+        pass
+    return None
+
+
+def ovr_client_request(p, method, path, body=None, *, address=GW4):
+    """send one request through the running client; returns its reply dict (t_post, t_ret, status, body) or None"""
+    try:
+        p.stdin.write(json.dumps({"method": method, "path": path, "body": body, "host": address}) + "\n")
+        p.stdin.flush()
+        r = json.loads(p.stdout.readline())
+        return r if "t_post" in r else None
+    except Exception:
+        return None
+
+
+def tins(dev="lan0"):
+    try:
+        j = json.loads(sh("ip netns exec gw tc -s -j qdisc show dev %s root" % dev))
+        return [(t.get("sent_packets", 0), t.get("sent_bytes", 0)) for t in j[0].get("tins", [])]
+    except Exception:
+        return []
+
+
+def snapshot(out, tag="end"):
+    for d in ("lan0", "wan0"):
+        open(os.path.join(out, "tc_%s_%s.json" % (d, tag)), "w").write(sh("ip netns exec gw tc -s -j qdisc show dev %s root" % d))
+    open(os.path.join(out, "nft_%s.txt" % tag), "w").write(sh("ip netns exec gw nft list table inet halo 2>/dev/null"))
+    shutil.copy("/proc/stat", os.path.join(out, "procstat_%s.txt" % tag))
+
+
+def cpu_of(p):
+    """(utime+stime) seconds of the controller process"""
+    try:
+        pid = int(sh("pgrep -f 'halo.controller' | head -1").strip())
+        f = open("/proc/%d/stat" % pid).read().rsplit(")", 1)[1].split()
+        return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+    except Exception:
+        return float("nan")
+
+
+def cpu_threads():
+    """per-thread (utime+stime) seconds of the controller process, keyed by thread name (diagnostic only; the M12
+    metric is the whole-process total in cpu_of)"""
+    out = {}
+    try:
+        pid = int(sh("pgrep -f 'halo.controller' | head -1").strip())
+        for tid in os.listdir("/proc/%d/task" % pid):
+            try:
+                st = open("/proc/%d/task/%s/stat" % (pid, tid)).read()
+                nm = st[st.index("(") + 1:st.rindex(")")]
+                f = st.rsplit(")", 1)[1].split()
+                out["%s:%s" % (nm, tid)] = (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return out
+
+
+def ensure_sentinel():
+    """build the optional C calm-mode sentinel (Makefile) if it is missing; without it the controller logs the fallback and
+    runs its pure-Python calm path"""
+    if not os.path.exists(os.path.join(ROOT, "halo", "libhalo_sentinel.so")):
+        sh("make -s -C %s >/dev/null 2>&1 || true" % ROOT)
+
+
+def s2x_profile():
+    try:
+        down = float(os.environ.get("HALO_S2X_DOWN", "100"))
+        low = float(os.environ.get("HALO_S2X_LOW", "20"))
+        upratio = float(os.environ.get("HALO_S2X_UPRATIO", "0.2"))
+    except ValueError as exc:
+        raise SystemExit("S2X rates and upload ratio must be numeric") from exc
+    up, low_up = down * upratio, low * upratio
+    if not (0 < low < down < math.inf and 0 < low_up <= up < math.inf):
+        raise SystemExit("S2X needs finite positive rates, a positive upload ratio and LOW < DOWN")
+    return down, low, up, low_up, upratio
+
+
+def household(out, meta, profile, mark):
+    hosts = {"voice": "phone", "call": "laptop", "game": "gamer", "tv1": "tv1", "tv2": "tv2",
+             "update": "tv3", "backup": "backup", "download": "pc"}
+    pre, load = profile["pre_s"], profile["load_s"]
+    meta["s9"] = {"hosts": hosts, "pre_s": pre, "load_s": load, "update_bursts": 3,
+                  "update_bytes_per_burst": 8 << 20, "update_interval_s": 20, "tv_segment_s": 2}
+    seed = meta["seed"]
+    p0 = len(procs)
+    gen(hosts["voice"], f"rt_client --dst {W4} --dport 3479 --pps_up 50 --pps_down 50 "
+        f"--size_up 160 --size_down 160 --dur {pre + load} --cls voice --sid voice --seed {seed} --out {out}/voice.csv")
+    call(hosts["call"], pre + load, f"{out}/call.csv", seed=seed + 1)
+    game(hosts["game"], pre + load, f"{out}/game.csv", seed=seed + 2)
+    time.sleep(pre)
+    mark("load_on")
+    for name in ("tv1", "tv2"):
+        tv(hosts[name], load, f"{out}/{name}.csv", name)
+    gen(hosts["update"], f"update_client --dst {W4} --dport 443 --dur {load} --bursts 3 "
+        f"--interval 20 --bytes {8 << 20} --out {out}/update.json")
+    bulk(hosts["backup"], load, f"{out}/backup.json", n=1, port=5202, up=True)
+    bulk(hosts["download"], load, f"{out}/download.json", n=1)
+    deadline = time.monotonic() + load + 30
+    for proc in procs[p0:]:
+        try:
+            rc = proc.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"S9 generator timed out; see {out}/genlog") from error
+        if rc != 0:
+            raise RuntimeError(f"S9 generator exited with status {rc}; see {out}/genlog and transfer logs")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scenario")
+    parser.add_argument("config")
+    parser.add_argument("rep", type=int)
+    parser.add_argument("--out-dir", type=Path)
+    parser.add_argument("--path-evidence", action="store_true")
+    parser.add_argument("--w19-proof", action="store_true")
+    args = parser.parse_args()
+    scn, cfg, rep = args.scenario, args.config, args.rep
+    if args.path_evidence and (scn != "S1" or cfg not in ("C0", "C1", "C3")):
+        parser.error("--path-evidence supports S1 with C0, C1 or C3")
+    if args.w19_proof and cfg != "C3":
+        parser.error("--w19-proof requires C3")
+    if args.path_evidence or args.w19_proof:
+        from hw import path_evidence
+        from hw.common import Runner
+
+        evidence = Runner()
+        gateway = ("ip", "netns", "exec", "gw")
+        pair = ("lan0", "wan0")
+        mark_opts = {"marked": cfg == "C3", "prefix": gateway}
+    lease_scenario = scn in ("S4", "S4N", "S4V6")
+    override_scenario = scn in ("S5", "S5V6")
+    v6_control = scn in ("S4V6", "S5V6")
+    address = GW6 if v6_control else GW4
+    device = "fd00::10" if v6_control else "10.0.0.10"
+    independent = cfg in ("C1L", "C2U")
+    if cfg in ("C0", "C1", "C1L", "C2U") and (lease_scenario or scn in ("S5V6", "S6", "DATAGEN")):
+        raise SystemExit(f"{scn} requires a HALO controller and does not support {cfg}")
+    if scn == "S9" and cfg not in ("C0", "C1", "C3"):
+        raise SystemExit("S9 supports C0, C1 and C3")
+    s2x = s2x_profile() if scn == "S2X" else None
+    if not independent:
+        ensure_sentinel()
+    rig_env, rig_mode = rig_settings()
+    if scn == "S9":
+        rig_env["RIG_EXTRA_LAN_HOSTS"] = "1"
+    if args.out_dir:
+        out = str(args.out_dir.resolve())
+    else:
+        out = os.path.join(ROOT, "results", "raw", scn, cfg, "r%02d" % rep)
+        shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    os.makedirs(os.path.join(out, "genlog")); GLOG[0] = os.path.join(out, "genlog")
+    seed = 1000 * rep + sum(map(ord, "S4" if lease_scenario else scn))
+    random.seed(seed)
+    meta = {"scenario": scn, "config": cfg, "rep": rep, "seed": seed, "kernel": os.uname().release,
+            "emulated": True, "delay_ms_each_way": 10, "rig": rig_mode,
+            "modem_buffer_bytes": int(rig_env.get("RIG_BUF_BYTES") or 1500000), "events": []}
+    T0 = [0.0]
+    sampler = None
+    upstream = None
+
+    def start_link(down, up, *, plan=None, steps=(), active_cfg=cfg, **options):
+        nonlocal sampler, upstream, before_product
+        plan_dl, plan_ul = plan or (down, up)
+        meta.update(down=down, up=up, plan_dl=plan_dl, plan_ul=plan_ul,
+                    min_dl=min([down] + [d for _, d, _ in steps]),
+                    min_ul=min([up] + [u for _, _, u in steps]))
+        if steps:
+            meta["steps"] = steps
+        sampler = setup_rig(down, up, out, rig_env)
+        upstream = config(active_cfg, plan_dl, plan_ul, out, meta=meta, api_bind=address, **options)
+        if args.w19_proof:
+            path_evidence.install_product_counters(evidence, *pair, prefix=gateway)
+            before_product = product_snapshot("before")
+
+    before_product = None
+
+    def product_snapshot(tag):
+        return path_evidence.capture(evidence, Path(out, f"product-{tag}.json"), *pair,
+                                     **mark_opts, product_only=True)
+
+    def verify_product():
+        path_evidence.verify(before_product, product_snapshot("after"), Path(out, "product-delta.json"),
+                             shaping=True, product=True, product_only=True)
+
+    def mark(name, *, timestamp=None, **kw):
+        t = time.time() if timestamp is None else timestamp
+        kw.update(name=name, t=t, rel=round(t - T0[0], 3))
+        meta["events"].append(kw)
+
+    try:
+        if scn in ("S1", "S1x32", "S7") or override_scenario:
+            start_link(20, 4)
+            if args.path_evidence:
+                path_evidence.install(evidence, Path(out) / "path.nft", *pair, "10.0.0.15", W4, 5201, **mark_opts)
+                before_path = path_evidence.capture(evidence, Path(out) / "path-before.json", *pair, **mark_opts)
+            T0[0] = time.time(); mark("start")
+            dst = W6 if scn == "S7" or v6_control else W4
+            dport = 443 if override_scenario else 3478
+            dur = 36 if override_scenario else 30
+            if override_scenario and not independent:
+                meta["control_addresses"] = {"api": address, "device": device, "wan": dst}
+                OVR[0] = ovr_client_start("laptop")
+                meta["override_client"] = "netns_helper" if OVR[0] else "legacy_spawn_fallback"
+            call("laptop", dur, os.path.join(out, "call.csv"), dst=dst, dport=dport)
+            time.sleep(6)
+            n = 16 if override_scenario else {"S1": 8, "S7": 8, "S1x32": 32}[scn]
+            mark("load_on", flows=n)
+            load = bulk("pc", dur - 7, os.path.join(out, "bulk.json"), n=n, dst=dst)
+            if independent:
+                time.sleep(dur - 6)
+            elif override_scenario:
+                time.sleep(14)
+                before = tins()
+                record_override = scn == "S5V6" or rep >= 801
+                if record_override and Path("/run/halo/flows.json").is_file():
+                    shutil.copy("/run/halo/flows.json", Path(out, "flows_before_override.json"))
+                ovr_body = {"device": device, "cls": "call", "ttl": 120}
+                rr = ovr_client_request(OVR[0], "POST", "/v1/overrides", ovr_body, address=address) if OVR[0] else None
+                if rr:
+                    # override_post = just before the request bytes were written by the client already running in the
+                    # laptop netns; override_returned = the response was read (both measured by that client)
+                    meta["events"].append({"name": "override_post", "t": rr["t_post"], "rel": round(rr["t_post"] - T0[0], 3),
+                                           "client": "netns_helper"})
+                    t1 = rr["t_ret"]
+                    meta["override_resp"] = rr["body"]
+                    meta["events"].append({"name": "override_returned", "t": t1, "rel": round(t1 - T0[0], 3),
+                                           "curl_roundtrip_s": round(rr["t_ret"] - rr["t_post"], 3), "client": "netns_helper",
+                                           "http_status": rr["status"]})
+                else:                                   # helper unavailable: legacy per-request spawn, flagged in meta
+                    meta["override_client"] = "legacy_spawn_fallback"
+                    mark("override_post")
+                    r = api("POST", "/v1/overrides", ovr_body, address=address)
+                    t1 = time.time()
+                    meta["override_resp"] = r
+                    mark("override_returned", curl_roundtrip_s=round(t1 - meta["events"][-1]["t"], 3))
+                now = tins()
+                meta["voice_tin_pkts_before_after"] = [before[3][0] if before else None, now[3][0] if now else None]
+                if record_override:
+                    name = "dev6" if v6_control else "dev4"
+                    Path(out, "override_map.json").write_text(
+                        sh(f"ip netns exec gw nft -j list map inet halo {name}", check=True))
+                if rr:
+                    # legacy figure for comparison (deck shows both): the old harness marked override_post BEFORE spawning
+                    # `ip netns exec laptop sh -c curl ...`. Measured here for real, with the same spawn path and a
+                    # read-only request (GET /v1/health), so the override is not applied twice: it is the spawn-inclusive
+                    # round trip of a legacy-style client under the same load, not the interval of the POST itself.
+                    tl = time.time()
+                    _api("GET", "/v1/health", address=address)
+                    meta["override_legacy_spawn_s"] = round(time.time() - tl, 3)
+                time.sleep(max(0, dur - 6 - 14 - (time.time() - t1)))
+            else:
+                time.sleep(dur - 6)
+            if args.path_evidence:
+                if load.wait(timeout=3) != 0:
+                    raise RuntimeError("native iperf3 failed")
+                after_path = path_evidence.capture(evidence, Path(out) / "path-after.json", *pair, **mark_opts)
+                path_evidence.verify(before_path, after_path, Path(out) / "path-delta.json", cfg != "C0")
+        elif scn == "S2" or s2x is not None:
+            # use case 2, scaled 2:1 (50 -> 10 -> 50 Mbit/s): the software-emulated VM cannot carry
+            # 100 Mbit/s faithfully (see results/fidelity); the 5:1 step of the use case is preserved.
+            if s2x:
+                down, low, up, low_up, upratio = s2x
+                meta["upratio"] = upratio
+            else:
+                down, low, up, low_up = 50, 10, 10, 2
+                meta["scaled_from"] = "100->20->100"
+            steps = [[18, low, low_up], [42, down, up]]
+            start_link(down, up, steps=steps)
+            T0[0] = time.time(); mark("start")
+            call("laptop", 78, os.path.join(out, "call.csv"))
+            time.sleep(3)
+            bulk("pc", 75, os.path.join(out, "bulk.json"), n=6)
+            elapsed = 3
+            for name, (at, dl, ul) in zip(("rate_down", "rate_up"), steps):
+                time.sleep(at - elapsed)
+                step_start_t = time.time()
+                set_rate(dl, ul)
+                mark(name, down=dl, up=ul, apply_start_t=step_start_t)
+                elapsed = at
+            time.sleep(78 - elapsed)
+        elif scn == "S3":
+            start_link(20, 4)
+            T0[0] = time.time(); mark("start")
+            game("gamer", 40, os.path.join(out, "game.csv"))
+            time.sleep(6); mark("load_on")
+            for i, h in enumerate(("tv1", "tv2", "tv3")):
+                tv(h, 34, os.path.join(out, "%s.csv" % h), h)
+            time.sleep(35)
+        elif scn == "S9":
+            profile = json.loads(S9_PLAN.read_text(encoding="utf-8"))["profile"]
+            start_link(profile["down_mbps"], profile["up_mbps"])
+            T0[0] = time.time(); mark("start")
+            household(out, meta, profile, mark)
+        elif lease_scenario:
+            # intent lease + abusive boost + starvation stress + kernel-enforced expiry with the controller dead
+            start_link(20, 4, watchdog=False)
+            T0[0] = time.time(); mark("start")
+            dst = W6 if v6_control else W4
+            has_lease = scn != "S4N"
+            registered = rep >= 801 or scn != "S4"
+            bulk("pc", 28, os.path.join(out, "bulk.json"), n=4, dst=dst)            # low priority victim
+            for h in ("tv1", "tv2"):
+                tv(h, 40, os.path.join(out, "%s.csv" % h), h, dst=dst)
+            if registered:
+                meta["control_addresses"] = {"api": address, "device": device, "wan": dst}
+                # Neighbour discovery must precede an intent addressed to the laptop.
+                _api("GET", "/v1/health", address=address, timeout=2)
+            time.sleep(max(0, 8 - (time.time() - T0[0])) if registered else 8)
+            ttl = 16
+            names = ("intent_mac", "intent_v6" if v6_control else "intent_v4")
+
+            def lease_sets(tag):
+                results = {}
+                for name in names:
+                    results[name] = sh(f"ip netns exec gw nft list set inet halo {name}", check=True)
+                    if tag:
+                        Path(out, f"{name}_{tag}.txt").write_text(results[name])
+                return results
+
+            if has_lease:
+                r = api("POST", "/v1/intents", {"device": device, "cls": "call", "ttl": ttl,
+                                                "owner": "alice", "reason": "work call"}, address=address)
+                mark("lease_granted", resp=r, ttl=ttl)
+                t_grant = time.time()
+                other = "fd00::11" if v6_control else "10.0.0.11"
+                meta["lease_reject"] = api("POST", "/v1/intents", {"device": other, "cls": "call", "ttl": 99999,
+                                                                    "owner": "bob"}, address=address)
+            else:
+                meta["lease_control_resp"] = api("GET", "/v1/intents", address=address)
+            if registered:
+                lease_sets("before_call")
+                launch_at = json.loads(COVERAGE_PLAN.read_text(encoding="utf-8"))["lease"]["call_launch_s"]
+                time.sleep(max(0, T0[0] + launch_at - time.time()))
+                mark("lease_call_start")
+            call("laptop", 20, os.path.join(out, "call.csv"), dport=443, dst=dst, seed=seed if registered else 1)
+            bulk("laptop", 16, os.path.join(out, "abuse.json"), n=8, dst=dst, port=5202)
+            time.sleep(7)
+            CTL[0].kill(); sh("pkill -9 -f halo.controller"); mark("controller_killed")
+            if has_lease:
+                seen_gone = None
+                while time.time() - t_grant < ttl + 6:
+                    sets = (lease_sets(None).values() if registered else
+                            (sh("ip netns exec gw nft list set inet halo intent_mac"),))
+                    if all("elements" not in body for body in sets):
+                        seen_gone = time.time()
+                        if registered:
+                            lease_sets("expired")
+                        break
+                    time.sleep(0.1)
+                mark("lease_expired_in_kernel", after_grant_s=round((seen_gone or 0) - t_grant, 3), ttl=ttl)
+            time.sleep(max(0, 34 - (time.time() - T0[0])))
+        elif scn == "S6":
+            start_link(20, 4)
+            T0[0] = time.time(); mark("start")
+            call_proc = call("laptop", 40, os.path.join(out, "call.csv"))
+            bulk_proc = bulk("pc", 34, os.path.join(out, "bulk.json"), n=8)
+            time.sleep(12)
+            if args.w19_proof:
+                verify_product()
+            meta["shield_reject"] = api("POST", "/v1/policy", {"rate_dl": 5000})          # out of bounds -> shield rejects
+            mark("bad_policy", req={"rate_dl": 2.0, "autorate": 0, "note": "bad policy: 2 Mbit/s clamp"})
+            meta["bad_policy_resp"] = api("POST", "/v1/policy", {"rate_dl": 2.0, "autorate": 0, "note": "bad policy: 2 Mbit/s clamp"})
+            time.sleep(12)
+            snapshot(out, "after_rollback")
+            response = _api("GET", "/v1/metrics", timeout=3)
+            Path(out, "dashboard_metrics.json").write_text(response)
+            mark("dashboard_metrics_captured")
+            mark("kill9")
+            CTL[0].kill(); sh("pkill -9 -f halo.controller")
+            time.sleep(6)
+            snapshot(out, "after_safe")
+            for f in ("watchdog_trip.json", "safe.json"):
+                if os.path.exists("/run/halo/" + f):
+                    shutil.copy("/run/halo/" + f, out)
+            time.sleep(4)
+            if args.w19_proof:
+                finish_w19_s6(out, call_proc, bulk_proc)
+        elif scn.startswith("EST"):
+            c = float(scn[3:])
+            start_link(c, c / 5, plan=(1.3 * c, 0.26 * c))  # plan 30 % above the true capacity
+            T0[0] = time.time(); mark("start")
+            bulk("pc", 30, os.path.join(out, "bulk.json"), n=8)
+            time.sleep(31)
+        elif scn == "CPU":
+            start_link(50, 10)
+            T0[0] = time.time(); mark("start")
+            call("laptop", 30, os.path.join(out, "call.csv"))
+            bulk("pc", 30, os.path.join(out, "bulk.json"), n=8)
+            if independent:
+                time.sleep(31)  # HALO process CPU accounting does not cover cake-autorate and its children.
+            else:
+                time.sleep(8)
+                th0 = cpu_threads()
+                c0, s0, t0 = cpu_of(None), open("/proc/stat").readline().split(), time.time()
+                time.sleep(20)
+                c1, s1, t1 = cpu_of(None), open("/proc/stat").readline().split(), time.time()
+                th1 = cpu_threads()
+                tot = sum(int(b) - int(a) for a, b in zip(s0[1:9], s1[1:9]))
+                meta["cpu"] = {"ctl_cpu_s": c1 - c0, "wall_s": t1 - t0, "ctl_pct_of_core": 100 * (c1 - c0) / (t1 - t0),
+                               "softirq_pct": 100 * (int(s1[7]) - int(s0[7])) / tot, "idle_pct": 100 * (int(s1[4]) - int(s0[4])) / tot,
+                               "ncpu": os.cpu_count(),
+                               "threads_pct": {k: round(100 * (th1[k] - th0.get(k, 0.0)) / (t1 - t0), 3) for k in th1}}
+                time.sleep(3)
+        elif scn == "DATAGEN":
+            # labelled flows for the classifier: randomised parameters, ports and link conditions per batch (= session)
+            link = random.choice([(10, 2), (20, 4), (20, 4), (50, 10)])
+            start_link(*link, active_cfg="C2", extra="--collect")
+            T0[0] = time.time()
+            env = {"HALO_BATCH": "b%03d" % rep}
+            n_gen0 = len(procs)                    # generators of this batch = procs[n_gen0:]
+            sp = 20000
+            for k in range(4):
+                h = random.choice(["laptop", "gamer", "tv1", "tv2", "tv3", "pc"])
+                d = random.choice([W4, W4, W6])
+                std = random.random() < 0.55
+                gen(h, "rt_client --dst %s --dport %d --sport %d --pps_up %d --size_up %d --pps_down %d --size_down %d --dur 12 "
+                    "--cls call --sid c%d --seed %d --out /tmp/dg_c%d.csv" % (
+                        d, random.choice([3478, 3479, 16400]) if std else random.choice([443, 4500, 50001, 50002]), sp + k,
+                        random.choice([50, 50, 60, 100, 120, 150]), random.choice([120, 172, 220, 700, 950, 1100]),
+                        random.choice([50, 50, 60, 100, 150, 170]), random.choice([120, 172, 220, 800, 1000, 1150]),
+                        k, seed + k, k), env=env)
+            for k in range(4):
+                h = random.choice(["laptop", "gamer", "pc"])
+                d = random.choice([W4, W4, W6])
+                std = random.random() < 0.5
+                gen(h, "rt_client --dst %s --dport %d --sport %d --pps_up %d --size_up %d --pps_down %d --size_down %d --dur 12 "
+                    "--cls gaming --sid g%d --seed %d --out /tmp/dg_g%d.csv" % (
+                        d, random.choice([27015, 3074]) if std else random.choice([443, 50003, 50004, 4500]), sp + 100 + k,
+                        random.choice([20, 30, 60, 64, 128]), random.choice([60, 80, 90, 110]),
+                        random.choice([20, 30, 60, 64, 128]), random.choice([90, 140, 200, 320]), k, seed + 10 + k, k), env=env)
+            for k in range(3):
+                h = random.choice(["tv1", "tv2", "tv3", "laptop"])
+                gen(h, "tv_client --dst %s --dport %d --sport %d --seg %s --dur 12 --sid s%d --ladder %s --out /tmp/dg_s%d.csv" % (
+                    random.choice([W4, W4, W6]), random.choice([443, 443, 8080]), sp + 200 + k, random.choice([2, 2, 3, 4]), k,
+                    random.choice(["1.5 3 5", "0.8 1.5 3", "3 5 8", "1.5 3 5 8"]), k), env=env)
+            for k in range(random.choice([1, 2, 3])):
+                h = random.choice(["pc", "laptop", "tv3"])
+                up = random.random() < 0.3
+                gen(h, "bulk_client --dst %s --dport %d --sport %d --dur 12 --sid b%d %s" % (
+                    random.choice([W4, W4, W6]), random.choice([443, 443, 80, 8080, 6881]), sp + 300 + k, k, "--upload" if up else ""), env=env)
+            for k in range(3):
+                gen(random.choice(["laptop", "pc", "gamer"]), "web_client --dst %s --dport %d --dur 12 --sid w%d --seed %d" % (
+                    random.choice([W4, W6]), random.choice([443, 443, 80]), k, seed + 50 + k), env=env)
+            # Generators start 10-27 s after T0 in the emulated VM (r05: 21.5 s, r23: 27 s), so a fixed 22 s window
+            # copied a truncated labels.jsonl and killed the controller while flows were still running (never dumped).
+            # Wait for every generator to exit, then let the controller dump idle flows (>= 2 bins and idle > 3 s,
+            # with conntrack polls taking ~2-4 s in the VM) before labels are copied and everything is killed.
+            deadline = time.time() + 90
+            for p in procs[n_gen0:]:
+                try:
+                    p.wait(timeout=max(0.1, deadline - time.time()))
+                except subprocess.TimeoutExpired:
+                    pass
+            mark("generators_done", still_running=sum(p.poll() is None for p in procs[n_gen0:]))
+            time.sleep(12)
+            if os.path.exists("/tmp/halo_labels.jsonl"):
+                shutil.copy("/tmp/halo_labels.jsonl", os.path.join(out, "labels.jsonl"))
+        else:
+            raise SystemExit("unknown scenario " + scn)
+        time.sleep(2.5)                            # let generators flush their logs
+        end = time.time()
+        if args.w19_proof and scn != "S6":
+            verify_product()
+        if cfg != "C0":
+            snapshot(out)
+        if os.path.exists("/run/halo/flows.json"):
+            shutil.copy("/run/halo/flows.json", out)
+        if "control_addresses" in meta and os.path.isfile("/tmp/halo_labels.jsonl"):
+            shutil.copy("/tmp/halo_labels.jsonl", os.path.join(out, "traffic_labels.jsonl"))
+        if os.path.isdir("/tmp/halo_rt"):
+            shutil.copytree("/tmp/halo_rt", os.path.join(out, "rt_up"), dirs_exist_ok=True)
+        if sampler.poll() is not None:
+            raise RuntimeError("modem sampler stopped early; see %s" % os.path.join(out, "modem_sampler.log"))
+        if upstream is not None:
+            baselines.check_running(upstream, Path(out), "before run completion")
+            proc, upstream = upstream, None
+            baselines.stop_upstream(proc)
+        mark("end", timestamp=end)
+    finally:
+        try:
+            if upstream is not None:
+                baselines.stop_upstream(upstream)
+        finally:
+            try:
+                with open(os.path.join(out, "meta.json"), "w") as metadata:
+                    json.dump(meta, metadata, indent=1)
+            finally:
+                kill_all()
+    if scn == "S9":
+        subprocess.run([PY, "-m", "analysis.packet_metrics", out], cwd=ROOT, check=True)
+    print("done", out)
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    main()

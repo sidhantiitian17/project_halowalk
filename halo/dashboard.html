@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HALO v2 Dashboard</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101722;
+  --panel: #172231;
+  --line: #34475b;
+  --ink: #eef4fa;
+  --muted: #b3c3d5;
+  --accent: #89e2cf;
+  --notice: #ffcb93;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { max-width: 1280px; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; margin: auto; }
+header, .toolbar, .session, .intent-form, .link-status {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem;
+}
+header { justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.55rem, 4vw, 2rem); letter-spacing: -.035em; }
+h2 { font-size: 1.125rem; margin-bottom: .75rem; }
+h3 { font-size: .9rem; margin: 1rem 0 .4rem; }
+.toolbar { margin: 1rem 0; justify-content: space-between; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+section { min-width: 0; border: 1px solid var(--line); border-radius: .65rem; padding: 1.15rem; background: var(--panel); }
+.wide { grid-column: 1 / -1; }
+.link-status { margin-bottom: .65rem; }
+.link-status strong, #fairness-value { color: var(--accent); }
+.muted, small { color: var(--muted); }
+.notice { color: var(--notice); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+td, th { padding: .48rem .6rem; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { color: var(--muted); font-weight: 600; }
+thead th { font-size: .8rem; }
+tbody tr:last-child > * { border-bottom: 0; }
+input, select, button { font: inherit; color: inherit; border-radius: .35rem; }
+input, select { min-width: 0; max-width: 100%; background: var(--bg); border: 1px solid var(--line); padding: .35rem .5rem; }
+button { padding: .35rem .65rem; background: transparent; border: 1px solid var(--line); cursor: pointer; }
+button.primary { color: #0b211c; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.intent-form { align-items: end; margin-top: 1rem; }
+.intent-form label { display: grid; gap: .2rem; font-size: .875rem; }
+#ttl { width: 7rem; }
+#intent-status { margin-top: .55rem; }
+#fairness-value { font-size: 2.4rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.formula { font: .9rem/1.5 ui-monospace, monospace; margin: .65rem 0 .25rem; }
+@media (max-width: 830px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>HALO v2 Dashboard</h1>
+  <form id="session-form" class="session" method="post" autocomplete="off">
+    <label for="token">API token</label>
+    <input id="token" type="password" autocomplete="off" required>
+    <button class="primary" type="submit">Connect</button>
+    <button id="disconnect" type="button" disabled>Disconnect</button>
+  </form>
+</header>
+<div class="toolbar">
+  <span id="connection" role="status">Enter an API token to view live metrics.</span>
+  <span id="sample-time" class="muted"></span>
+</div>
+<div class="grid">
+  <section aria-labelledby="link-title">
+    <h2 id="link-title">Link</h2>
+    <div class="link-status">
+      <span>Controller <strong id="fsm">n/a</strong></span>
+      <span>Gate <strong id="gate">n/a</strong></span>
+      <span>Heartbeat age <strong id="heartbeat">n/a</strong></span>
+    </div>
+    <div class="scroll"><table aria-label="Link rates and estimator state">
+      <thead><tr><th>Direction</th><th>Shaper (Mbit/s)</th><th>Capacity estimate (Mbit/s)</th><th>Estimator</th></tr></thead>
+      <tbody id="link"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="latency-title">
+    <h2 id="latency-title">Latency, jitter and loss</h2>
+    <div class="scroll"><table aria-label="Reflector probes over 60 seconds">
+      <thead><tr><th>Delay (ms)</th><th>p50</th><th>p95</th><th>p99</th><th>Jitter</th></tr></thead>
+      <tbody id="latency"></tbody>
+    </table></div>
+    <p>Round-trip probe loss <strong id="loss">n/a</strong><span id="loss-timeout"></span></p>
+    <small>60-second window for the gateway’s probes to reflectors. These measurements describe the gateway-to-reflector path. Absolute one-way delay requires synchronized clocks. Excess delay is relative to each reflector’s baseline.</small>
+    <small id="latency-note"></small>
+  </section>
+
+  <section aria-labelledby="throughput-title">
+    <h2 id="throughput-title">Throughput</h2>
+    <div class="scroll"><table aria-label="Throughput by CAKE tin">
+      <thead><tr><th>Direction</th><th>Tin</th><th>Mbit/s</th><th>Sent bytes</th><th>Sent packets</th><th>Drops</th></tr></thead>
+      <tbody id="throughput"></tbody>
+    </table></div>
+    <h3>Top devices by reported download rate</h3>
+    <div class="scroll"><table aria-label="Top devices">
+      <thead><tr><th>LAN address</th><th>Mbit/s</th><th>Download bytes</th><th>Top flow class</th><th>Upload bytes</th></tr></thead>
+      <tbody id="devices"></tbody>
+    </table></div>
+    <small>Byte totals sum the latest conntrack counters for flows currently tracked by the controller.</small>
+  </section>
+
+  <section aria-labelledby="queue-title">
+    <h2 id="queue-title">Queue depth</h2>
+    <div class="scroll"><table aria-label="CAKE queue depths and delays">
+      <thead><tr><th>Direction</th><th>Tin</th><th>Backlog (bytes)</th><th>Backlog at shaper rate (ms)</th><th>Peak (ms)</th><th>Avg (ms)</th></tr></thead>
+      <tbody id="queue"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="fairness-title">
+    <h2 id="fairness-title">Jain index of raw per-device download throughput (not demand-aware)</h2>
+    <p id="fairness-value">n/a</p>
+    <p><span id="active-hosts">n/a</span> active LAN addresses</p>
+    <p class="formula">J = (Σ xᵢ)² / (n × Σ xᵢ²)</p>
+    <small>xᵢ is the reported download rate for each LAN address with traffic. Equal rates give J = 1.</small>
+  </section>
+
+  <section aria-labelledby="events-title">
+    <h2 id="events-title">Recent events</h2>
+    <div class="scroll"><table aria-label="Recent controller events">
+      <thead><tr><th>Time</th><th>Event</th><th>Detail</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table></div>
+  </section>
+
+  <section class="wide" aria-labelledby="intents-title">
+    <h2 id="intents-title">Temporary service intents</h2>
+    <div class="scroll"><table aria-label="Active intent leases">
+      <thead><tr><th>Owner</th><th>Device</th><th>Class</th><th>Expires in</th><th>Enforcing</th><th>Action</th></tr></thead>
+      <tbody id="leases"></tbody>
+    </table></div>
+    <form id="intent-form" class="intent-form" method="post" autocomplete="off">
+      <label for="device">Device IP <input id="device" type="text" placeholder="10.0.0.2" maxlength="45" required></label>
+      <label for="intent-class">Class <select id="intent-class"><option value="call">Call</option><option value="gaming">Gaming</option></select></label>
+      <label for="ttl">Duration (s) <input id="ttl" type="number" min="1" step="1" value="600" required></label>
+      <label for="owner">Owner <input id="owner" type="text" value="user" required></label>
+      <button id="grant" class="primary" type="submit" disabled>Request intent</button>
+    </form>
+    <small>For a named token, enter its principal in the owner field.</small>
+    <p id="intent-status" role="status"></p>
+  </section>
+</div>
+</main>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const directions = [["dl", "Download"], ["ul", "Upload"]];
+let session = null;
+let pendingPoll = null;
+let writing = false;
+let countdowns = [];
+
+function show(id, value) {
+  byId(id).textContent = value ?? "n/a";
+}
+
+function number(value, digits = 2) {
+  if (!Number.isFinite(value)) return "n/a";
+  return value.toLocaleString(undefined, {maximumFractionDigits: digits});
+}
+
+function withUnit(value, unit) {
+  return Number.isFinite(value) ? `${number(value)}${unit}` : "n/a";
+}
+
+function clockText(t) {
+  return Number.isFinite(t) ? new Date(t * 1000).toLocaleTimeString() : "n/a";
+}
+
+function cellRow(values) {
+  const row = document.createElement("tr");
+  for (const value of values) {
+    const cell = row.insertCell();
+    cell.textContent = value ?? "n/a";
+  }
+  return row;
+}
+
+function setRows(id, rows, columns, empty = "n/a") {
+  if (!rows.length) {
+    const row = cellRow([empty]);
+    row.cells[0].colSpan = columns;
+    rows = [row];
+  }
+  byId(id).replaceChildren(...rows);
+}
+
+function render(data) {
+  const {link = {}, latency = {}, tins = {}, devices, fairness = {}, leases, events} = data;
+  show("fsm", link.fsm);
+  show("gate", link.enforcing === true ? "Open · enforcing" : link.enforcing === false ? "Closed" : null);
+  show("heartbeat", withUnit(link.heartbeat_age_s, " s"));
+  setRows("link", directions.map(([dir, name]) => {
+    const values = link[dir] ?? {};
+    return cellRow([name, number(values.shaper_mbit), number(values.capacity_mbit), values.estimator_state]);
+  }), 4);
+
+  const delayRow = (name, values, prefix, jitter) => cellRow([
+    name, ...[50, 95, 99].map(p => number(values[`${prefix}_p${p}_ms`])), number(jitter),
+  ]);
+  const delayRows = [delayRow("RTT", latency, "rtt", latency.rtt_jitter_ms),
+    delayRow("Excess RTT", latency, "excess_rtt")];
+  const throughRows = [];
+  const queueRows = [];
+  for (const [dir, name] of directions) {
+    const values = latency[dir] ?? {};
+    delayRows.push(delayRow(`${name} one-way`, values, "owd", values.jitter_ms));
+    delayRows.push(delayRow(`${name} excess one-way`, values, "excess_owd"));
+    for (const tin of tins[dir] ?? [{}]) {
+      throughRows.push(cellRow([name, tin.tin, number(tin.throughput_mbit), number(tin.sent_bytes, 0),
+        number(tin.sent_packets, 0), number(tin.drops, 0)]));
+      queueRows.push(cellRow([name, tin.tin, number(tin.backlog_bytes, 0), number(tin.backlog_ms),
+        number(tin.peak_delay_ms), number(tin.avg_delay_ms)]));
+    }
+  }
+  setRows("latency", delayRows, 5);
+  show("loss", withUnit(latency.loss_pct, "%"));
+  show("loss-timeout", Number.isFinite(latency.loss_timeout_s) ? ` (${withUnit(latency.loss_timeout_s, " s")} reply timeout)` : "");
+  const legacyExcess = !latency.source && directions.some(([dir]) => Number.isFinite(latency[dir]?.excess_owd_p50_ms));
+  show("latency-note", legacyExcess ? "Excess one-way delay uses controller tick samples in this snapshot." : "");
+  setRows("throughput", throughRows, 6);
+  setRows("queue", queueRows, 6);
+  setRows("devices", (devices ?? []).map(row => cellRow([
+    row.device, number(row.download_mbit), number(row.download_bytes, 0), row.top_flow_class,
+    number(row.upload_bytes, 0),
+  ])), 5, devices ? "No devices with measured download traffic." : "n/a");
+  show("fairness-value", number(fairness.jain_index, 3));
+  show("active-hosts", number(fairness.active_hosts, 0));
+
+  const eventNames = {rate: "Rate change", voice_to_video: "Drain started", video_to_voice: "Drain ended",
+    safe_state: "SAFE", rollback: "Rollback", degraded: "Degraded"};
+  setRows("events", (events ?? []).map(event => {
+    const detail = [];
+    const direction = directions.find(([dir]) => dir === event.direction)?.[1];
+    if (direction) detail.push(direction);
+    if (Number.isFinite(event.new_rate_mbit)) {
+      detail.push(`${number(event.old_rate_mbit)} → ${number(event.new_rate_mbit)} Mbit/s`);
+    }
+    if (Number.isFinite(event.flows)) detail.push(`${number(event.flows, 0)} flows`);
+    if (event.kind === "rollback" && event.checkpoint_retained === true) {
+      detail.push("Last-known-good checkpoint retained");
+    } else if (event.kind === "rollback" && event.verified === true) {
+      detail.push(event.restored === "SAFE" ? "Verified SAFE" : "Verified previous policy");
+    } else if (event.kind === "rollback" && event.verified === false) {
+      detail.push("Recovery unverified");
+    }
+    if (Number.isFinite(event.detect_s)) detail.push(`Detected in ${number(event.detect_s, 3)} s`);
+    if (Number.isFinite(event.recovery_s)) detail.push(`Recovery took ${number(event.recovery_s, 3)} s`);
+    if (event.why) detail.push(event.why);
+    return cellRow([clockText(event.t), eventNames[event.kind] ?? event.kind, detail.join(" · ") || null]);
+  }), 3, events ? "No recent controller events." : "n/a");
+  renderLeases(leases);
+}
+
+function renderLeases(leases) {
+  const focused = document.activeElement?.dataset.leaseId;
+  let restoreFocus;
+  countdowns = [];
+  const received = performance.now();
+  setRows("leases", (leases ?? []).map(lease => {
+    const enforcing = lease.enforcing;
+    const row = cellRow([lease.owner, lease.device, lease.cls, "n/a",
+      enforcing === true ? "Yes" : enforcing === false ? "No" : null]);
+    const revoke = document.createElement("button");
+    revoke.type = "button";
+    revoke.textContent = "Revoke";
+    revoke.setAttribute("aria-label", `Revoke intent for ${lease.device ?? lease.lease_id}`);
+    revoke.dataset.leaseId = lease.lease_id;
+    revoke.disabled = writing || !session;
+    revoke.addEventListener("click", () => writeIntent("DELETE", `/v1/intents/${encodeURIComponent(lease.lease_id)}`));
+    if (lease.lease_id === focused) restoreFocus = revoke;
+    row.insertCell().append(revoke);
+    countdowns.push({cell: row.cells[3], flag: row.cells[4], expiry: received + lease.expires_in_s * 1000});
+    return row;
+  }), 6, leases ? "No active leases." : "n/a");
+  updateCountdowns();
+  restoreFocus?.focus();
+}
+
+function updateCountdowns() {
+  for (const {cell, flag, expiry} of countdowns) {
+    const seconds = Math.max(0, Math.ceil((expiry - performance.now()) / 1000));
+    cell.textContent = withUnit(seconds, " s");
+    if (seconds === 0) flag.textContent = "No";
+  }
+}
+
+function apiFetch(path, active, options = {}) {
+  const headers = {Authorization: `Bearer ${active.token}`};
+  if (options.body) headers["Content-Type"] = "application/json";
+  return fetch(path, {...options, headers, cache: "no-store", redirect: "error"});
+}
+
+function updateButtons() {
+  byId("grant").disabled = !session || writing;
+  byId("disconnect").disabled = !session;
+  for (const button of byId("leases").querySelectorAll("button")) button.disabled = !session || writing;
+}
+
+function clearSession(message) {
+  session = null;
+  pendingPoll?.abort();
+  pendingPoll = null;
+  show("connection", message);
+  show("sample-time", "");
+  show("intent-status", "");
+  render({});
+  updateButtons();
+}
+
+async function refresh() {
+  if (!session || pendingPoll) return;
+  const active = session;
+  const poll = new AbortController();
+  pendingPoll = poll;
+  try {
+    const response = await apiFetch("/v1/metrics", active, {signal: poll.signal});
+    if (session !== active) return;
+    if (response.status === 401) {
+      clearSession("API token rejected.");
+      return;
+    }
+    if (!response.ok) throw new Error("Metrics unavailable");
+    const data = await response.json();
+    if (session !== active) return;
+    render(data);
+    show("connection", "Connected");
+    show("sample-time", `Sampled at ${clockText(data.sampled_at)}`);
+  } catch {
+    if (session !== active) return;
+    show("connection", "Metrics unavailable. Retrying…");
+    show("sample-time", "");
+    render({});
+  } finally {
+    if (pendingPoll === poll) pendingPoll = null;
+  }
+}
+
+async function writeIntent(method, path, body) {
+  if (!session || writing) return;
+  const active = session;
+  writing = true;
+  updateButtons();
+  show("intent-status", "Submitting…");
+  try {
+    const response = await apiFetch(path, active, {method, body});
+    const data = await response.json();
+    if (session !== active) return;
+    if (!response.ok) {
+      const error = Array.isArray(data.reasons) ? data.reasons.join(", ") :
+        typeof data.detail === "string" ? data.detail : `request failed (${response.status})`;
+      show("intent-status", error);
+    } else {
+      show("intent-status", method === "DELETE" ? "Intent revoked." :
+        data.enforcing ? "Intent admitted and enforcing." : "Intent admitted. Enforcement is inactive.");
+    }
+  } catch {
+    if (session === active) show("intent-status", "Intent request failed. Check the lease list for its current state.");
+  } finally {
+    writing = false;
+    updateButtons();
+    refresh();
+  }
+}
+
+byId("session-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const token = byId("token").value.trim();
+  if (!token) return;
+  byId("token").value = "";
+  clearSession("Connecting…");
+  session = {token};
+  updateButtons();
+  refresh();
+});
+
+byId("disconnect").addEventListener("click", () => clearSession("Enter an API token to view live metrics."));
+byId("intent-form").addEventListener("submit", event => {
+  event.preventDefault();
+  writeIntent("POST", "/v1/intents", JSON.stringify({
+    device: byId("device").value.trim(),
+    cls: byId("intent-class").value,
+    ttl: Number(byId("ttl").value),
+    owner: byId("owner").value.trim(),
+  }));
+});
+
+render({});
+setInterval(refresh, 2000);
+setInterval(updateCountdowns, 1000);
+</script>
+</body>
+</html>

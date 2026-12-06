@@ -1,0 +1,8 @@
+w15-tail-control S2X  C3   r901 30.0->6.0 T_adapt=2.6999974250793457 rec=15.564504384994507 chg/min=0.0 lowp99=163.83496 complete=True FAIL
+w15-tail-control S2X  C3   r902 30.0->6.0 T_adapt=2.0999979972839355 rec=15.562835216522217 chg/min=0.0 lowp99=148.31810000000002 complete=True FAIL
+w15-tail-control S2X  C3   r903 30.0->6.0 T_adapt=2.199997901916504 rec=15.546563863754272 chg/min=0.0 lowp99=151.98664 complete=True FAIL
+  -> w15-tail-control: 0/3 reps pass M4; T_adapt median 2.20 max 2.70
+w15-tail-diag S2X  C3   r901 30.0->6.0 T_adapt=2.0999979972839355 rec=2.209427833557129 chg/min=0.0 lowp99=154.22026999999989 complete=True FAIL
+w15-tail-diag S2X  C3   r902 30.0->6.0 T_adapt=2.0999979972839355 rec=2.237854480743408 chg/min=0.0 lowp99=152.8228 complete=True FAIL
+w15-tail-diag S2X  C3   r903 30.0->6.0 T_adapt=2.199997901916504 rec=3.240076780319214 chg/min=0.0 lowp99=156.47687999999994 complete=True FAIL
+  -> w15-tail-diag: 0/3 reps pass M4; T_adapt median 2.10 max 2.20

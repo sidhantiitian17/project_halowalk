@@ -1,0 +1,36 @@
+== VM E0 episodes (second:lost/late/maxms)
+s4_20261128T202031Z/raw/E0/r41 callstart 8.06 grant 8.02  sec:lost/late/maxms 8:9/46/211 23:70/68/671 24:27/102/569
+s4_20261128T202031Z/raw/E0/r42 callstart 8.05 grant 8.02  sec:lost/late/maxms 8:7/37/193 23:73/66/681 24:27/105/598
+s4_20261128T202031Z/raw/E0/r43 callstart 8.05 grant 8.01  sec:lost/late/maxms 8:6/51/217 23:73/69/674 24:27/102/569
+s4_20261128T202031Z/raw/E0/r44 callstart 8.06 grant 8.02  sec:lost/late/maxms 8:8/43/203 23:68/68/640 24:29/97/536
+s4_20261128T202031Z/raw/E0/r45 callstart 8.06 grant 8.02  sec:lost/late/maxms 8:7/43/200 23:71/68/661 24:28/102/565
+s4_20261128T202031Z/raw/E0/r46 callstart 8.06 grant 8.02  sec:lost/late/maxms 8:8/51/218 23:72/69/669 24:28/102/570
+== historical TCG C3
+raw/S4/C3/r01 callstart 11.15 grant 8.92  sec:lost/late/maxms 23:18/12/440 24:132/38/956 25:135/35/1201 26:57/113/998 27:13/37/322
+raw/S4/C3/r02 callstart 11.77 grant 9.12  sec:lost/late/maxms 24:93/40/875 25:144/26/1170 26:54/116/1031 27:25/44/369
+raw/S4/C3/r03 callstart 11.64 grant 9.14  sec:lost/late/maxms 19:1/0/39 23:33/13/877 24:158/12/1320 25:80/90/1784 26:35/135/1262 27:22/62/468
+== timeline r41
+t    leased | lan0: bw  voice/besteff/video/bulk (pk_delta,drop_delta,backlogKB) | modem_down backlogKB drops
+ 7.75 False | 2375000 bulk 0/0/0  be 388/3/16  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+ 8.00 True | 2375000 bulk 0/0/0  be 392/5/11  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+ 8.25 True | 2375000 bulk 0/0/0  be 402/9/48  video 0/0/0  voice 42/0/1 | m [('htb', 5, 0), ('bfifo', 5, 0)]
+ 8.50 True | 2018625 bulk 0/0/0  be 264/13/53  video 0/0/0  voice 160/13/74 | m [('htb', 94, 0), ('bfifo', 94, 0)]
+ 8.75 True | 2018625 bulk 0/0/0  be 296/45/137  video 0/0/0  voice 74/19/21 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+ 9.00 True | 2018625 bulk 0/0/0  be 226/64/76  video 0/0/0  voice 62/3/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+ 9.25 True | 2018625 bulk 0/0/0  be 278/48/78  video 0/0/0  voice 65/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+ 9.50 True | 2018625 bulk 0/0/0  be 261/56/48  video 0/0/0  voice 64/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+ 9.75 True | 2018625 bulk 0/0/0  be 276/35/44  video 0/0/0  voice 63/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+10.00 True | 2018625 bulk 0/0/0  be 253/27/7  video 0/0/0  voice 64/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+22.51 True | 2018625 bulk 0/0/0  be 277/25/32  video 0/0/0  voice 65/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+22.76 True | 2018625 bulk 0/0/0  be 284/30/35  video 0/0/0  voice 63/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+23.01 False | 2018625 bulk 0/0/0  be 270/27/20  video 0/0/0  voice 64/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+23.26 False | 2018625 bulk 0/0/0  be 364/10/48  video 0/0/0  voice 2/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+23.51 False | 2018625 bulk 0/0/0  be 355/24/68  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+23.76 False | 2018625 bulk 0/0/0  be 356/29/86  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+24.01 False | 2018625 bulk 0/0/0  be 367/30/118  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+24.26 False | 2018625 bulk 0/0/0  be 358/57/139  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+24.51 False | 2018625 bulk 0/0/0  be 365/45/154  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+24.76 False | 2018625 bulk 0/0/0  be 288/33/71  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+25.01 False | 2018625 bulk 0/0/0  be 219/15/0  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+25.26 False | 2018625 bulk 0/0/0  be 334/2/16  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]
+25.51 False | 2018625 bulk 0/0/0  be 337/4/7  video 0/0/0  voice 0/0/0 | m [('htb', 0, 0), ('bfifo', 0, 0)]

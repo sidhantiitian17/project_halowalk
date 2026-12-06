@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>HALO-Walk · Case Study 3</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #faf9f4;
+    --ink: #112a2f;
+    --muted: #415b5e;
+    --accent: #0b6759;
+    --rule: #cbd8d1;
+    --wash: #e8f0eb;
+    font-family: system-ui, sans-serif;
+    background: #e4ebe7;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .deck { width: min(96%, 78rem); margin: 1.5rem auto; }
+  .slide { margin-bottom: 1rem; }
+  .frame {
+    display: flex;
+    flex-direction: column;
+    min-height: min(54vw, 43.875rem);
+    padding: clamp(1.1rem, 3.8vw, 3rem) clamp(1rem, 4.5vw, 3.5rem) 1.25rem;
+    background: var(--paper);
+    border-top: .35rem solid var(--accent);
+    box-shadow: 0 6px 28px #10201b22;
+  }
+  .section {
+    margin: 0 0 .75rem;
+    color: var(--accent);
+    font-size: .81rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0 0 1.15rem;
+    font-size: clamp(1.75rem, 4.2vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+  }
+  h2 { margin: 0 0 .35rem; font-size: 1.05em; line-height: 1.2; }
+  .content {
+    display: grid;
+    gap: 1rem;
+    font-size: clamp(1rem, 1.58vw, 1.3rem);
+    line-height: 1.42;
+  }
+  .content p, .notes p { margin: 0; }
+  .content > p { max-width: 72ch; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: .7rem;
+  }
+  .card { background: var(--wash); border-left: .22rem solid var(--accent); padding: .8rem 1rem; }
+  .card p { font-size: .87em; }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .82em;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    padding-bottom: .35rem;
+    color: var(--accent);
+    text-align: left;
+    font-size: 1em;
+    font-weight: 700;
+  }
+  th, td { padding: .38em .58em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { background: var(--wash); }
+  td:first-child { font-weight: 650; }
+  pre {
+    margin: 0;
+    padding: .75rem 1rem;
+    background: var(--wash);
+    font-size: .8em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .folio {
+    display: flex;
+    justify-content: space-between;
+    margin: auto 0 0;
+    padding-top: .85rem;
+    color: var(--muted);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .slide:first-child .frame {
+    --wash: #234347;
+    --accent: #a3e6bd;
+    --muted: #c6ddd7;
+    background: #102f33;
+    color: #f5faf7;
+    border-color: #7ed9a7;
+    justify-content: center;
+  }
+  .slide:first-child h1 { font-size: clamp(3rem, 10vw, 8rem); }
+  .slide:first-child .content > p:first-child { font-size: 1.24em; }
+  .slide:first-child .folio { margin-top: 2rem; }
+  .notes {
+    padding: 1rem 1.3rem;
+    background: var(--wash);
+    border-top: 1px solid var(--rule);
+    font-size: .93rem;
+    line-height: 1.55;
+  }
+  .controls {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    flex-wrap: wrap;
+    padding: .65rem;
+    background: #102f33;
+    color: #f5faf7;
+  }
+  .controls button {
+    border: 1px solid #749b8d;
+    border-radius: .22rem;
+    padding: .45rem .65rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .controls button:disabled { opacity: .55; cursor: default; }
+  .controls button:focus-visible { outline: 2px solid #a3e6bd; outline-offset: 3px; }
+  .controls button[aria-pressed="true"] { background: #a3e6bd; color: var(--ink); }
+  #position { min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none; }
+  @media (max-width: 42rem) {
+    .deck { width: 100%; margin: 0; }
+    .frame { min-height: 0; }
+    .card { padding: .65rem .8rem; }
+  }
+  @page { size: 13.333in 7.5in; margin: 0; }
+  @media print {
+    :root { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .deck { width: 100%; margin: 0; }
+    .slide, .slide[hidden] { display: block; break-after: page; margin: 0; }
+    .slide:last-child { break-after: auto; }
+    .frame { height: 7.5in; min-height: 0; padding: .4in .56in .18in; box-shadow: none; break-inside: avoid; }
+    h1 { font-size: 42px; margin-bottom: 16px; }
+    .slide:first-child h1 { font-size: 104px; }
+    .content { gap: 13px; font-size: 18px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+    .notes, .controls { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" aria-label="HALO-Walk presentation">
+<section class="slide" id="slide-1" aria-labelledby="slide-1-title">
+<div class="frame">
+<p class="section">Case Study 3</p>
+<h1 id="slide-1-title">HALO-Walk</h1>
+<div class="content">
+<p>Intent-aware adaptive QoS for mixed home broadband traffic.</p>
+<div class="cards"><div class="card"><h2>Protect interactive traffic</h2><p>Keep calls and gaming responsive when bulk downloads compete for the same link.</p></div><div class="card"><h2>Adapt at the gateway</h2><p>Estimate available capacity, shape traffic with Linux CAKE and admit time-limited user intents.</p></div></div>
+<p>The preregistered matrix used emulation (disposable KVM guest).</p>
+</div>
+<p class="folio">HALO-Walk <span>01 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>The framing comes from the Case Study 3 PDF, pp. 2–3, as recorded in analysis/requirements.json. PLAN.md records the campaign platform and measurements.</p></aside>
+</section>
+<section class="slide" id="slide-2" aria-labelledby="slide-2-title">
+<div class="frame">
+<p class="section">Problem</p>
+<h1 id="slide-2-title">One link, different traffic needs</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Calls, voice and gaming</h2><p>Interactive packets need low delay, low jitter and low loss.</p></div><div class="card"><h2>Adaptive video</h2><p>Several TVs need enough sustained goodput to play without stalls.</p></div><div class="card"><h2>Downloads, updates and backups</h2><p>Elastic traffic can use spare capacity and should keep making progress under load.</p></div></div>
+<p>A full queue can keep the link busy while making the call unusable. Changing access capacity makes a fixed shaper rate drift from the real bottleneck.</p>
+</div>
+<p class="folio">HALO-Walk <span>02 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the official framing. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload.</p></aside>
+</section>
+<section class="slide" id="slide-3" aria-labelledby="slide-3-title">
+<div class="frame">
+<p class="section">Requirements</p>
+<h1 id="slide-3-title">From PDF requirements to evidence</h1>
+<div class="content">
+<div class="table-wrap"><table><caption>Implementation and verification map</caption><thead><tr><th scope="col">Official records</th><th scope="col">Implementation and evidence</th></tr></thead><tbody><tr><td>CH-01, DL-01/02, CN-01/02/03/05</td><td>Metadata classification and correction, link estimator, CAKE/nftables, IPv4 and IPv6 scenarios</td></tr><tr><td>CH-02, CN-04/10, DL-05</td><td>Admitted UDP leases, S4 bulk floor, rollback and verified SAFE</td></tr><tr><td>CH-03/04, DL-06</td><td>Independent modules with documented interfaces, state transitions and failure handling</td></tr><tr><td>DL-03/04/07–09, CN-06–09</td><td>Dashboard, experiments, setup and demo, limitations, licenses, run artifacts and environment credentials</td></tr><tr><td>CH-05</td><td>Heuristic and optional ML path. The heuristic is the live C3 arm.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Official PDF traceability</caption><thead><tr><th scope="col">VERIFIED (emulation)</th><th scope="col">PARTIAL</th><th scope="col">NOT MET</th><th scope="col">NOT APPLICABLE</th><th scope="col">DOCUMENTED</th></tr></thead><tbody><tr><td>55</td><td>34</td><td>0</td><td>1</td><td>44</td></tr></tbody></table></div>
+</div>
+<p class="folio">HALO-Walk <span>03 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>Official IDs use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7).</p></aside>
+</section>
+<section class="slide" id="slide-4" aria-labelledby="slide-4-title">
+<div class="frame">
+<p class="section">Architecture</p>
+<h1 id="slide-4-title">From household devices to decision and evidence</h1>
+<div class="content">
+<p>LAN devices → Gateway → Emulated modem and ISP → WAN services and probe reflectors</p>
+<div class="cards"><div class="card"><h2>Devices</h2><p>Laptop call, gaming client, TVs and bulk download share the gateway.</p></div><div class="card"><h2>Edge</h2><p>Controller estimates, classifies and decides. CAKE and nftables enforce. Watchdog verifies SAFE.</p></div><div class="card"><h2>Network</h2><p>The access bottleneck queues traffic. WAN reflectors support directional delay measurements.</p></div><div class="card"><h2>Data</h2><p>Per-flow counters, probes, telemetry, events and kernel read-backs feed runtime snapshots and raw bundles.</p></div><div class="card"><h2>Analytics</h2><p>The scorer pairs runs, reports registered tests and preserves run provenance.</p></div><div class="card"><h2>User interface</h2><p>The LAN dashboard reads metrics and submits or revokes temporary intents.</p></div></div>
+</div>
+<p class="folio">HALO-Walk <span>04 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>See docs/ARCHITECTURE_V2.md for interfaces and sequence diagrams. Upload shaping precedes the access bottleneck. Download CAKE runs on LAN egress after the modem queue.</p></aside>
+</section>
+<section class="slide" id="slide-5" aria-labelledby="slide-5-title">
+<div class="frame">
+<p class="section">Control loop</p>
+<h1 id="slide-5-title">Classify by traffic behavior</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Observe</h2><p>Header samples, packet sizes, timing and conntrack counters describe the flow. The classifier consumes metadata.</p></div><div class="card"><h2>Decide</h2><p>The heuristic handles broad traffic classes. Uncertain traffic falls back to Best Effort. Users can correct a classification.</p></div><div class="card"><h2>Enforce</h2><p>The nftables gate enables flow marks and lease rules. CAKE uses the marks to select Bulk, Best Effort, Video or Voice.</p></div></div>
+<p>IPv4 reply marks are restored from conntrack before download shaping. IPv6 has its own address rules.</p>
+</div>
+<p class="folio">HALO-Walk <span>05 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-CH-01 and CS3-CN-01/02/03/05. Bounded packet prefixes can extend beyond a short header. Only derived header and flow features are retained. Optional calibrated ML uses sizes, timing and counters. NAT and routed checks ran in integ-v1 and safe-integ1. The IPv6 demo ran in integ3-v1/S7.</p></aside>
+</section>
+<section class="slide" id="slide-6" aria-labelledby="slide-6-title">
+<div class="frame">
+<p class="section">Control loop</p>
+<h1 id="slide-6-title">Re-estimate capacity as the link changes</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Measure</h2><p>Reflector probes estimate excess directional delay. WAN counters show achieved rate.</p></div><div class="card"><h2>Detect and cut</h2><p>Combine delay and delivery evidence under load. Shield the rate change and lower the shaper rate to drain queues.</p></div><div class="card"><h2>Reopen and settle</h2><p>Reopen in stages after the drop. Settle below the estimated capacity to leave headroom.</p></div></div>
+<p>M4 measures when the shaper is in band and sustained call delay has recovered.</p>
+</div>
+<p class="folio">HALO-Walk <span>06 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>See halo/estimator.py and halo/controller.py. W01 diagnostic and paired runs include integ-v1, w01-base2 and w01-cand2. The frozen analysis/analyze.py definition also checks recovery after capacity returns and rate-change stability.</p></aside>
+</section>
+<section class="slide" id="slide-7" aria-labelledby="slide-7-title">
+<div class="frame">
+<p class="section">Control loop</p>
+<h1 id="slide-7-title">Give a device a temporary priority budget</h1>
+<div class="content">
+<p>A LAN user selects a device and requests a time-limited call or gaming lease through the authenticated UI or API.</p>
+<div class="cards"><div class="card"><h2>Admission</h2><p>Check device identity, class, quota and TTL. Use IP/MAC entries for both traffic directions.</p></div><div class="card"><h2>Budget</h2><p>Meter eligible interactive traffic. Excess traffic retains its ordinary classification.</p></div><div class="card"><h2>Expiry</h2><p>Kernel timeouts end the boost even if the controller stops. S4 measures bulk progress and lease expiry.</p></div></div>
+</div>
+<p class="folio">HALO-Walk <span>07 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-CH-02, CS3-CN-04, CS3-DL-05. S4 checks the registered bulk floor and kernel expiry under lease abuse. Exploratory S4 in integ3-v1 met M7 with call p99 19–22 ms. See also safe-integ1 for S4.</p></aside>
+</section>
+<section class="slide" id="slide-8" aria-labelledby="slide-8-title">
+<div class="frame">
+<p class="section">Evaluation</p>
+<h1 id="slide-8-title">A shared rig for four baselines</h1>
+<div class="content">
+<p>Linux namespaces emulate LAN devices, the gateway, a modem with a rate-limited FIFO and ISP delay. The rig applies the same workloads and link impairments across arms.</p>
+<div class="table-wrap"><table><caption>Experiment arms</caption><thead><tr><th scope="col">Arm</th><th scope="col">Configuration</th></tr></thead><tbody><tr><td>C0</td><td>FIFO without gateway shaping</td></tr><tr><td>C1</td><td>Static CAKE at the plan-based rate</td></tr><tr><td>C1L</td><td>Static CAKE given the low-phase capacity in advance</td></tr><tr><td>C2U</td><td>Upstream cake-autorate, with the same plan-based ceiling as C1</td></tr><tr><td>C3</td><td>HALO with the deterministic heuristic</td></tr></tbody></table></div>
+</div>
+<p class="folio">HALO-Walk <span>08 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>C1L is a low-rate oracle for the S2 trade-off. The fair C2U configuration was checked in c2u-fair1. See confirm/PREREG.md for the KVM guest configuration.</p></aside>
+</section>
+<section class="slide" id="slide-9" aria-labelledby="slide-9-title">
+<div class="frame">
+<p class="section">Evaluation</p>
+<h1 id="slide-9-title">Freeze the questions before the runs</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Design</h2><p>Fresh seeds, 12 planned repetitions per main cell and randomized arm order within each block.</p></div><div class="card"><h2>Comparisons</h2><p>Exact paired Wilcoxon tests with Bonferroni within scenario, Hodges–Lehmann shifts and Walsh intervals.</p></div><div class="card"><h2>Acceptance</h2><p>Frozen M1–M12 criteria and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results.</p></div></div>
+<p>Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the absolute M4, M7, M11 and M12 checks.</p>
+</div>
+<p class="folio">HALO-Walk <span>09 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>See .orchestra/runs/impl/confirm/PREREG.md and confirm_v2.json. Pair only matching repetitions and seeds. The scorer withholds decisions when planned blocks are incomplete. M2 retains its registered Mann–Whitney/Holm rule. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory.</p></aside>
+</section>
+<section class="slide" id="slide-10" aria-labelledby="slide-10-title">
+<div class="frame">
+<p class="section">UC-01 · S1</p>
+<h1 id="slide-10-title">A download starts during a call</h1>
+<div class="content">
+<div class="table-wrap"><table><caption>Confirmatory medians</caption><thead><tr><th scope="col">Arm</th><th scope="col">Complete runs</th><th scope="col">Added call p99 (ms)</th><th scope="col">Bulk goodput (Mbit/s)</th></tr></thead><tbody><tr><td>C0</td><td>12</td><td>599.6 (n=12)</td><td>17.46 (n=12)</td></tr><tr><td>C1</td><td>12</td><td>1.158 (n=12)</td><td>16.05 (n=12)</td></tr><tr><td>C3</td><td>12</td><td>1.094 (n=12)</td><td>16.05 (n=12)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Paired added p99 delay in ms</caption><thead><tr><th scope="col">Contrast</th><th scope="col">Pairs</th><th scope="col">HL shift</th><th scope="col">Walsh interval</th><th scope="col">Exact p (superiority)</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>C3 vs C0</td><td>12</td><td>-598.46125</td><td>[-598.5035, -598.393]</td><td>1/4096</td><td>superior</td></tr><tr><td>C3 vs C1</td><td>12</td><td>-0.05925</td><td>[-0.087, 0.015]</td><td>1</td><td>equivalent</td></tr></tbody></table></div>
+<p>Exploratory demo runs measured 600 ms added call p99 on FIFO, 1.1–1.2 ms on static CAKE and 1.06–1.08 ms on HALO.</p>
+</div>
+<p class="folio">HALO-Walk <span>10 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-UC-01, PDF p. 2. The exploratory values come from two demo repetitions in integ3-v1. Added p99 is load-window p99 one-way delay minus the pre-load median. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory.</p></aside>
+</section>
+<section class="slide" id="slide-11" aria-labelledby="slide-11-title">
+<div class="frame">
+<p class="section">UC-02 · S2X</p>
+<h1 id="slide-11-title">Access capacity drops from 100 to 20 Mbit/s</h1>
+<div class="content">
+<div class="table-wrap"><table><caption>Confirmatory medians</caption><thead><tr><th scope="col">Arm</th><th scope="col">Complete runs</th><th scope="col">Low-phase added call p99 (ms)</th><th scope="col">Bulk goodput (Mbit/s)</th><th scope="col">Adaptation (s)</th></tr></thead><tbody><tr><td>C1</td><td>12</td><td>599.5 (n=12)</td><td>66.21 (n=12)</td><td>+inf (n=12)</td></tr><tr><td>C2U</td><td>12</td><td>132.5 (n=12)</td><td>60.52 (n=12)</td><td>4.85 (n=12)</td></tr><tr><td>C3</td><td>12</td><td>101.3 (n=12)</td><td>51.64 (n=12)</td><td>1.6 (n=12)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Paired added p99 delay in ms</caption><thead><tr><th scope="col">Contrast</th><th scope="col">Pairs</th><th scope="col">HL shift</th><th scope="col">Walsh interval</th><th scope="col">Exact p (superiority)</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>C3 vs C1</td><td>12</td><td>-500.3105</td><td>[-504.017, -496.18]</td><td>1/4096</td><td>superior</td></tr><tr><td>C3 vs C2U</td><td>12</td><td>-33.1645</td><td>[-37.751, -28.993]</td><td>1/4096</td><td>superior</td></tr></tbody></table></div>
+<p>Across exploratory builds, HALO met the 2 s adaptation threshold in 9/9 runs at this drop size.</p>
+</div>
+<p class="folio">HALO-Walk <span>11 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-UC-02, PDF p. 2. Exploratory runs include integ-v1, w01-cand2 and w06-cand. W06 was an experimental branch. Low-phase added call p99 covers the step-down phase. Bulk goodput is for the full transfer. The 100→20 illustration uses S2X and the 50→10 M4 check uses S2. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory.</p></aside>
+</section>
+<section class="slide" id="slide-12" aria-labelledby="slide-12-title">
+<div class="frame">
+<p class="section">UC-03 · S3</p>
+<h1 id="slide-12-title">Three streaming TVs share a link with gaming</h1>
+<div class="content">
+<div class="table-wrap"><table><caption>Confirmatory medians</caption><thead><tr><th scope="col">Arm</th><th scope="col">Complete runs</th><th scope="col">Added game p99 (ms)</th><th scope="col">Demand-normalized TV Jain</th></tr></thead><tbody><tr><td>C1</td><td>12</td><td>1.118 (n=12)</td><td>1 (n=12)</td></tr><tr><td>C3</td><td>12</td><td>0.7459 (n=12)</td><td>1 (n=12)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Paired added p99 delay in ms</caption><thead><tr><th scope="col">Contrast</th><th scope="col">Pairs</th><th scope="col">HL shift</th><th scope="col">Walsh interval</th><th scope="col">Exact p (superiority)</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>C3 vs C1</td><td>12</td><td>-0.2085</td><td>[-0.6305, 0.2705]</td><td>1</td><td>equivalent</td></tr></tbody></table></div>
+<p>The TV Jain metric compares each TV’s achieved media rate with its demand-based fair share. Confirmatory M6 is PASS.</p>
+</div>
+<p class="folio">HALO-Walk <span>12 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-UC-03, PDF p. 2. The exploratory integ-v1 run met M6. TV fairness here is the analyzer&#x27;s demand-normalized Jain index. Exact design pairs C3 with C1 on the same seeded workload. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory.</p></aside>
+</section>
+<section class="slide" id="slide-13" aria-labelledby="slide-13-title">
+<div class="frame">
+<p class="section">Safety · S4 and S6</p>
+<h1 id="slide-13-title">Kill the controller and verify SAFE</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Explicit policy change</h2><p>Bounded shadow check, apply and read back. Regression or insufficient health evidence after apply restores the last known good policy.</p></div><div class="card"><h2>Controller death</h2><p>The watchdog fences ownership, closes the marking gate, flushes priority state and restores configured SAFE CAKE rates.</p></div><div class="card"><h2>Kernel verification</h2><p>Read back the closed gate and both shapers before recording SAFE. The Best Effort path stays available.</p></div></div>
+<div class="table-wrap"><table><caption>Confirmatory safety checks</caption><thead><tr><th scope="col">Bulk floor + expiry (M7)</th><th scope="col">Rollback + SAFE (M11)</th><th scope="col">Median kill to SAFE (s)</th></tr></thead><tbody><tr><td>PASS</td><td>PASS</td><td>0.07718</td></tr></tbody></table></div>
+<p>Exploratory SIGKILL → verified SAFE took 0.06–0.09 s in the demo runs.</p>
+</div>
+<p class="folio">HALO-Walk <span>13 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-CN-04 and CS3-CN-10. The exploratory demo timing comes from integ3-v1 (S6). In safe-integ1, SIGKILL → SAFE was 0.08 s. Measured restore is timed from the regression verdict. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory. Final-w26 guest follow-up: S6 verified rollback in 3/3 runs with regression detection in 1.525–1.527 s and kill to SAFE in 0.048–0.054 s. See the raw citations in the evidence report.</p></aside>
+</section>
+<section class="slide" id="slide-14" aria-labelledby="slide-14-title">
+<div class="frame">
+<p class="section">Dashboard and demo</p>
+<h1 id="slide-14-title">Inspect the gateway while traffic runs</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Live telemetry</h2><p>See link state, probe latency, jitter and loss, CAKE tin throughput and backlog, and device bytes.</p></div><div class="card"><h2>Fairness and intents</h2><p>Read the Jain index of raw per-device download throughput. Grant or revoke an intent and inspect kernel expiry.</p></div><div class="card"><h2>Scripted evidence</h2><p>Reset the rig, run selected conditions, collect traces and generate a scored report.</p></div></div>
+<p>Open /ui from the rig LAN and load metrics with the API bearer token. The full demo exercises S1, S2, S4, S6 and IPv6 S7.</p>
+</div>
+<p class="folio">HALO-Walk <span>14 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-DL-03/05/08. integ3-v1 ran the demo twice and verified live probe metrics. integ4-v1 verified that fairness populated after devices accumulated traffic. The dashboard fairness and S3 demand-normalized TV fairness measure different quantities.</p></aside>
+</section>
+<section class="slide" id="slide-15" aria-labelledby="slide-15-title">
+<div class="frame">
+<p class="section">Limitations · M4</p>
+<h1 id="slide-15-title">Frozen adaptation results on smaller links</h1>
+<div class="content">
+<p>Against the 2 s adaptation target, 50→10 took 2.39–2.59 s and 30→6 took 2.19–2.79 s in exploratory runs. Confirmatory M4 (S2) is FAIL.</p>
+<div class="table-wrap"><table><caption>Instrumented C3 medians</caption><thead><tr><th scope="col">Measure</th><th scope="col">50→10 Mbit/s</th><th scope="col">30→6 Mbit/s</th></tr></thead><tbody><tr><td>Detection (s)</td><td>0.3363</td><td>0.3366</td></tr><tr><td>Decision (s)</td><td>0.1007</td><td>0.1006</td></tr><tr><td>Enforcement (s)</td><td>0.0009058</td><td>0.0008175</td></tr><tr><td>Queue at detection (B)</td><td>1.521e+05</td><td>114497</td></tr><tr><td>Queue recovery (s)</td><td>1.405</td><td>0.8974</td></tr><tr><td>Full-drain model (s)</td><td>0.4591</td><td>0.4966</td></tr><tr><td>Registered adaptation (s)</td><td>2.4</td><td>2.3</td></tr><tr><td>Adaptation minus model (s)</td><td>1.94</td><td>1.802</td></tr></tbody></table></div>
+<p>Archive replay showed a delay rebound after reopening at 50→10. At 30→6, a physical drain limit was plausible. Instrumented queue samples test that explanation.</p>
+</div>
+<p class="folio">HALO-Walk <span>15 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>50→10 missed 2 s in integ4-v1; 30→6 also missed it in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. Frozen M4 scoring determines the verdict. Post-registration 50→10 results were 3/3 in final-w22 and 2/3 in final-w26, for 5/6 under the frozen criteria. See W27_REPORT.md for per-run scores.</p></aside>
+</section>
+<section class="slide" id="slide-16" aria-labelledby="slide-16-title">
+<div class="frame">
+<p class="section">Limitations · trade-offs</p>
+<h1 id="slide-16-title">Traffic onset and bulk goodput still matter</h1>
+<div class="content">
+<p>With 32 simultaneous TCP slow starts, whole-call p99 reached 201–207 ms on static CAKE and 205–206 ms on HALO. The modem buffer sits ahead of the gateway’s download shaper.</p>
+<div class="table-wrap"><table><caption>Exploratory 50→10 S2 trade-off</caption><thead><tr><th scope="col">Arm</th><th scope="col">Whole-transfer bulk (Mbit/s)</th><th scope="col">Low-phase added call p99 (ms)</th></tr></thead><tbody><tr><td>C1L</td><td>7.2</td><td>2.5</td></tr><tr><td>C3</td><td>24.6</td><td>123–130</td></tr><tr><td>C2U</td><td>29.5</td><td>170–175</td></tr><tr><td>C1</td><td>32.3</td><td>1199</td></tr></tbody></table></div>
+<p>HALO traded roughly 5 Mbit/s of bulk goodput for lower tail delay versus cake-autorate. cake-autorate also recovered faster after the rate rose.</p>
+</div>
+<p class="folio">HALO-Walk <span>16 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>The onset measurements come from s1x32-main and integ-v1. The M3 steady-load window excludes onset. The S2 trade-off uses c2u-fair1, w03-base and integ-v1. C1 has one observation in that comparison. The faster C2U recovery was measured in integ3-v1. See the evidence report for exploratory cohorts and their run paths.</p></aside>
+</section>
+<section class="slide" id="slide-17" aria-labelledby="slide-17-title">
+<div class="frame">
+<p class="section">Hardware validation</p>
+<h1 id="slide-17-title">Phone traffic through the HALO gateway</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether)</h2><p>9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.</p></div><div class="card"><h2>hybrid (physical phone over venue Wi-Fi, emulated WAN)</h2><p>9/9 trials verified, stage INCOMPLETE. The inner checkpoint tried to unload nft_nat and nft_ct while the outer guard still used them. Host restoration was verified against the outer snapshot.</p></div></div>
+<p>Median download UDP echo p95 RTT was 81.2 ms (HALO), 840.2 ms (static CAKE) and 862.4 ms (off). Median download goodput in the same order was 8.96, 9.48 and 10.39 Mbit/s. Each arm had three repetitions. These are descriptive observations.</p>
+</div>
+<p class="folio">HALO-Walk <span>17 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>Sources docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md, docs/evidence/hardware/w23_physical_summary.txt. Sources docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md, docs/evidence/hardware/w23_hybrid_summary.txt, docs/evidence/hardware/README.md.</p></aside>
+</section>
+<section class="slide" id="slide-18" aria-labelledby="slide-18-title">
+<div class="frame">
+<p class="section">Product work</p>
+<h1 id="slide-18-title">Qualify production gateways and household workloads</h1>
+<div class="content">
+<div class="cards"><div class="card"><h2>Gateway and access link</h2><p>Package for specific gateway targets. Measure sustained forwarding, offload interaction, Wi-Fi and DOCSIS, GPON or DSL behavior.</p></div><div class="card"><h2>Scale and workloads</h2><p>Test flow churn, diverse household applications, memory and CPU on physical CPE. Validate classification on consented real traffic.</p></div><div class="card"><h2>Operational controls</h2><p>Authenticate transport, rotate credentials, define roles and test ISP provisioning. Qualify and certify the finished device.</p></div></div>
+<p>Confirmatory controller CPU (M12) is PASS. Guest CPU measurements describe the emulation platform.</p>
+</div>
+<p class="folio">HALO-Walk <span>18 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>CS3-BG-06, CS3-CN-08 and CS3-DL-09. See docs/LIMITATIONS.md. The earlier integ-v1 exploratory measurement was 0.27% of one core across two guest runs. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory.</p></aside>
+</section>
+<section class="slide" id="slide-19" aria-labelledby="slide-19-title">
+<div class="frame">
+<p class="section">Reproduce</p>
+<h1 id="slide-19-title">Run the demo, score the evidence, rebuild the deck</h1>
+<div class="content">
+<p>Follow docs/SETUP.md for prerequisites, versions and kernel checks. Preview the demo locally and run the live command as root in a disposable Linux guest.</p>
+<pre><code>scripts/demo.sh --dry-run
+scripts/demo.sh</code></pre>
+<p>Follow docs/REPLAY.md to extract and verify the replay archive and rebuild the report against its SHA-256 digests.</p>
+<pre><code>python3 -m analysis.build_deck --evidence docs/evidence/evidence.json --out docs/presentation</code></pre>
+<p>Open index.html offline. Use the arrow keys to present and the browser print dialog to save a PDF.</p>
+</div>
+<p class="folio">HALO-Walk <span>19 / 19</span></p>
+</div>
+<aside class="notes"><h2>Speaker notes</h2><p>The demo produces summary.md, report/report.json, report/per_run.csv and report/report_digest.txt in its run directory. The frozen matrix and diagnostics come from the campaign archive. Frozen matrix inputs are confirm2-c1, confirm2-c2, confirm2-c3 and confirm2-c4. See the evidence packet for run inventory. The M4 diagnostic run is m4diag1.</p></aside>
+</section>
+</main>
+<nav class="controls" aria-label="Presentation controls" hidden>
+  <button id="previous" type="button" title="Left arrow or Page Up">Previous</button>
+  <span id="position" role="status"></span>
+  <button id="next" type="button" title="Right arrow or Page Down">Next</button>
+  <button id="notes" type="button" title="N" aria-pressed="false">Notes</button>
+  <button id="print" type="button">Print</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const previous = document.querySelector("#previous");
+  const next = document.querySelector("#next");
+  const notesButton = document.querySelector("#notes");
+  const position = document.querySelector("#position");
+  let index = 0;
+  let showNotes = false;
+
+  function indexFromHash() {
+    return Math.max(0, slides.findIndex(slide => "#" + slide.id === location.hash));
+  }
+
+  function showSlide(target) {
+    index = Math.max(0, Math.min(slides.length - 1, target));
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== index;
+      slide.querySelector(".notes").hidden = !showNotes;
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    position.textContent = (index + 1) + " / " + slides.length;
+    position.setAttribute("aria-label", "Slide " + (index + 1) + " of " + slides.length);
+    const hash = "#" + slides[index].id;
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+    window.scrollTo(0, 0);
+  }
+
+  function toggleNotes() {
+    showNotes = !showNotes;
+    notesButton.setAttribute("aria-pressed", String(showNotes));
+    slides[index].querySelector(".notes").hidden = !showNotes;
+  }
+
+  previous.addEventListener("click", () => showSlide(index - 1));
+  next.addEventListener("click", () => showSlide(index + 1));
+  notesButton.addEventListener("click", toggleNotes);
+  document.querySelector("#print").addEventListener("click", () => window.print());
+  window.addEventListener("hashchange", () => showSlide(indexFromHash()));
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    switch (event.key) {
+      case "ArrowLeft":
+      case "PageUp": showSlide(index - 1); break;
+      case " ":
+        if (event.target.closest("button")) return;
+        showSlide(index + (event.shiftKey ? -1 : 1)); break;
+      case "ArrowRight":
+      case "PageDown": showSlide(index + 1); break;
+      case "Home": showSlide(0); break;
+      case "End": showSlide(slides.length - 1); break;
+      case "n":
+      case "N": toggleNotes(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+
+  document.querySelector(".controls").hidden = false;
+  showSlide(indexFromHash());
+</script>
+</body>
+</html>

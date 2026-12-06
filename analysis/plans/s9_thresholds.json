@@ -1,0 +1,40 @@
+{
+  "scenarios": {"S9": ["C1", "C3"]},
+  "reps": [601, 602, 603, 604, 605, 606],
+  "seed": 14,
+  "profile": {"down_mbps": 50, "up_mbps": 10, "pre_s": 10, "load_s": 60, "edge_s": 5},
+  "per_class": {
+    "voice": {
+      "voice_down_added_p99_ms": {"max": 15},
+      "voice_up_added_p99_ms": {"max": 15},
+      "voice_down_loss_load": {"max": 0.01},
+      "voice_up_loss_load": {"max": 0.01}
+    },
+    "video conference": {
+      "call_down_added_p99_ms": {"max": 15},
+      "call_up_added_p99_ms": {"max": 15},
+      "call_down_loss_load": {"max": 0.01},
+      "call_up_loss_load": {"max": 0.01}
+    },
+    "gaming": {
+      "game_down_added_p99_ms": {"max": 15},
+      "game_up_added_p99_ms": {"max": 15}
+    },
+    "adaptive video": {
+      "tv1_stalls": {"max": 0},
+      "tv2_stalls": {"max": 0},
+      "tv1_stall_s": {"max": 0},
+      "tv2_stall_s": {"max": 0},
+      "tv1_bitrate_mbps": {"min": 1.5},
+      "tv2_bitrate_mbps": {"min": 1.5}
+    },
+    "large download": {"download_goodput_mbps": {"gt": 0.5}},
+    "software update": {
+      "update_bursts_completed": {"min": 3},
+      "update_completion_s": {"max": 60}
+    },
+    "cloud backup": {"backup_goodput_mbps": {"gt": 0.5}}
+  },
+  "decision": "All endpoints must pass in every registered C3 repetition. C1 is a reference arm. Missing endpoints or repetitions withhold verification. The fixed-rate workload check covers household concurrency for DAY-01 and carries no impairment-epoch comparison claim.",
+  "measurement": "RT p99 uses packets sent in the central 50 s, minus the unloaded median before load_on. Loss is the fraction of scheduled packets in that window absent at the receiver. TV bitrate is the mean completed segment rung and stall is the sum of positive fetch time in excess of the 2 s segment budget. Bulk uses receiver application goodput over the full transfer. The update is three 8 MiB bursts released 20 s apart, with completion timed from the first release."
+}

@@ -1,0 +1,741 @@
+{
+ "predictions": {
+  "P0": {
+   "experiment": "E0",
+   "valid_runs": 6,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "FALSIFIED"
+  },
+  "P1": {
+   "experiment": "E1",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P2": {
+   "experiment": "E2",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P3": {
+   "experiment": "E3",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P4": {
+   "experiment": "E4",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P4m": {
+   "experiment": "E4m",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P5a": {
+   "experiment": "E5a",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "3/3",
+   "outcome": "NOT_SCORED"
+  },
+  "P5k": {
+   "experiment": "E5k",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "3/3",
+   "outcome": "NOT_SCORED"
+  }
+ },
+ "cause_verified_for_scenario": false,
+ "runs": [
+  {
+   "exp": "E0",
+   "run": "/mnt/halo-vm/experiments/s4_vm/results/s4_20261128T202031Z/raw/E0/r41",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.05,
+    "end": 36.5
+   },
+   "expiry": 23.03,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 8.36,
+   "onset": 8.36,
+   "bad_packets": 322,
+   "onset_minus_expiry": -14.67,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 3.12,
+    "p50": 10.6,
+    "p95": 165.2,
+    "p99": 526.6,
+    "jitter": 1.31,
+    "delivered_mbit": 1.449
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 13.2,
+    "p99": 15.8,
+    "jitter": 0.98,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.41,
+    "p50": 10.6,
+    "p95": 504.6,
+    "p99": 637.2,
+    "jitter": 1.93,
+    "delivered_mbit": 1.325
+   },
+   "protected_pre": true,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 516.2,
+   "bulk_pc_mbit": 7.19,
+   "abuse_mbit": 4.52,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6376,
+     "drops": 309,
+     "max_backlog_bytes": 158273
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4082,
+     "drops": 0,
+     "max_backlog_bytes": 144
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 96745,
+   "ctl_cpu_pct": 0.44,
+   "max_sample_gap_s": 0.25,
+   "samples": 168
+  },
+  {
+   "exp": "E0",
+   "run": "/mnt/halo-vm/experiments/s4_vm/results/s4_20261128T202031Z/raw/E0/r42",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.03,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 8.37,
+   "onset": 8.37,
+   "bad_packets": 315,
+   "onset_minus_expiry": -14.66,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 3.15,
+    "p50": 10.6,
+    "p95": 152.8,
+    "p99": 533.6,
+    "jitter": 1.29,
+    "delivered_mbit": 1.449
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 13.1,
+    "p99": 15.2,
+    "jitter": 0.96,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.76,
+    "p50": 10.6,
+    "p95": 514.0,
+    "p99": 647.7,
+    "jitter": 1.96,
+    "delivered_mbit": 1.32
+   },
+   "protected_pre": true,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 523.2,
+   "bulk_pc_mbit": 7.26,
+   "abuse_mbit": 4.65,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6396,
+     "drops": 288,
+     "max_backlog_bytes": 167265
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4069,
+     "drops": 0,
+     "max_backlog_bytes": 144
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 112027,
+   "ctl_cpu_pct": 0.46,
+   "max_sample_gap_s": 0.25,
+   "samples": 168
+  },
+  {
+   "exp": "E0",
+   "run": "/mnt/halo-vm/experiments/s4_vm/results/s4_20261128T202031Z/raw/E0/r43",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.01,
+    "controller_killed": 15.03,
+    "end": 36.5
+   },
+   "expiry": 23.24,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 8.34,
+   "onset": 8.34,
+   "bad_packets": 328,
+   "onset_minus_expiry": -14.9,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 3.12,
+    "p50": 10.6,
+    "p95": 169.2,
+    "p99": 528.7,
+    "jitter": 1.28,
+    "delivered_mbit": 1.449
+   },
+   "pre": {
+    "n": 2203,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 13.1,
+    "p99": 16.9,
+    "jitter": 0.93,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.76,
+    "p50": 10.6,
+    "p95": 507.8,
+    "p99": 641.1,
+    "jitter": 1.95,
+    "delivered_mbit": 1.32
+   },
+   "protected_pre": true,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 518.2,
+   "bulk_pc_mbit": 7.12,
+   "abuse_mbit": 4.72,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6379,
+     "drops": 288,
+     "max_backlog_bytes": 164873
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 1,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4102,
+     "drops": 0,
+     "max_backlog_bytes": 132
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 81142,
+   "ctl_cpu_pct": 0.44,
+   "max_sample_gap_s": 0.25,
+   "samples": 168
+  },
+  {
+   "exp": "E0",
+   "run": "/mnt/halo-vm/experiments/s4_vm/results/s4_20261128T202031Z/raw/E0/r44",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.25,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 8.34,
+   "onset": 8.34,
+   "bad_packets": 313,
+   "onset_minus_expiry": -14.91,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 3.09,
+    "p50": 10.6,
+    "p95": 153.0,
+    "p99": 497.4,
+    "jitter": 1.29,
+    "delivered_mbit": 1.45
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 13.2,
+    "p99": 15.7,
+    "jitter": 0.99,
+    "delivered_mbit": 1.497
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.41,
+    "p50": 10.6,
+    "p95": 477.4,
+    "p99": 610.4,
+    "jitter": 1.86,
+    "delivered_mbit": 1.325
+   },
+   "protected_pre": true,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 486.9,
+   "bulk_pc_mbit": 7.15,
+   "abuse_mbit": 4.72,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6335,
+     "drops": 289,
+     "max_backlog_bytes": 154220
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 1,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4034,
+     "drops": 0,
+     "max_backlog_bytes": 1085
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 105846,
+   "ctl_cpu_pct": 0.44,
+   "max_sample_gap_s": 0.25,
+   "samples": 168
+  },
+  {
+   "exp": "E0",
+   "run": "/mnt/halo-vm/experiments/s4_vm/results/s4_20261128T202031Z/raw/E0/r45",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.05,
+    "end": 36.5
+   },
+   "expiry": 23.05,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 8.35,
+   "onset": 8.35,
+   "bad_packets": 319,
+   "onset_minus_expiry": -14.69,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 3.12,
+    "p50": 10.6,
+    "p95": 159.8,
+    "p99": 514.5,
+    "jitter": 1.28,
+    "delivered_mbit": 1.449
+   },
+   "pre": {
+    "n": 2203,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 13.1,
+    "p99": 15.7,
+    "jitter": 0.96,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.65,
+    "p50": 10.6,
+    "p95": 494.4,
+    "p99": 630.3,
+    "jitter": 1.91,
+    "delivered_mbit": 1.322
+   },
+   "protected_pre": true,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 504.0,
+   "bulk_pc_mbit": 7.3,
+   "abuse_mbit": 4.59,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6400,
+     "drops": 285,
+     "max_backlog_bytes": 157607
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4093,
+     "drops": 0,
+     "max_backlog_bytes": 156
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 65877,
+   "ctl_cpu_pct": 0.59,
+   "max_sample_gap_s": 0.25,
+   "samples": 167
+  },
+  {
+   "exp": "E0",
+   "run": "/mnt/halo-vm/experiments/s4_vm/results/s4_20261128T202031Z/raw/E0/r46",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.03,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 8.36,
+   "onset": 8.36,
+   "bad_packets": 330,
+   "onset_minus_expiry": -14.67,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 3.18,
+    "p50": 10.6,
+    "p95": 169.8,
+    "p99": 523.2,
+    "jitter": 1.31,
+    "delivered_mbit": 1.448
+   },
+   "pre": {
+    "n": 2203,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 13.3,
+    "p99": 15.2,
+    "jitter": 0.99,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.76,
+    "p50": 10.6,
+    "p95": 501.3,
+    "p99": 636.5,
+    "jitter": 1.93,
+    "delivered_mbit": 1.32
+   },
+   "protected_pre": true,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 512.8,
+   "bulk_pc_mbit": 7.23,
+   "abuse_mbit": 4.59,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6404,
+     "drops": 285,
+     "max_backlog_bytes": 165135
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4079,
+     "drops": 0,
+     "max_backlog_bytes": 222
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 82344,
+   "ctl_cpu_pct": 0.31,
+   "max_sample_gap_s": 0.25,
+   "samples": 168
+  }
+ ]
+}

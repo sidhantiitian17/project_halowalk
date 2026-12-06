@@ -1,0 +1,132 @@
+[
+ {
+  "case": "K1 control: gate open, marked flow is Voice",
+  "ok": true,
+  "detail": "v6=False voice_pkts=102 total=103"
+ },
+ {
+  "case": "K1 control: gate open, marked flow is Voice",
+  "ok": true,
+  "detail": "v6=True voice_pkts=101 total=102"
+ },
+ {
+  "case": "K1 safe CLI exit 0",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "case": "K1 safe CLI fenced the controller",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "case": "K1 kernel safe",
+  "ok": true,
+  "detail": "closed []"
+ },
+ {
+  "case": "K1 closed: writes made after SAFE are inert, EF DSCP does not pick Voice",
+  "ok": true,
+  "detail": "v6=False voice_pkts=0 total=100"
+ },
+ {
+  "case": "K1 closed: writes made after SAFE are inert, EF DSCP does not pick Voice",
+  "ok": true,
+  "detail": "v6=True voice_pkts=0 total=101"
+ },
+ {
+  "case": "K2 writers are alive",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "case": "K2 gate closed despite writers",
+  "ok": true,
+  "detail": "0.08s"
+ },
+ {
+  "case": "K2 gate never reopened under writers",
+  "ok": true,
+  "detail": "samples_not_closed=0"
+ },
+ {
+  "case": "K2 call is not Voice while writers run",
+  "ok": true,
+  "detail": "v6=False voice_pkts=0 total=100"
+ },
+ {
+  "case": "K2 call is not Voice while writers run",
+  "ok": true,
+  "detail": "v6=True voice_pkts=0 total=101"
+ },
+ {
+  "case": "K2 API override in SAFE says enforcing=false",
+  "ok": true,
+  "detail": "200{\"applied\":true,\"enforcing\":false,\"tin\":\"Voice\",\"expires_at\":1795944485.4242287,\"t_rx\":1795944455.4242287,\"apply_latency_s\":0.001}"
+ },
+ {
+  "case": "K2 API intent in SAFE says enforcing=false",
+  "ok": true,
+  "detail": "201{\"admitted\":true,\"enforcing\":false,\"lease_id\":\"REDACTED_MAC\",\"device\":\"10.0.0.10\",\"ips\":[\"10.0.0.10\",\"fd00::10\"],\"cls\":\"call\",\"owner\":\"alice\",\"reason\":\"t\",\"granted_at\":1795944455.4431214,\"expires"
+ },
+ {
+  "case": "K2 shapers repaired after writers stop",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "case": "K2 still safe 5 s later",
+  "ok": true,
+  "detail": "closed []"
+ },
+ {
+  "case": "K2 trip record verified and fenced",
+  "ok": true,
+  "detail": "{\"t_detect\": 1795944442.1584847, \"t_safe\": 1795944456.6279335, \"verified\": true, \"fenced\": true, \"attempts\": 8, \"errors\": [], \"hb_age\": 0.09343886375427246}"
+ },
+ {
+  "case": "K5 deleted qdisc on lan0 restored with all options",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "case": "K5 deleted qdisc on wan0 restored with all options",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "case": "K5 foreign qdisc replaced",
+  "ok": true,
+  "detail": "was=cake []"
+ },
+ {
+  "case": "K5 deleted table: recreated closed, then verified",
+  "ok": true,
+  "detail": "closed"
+ },
+ {
+  "case": "K5 EF flow is not Voice after table recreation",
+  "ok": true,
+  "detail": "v6=False voice_pkts=2 total=103"
+ },
+ {
+  "case": "K5 maintenance repairs external option drift",
+  "ok": true,
+  "detail": "broke=['lan0:opts=besteffort/dual-dsthost/0xf']"
+ },
+ {
+  "case": "K5 maintenance repairs a deleted table",
+  "ok": true,
+  "detail": "closed"
+ },
+ {
+  "case": "SEC unprivileged user cannot flock owner.lock",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "case": "SEC health: booleans only, no error text",
+  "ok": false,
+  "detail": "{\"controller_heartbeat_age_s\":0.12243056297302246,\"safe_state\":{\"t\":1795944483.401847,\"epoch\":\"68a02be57d734826a3a8777e533b9e2a\",\"rate_dl\":8.0,\"rate_ul\":1.6,\"gate_closed\":true,\"shapers_ok\":true,\"verified\":true,\"errors\":[]}}"
+ }
+]

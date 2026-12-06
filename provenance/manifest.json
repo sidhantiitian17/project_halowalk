@@ -1,0 +1,1940 @@
+{
+  "files": {
+    ".env.example": {
+      "modified_after_export": true,
+      "sha256": "830fbb0929544af698ce7b0e8e07a55e707b14828329f3162d64310509cd8033",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/.env.example",
+      "source_sha256": "896abd6391f7efdc5efa855e14bf489976d5bd0d5d5ed48e9b0e08fe0b445864"
+    },
+    ".gitignore": {
+      "sha256": "5b082f2efeb024772899d2ae266600a5513e7ed52b555525436e41283dcdc3f5",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/.gitignore"
+    },
+    "INDEX.md": {
+      "sha256": "b95a7250ccfef456415e40aba2e2c81b7fde039d67fe19f07747c06f613b13bb",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "LICENSE.md": {
+      "sha256": "81a8185d8d277d98cdfd493738fc3d348bb80fe9855a099353fc6c831229dcea",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "Makefile": {
+      "sha256": "7dc56a5e9a0f77710507416fa24423c169ffef36ea1da1d0b6a93409c5300cf9",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/Makefile"
+    },
+    "PROVENANCE.md": {
+      "modified_after_export": true,
+      "sha256": "e72550ff1478613abf4a7ccc0c8fd4114b3f4e70c5d927bce26226a673ee1276",
+      "source_commit": null,
+      "source_path": "W29 consolidation",
+      "source_sha256": "7e368425bd7c059c2477e89aefc62de287d08e96fce3c3a044fea72d1b99242f"
+    },
+    "README.md": {
+      "sha256": "f595e5a369a0aef5cb7b8ba0ac74661e516b0ce52ba5fe0638881efd8428ca91",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "THIRD_PARTY_LICENSES.md": {
+      "sha256": "527982080cd8b36076704e374db883abe06bce4919c96226c494c0623b5fbf29",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/THIRD_PARTY_LICENSES.md"
+    },
+    "VERSIONS.lock": {
+      "sha256": "76ac6b9116c2a30c52706d098e5db58f93fa8813c951ddb76a4cb48f99eed209",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/VERSIONS.lock"
+    },
+    "W29_REPORT.md": {
+      "sha256": "e681b52566b6adabb4443a00df7438f645b9fed6c684f772b379af45939e300e",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "analysis/README.md": {
+      "sha256": "2edbdf58ea0cf214020c8c4fd68e740510569bbf7189708bca019549fbaee5f3",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/README.md"
+    },
+    "analysis/analyze.py": {
+      "sha256": "65bde3c3d63c0532e98d55b87bc3618fd67e84e44e85bc8c942bc183c041c10f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/analyze.py"
+    },
+    "analysis/build_deck.py": {
+      "sha256": "483eadf7cc3f171c99cd45847e3b9a9bc2609f853a96b1e9e49ab218c56f6f93",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/build_deck.py"
+    },
+    "analysis/build_evidence.py": {
+      "sha256": "fc0c52ed4cb0a468e74e048560ae0bced80d8d6bea0821b67fc0097c2bbfc478",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/build_evidence.py"
+    },
+    "analysis/check_collection.py": {
+      "sha256": "dd57a62b26493a65013bdc50e6e7eda786327bc0c26001f120b765cdf4174d8a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/check_collection.py"
+    },
+    "analysis/coverage_evidence.py": {
+      "sha256": "134f8206a3377d8e04ed55088fc456c14f41673b11f1a7f363847cbf628dd2ef",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/coverage_evidence.py"
+    },
+    "analysis/deck_template.html": {
+      "sha256": "47614f5947c20d62ae1a96b16481a5a906d46a2f2369050a435da888d1ba7246",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/deck_template.html"
+    },
+    "analysis/evidence_markdown.py": {
+      "sha256": "c640b3898d773b0a8d60eb5ba041f3c078dade2d0c81ce18ec733341a5ab4ec9",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/evidence_markdown.py"
+    },
+    "analysis/evidence_trace.py": {
+      "sha256": "67591bbcb1082a09ba7c534d652c299edf5232bd296181b0ac0ea950204539ba",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/evidence_trace.py"
+    },
+    "analysis/m4_decompose.py": {
+      "sha256": "f1b8b286cb1ec12e2acdd4df22080e397579fdc9a3caa5cf5bc1c5e84727797e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/m4_decompose.py"
+    },
+    "analysis/packet_acceptance.py": {
+      "sha256": "e6c259c4f744d8df69557dcc579f4866ee6d13a9b61714d66658a521132c57ab",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/packet_acceptance.py"
+    },
+    "analysis/packet_metrics.py": {
+      "sha256": "5c4c52cc95f3a12d302c826941f5aa1786a4395144c3ba5396193d7efc19b04c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/packet_metrics.py"
+    },
+    "analysis/plans/confirm_v1.json": {
+      "sha256": "e8ce7325592acfc59f33b4aab33e9f569309f41e5575fb0a19647be138c58ee4",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/plans/confirm_v1.json"
+    },
+    "analysis/plans/cov_v1.json": {
+      "sha256": "320908711dffe68d05901cfdb7a3cd7a6ac5a9d87710c4991d75abd55d02d99f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/plans/cov_v1.json"
+    },
+    "analysis/plans/documented_audit.json": {
+      "sha256": "0f5fdf9d446bf84a39dc73f85550a4177a42d551f6d6f31596745faaeadf64dc",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/plans/documented_audit.json"
+    },
+    "analysis/plans/s9_thresholds.json": {
+      "sha256": "33fa1067a6934bae5d170ae024b5952d932a12d4f1be779e3ec599b8ad5c4971",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/plans/s9_thresholds.json"
+    },
+    "analysis/reproduce_evidence.py": {
+      "sha256": "8a39a14a8aae071e1f07dc61ee4d9e9e62bc55a8d908ed256e805c0438ac679d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/reproduce_evidence.py"
+    },
+    "analysis/score_arms.py": {
+      "sha256": "bf9e5b062f1cc2adf52d049ed288ee1d4501c44c2bf422f0a5ed672f0e1b32f5",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/score_arms.py"
+    },
+    "analysis/score_hw.py": {
+      "sha256": "13b831df8e225fe79bb30963fefc2b0203ebf7b5cf42b81173bec78150bdd239",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/score_hw.py"
+    },
+    "analysis/score_packet.py": {
+      "sha256": "4125ce9080543508580f824564cbf9947ad1a1e0927af6665c8aa5ad30adfe30",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/score_packet.py"
+    },
+    "analysis/stale_runs.py": {
+      "sha256": "a7af9804cc1281350d12b1f5b63fe384f54d2512e8faefcadb1ae2c8386e43d1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/stale_runs.py"
+    },
+    "analysis/stats_core.py": {
+      "sha256": "5f5a2eac70099bf851ab6a5e11fcb9c0f5226b26c3eb1d2c5545f73b4277772f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/stats_core.py"
+    },
+    "analysis/train_classifier.py": {
+      "sha256": "b683aef3fe2c59873791cdbbf79f3c38e9eb5a0f6b6a0f3afbf49e067601c78a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/analysis/train_classifier.py"
+    },
+    "docs/ARCHITECTURE_V2.md": {
+      "sha256": "4dd964282a3165b338bd9197880eaf29eb2e1611b181c67ec479dd6ab6f847b9",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/ARCHITECTURE_V2.md"
+    },
+    "docs/LICENSE_AUDIT.md": {
+      "sha256": "3f8e2e89de3a6f61add02d22b2d50c75018225b0d8d759021edb1a388eff2b7e",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "docs/architecture/README.md": {
+      "sha256": "a3c5c3ba51d45b7cf576d7d5564b3acd782bec5e6d7aebce79a26c374ecd3b53",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "docs/architecture/architecture.md": {
+      "sha256": "9e5969019b931fa46c524b57e85cf29b271a135548b95e2595ce8a42a16f6d66",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/architecture.md"
+    },
+    "docs/architecture/architecture.png": {
+      "sha256": "f88f541bb21a2610a8feacf26f30507a84c9c7a1512c447093054bfed0dcf762",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/architecture.png"
+    },
+    "docs/architecture/architecture.svg": {
+      "sha256": "2e845698ce2262255ec7b35446b12015593b0f82b825d76d00e3b33ade22bd70",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/architecture.svg"
+    },
+    "docs/audits/AUDIT_FINAL.md": {
+      "redactions": {
+        "Home paths": 36
+      },
+      "sha256": "d1f141385e7d14d9f48303e7f84fcf2cb3f3ab16927bba62c96b5d88a7eb7bd2",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/audit-final/AUDIT_FINAL.md"
+    },
+    "docs/audits/AUDIT_FINAL2.md": {
+      "redactions": {
+        "Home paths": 32
+      },
+      "sha256": "43921253d568daf0f4b67d9de001d79f2b5ab93cde9b8a0f2b206022ba16eaa5",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/audit-final2/AUDIT_FINAL2.md"
+    },
+    "docs/audits/CAPTURE_AUDIT.md": {
+      "sha256": "98fbe6956b973e8c670675a4bf0fb2d077acefcc9e97f0afe07a4c83ca1ac111",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/CAPTURE_AUDIT.md"
+    },
+    "docs/audits/CAPTURE_AUDIT_FIXED_LENGTH.md": {
+      "sha256": "ddde5c39f2e1a7137001a5e306336f0a7ddd81f9b4cba90d2f17589b14bef47a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/CAPTURE_AUDIT_FIXED_LENGTH.md"
+    },
+    "docs/audits/CREDENTIAL_AUDIT.md": {
+      "sha256": "f8855e3985e1586ab620af4a01fe5ea573b93a1296337eb0515b044b071ddc38",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/CREDENTIAL_AUDIT.md"
+    },
+    "docs/audits/LICENSE_AUDIT.md": {
+      "sha256": "987ff118983fe072ab0cbb0b91742f3e7e68dfb6aa1d0c3d233ec47e685c4763",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/LICENSE_AUDIT.md"
+    },
+    "docs/audits/README.md": {
+      "sha256": "14aaa2590878501393b5e7e8c525829e068f4799501204824ba7f2b135cdc34a",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "docs/evidence/ARCHIVE.sha256": {
+      "sha256": "c2fd66edbeee1cbf55f742cbae76d5d606851cdf1709ae2a53fffb08c17774b5",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/ARCHIVE.sha256"
+    },
+    "docs/evidence/DIGESTS.sha256": {
+      "sha256": "884314aa3fc54469402069317fc893ab7f74fcb2a247b8ce5f551fa14be1bc60",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/DIGESTS.sha256"
+    },
+    "docs/evidence/EVIDENCE.md": {
+      "sha256": "72328b56ad2cb39f9ab54242dd68930a50d4d6bacff8eab8a3a7d8c3420b5582",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/EVIDENCE.md"
+    },
+    "docs/evidence/FROZEN_INPUTS.sha256": {
+      "note": "added during standalone consolidation",
+      "sha256": "ca86be1df96cf6c64595be729574c6da0a9b4def557453982fc8b91091ba6f14",
+      "source_commit": null,
+      "source_path": null
+    },
+    "docs/evidence/README.md": {
+      "sha256": "cccf0c5b995fc1c1e14b4291b1cbd7b5434691adf4c9c6d554c63de9e634c11e",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "docs/evidence/evidence.json": {
+      "sha256": "728991d56e38df85d0ff30f38fc88ccf1a57ef5ebf4bfd11ba58808535adb0a1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/evidence.json"
+    },
+    "docs/evidence/hardware/20261206T072741.794899Z/W23_RESULTS.md": {
+      "redactions": {
+        "Home paths": 9
+      },
+      "sha256": "1f4d26e57ea416bd54774f911218856ec3036fc345662eacbdbaf82637c6b074",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/20261206T072741.794899Z/W23_RESULTS.md"
+    },
+    "docs/evidence/hardware/20261206T073540.170688Z/W23_RESULTS.md": {
+      "redactions": {
+        "Home paths": 8
+      },
+      "sha256": "137be9f387a4869996c555168d50aa2d9b3e43eb19d0512054a4609c821218a6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/20261206T073540.170688Z/W23_RESULTS.md"
+    },
+    "docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md": {
+      "sha256": "43fc1d1b60bf102feb7a8646c189328292d94b45c15b35ba43613ba5442fd689",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md"
+    },
+    "docs/evidence/hardware/20261206T082128.686073Z/W23_RESULTS.md": {
+      "redactions": {
+        "Home paths": 2
+      },
+      "sha256": "68dbc0089b5067c2450684abc6a26fb5b638fc72fa2841d0acc584db8d8c7806",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/20261206T082128.686073Z/W23_RESULTS.md"
+    },
+    "docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md": {
+      "redactions": {
+        "Home paths": 2
+      },
+      "sha256": "96146c0ddf5dfe8e826da7c0f85ae1f1c9706a1b40698cff381f3a6983906cae",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md"
+    },
+    "docs/evidence/hardware/FAILURE_RESTORATION.md": {
+      "sha256": "ea0a3c927e9563f7944431fea781b28d44d5d653f3c7efe0e57108f09c011dae",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/FAILURE_RESTORATION.md"
+    },
+    "docs/evidence/hardware/README.md": {
+      "sha256": "a55d65ba7a2b6884d89c5bac6a91e85e5f91f225a6bffebaa06aa365ee7f4948",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/README.md"
+    },
+    "docs/evidence/hardware/final-w24u-unit.txt": {
+      "sha256": "28407df5f2fea571f5cbe200819d964ba2ae32dec6a8d19a376d561627012377",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/final-w24u-unit.txt"
+    },
+    "docs/evidence/hardware/final_w22_scores.txt": {
+      "sha256": "c56c7d86ca150e8e35858955c5cd331de828fbf734c7d0287f61081af2f53563",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/final_w22_scores.txt"
+    },
+    "docs/evidence/hardware/final_w26_scores.txt": {
+      "sha256": "53fa95c036ca27db9d1fa11c7331c251dd308434bc26993f8969d5c1ec3e39ce",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/final_w26_scores.txt"
+    },
+    "docs/evidence/hardware/native-4217aa9-frozen-s2.txt": {
+      "sha256": "8dc884837ab2b65b3d434282b359f2771abe96d0792b155d0e43d31a66f7fc19",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/native-4217aa9-frozen-s2.txt"
+    },
+    "docs/evidence/hardware/validation.json": {
+      "sha256": "c45df09b59672d8ce92690f10d445268fda18f958e51644115d5f275242bc824",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/validation.json"
+    },
+    "docs/evidence/hardware/w21_score_s2.txt": {
+      "sha256": "44efb541b2680b5fefbb3221a5675942495e39df9cb5fb8f468275814a67d256",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/w21_score_s2.txt"
+    },
+    "docs/evidence/hardware/w23_hybrid_summary.txt": {
+      "sha256": "7ca6d793983d516d49fb529bf1cfc4a2b68f00e0934f98cd9f04ca23f8e0c8d6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/w23_hybrid_summary.txt"
+    },
+    "docs/evidence/hardware/w23_physical_summary.txt": {
+      "sha256": "5ad8e674639430dfcad4c1fa54cadb11854bf39092e12c7eed22b74ba6edabbe",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/hardware/w23_physical_summary.txt"
+    },
+    "docs/evidence/w17_digests.json": {
+      "sha256": "43986065a080d151306baf6e5c6d52b8ce7d59206deae05231c9da0c2c47b460",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/evidence/w17_digests.json"
+    },
+    "docs/history/AUDIT_v2.md": {
+      "sha256": "d58b628d407c7224d1c572cf2ef618ecaf87b196702af8041c6e6b598528af4a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/AUDIT_v2.md"
+    },
+    "docs/history/CODE_FREEZE.md5": {
+      "sha256": "c7cde5744680c86f6a9668d1eca33b00b4c6336a497a5a30b6884488f3f2aba6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/CODE_FREEZE.md5"
+    },
+    "docs/history/README.md": {
+      "sha256": "d471a9f0ab17302431af6ea0b757b197befb52d4a1812bbacf2857aa85c5a729",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "docs/history/adaptive_qos_acceptance_checklist.md": {
+      "redactions": {
+        "Home paths": 2,
+        "Local username / personal workspace handle": 1
+      },
+      "sha256": "ac4e6415d24b9afd4ec8f498bb7b043f7afaf81e389abe07e04f26a312ff89e1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/adaptive_qos_acceptance_checklist.md"
+    },
+    "docs/history/known_limitations.md": {
+      "sha256": "226f195d9e225c77718fd994416f2cd45482c3b7fb250bed2ca8302a1d38d422",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/known_limitations.md"
+    },
+    "docs/history/ps3_requirement_traceability_matrix.md": {
+      "sha256": "56c770ae1e84bd8fb9e20faf4b146b4093fc16fc0be64f3003d605b0854ee077",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/artifacts/05_user_acceptance_testing/ps3_requirement_traceability_matrix.md"
+    },
+    "docs/history/setup_guide.md": {
+      "redactions": {
+        "Local username / personal workspace handle": 1
+      },
+      "sha256": "77d585fd5a37dfc8096bafc2be0c46fdb90843c0c92e6a964f8c455545226ffd",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/setup_guide.md"
+    },
+    "docs/history/troubleshooting-v1.md": {
+      "sha256": "b81186717655cbce538b0ad5416ebd4b63ae6da5fa3628eaf0063502f9ea9b38",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/troubleshooting.md"
+    },
+    "docs/limitations/LIMITATIONS.md": {
+      "modified_after_export": true,
+      "sha256": "0ba481c45536dba5fdb341893639cea55301e83da959e8137436cf72ad13352f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/LIMITATIONS.md",
+      "source_sha256": "dcf5ee3f4a0d7f65e59b77ca60a1f5cbd47f882b0e46232d0380e8f9b7c1b451"
+    },
+    "docs/presentation/index.html": {
+      "sha256": "9f174f97a3f3c2557e66a27affc2f2549e2a0ce7c584595d64500cbba94f51a3",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/presentation/index.html"
+    },
+    "docs/presentation/slides.md": {
+      "sha256": "42be75c4690f8ca5be09ed7e7d61a27de7328474408236d74014518036d1d3b1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/presentation/slides.md"
+    },
+    "docs/setup/REPLAY.md": {
+      "modified_after_export": true,
+      "sha256": "ca2b2508f8bdbe1a360f78c203ced1b36de179b13213b8b30cefc46446194d25",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/REPLAY.md",
+      "source_sha256": "55561ba4c25cd40eafb6ed2baa8a5fdc10153724f74591cd8a382303bad64a33"
+    },
+    "docs/setup/SETUP.md": {
+      "modified_after_export": true,
+      "redactions": {
+        "Private venue/device addresses": 1,
+        "SSH file references": 1,
+        "Termux user": 1
+      },
+      "sha256": "62b8c4cfd3633d3ad9bd23b9c3a4eaf454c9b1206c8a1315979b0f393f3f4687",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/SETUP.md",
+      "source_sha256": "75b6c98fe81ba35edc5d0fc701ae86f2cfe2d2ed27ad9f383acb417a9b2358df"
+    },
+    "docs/setup/kernel_build.md": {
+      "sha256": "36671c80fd3a77b93ac77bb8e55e7ab3cb16be6e1566baa241e12c092b0fd759",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/kernel_build.md"
+    },
+    "docs/setup/troubleshooting.md": {
+      "sha256": "d595891ba8fe5a7d54274090b0bf3b6e78368c648de598e3b5bc37a05b1a60b5",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "experiments/PLAN.md": {
+      "redactions": {
+        "MAC-derived interface names": 1,
+        "Private venue/device addresses": 5,
+        "SSH file references": 1,
+        "Venue SSID": 1
+      },
+      "sha256": "5712393c620939dcbf4bf5e6a5dcb15b3f5a72d3dd3355c2b4add31644331db4",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/PLAN.md"
+    },
+    "experiments/README.md": {
+      "sha256": "c66c9077050bb2029aa16226f0c3cfe0bf0a53c072e03e47d6c4945f2ec57601",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "experiments/recovery-smoke-f8cf1aa.txt": {
+      "sha256": "6832ed48d7512a36d90bb8815e5c8d87680165ba884d7eb9ee97fa4141cd95cd",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/recovery-smoke-f8cf1aa.txt"
+    },
+    "experiments/registration/PREREG.md": {
+      "sha256": "b9356860e6a11648de6a6ee3e4cdacca6f1a03163fb549f97f2510d5ffa391f8",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/confirm/PREREG.md"
+    },
+    "experiments/registration/confirm_v2.json": {
+      "sha256": "19d45a0ba1c0158d305758739758db55b76e2670248d4389f7fcc59fd84185af",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/confirm/confirm_v2.json"
+    },
+    "experiments/w06-m4/W06_REPORT.md": {
+      "sha256": "0052b06007ebb8005bade3e6bf1bbf12502c47cc95c3ba76042636d28198ca9b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w06-m4/W06_REPORT.md"
+    },
+    "experiments/w06-m4/packet.md": {
+      "sha256": "dc19ea1c446282b0cd9a01dab375923f28a2afe583af2d8704e277c7775083f2",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w06-m4/packet.md"
+    },
+    "experiments/w15-m4-floor/DIAGNOSTICS.md": {
+      "sha256": "e05887c4de63d8f75c6d44886c8c10c8ff517065c2be6560ff9eb7dacc8e7ce0",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-floor/DIAGNOSTICS.md"
+    },
+    "experiments/w15-m4-floor/INITIAL_TAIL.md": {
+      "sha256": "c1168d260f70ceef812458d25965aa3cfe67f0e960c6f48e8bf0b2512d245744",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-floor/INITIAL_TAIL.md"
+    },
+    "experiments/w15-m4-floor/frozen_scores.txt": {
+      "sha256": "b0ca940b2667210022354387f3574a3f1870cc349e1f972e0f5aff11914522f0",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-floor/frozen_scores.txt"
+    },
+    "experiments/w15-m4-rebound-trial/PLAN.md": {
+      "sha256": "97f7252c3be286d8da2bd28129e2cdc6c1cd299617211adb74d60426f7aa38a1",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-rebound-trial/PLAN.md"
+    },
+    "experiments/w15-m4-tail-diag/NEXT_EXPERIMENT.md": {
+      "sha256": "6afc5db256966717cf4a26e80962acf37102ed69769e95884549fe278b9844db",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-tail-diag/NEXT_EXPERIMENT.md"
+    },
+    "experiments/w15-m4-tail-diag/PLAN.md": {
+      "sha256": "deacaca508fdfd3d831e82dcec82663a82632a27d94dd249a5c95b2bb591e78f",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-tail-diag/PLAN.md"
+    },
+    "experiments/w15-m4-tail-diag/RESULTS.md": {
+      "sha256": "9e65cd65514883b4352f369d6e9d397d4c5b32ba597c352e97f24d50b3b26f61",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-tail-diag/RESULTS.md"
+    },
+    "experiments/w15-m4-tail-diag/frozen_scores.txt": {
+      "sha256": "121af264ca755b6801969363ce7da5b1b62c857831c1ba6f7e95bfa255b4ebec",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-tail-diag/frozen_scores.txt"
+    },
+    "experiments/w15-m4c/W15_REPORT.md": {
+      "sha256": "9f6096a1f33d70e3162608acb317f27d309854af67773c6f597c70829616363c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4c/W15_REPORT.md"
+    },
+    "experiments/w15-m4c/packet.md": {
+      "sha256": "f1617fe5856dfa321edeac141f88230d9f83f932d2c8fb53e8b2a83d3a8630b8",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w15-m4c/packet.md"
+    },
+    "experiments/w17-capture/packet.md": {
+      "sha256": "19a4d3dacc021297ccd26dfa3962f6e46ca80246f04b7fbaca09d9baeab1a4c7",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w17-capture/packet.md"
+    },
+    "experiments/w17-cov/W17_REPORT.md": {
+      "sha256": "4369dbb4c0c701f8387968584325b3a13079727c697b4e55145eefa16a6e558e",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w17-cov/W17_REPORT.md"
+    },
+    "experiments/w17-cov/packet.md": {
+      "sha256": "223c0e61e0044fea194427ad5d996a7192184cb5bb347944d00c5e83ea22ad77",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w17-cov/packet.md"
+    },
+    "experiments/w18-hw/W18_REPORT.md": {
+      "redactions": {
+        "Home paths": 2
+      },
+      "sha256": "469bf7c3b63757ce231c71c39dc86adeaed25d20acecab69fe73c0be96870b0b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w18-hw/W18_REPORT.md"
+    },
+    "experiments/w18-hw/packet.md": {
+      "redactions": {
+        "Email addresses": 1,
+        "Private venue/device addresses": 2,
+        "SSH file references": 1,
+        "Termux user": 1
+      },
+      "sha256": "4d6b30f89e0043189e586791885743aefcc0782c83d1c53ccbd62aeec169fa1e",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w18-hw/packet.md"
+    },
+    "experiments/w18b-hwfix/packet.md": {
+      "sha256": "5dfe4ddae2d6a09e0e838cdf8ef24c4dc17144e222bb2988e67dd52a69f7313d",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w18b-hwfix/packet.md"
+    },
+    "experiments/w19-hwrun/963a8c6-REVIEW.md": {
+      "sha256": "89f8420427ea4080bf5b992ec4de714ea540242a147411736c22c07fc01d4762",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/963a8c6-REVIEW.md"
+    },
+    "experiments/w19-hwrun/native-337dfa7-report.md": {
+      "sha256": "3106e828e517a75557fc5495314f2d7550590962503e4851c366e3457e705cf1",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/native-337dfa7-report.md"
+    },
+    "experiments/w19-hwrun/native-4217aa9-report.md": {
+      "sha256": "81b64752209154a71c6a4a49707bddb5fa865f1a3d2b4224b5ac20d86680b028",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/native-4217aa9-report.md"
+    },
+    "experiments/w19-hwrun/native-header-canary-dea4d2d-receipt.txt": {
+      "sha256": "a2429be8f262030cd3d1e5fd50908a51db3616ed4dfa0307371bc0cab56165b2",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/native-header-canary-dea4d2d-receipt.txt"
+    },
+    "experiments/w19-hwrun/packet.md": {
+      "redactions": {
+        "Email addresses": 1,
+        "SSH file references": 1,
+        "Termux user": 1
+      },
+      "sha256": "75b062310e8a9d3c3bef7291b008a5406622dfbcc3f5397e0b777e882cb2159d",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/packet.md"
+    },
+    "experiments/w20/W20_REPORT.md": {
+      "redactions": {
+        "Home paths": 2
+      },
+      "sha256": "bf1b314588a19605a43d398b774576edaf261d59830c2a5396dcd83ece82f829",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w20/W20_REPORT.md"
+    },
+    "experiments/w20/packet.md": {
+      "sha256": "cd4abcb8ca42a3fc5b07e01161807090106c38c217b24edf1dc3c6bb2a5c6475",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w20/packet.md"
+    },
+    "experiments/w21/W21_REPORT.md": {
+      "sha256": "78c9427ac14aad989685415333278993218e93b4e6e0d140044479b1751817f8",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w21/W21_REPORT.md"
+    },
+    "experiments/w21/packet.md": {
+      "sha256": "325814618f7e27dcdf6cdf44d7e2dfa17d6321a31d6438f0bed7e804cc36c2af",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w21/packet.md"
+    },
+    "experiments/w22/W22_REPORT.md": {
+      "redactions": {
+        "Home paths": 2,
+        "Venue SSID": 1
+      },
+      "sha256": "7a395f71d7b719666e69cc7d5c68812266995d052cc825ed1b7e9b14a55e9866",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w22/W22_REPORT.md"
+    },
+    "experiments/w22/packet.md": {
+      "redactions": {
+        "SSH file references": 1,
+        "Termux user": 1,
+        "Venue SSID": 1
+      },
+      "sha256": "7dfb059a6b0f0c0b4e011039f6b361f3e6bb0e1018b653ea906c77b8b93a3126",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w22/packet.md"
+    },
+    "experiments/w22b/W22b_REPORT.md": {
+      "sha256": "e4607eb0c3f74c52dc3d3ec5a1c2469259c61e556060eed0ccb3bd85f755ef3c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w22b/W22b_REPORT.md"
+    },
+    "experiments/w22b/packet.md": {
+      "sha256": "57c349f5b451311b85573b2618a31ea75e2de8178bab01fda678cb2a0f620e15",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w22b/packet.md"
+    },
+    "experiments/w23/W23_REPORT.md": {
+      "redactions": {
+        "Home paths": 8,
+        "Private venue/device addresses": 1
+      },
+      "sha256": "e8da84a019bb9236d50ea4ff12034b4b769c0e7e7bd361800923837a71e149f2",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w23/W23_REPORT.md"
+    },
+    "experiments/w23/packet.md": {
+      "redactions": {
+        "Private venue/device addresses": 2,
+        "SSH file references": 1,
+        "Termux user": 1,
+        "Venue SSID": 1
+      },
+      "sha256": "58f2c1f92733468db1d9532b13c88e0ac4e36b3b2c90761b112fcb4b70d32d48",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w23/packet.md"
+    },
+    "experiments/w23b/W23b_REPORT.md": {
+      "sha256": "f86d0f312ef593724f37caaa1bedb2ec2560cd46ed99e5429380b7f86623ea2c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w23b/W23b_REPORT.md"
+    },
+    "experiments/w23b/packet.md": {
+      "sha256": "05cd9032317a64e19ce400b5742f2fb1a2192d12cd60bb780aaf8e65153870ab",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w23b/packet.md"
+    },
+    "experiments/w23c/W23c_REPORT.md": {
+      "redactions": {
+        "Private venue/device addresses": 1
+      },
+      "sha256": "8027b57944f3c4bab0c9643cc45029e24ce52577bb5db80712f9f2750c1a8f8b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w23c/W23c_REPORT.md"
+    },
+    "experiments/w23c/packet.md": {
+      "redactions": {
+        "Private venue/device addresses": 2
+      },
+      "sha256": "b56d357d045f09049acc9b482ea78356f6a6840892a6a7cec9eeae8226602f35",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w23c/packet.md"
+    },
+    "experiments/w24/W24_REPORT.md": {
+      "sha256": "22b19e300e839798644f366171b02389cd3af969ae5aac8e79715be5eb0996a9",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w24/W24_REPORT.md"
+    },
+    "experiments/w24/packet.md": {
+      "sha256": "a6dafc8ccde19fb57e704b7097698e34dc85c3f08420ef7d06f0a1dc0c8b58c7",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w24/packet.md"
+    },
+    "experiments/w25/W25_REPORT.md": {
+      "redactions": {
+        "Private venue/device addresses": 1,
+        "Termux user": 1
+      },
+      "sha256": "cbae896f167d81c49d3f76aee9a14fcc49e8fb7972c9b429a3b55c2ff4018a46",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/W25_REPORT.md"
+    },
+    "experiments/w25/packet.md": {
+      "sha256": "fb9b4d60d1034db332fb95a5f8a85b9dfb6eb9e1f60867ac891f65dbc88966d7",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w25/packet.md"
+    },
+    "experiments/w26/W26_REPORT.md": {
+      "redactions": {
+        "Home paths": 1
+      },
+      "sha256": "4b0c29db892b276854cee356edbc9a122485d5ea2526e4eefacd26eb2464638c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w26/W26_REPORT.md"
+    },
+    "experiments/w26/packet.md": {
+      "sha256": "45bd74cb8096de145f29d4e12c706d92ff9c6ff01c0256f469ef3e46afe1483c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w26/packet.md"
+    },
+    "experiments/w27/W27_REPORT.md": {
+      "sha256": "cb7763f30970c5e699b4afc9c66226df1a74c2baf0ee7d55e1b7aeab3ea62df2",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/W27_REPORT.md"
+    },
+    "experiments/w27/packet.md": {
+      "sha256": "c9ddc93fbd2a71d2021e376c113d3679bdbd1fc3583fefe047d4045af1a4f7ae",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w27/packet.md"
+    },
+    "experiments/w28/W28_REPORT.md": {
+      "sha256": "536b9f5325c856c66ed95fc58ede5ff4884acc107b4e0f667b14390d6d21a5ed",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w28/W28_REPORT.md"
+    },
+    "experiments/w28/packet.md": {
+      "sha256": "bccdc10e54c663e500d6ba2595567ae48e9369a1b852f8ec913ace33a3743a56",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/runs/impl/w28/packet.md"
+    },
+    "halo/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/__init__.py"
+    },
+    "halo/api.py": {
+      "sha256": "d3ada0cca74059acb12a1f8876f5956cf6f78d215e23671ae230a2c965381e73",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/api.py"
+    },
+    "halo/capture.py": {
+      "sha256": "f0f09be2755843ddee3c23b9dd1acda773560a278b1c28c61858851684d4e6eb",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/capture.py"
+    },
+    "halo/classifier.py": {
+      "sha256": "9c603c016202236ab6401a68511baf02252f4c0683e7be435571833f2c0ff254",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/classifier.py"
+    },
+    "halo/controller.py": {
+      "sha256": "a57dcbfed784644c05161d3c333d68ec7e28b7f59423c9ae7aa1b9f79d29f266",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/controller.py"
+    },
+    "halo/csrc/sentinel.c": {
+      "sha256": "83e06ca0ba14790cc99607fe9ec99fe039c4eadf22bd4adf8f925e0e970c5858",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/csrc/sentinel.c"
+    },
+    "halo/dashboard.html": {
+      "sha256": "d05a8076158cb503b8265a3bececb35c33f49f98487091c51ed1f0c72573273c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/dashboard.html"
+    },
+    "halo/dashboard_metrics.py": {
+      "sha256": "a394813b0a04eddff2d69e8e0a66c9f047dcabeee580b7e2cac24dcbb9b938e7",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/dashboard_metrics.py"
+    },
+    "halo/enforcer.py": {
+      "sha256": "0ce0f1595c4a25e9e6af21ba95d3d7ac9ec1d1ddaf9f642d45b0203f8ffa2854",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/enforcer.py"
+    },
+    "halo/estimator.py": {
+      "sha256": "46b3b6632c8ebb3d17e28b920c8dfeaf3b07f6404657efa25925381dcab8e134",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/estimator.py"
+    },
+    "halo/gen.py": {
+      "sha256": "88f3fe810bbce4a783369f02b4b4f177ab321ef90cc2cc611fe76af5bbcba6d0",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/gen.py"
+    },
+    "halo/model.pkl": {
+      "sha256": "d455da470fefbe610e676c74102bbc3e88c77b1c85a0bed04b5cc2480f1abf47",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/model.pkl"
+    },
+    "halo/nflog.py": {
+      "sha256": "0c1f74f46b4267a1e5b0641fccacd69fd6b7625f4ae8d448045e85e7d1ea3a0e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/nflog.py"
+    },
+    "halo/owner.py": {
+      "sha256": "5322dea34904272656c8e692d6dd72ec65de4d9780c27cbfbfbcf543e08af8a1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/owner.py"
+    },
+    "halo/policy.py": {
+      "sha256": "ce305a173ca99f948b23eea042c1c17796fb225a328b34a27cb97a3cdf22b620",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/policy.py"
+    },
+    "halo/probe_gov.py": {
+      "sha256": "5dcf4c24473d5e3443ae84f26ac64af6fd80ab46a39c693b071a4ecfda937241",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/probe_gov.py"
+    },
+    "halo/probe_metrics.py": {
+      "sha256": "298df50b36f492049f4b60936dff485c4ee3290383710d7de151483cedb237c7",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/probe_metrics.py"
+    },
+    "halo/sentinel.py": {
+      "sha256": "840381b8c9eda4cb7d39593bcfb4df1d04a34dbce8312e619c197ac999342e4f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/sentinel.py"
+    },
+    "halo/verifier.py": {
+      "sha256": "995b8d66947dcc34a477a4919162ac7c15fbb60c6dd0eed5dadc00056aae486d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/verifier.py"
+    },
+    "halo/watchdog.py": {
+      "sha256": "0a8def62a1d493a0442441b59403230a47e31156ea82536336853c4285e26dd4",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/halo/watchdog.py"
+    },
+    "hw/RECOVERY.md": {
+      "sha256": "8f98f6da33d4acfa8567f6853ce302a17fd5e849b7cefbcf3309cd847d11d38f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/RECOVERY.md"
+    },
+    "hw/common.py": {
+      "sha256": "8749fce01b0f85df71507fa613d5cbe7fd520274ff2fb55dd9ebb717877fed5c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/common.py"
+    },
+    "hw/controller.py": {
+      "sha256": "794f47483f0618ba6aa3399aae10c3c76da8803c6876c970fd7dd63c9776c548",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/controller.py"
+    },
+    "hw/forwarding.py": {
+      "sha256": "b54d7dcc6e3dc221d0297833088f6a420eeb464745de6e5b177dfa1919881133",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/forwarding.py"
+    },
+    "hw/hybrid.sh": {
+      "sha256": "ec00d588e251674966d689b2de3350834dae65eb331c421a8e361d7b0ca96180",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/hybrid.sh"
+    },
+    "hw/native_rig.sh": {
+      "sha256": "08cf3948fad301de3b99ac27ee79420321df0219b92bb9bf38f5259bff73e280",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/native_rig.sh"
+    },
+    "hw/path_evidence.py": {
+      "sha256": "4036e06f640f2e8b74846a8daba72973f63ee343515ada5865920305c955cd77",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/path_evidence.py"
+    },
+    "hw/phone.py": {
+      "sha256": "8f9ae8cc3d6436ab85174ec48433a79e10db8b42b5e2959b642d83c2993801b0",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/phone.py"
+    },
+    "hw/physical.sh": {
+      "sha256": "4cfa30896f572b3ab61b3430ab888ad3bb9f6f4c290fdd1c71a5436e4b7ff7d3",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/physical.sh"
+    },
+    "hw/restore.sh": {
+      "sha256": "079f0ca08e035c998d6ee38448b0222ed3d2e8c95fe9e30ce09d2ea76651b9b0",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/restore.sh"
+    },
+    "hw/run.py": {
+      "modified_after_export": true,
+      "sha256": "c3e9ebde94db1fe36406853c78505253e0df6b88e37446e057e7ab51d207c22e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run.py",
+      "source_sha256": "87a5d97eee61da545651e82ac6c2b642ebc1c4cefae59b64def658bde535382e"
+    },
+    "hw/run_all.sh": {
+      "sha256": "1c2dd916580f17605fcae67b5da256f321cddfbeb9c426ba21222a05df812a3c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run_all.sh"
+    },
+    "hw/run_usb_physical.sh": {
+      "sha256": "8d7a40b94bbc747480291db5e5bf1b4420291e11c9681dea8e7e24b2107002b6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run_usb_physical.sh"
+    },
+    "hw/run_venue_hybrid.sh": {
+      "sha256": "7d954517d76e6e83bbc162a3c53007c74ef8f33c8d4712e569c4cf67f938730f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run_venue_hybrid.sh"
+    },
+    "hw/run_w23.py": {
+      "sha256": "bc44739aaf5c3ea0878ebef86945228913213a2a573c07a1c287850f8d57cc37",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run_w23.py"
+    },
+    "hw/run_wifi.py": {
+      "sha256": "5595d7d0476a858d4f29fe975598dd046af6de17aae26664d5e590a599d1d17c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run_wifi.py"
+    },
+    "hw/run_wifi.sh": {
+      "sha256": "419176366cb108a3ef94d02c7463e591062893073febd53637022610be21abe9",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/run_wifi.sh"
+    },
+    "hw/snapshot.sh": {
+      "sha256": "0682fdf242b94ab15500ffd71cae7b44026abed6e6739ec76a583384d352a34e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/snapshot.sh"
+    },
+    "hw/state.py": {
+      "sha256": "f8b47600bb2a38299d2dd778d83ca0cbbc4a5f41bdc75db7c151417a2dc6e37d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/state.py"
+    },
+    "hw/wifi_ap.py": {
+      "modified_after_export": true,
+      "sha256": "3e64a3b099b192ceb6db3ed871345933267a9b197dc519da16a484e9e862c01b",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/wifi_ap.py",
+      "source_sha256": "addfb40d5c2138a84fd4b6ebb5e35c668879585ece0d5eb0536758872991cd62"
+    },
+    "hw/wifi_ap.sh": {
+      "sha256": "0dc00657dc5760ae48c4b4f3a689313acbd743a5ef5684fae6fdd6bdab2910bf",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/hw/wifi_ap.sh"
+    },
+    "requirements-halo.txt": {
+      "sha256": "b8c692e1e9c69ceb9276c5efdaaa33338067d4ba5f263e6ad8452f090a508fed",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/requirements-halo.txt"
+    },
+    "research/CONTRADICTIONS.md": {
+      "sha256": "06f04ecdd73f6ae56ba5b12f834e92d272a7264085f389bdc946ac6b3f254a7b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/CONTRADICTIONS.md"
+    },
+    "research/PRIORITY_SCHEME.md": {
+      "sha256": "818ad998761cf08930eed687d091240657c4f7c67dbf6e58bf7206adfc181100",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/PRIORITY_SCHEME.md"
+    },
+    "research/Problem statement design feedback.md": {
+      "sha256": "49aea28330621468d97f1e401f534f1dc0e3ed937e112895db1deba761c30eac",
+      "source_commit": null,
+      "source_path": "halowalk/Problem statement design feedback.md"
+    },
+    "research/README.md": {
+      "sha256": "46f30537992c7068d8feceaa75336d27b72e6a95223f2a82706bc001eec7557b",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "research/REFERENCES.md": {
+      "sha256": "8251d39d8738cb96e1e4ef2f4f97ef552735b46d842d5398a2e60d4158a86a9d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/REFERENCES.md"
+    },
+    "research/case_study_analysis/CONTEXT (1).md": {
+      "sha256": "885ed2838b0717d317e8b1fc996cf4dde4071d9d54845a2a57555237ec514b1d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/case_study_analysis/CONTEXT (1).md"
+    },
+    "research/case_study_analysis/CONTEXT_GAP_ANALYSIS.md": {
+      "sha256": "62de2bfb2741ff42310986136f48e406507df6d591b2ae85ee527a49e62b7297",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/case_study_analysis/CONTEXT_GAP_ANALYSIS.md"
+    },
+    "research/case_study_analysis/FINAL_DEMO_REPORT.md": {
+      "sha256": "8d29e00f258c3441dd087ade7a539acb2155ba5f52b9d4f93898463ed8efd099",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/case_study_analysis/FINAL_DEMO_REPORT.md"
+    },
+    "research/case_study_analysis/IMPLEMENTATION_PLAN.md": {
+      "sha256": "462fe09233e1d8b18cea166c412d1dc3887c6c1caf42e2dd06156f5f80503ac2",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/case_study_analysis/IMPLEMENTATION_PLAN.md"
+    },
+    "research/case_study_analysis/PS3_COMPLIANCE_CRITICAL_ANALYSIS.md": {
+      "redactions": {
+        "Home paths": 1
+      },
+      "sha256": "cf5a02e56f421b759a199555961e3a7740e6c95be240219d8b3e8e8db41d0bc0",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/case_study_analysis/PS3_COMPLIANCE_CRITICAL_ANALYSIS.md"
+    },
+    "research/case_study_analysis/PS3_FINAL_VERIFICATION_REPORT.md": {
+      "sha256": "d3ff750e27becd595e230c087ddcc5ea30e9860c338dd285aaaa0bc28a1a8775",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/case_study_analysis/PS3_FINAL_VERIFICATION_REPORT.md"
+    },
+    "research/design.md": {
+      "modified_after_export": true,
+      "sha256": "5e4b73cefd452578774bf39f5ed568aa164e5f6ed75aff8695d8724e88bf8526",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/design.md",
+      "source_sha256": "d9c4869aafe81345b7eebc8aa2b2e3761dbb8b8cd274481520f13e6ec22663cd"
+    },
+    "research/evidence/README.md": {
+      "sha256": "55175831385ef2ca45a097cb1b9966f17f6b7f57089c0a59ff34040e7c38bd47",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "research/experiments/s4_20261129/PLAN.md": {
+      "sha256": "6f5f7bf37842eb74c8fa1bcb048450b4bd77bc661c88d460005bd36a9f735e80",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_20261129/PLAN.md"
+    },
+    "research/experiments/s4_20261129/SUPERSEDED.md": {
+      "sha256": "b9d4414f151f3a255b1115fb69cb8a68ac028aeab6de6596f6d28d6857d829a9",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_20261129/SUPERSEDED.md"
+    },
+    "research/experiments/s4_fix/DESIGN.md": {
+      "sha256": "c2124329a93cf76e5ddc8f52f04fcb606cf42ce689fbb8d5d33ddfe79559bff1",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_fix/DESIGN.md"
+    },
+    "research/experiments/s4_round3/CAUSE.md": {
+      "sha256": "001d486711ede5dc50ae7b5c23f24f3c199a6e5c7b5c9e110a50e1db827b0596",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_round3/CAUSE.md"
+    },
+    "research/experiments/s4_round3/DESIGN.md": {
+      "sha256": "e3b6d62e0a48dd83f2b679299160848c69c7d33a0b13d0ab99556c4a8a625e27",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_round3/DESIGN.md"
+    },
+    "research/experiments/s4_round3/DESIGN2.md": {
+      "sha256": "ac3d861d0893b72da7ee0171a4d0e64b2d9ead4148265c045eb149ee83d23db4",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_round3/DESIGN2.md"
+    },
+    "research/experiments/s4_round3/H5_OSC.md": {
+      "sha256": "7c9f5c918c7ba5c7cf49e452547e94b482e38e78c7e50da74240b5128c4a6722",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_round3/H5_OSC.md"
+    },
+    "research/experiments/s4_round5/TASK.md": {
+      "sha256": "8585681e699329e795523f3a187ffe81198c16135f18c4c8fb72a6917eb5bdad",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_round5/TASK.md"
+    },
+    "research/experiments/s4_split/ARCH.md": {
+      "sha256": "36c1c7beb6a5e6603cec3d2cb73dc4865b77f9388dc7579b42d766be043af0e0",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_split/ARCH.md"
+    },
+    "research/experiments/s4_split/DESIGN.md": {
+      "sha256": "fdd5741609e3b2c9ec4071dc4a5148e00cb69a97087d25c3f61071b9204ce539",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_split/DESIGN.md"
+    },
+    "research/experiments/s4_split/DESIGN2.md": {
+      "sha256": "e3f7f38b27595d975ca8bb8078b55be6f76783712abd64156df02fd96e77dec1",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_split/DESIGN2.md"
+    },
+    "research/experiments/s4_vm/PLAN.md": {
+      "sha256": "6ae836e12d43645b011de58974a916e7addd212d604ff5085c50f3f10e0abf86",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_vm/PLAN.md"
+    },
+    "research/experiments/s4_vm/PLAN_rev3_PROPOSED.md": {
+      "sha256": "6b0915c42b2b9e480dc289d3ef41274fda714375ba2697f96e9873b461523cd8",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_vm/PLAN_rev3_PROPOSED.md"
+    },
+    "research/experiments/s4_vm_rev3/PLAN.md": {
+      "sha256": "8b8e2435d1a30f90e9cc66ee0aa0da6ec77edbdc22300cfa9f638b6db858fcad",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/s4_vm_rev3/PLAN.md"
+    },
+    "research/experiments/safe_state/DESIGN.md": {
+      "sha256": "1c7fa33c57bd559e02b0ecc7439efe58e0768c98bb00d448400fdd20d93c94fe",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/DESIGN.md"
+    },
+    "research/experiments/safe_state/REVIEW_DESIGN.md": {
+      "sha256": "19e1912c5790a644cd60bed8c6a9292b7cfaea4c53cf86a7362a37f86851ab66",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/REVIEW_DESIGN.md"
+    },
+    "research/experiments/safe_state/results/kernel_run2.json": {
+      "redactions": {
+        "MAC addresses / literal MAC examples": 1
+      },
+      "sha256": "d407f10e982f5672a576316aa30324e9eced59b7c12c16676be4ee949763ed34",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/results/kernel_run2.json"
+    },
+    "research/experiments/safe_state/results/r1_cpu.json": {
+      "sha256": "866a4f19c535b4f6c71ba28379fe90cdd463261432a352536d51d8ca87b74475",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/results/r1_cpu.json"
+    },
+    "research/experiments/safe_state/results/r1_heldout.json": {
+      "redactions": {
+        "MAC addresses / literal MAC examples": 1
+      },
+      "sha256": "ac28a148defc0c46128d19351c7c606a5cc67439ffb19deeb84506e6add7be30",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/results/r1_heldout.json"
+    },
+    "research/experiments/safe_state/review/packet.md": {
+      "sha256": "16ec89922ce6a2bf09259348530e269d5df331d697d2880bf4fe0f6fb83569b3",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/review/packet.md"
+    },
+    "research/history/NEXT_SESSION_20261129_pre_memory.md": {
+      "sha256": "10d2a6ed99bf92883d85ac4b8a93123a2abf946db452636ea155df7c03d08903",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/history/NEXT_SESSION_20261129_pre_memory.md"
+    },
+    "research/history/README.md": {
+      "sha256": "f579a9ccdfb788e7e67fdb4db2feabbde739fd59c2148149cde8ab6e041ec431",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "research/m2_link_estimator.md": {
+      "sha256": "3d853a7c955efc0bf42eba0527ce1f503768421d674aa8b61f85d8a2ff562b2a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/docs/m2_link_estimator.md"
+    },
+    "research/reports/S4_investigation_2026-11-29.md": {
+      "sha256": "063e4a5f90753e79527f6557ea3f01dea25e30db17c8434c8aab49533c8f4d3d",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/S4_investigation_2026-11-29.md"
+    },
+    "research/reports/s4_check_output.txt": {
+      "sha256": "2175f51aa3e167c3007072710b329810e4053897d8d6a329e392e6aea06eb1cb",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_check_output.txt"
+    },
+    "research/reports/s4_fix_20261129/score_eval.json": {
+      "redactions": {
+        "MAC addresses / literal MAC examples": 6
+      },
+      "sha256": "48068bfd814ede1339e8dffda7ddbe67fe0246ed377ca569f8631e77f24ad8f6",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_fix_20261129/score_eval.json"
+    },
+    "research/reports/s4_fix_20261129/score_regress.json": {
+      "sha256": "cd82995f1745fe965385133c880ddd95f5ab677f4a123c194e3f792736764741",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_fix_20261129/score_regress.json"
+    },
+    "research/reports/s4_r3_cause_20261129_battery/cause_score.json": {
+      "sha256": "6a46f8464a50e555d08d8813afcf5bd1ca4dff946e06c1836078ba24ad18010c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_battery/cause_score.json"
+    },
+    "research/reports/s4_r3_cause_20261129_battery/h3_ablation_score.json": {
+      "sha256": "53aecaa2a40c22079664cd14031a720f2ea7c6c10eaaf129ceeb51a90e9d1198",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_battery/h3_ablation_score.json"
+    },
+    "research/reports/s4_r3_cause_20261129_mains/cause_score.json": {
+      "sha256": "8f5847f4697e6138f5bd5129f3ea4487f1d8f6b8cc186f477f7cf73cfeffcf83",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_mains/cause_score.json"
+    },
+    "research/reports/s4_r3_cause_20261129_mains/h3_ablation_score.json": {
+      "sha256": "6d3ddb41542537411e1832c7ee94d3563b3da2f4d5d9ae9c78b7177a0f8a68e8",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_mains/h3_ablation_score.json"
+    },
+    "research/reports/s4_r4_vm_20261129/h5_osc_76b038a_score.json": {
+      "sha256": "078024dad29119bc31f996d55171041a0042b8f3a8de37f819f2e255d9c1bf98",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_r4_vm_20261129/h5_osc_76b038a_score.json"
+    },
+    "research/reports/s4_r4_vm_20261129/targeted_3dbb6af_score.json": {
+      "sha256": "7a6bfbfc541fbb294488beb89b89399b6d67623a30e0c9f2d7ed799a676740c7",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_r4_vm_20261129/targeted_3dbb6af_score.json"
+    },
+    "research/reports/s4_vm_20261128/diagnosis.txt": {
+      "sha256": "9d129ca67d0ad3c24ddd09074ddb7e3d99d6e2b107e7a6424b8677e9d7043643",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_20261128/diagnosis.txt"
+    },
+    "research/reports/s4_vm_20261128/score_E0_gate.json": {
+      "sha256": "5ebe2a68eae36b4108b7d3a43e52787eb52e1fe98b1360b37ceb15f1ec6e5eb0",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_20261128/score_E0_gate.json"
+    },
+    "research/reports/s4_vm_rev3_20261128/score_e7b.json": {
+      "sha256": "a0d55b17dd1eaa937a9c3d5bb06b4fe6947c4905a4fbf3186ee1dac1054f4e5c",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_rev3_20261128/score_e7b.json"
+    },
+    "research/reports/s4_vm_rev3_20261128/score_main.json": {
+      "redactions": {
+        "MAC addresses / literal MAC examples": 6
+      },
+      "sha256": "914872defadc631e2eb1ad8fb7e12bc92828f46b1f0c1d288bf138b1c842c2fb",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_rev3_20261128/score_main.json"
+    },
+    "research/requirements/REQUIREMENT_STATUS.json": {
+      "sha256": "6994fdf29e23c413ba4eb41795f2763ef9a4d33aa957c85b8d5c3e90b06f3cd0",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "research/requirements/REQUIREMENT_STATUS.md": {
+      "sha256": "3962bf604d94b2c6535bafa1ffbf9375fe3f169233ecc1114e2bd84d9a664b72",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "research/requirements/requirements.json": {
+      "modified_after_export": true,
+      "sha256": "7d0f7f9ea8e691aad8c158113f9e537d6b3bdc6fcafee60e95c35d347728b76b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/requirements.json",
+      "source_sha256": "7ae8a812c08215f8af54cab94eabad7c222e2d2f4fd2846ec519ec8873144854"
+    },
+    "research/reviews/s4_codex_architecture_2026-11-29.md": {
+      "sha256": "48afde8343d371f898b50a04997d96c497309addc50995310e489cf7becdf5e5",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_codex_architecture_2026-11-29.md"
+    },
+    "research/reviews/s4_codex_architecture_packet_2026-11-29.md": {
+      "sha256": "3e103a76c1c2e1f2e5620b37ddce1bf1caa15b5ff6b036ab02c1e7ff744aedd7",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_codex_architecture_packet_2026-11-29.md"
+    },
+    "research/reviews/s4_fix_codex_review1.md": {
+      "sha256": "cae55ba5139257c631f5d4176edf042f0f1d87f78ef59a8d08757c948686e89f",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_fix_codex_review1.md"
+    },
+    "research/reviews/s4_fix_codex_review2.md": {
+      "sha256": "ab12631ad7dca87803e2df3fdff6cac3856872a45805c0a6e24b411f1f975d6b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_fix_codex_review2.md"
+    },
+    "research/reviews/s4_fix_hydrogen_packet.md": {
+      "sha256": "53128b4dc3780b90d86547f7c8a7b340634b5da4b3ac2f3f7c2219f9dc741637",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_fix_hydrogen_packet.md"
+    },
+    "research/reviews/s4_r3_codex_2026-11-29.md": {
+      "sha256": "dc31dbbb81ca49e21b194e5da9bf6d36eb76b4737b031ff99d4614fc69f8acd5",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_r3_codex_2026-11-29.md"
+    },
+    "research/reviews/s4_r4_codex_fresh2_2026-11-29.md": {
+      "sha256": "6ed113264cdd8d4bbb1013baeb9a72606001f764521a644c458e82801b372da7",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_r4_codex_fresh2_2026-11-29.md"
+    },
+    "research/reviews/s4_r4_codex_fresh_2026-11-29.md": {
+      "sha256": "74474efaf7d31b8e7375a36fb441315c86659c3b988beb99496bb914bf478c90",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_r4_codex_fresh_2026-11-29.md"
+    },
+    "research/reviews/s4_r5_codex_fresh_2026-11-29.md": {
+      "sha256": "ea3b3879d93532d637e9349f9bd95a8b62c17d68c952f9b7cdf5900f32ff48fc",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_r5_codex_fresh_2026-11-29.md"
+    },
+    "research/reviews/s4_security_review_2026-11-29.md": {
+      "sha256": "ff661a78c14458a9e2ea3f4c209de7207035271e09904d295345bc9ebd259027",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_security_review_2026-11-29.md"
+    },
+    "research/reviews/s4_split_codex_arch2_2026-11-29.md": {
+      "sha256": "cc607c1203344d5d4c25a37a19edfeaf2f5849d502e809aeabf7894cc5e5326f",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_split_codex_arch2_2026-11-29.md"
+    },
+    "research/reviews/s4_split_codex_arch_2026-11-29.md": {
+      "sha256": "ecd5791d7bfbd36b1aa0a25801cefe0c56cc35d2ac2d08efca5570afc600bd1b",
+      "source_commit": null,
+      "source_path": "halowalk/.orchestra/memory/reviews/s4_split_codex_arch_2026-11-29.md"
+    },
+    "research/sources/README.md": {
+      "sha256": "b82503f1b2ce91e1167e68cfc7a82691e8fc9176a1b27b68b424c9b01805b4a1",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "results/classifier/README.md": {
+      "sha256": "5f64b2bf31c254967bf806df3a59001aa170b7be6d0df44404c60a7571f7c95e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/results/classifier/README.md"
+    },
+    "results/classifier/eval.json": {
+      "sha256": "8a480389ff2fc7c5ae3e12ee75e74b81b45f6f25c80b58da4228f4cd7881acbe",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/results/classifier/eval.json"
+    },
+    "results/fidelity/fid_100.json": {
+      "sha256": "1218ba7565d72a47331b18329f910c6de799bbc96a24ca9fe75790aa88ec41ea",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/results/fidelity/fid_100.json"
+    },
+    "results/fidelity/fid_20.json": {
+      "sha256": "75b1b96ea9752a313f1f4b870ac67e98885a5f1b61d22f38179d2675805d1200",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/results/fidelity/fid_20.json"
+    },
+    "results/fidelity/fid_50.json": {
+      "sha256": "969d39d300bcf5e896c23f0ca43992a3151995c265dd67b0932625b18c9d691c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/results/fidelity/fid_50.json"
+    },
+    "rig/namespaces.sh": {
+      "sha256": "0e40402599670a296eb6ee30cee054cd92c7bf76d42cc1dfca5fe5ff40d8d178",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/namespaces.sh"
+    },
+    "rig/rig_down.sh": {
+      "sha256": "0a240187bd44e8fd6a6b52a57a80d1d70410733bd09046f4bdd91bdf50b6569c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/rig_down.sh"
+    },
+    "rig/rig_up.sh": {
+      "sha256": "53cd74a1d7f7d414b4a488e6ca45e9b221b861d4d898fb690e1fdc333fcb3d4f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/rig_up.sh"
+    },
+    "rig/sample_modem.py": {
+      "sha256": "3563722f3a6fe0c3e8bb845abeed7b30e97ec2b6d6f43c221e6f831a4afb3b19",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/sample_modem.py"
+    },
+    "rig/set_rate.sh": {
+      "sha256": "e7e02d5b5de0e916601e63156a982a2ac6705455b91cddedec8162b6ae4cedf3",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/set_rate.sh"
+    },
+    "rig/vendor/cake-autorate/.gitignore": {
+      "sha256": "a10956befb6b88af9817fd32e7016d9e85f1264e076c0f560ee68717b7d70ca8",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/.gitignore"
+    },
+    "rig/vendor/cake-autorate/.shellcheckrc": {
+      "sha256": "52d84f51c75a8d3a36e138fe6628f74c1c10f6d8e09d4dcd133a7b19e442eac7",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/.shellcheckrc"
+    },
+    "rig/vendor/cake-autorate/ANALYSIS.md": {
+      "sha256": "0aa0ae0d47b53c000a6e78fc03a484b587837065881c7467d551a87f82ced133",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/ANALYSIS.md"
+    },
+    "rig/vendor/cake-autorate/CHANGELOG.md": {
+      "sha256": "ded9cc187ff553a7e0eae970568679e93bdba5c9b2b29576e31237a34835f43f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/CHANGELOG.md"
+    },
+    "rig/vendor/cake-autorate/INSTALLATION.md": {
+      "sha256": "2962e199fa74b804404167ddfd7aac3f92678f31a986c09221273ffd4c255621",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/INSTALLATION.md"
+    },
+    "rig/vendor/cake-autorate/LICENCE.md": {
+      "sha256": "e65a4ea001e66411973e19918e696be85834c5c33dc6c10e09ce906546e1211a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/LICENCE.md"
+    },
+    "rig/vendor/cake-autorate/README.md": {
+      "sha256": "9a5f8a4819fb15349c16f97ede97ede503dfa2b943bd176ff41dd4fd10a97840",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/README.md"
+    },
+    "rig/vendor/cake-autorate/VENDORED_FROM.txt": {
+      "sha256": "1fdbd2aebe7ad2a4b22b69562dc4983a1814d952d1aed7f796d9505858267dcf",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/VENDORED_FROM.txt"
+    },
+    "rig/vendor/cake-autorate/bench_cpu.sh": {
+      "sha256": "e415a2a8a127f53463332a35ef7bb1e4e3fba97e605394d333b2cb608263ddc6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/bench_cpu.sh"
+    },
+    "rig/vendor/cake-autorate/cake-autorate.sh": {
+      "sha256": "c7657b186752f294658609efbd77db7051d1d787ae36f1ace17805be02751c69",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/cake-autorate.sh"
+    },
+    "rig/vendor/cake-autorate/cake-autorate.template": {
+      "sha256": "1b4a8ff2dbe1cf7aaf609b992b94080f189721c88efe6b4ea617339264de78f1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/cake-autorate.template"
+    },
+    "rig/vendor/cake-autorate/config.primary.sh": {
+      "sha256": "ea08ebcbe094f3df8149f60c27b3c61e5c7f423f1292deeab96853f728645906",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/config.primary.sh"
+    },
+    "rig/vendor/cake-autorate/defaults.sh": {
+      "sha256": "2e0484e86de4bb025101633e34743d055e6b52fdab1d1a723e7ae12775cf7c2d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/defaults.sh"
+    },
+    "rig/vendor/cake-autorate/fn_parse_autorate_log.m": {
+      "sha256": "848a16e235b4561b2783997122c679cbf027cea6d06895902759048fad60e606",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/fn_parse_autorate_log.m"
+    },
+    "rig/vendor/cake-autorate/images/bandwidth-compromise.png": {
+      "sha256": "4b2b0e29823472cf9d365d43164cbfd60c9cc1c779d707a354285a2316220a43",
+      "source_commit": "495038fd673a2146be08c2c4b76f77125c3c274b",
+      "source_path": "halowalk/work/vendor/cake-autorate/images/bandwidth-compromise.png"
+    },
+    "rig/vendor/cake-autorate/images/cake-bandwidth-adaptation.png": {
+      "sha256": "f8ac67f07d189cc861dddabb089e1b50b46d4a68835bfde38ed043aca3c5484b",
+      "source_commit": "495038fd673a2146be08c2c4b76f77125c3c274b",
+      "source_path": "halowalk/work/vendor/cake-autorate/images/cake-bandwidth-adaptation.png"
+    },
+    "rig/vendor/cake-autorate/images/cake-bandwidth-autorate-rate-control.png": {
+      "sha256": "91e9a43c8655d34d825a8289473d90b17ee51db123c2cf962724a88e5473b5f7",
+      "source_commit": "495038fd673a2146be08c2c4b76f77125c3c274b",
+      "source_path": "halowalk/work/vendor/cake-autorate/images/cake-bandwidth-autorate-rate-control.png"
+    },
+    "rig/vendor/cake-autorate/launcher.sh.template": {
+      "sha256": "97763777a37e157b3bb79427f9f9ce345db6e92240c1b53310bee2e250bc648d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/launcher.sh.template"
+    },
+    "rig/vendor/cake-autorate/lib.sh": {
+      "sha256": "e7ec376cd2a57a7d5bb819917f92ab6f5a44d5614f149dbd8e4c203752ee74d5",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/lib.sh"
+    },
+    "rig/vendor/cake-autorate/maint/README.md": {
+      "sha256": "2581e8de13ea08f6b3bd198c70641b84d2b7b855b5a316ca18668634332a818e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/maint/README.md"
+    },
+    "rig/vendor/cake-autorate/maint/mdformat.sh": {
+      "sha256": "f1289680d3be8c8d18b08c9667f9d4056a9d40a0874aa9bdb4a5d78e2130646c",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/maint/mdformat.sh"
+    },
+    "rig/vendor/cake-autorate/maint/octave_formatter.py": {
+      "sha256": "b9bbee0aaeb4f51beca2899ff3e1c615d7a46626c140be312c7256a71cb4345b",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/maint/octave_formatter.py"
+    },
+    "rig/vendor/cake-autorate/maint/update_setupsh_branch.sh": {
+      "sha256": "57c8971575d7272bd5c7a947bb1b1003c252ddc756f9683ebccb08d7a66b789d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/maint/update_setupsh_branch.sh"
+    },
+    "rig/vendor/cake-autorate/maint/version_bump.sh": {
+      "sha256": "2fdd6a91fe7e225835d9bd26f25a914219be894e4517c0d9dcf174ecd9996b06",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/maint/version_bump.sh"
+    },
+    "rig/vendor/cake-autorate/setup.sh": {
+      "sha256": "2c277c30c9eab109052f7ec4af2a25ab01b866c12d9096fe1b5dd48030f9fff8",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/setup.sh"
+    },
+    "rig/vendor/cake-autorate/uninstall.sh": {
+      "sha256": "b62d89b31300c5316d9cec101515f5ebfef052305c64d4f407aaab88aa7c1ed6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/rig/vendor/cake-autorate/uninstall.sh"
+    },
+    "scenarios/baselines.py": {
+      "sha256": "395bbce7f04eb52975a1aad3d06ac46e366af0d67884e24c489ec0ad7db85358",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/baselines.py"
+    },
+    "scenarios/batch.sh": {
+      "sha256": "0fb5f7a16e6fa9728e94c6c34971ce58fb64e6b7c2abe0ee8ef931bacbdfcf08",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/batch.sh"
+    },
+    "scenarios/cov_guest.jobs": {
+      "sha256": "9cbee5b1fbdf8944e537cc1d2e68b3dd848de13bd811b8e4143f0061e19ee831",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/cov_guest.jobs"
+    },
+    "scenarios/fidelity.py": {
+      "sha256": "edf844b59b873beec9c45c916a79c291503c0888b115dbeaf7173fbf66d295a8",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/fidelity.py"
+    },
+    "scenarios/matrix.py": {
+      "sha256": "6bc05e2a346649c0b414223a07b6935a478bfcece18d6c565a7a20088515f8d2",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/matrix.py"
+    },
+    "scenarios/ovr_client.py": {
+      "sha256": "fc661e73e7634bbd33596a680a87c291fe04812ebd149e96137f3175aad5f387",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/ovr_client.py"
+    },
+    "scenarios/quick.py": {
+      "sha256": "eeeb01de45457fa5a39fd6035c18377d89954395c696ec24f71c7fa8e618633b",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/quick.py"
+    },
+    "scenarios/run.py": {
+      "sha256": "d58dd43632bf398d28956ff70d6491b2792e9fa0725afd3204b9ee3e80ca4575",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/run.py"
+    },
+    "scenarios/s9_guest.jobs": {
+      "sha256": "907fbeeaa2e9115da7da92493a20393f0f59c28c95a22ab05f927f609a76ef0a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scenarios/s9_guest.jobs"
+    },
+    "scripts/capture_audit.py": {
+      "sha256": "f4d7b06e9eba058b567a692c0f752e1092677cb3c36e14f4408bae7a6f5d3b6f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/capture_audit.py"
+    },
+    "scripts/check_links.py": {
+      "sha256": "2f07399f7d9d7506c73dc2a76a3d867d6421c2c0905cfffe567c1b6a4cb612d9",
+      "source_commit": null,
+      "source_path": "W29 consolidation"
+    },
+    "scripts/credential_audit.py": {
+      "sha256": "0757513dc0ce32a19ff091f19aa9752cf8ce507c64577f77eee3441f92c0759f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/credential_audit.py"
+    },
+    "scripts/demo.sh": {
+      "sha256": "c7c5d7b5016426192496a76c36fd101385e099752526c57ddd2a2e1d23ccbacb",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/demo.sh"
+    },
+    "scripts/demo_report.py": {
+      "sha256": "4d68cbb5eceac7bc6f69de0d7172162a48cd8898f65262c63077e4c2fc6755fc",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/demo_report.py"
+    },
+    "scripts/evidence_archive.py": {
+      "sha256": "921f93dfae9665d05aa0c2024973197a80f5a7ca3b68f9ce6c02bfd13220e38d",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/evidence_archive.py"
+    },
+    "scripts/license_audit.py": {
+      "sha256": "7ed45d505e5c357c28a16baf998523f7efde0ffdbfd50ec30c0bd57d566343eb",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/license_audit.py"
+    },
+    "scripts/make_evidence_archive.sh": {
+      "sha256": "68787e704bdf47c6fba1b61e3f783f53ba0b30373f702d286355c36826e99ed8",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/make_evidence_archive.sh"
+    },
+    "scripts/run_full_demo.py": {
+      "sha256": "3b1389b02276a04196d693a441b6180ed3bd42ea4479d17d1fb16a3f6b8fc092",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/scripts/run_full_demo.py"
+    },
+    "tests_halo/conftest.py": {
+      "sha256": "51ef34ddfd68a1b99ed731711f4702f9c250348c64c2d41f41f23acf63497249",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/conftest.py"
+    },
+    "tests_halo/linksim.py": {
+      "sha256": "e7082719af2b224ecc6dffc64a38a8825427bcc3c8084b267e22fc76a4ab6c91",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/linksim.py"
+    },
+    "tests_halo/test_build_deck.py": {
+      "sha256": "37f67114e7527fba65e2ee82f36b4fbc25753bb8e2cbec5b6bdf8fb5f22b0498",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_build_deck.py"
+    },
+    "tests_halo/test_build_evidence.py": {
+      "sha256": "5c4455c0c78f50056641866ee42a66a43813a859188954c17eebe7b162b286d1",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_build_evidence.py"
+    },
+    "tests_halo/test_capture_privacy.py": {
+      "sha256": "f7a2851918dc9d1010c78a2f8c5b41648f107912c9e94ee434f3dc547d6793e5",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_capture_privacy.py"
+    },
+    "tests_halo/test_classifier_bundle.py": {
+      "sha256": "863d9737eda11cd17568ca1ca00ffbe98f1dc4d19113eeb95b88570529de72fd",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_classifier_bundle.py"
+    },
+    "tests_halo/test_collection.py": {
+      "sha256": "8127d0ca548de59f9d1b744beada321da71b048c3ec1f517e33743491b0c9583",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_collection.py"
+    },
+    "tests_halo/test_cov_evidence.py": {
+      "sha256": "7701e2969454e74f4801b080e0728a2ee9d6440519819769fb374f2142e85300",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_cov_evidence.py"
+    },
+    "tests_halo/test_ctl_fastpath.py": {
+      "sha256": "e5315f01c3aaf0c2e424ac87fafb6dc3d0a18bad9c25d08a5cdd6614ca13f20f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_ctl_fastpath.py"
+    },
+    "tests_halo/test_dashboard.py": {
+      "sha256": "6c6e80a825d443c6d8a68bea0f62286906da65673c0b62418bfd0dbb74dc7f85",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_dashboard.py"
+    },
+    "tests_halo/test_demo.py": {
+      "sha256": "b073190d93ffb50c59925da719e8010ef3f632263013d0ac833854ba273f9760",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_demo.py"
+    },
+    "tests_halo/test_est_params_override.py": {
+      "sha256": "0d700e1b98f7798a780ae57c43e8ff0688457632c8d201c6c28ab613036893d2",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_est_params_override.py"
+    },
+    "tests_halo/test_hw.py": {
+      "modified_after_export": true,
+      "sha256": "b5d50d8acbb6c2b08490bf2e95c0e301a3abe6a51f12868db118b5daeb9c0628",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_hw.py",
+      "source_sha256": "5012f94bcb7e15bcff209a8fb6542ad2e2426462d2e27cbdee6af16240cb0902"
+    },
+    "tests_halo/test_hw_w23.py": {
+      "modified_after_export": true,
+      "sha256": "4d0ab312fcf08b15f7690313e840f68ff6c03c7617c5b29d9c75be486221f459",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_hw_w23.py",
+      "source_sha256": "0e306ea44c8318d8988348f6c3c5fedd47bba6789327a3339c5b5b37690a39db"
+    },
+    "tests_halo/test_independent_baselines.py": {
+      "sha256": "28ee38eae45eec6fcf4b4c9546442073c34ecf5f03a2d105d38c4d824f906d47",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_independent_baselines.py"
+    },
+    "tests_halo/test_m10_ovr_client.py": {
+      "sha256": "a574afcbe079ae55cd8b9b452b586826d08fe6b5e63a701ccca114930f18e534",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m10_ovr_client.py"
+    },
+    "tests_halo/test_m1_observer.py": {
+      "sha256": "541fcd2eddd577dc817eed9c6f0e943f1cc57c7d63820bed68356231150a558b",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m1_observer.py"
+    },
+    "tests_halo/test_m2_classifier.py": {
+      "sha256": "66e911c36e29467c7a4b9287c14b91bb70f0e3ebd1a9f8bb547d38694e6305b0",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m2_classifier.py"
+    },
+    "tests_halo/test_m3_estimator.py": {
+      "sha256": "a4f6a87368db76eeba08fac7613d8f40ceed8dc9ee5517dffaa5997d11dad1a7",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m3_estimator.py"
+    },
+    "tests_halo/test_m4_adaptation.py": {
+      "sha256": "9c9891f01218b55a550ce1eaa6945bd86f0f57c78001ac02791572f78d41e1f6",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m4_adaptation.py"
+    },
+    "tests_halo/test_m4_api.py": {
+      "sha256": "c95e3a8c9c3b555ba4c18fe66e70859a4cc1df2dd1547755ac4af36ea9408fed",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m4_api.py"
+    },
+    "tests_halo/test_m4_diagnostics.py": {
+      "sha256": "9420b9a52d5688607d61e2f65359816193b5fe65672a5a2ce29bb228b3400eaf",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m4_diagnostics.py"
+    },
+    "tests_halo/test_m4_reopen.py": {
+      "sha256": "ca053b6363131b33305b368d3406558be769af464e3dde9891997ede89faa84a",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m4_reopen.py"
+    },
+    "tests_halo/test_m5_policy.py": {
+      "sha256": "a4b003001c20e33a40692ea5b021961c974b6b0e035f95da3c9a16511ca4ea1e",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m5_policy.py"
+    },
+    "tests_halo/test_m6_enforcer.py": {
+      "sha256": "0a33028a3be94c63adae054597c0f2990f6322cb591c52e8c59d1914b599b351",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m6_enforcer.py"
+    },
+    "tests_halo/test_m7_verifier.py": {
+      "sha256": "ddc55cb40a0eb9009ce28273ccab2d0115ff3277d687ba2c718b71d266832874",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m7_verifier.py"
+    },
+    "tests_halo/test_m8_watchdog.py": {
+      "sha256": "a4c056449d13c089f8884bf33bca3b86e8332774a4352bb8d25c9dccfc420cf2",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_m8_watchdog.py"
+    },
+    "tests_halo/test_probe_gov.py": {
+      "sha256": "01937549b42a96dd97b231ea8dd2fed5ff6fd584a70ef0428f5768ebcd22c3ad",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_probe_gov.py"
+    },
+    "tests_halo/test_probe_metrics.py": {
+      "sha256": "863787ed9e1b3de901e7c9a905d11efa11f75f6029917e76950eb0b1bbef71fb",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_probe_metrics.py"
+    },
+    "tests_halo/test_realtime_flow.py": {
+      "sha256": "615c4ce5d421ebc8883ae0e54a302ab4b16dcb7c59cae8939339d0dbf4cc7c64",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_realtime_flow.py"
+    },
+    "tests_halo/test_repo_hygiene.py": {
+      "modified_after_export": true,
+      "sha256": "6ce5d6a13600cdd86581ec122c91cf1f1a5943d59b939cd530216c17dd2b0944",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_repo_hygiene.py",
+      "source_sha256": "e004367dc5fe6fec7bad4919ecd897a6dc20e5cbd8123cb4a66c28f2fb6f848d"
+    },
+    "tests_halo/test_rig_nat.py": {
+      "sha256": "26987bfc1e5402c3ab10c3d07f30014edb6b4149d3c2b21574dc9ba1d25fc839",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_rig_nat.py"
+    },
+    "tests_halo/test_s4_findings.py": {
+      "sha256": "3f5ebd8add536878c031f42b59e300c4142351f2acbde4b1570fb0675117f40f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_s4_findings.py"
+    },
+    "tests_halo/test_s4_r5.py": {
+      "sha256": "2f3893c169351ec12a6b98bcf5237c670cd4327dc18ffca604765b1dcea3cace",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_s4_r5.py"
+    },
+    "tests_halo/test_safe_state.py": {
+      "sha256": "e6ff720d2f7d1090cdda1a1e894932bec4c606289bea998d694102f694def2ac",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_safe_state.py"
+    },
+    "tests_halo/test_sample_modem_text.py": {
+      "sha256": "c71ca1f04bc24afec2bbda541b8c54244751c0d1724507b23a9bc1b08dac1168",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_sample_modem_text.py"
+    },
+    "tests_halo/test_score_packet.py": {
+      "sha256": "bcafa46e492b962af1c09bd419a93b584133189b97983f8315f11e0a1b3d4ca7",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_score_packet.py"
+    },
+    "tests_halo/test_sentinel.py": {
+      "sha256": "562598f00604b5f45d2c41ff3dd95a49541074dffdb35bf72f1d03f5d57e118b",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_sentinel.py"
+    },
+    "tests_halo/test_tin_split.py": {
+      "sha256": "0cef9330e2311f564b5bacb160b3a62330e01291204837bccb69181f76263885",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_tin_split.py"
+    },
+    "tests_halo/test_w14_evidence.py": {
+      "sha256": "f47dc1fa94b2d88457c85726dc53e31896215eca53442032eaa9b47c633f3174",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_w14_evidence.py"
+    },
+    "tests_halo/test_w20.py": {
+      "sha256": "0934d7dbe9206b5bbc0fffb9eb22a66226852ac676f9c25629f9a95dc8355cb7",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_w20.py"
+    },
+    "tests_halo/test_w26_verification.py": {
+      "sha256": "4ab9c312239473d3ce85ed5f7e02c172c921f2cfbc39275a96d2615df2902b0b",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_w26_verification.py"
+    },
+    "tests_halo/test_w28_audit.py": {
+      "sha256": "d6b8cfc9f9db2bbf63b5017bc814856994c15ca891fca72286522410c6f98a2f",
+      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+      "source_path": "Codebase/tests_halo/test_w28_audit.py"
+    },
+    "visualizer/.gitignore": {
+      "sha256": "fe718e7babb14f3cbad2d97f08889b9ce5215ed3fe0e43b2b8cfbfb3b9b844e8",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/.gitignore"
+    },
+    "visualizer/README.md": {
+      "sha256": "0e5fc9a986e910d9ff09d3eb59b9bfd34a0d8726f26fff0d3c795faa71e1ce2e",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/README.md"
+    },
+    "visualizer/eslint.config.js": {
+      "sha256": "cf80a7510234dcd5ae594b30b44682b8b45ba13c0fcb5bf8928bea143802aa1c",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/eslint.config.js"
+    },
+    "visualizer/index.html": {
+      "sha256": "b3aeccdb93bfc2d33cbcf2f0d2e1f9ce6c5a4654ae788538b89096b9f45cf130",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/index.html"
+    },
+    "visualizer/package-lock.json": {
+      "sha256": "b00ebbe0340afc030595f6dc0a7bebd1c83ef356e541eb3839acba84153218fb",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/package-lock.json"
+    },
+    "visualizer/package.json": {
+      "sha256": "3c7f8e74b9d795e81483826674ec9272c6ded2f5ccdb56df74a31baf1256d2f9",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/package.json"
+    },
+    "visualizer/public/favicon.svg": {
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/public/favicon.svg"
+    },
+    "visualizer/public/icons.svg": {
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/public/icons.svg"
+    },
+    "visualizer/src/App.css": {
+      "sha256": "000a082bf6f49166e669026378071f4b5d9054eed743dc51095d61a7090c3b58",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/App.css"
+    },
+    "visualizer/src/App.tsx": {
+      "sha256": "94a8a176bbdc214ae3bef31a37a5ea63f0864e062d3a0bf224e6fd6a99627556",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/App.tsx"
+    },
+    "visualizer/src/assets/hero.png": {
+      "sha256": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/assets/hero.png"
+    },
+    "visualizer/src/assets/react.svg": {
+      "sha256": "35ef61ed53b323ae94a16a8ec659b3d0af3880698791133f23b084085ab1c2e5",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/assets/react.svg"
+    },
+    "visualizer/src/assets/vite.svg": {
+      "sha256": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/assets/vite.svg"
+    },
+    "visualizer/src/index.css": {
+      "sha256": "7a749f22422e920885d16cd1a67f1d300ab6bb5863eba02e43780916221cfe68",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/index.css"
+    },
+    "visualizer/src/main.tsx": {
+      "sha256": "6e9e5807fcbd48b75a96db5cbef36c996262196be42e6d4760dc86babbe61ad2",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/src/main.tsx"
+    },
+    "visualizer/tsconfig.app.json": {
+      "sha256": "8e5d12ba330e7d86409edec74b95451e0db22ee09b9426c94b5bf817571eddb0",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/tsconfig.app.json"
+    },
+    "visualizer/tsconfig.json": {
+      "sha256": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/tsconfig.json"
+    },
+    "visualizer/tsconfig.node.json": {
+      "sha256": "d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/tsconfig.node.json"
+    },
+    "visualizer/vite.config.ts": {
+      "sha256": "a12d4981145ad8ee111fdab5a20a3aae78940b8b0083ed66e84ff846dd3fa181",
+      "source_commit": null,
+      "source_path": "halowalk/halowalk-visualizer/vite.config.ts"
+    }
+  },
+  "frozen_source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
+  "frozen_tag": "v4-submission",
+  "redaction_counts": {
+    "Email addresses": 2,
+    "Home paths": 107,
+    "Local username / personal workspace handle": 2,
+    "MAC addresses / literal MAC examples": 14,
+    "MAC-derived interface names": 1,
+    "Phone model identifying a person": 0,
+    "Private venue/device addresses": 15,
+    "Public subscriber IP addresses": 0,
+    "SSH file references": 6,
+    "Termux user": 6,
+    "Venue SSID": 4
+  },
+  "schema_version": 1
+}

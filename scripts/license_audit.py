@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Check pinned dependency notices and record the repository redistribution inventory."""
+
+import argparse
+from importlib.metadata import distributions
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+VENDOR = "rig/vendor/cake-autorate"
+MEDIA = {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".mp3", ".mp4", ".wav", ".webm",
+         ".woff", ".woff2", ".ttf", ".otf", ".eot"}
+PROJECT_DIAGRAMS = {"docs/architecture/architecture.svg", "docs/architecture/architecture.png"}
+VENDOR_DIAGRAMS = {f"{VENDOR}/images/{name}.png" for name in (
+    "bandwidth-compromise", "cake-bandwidth-adaptation", "cake-bandwidth-autorate-rate-control",
+)}
+VISUALIZER_ASSETS = {"visualizer/public/favicon.svg", "visualizer/public/icons.svg",
+                     "visualizer/src/assets/hero.png", "visualizer/src/assets/react.svg",
+                     "visualizer/src/assets/vite.svg"}
+LEGACY_LICENSES = {
+    "cycler": "BSD-3-Clause",
+    "kiwisolver": "BSD-3-Clause",
+    "matplotlib": "Matplotlib License (PSF-based, BSD-compatible)",
+    "pandas": "BSD-3-Clause",
+    "scipy": "BSD-3-Clause",
+}
+ALIASES = {"xgboost": "xgboost-cpu"}
+
+
+def canonical(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def pin_notices(repo):
+    notices = {}
+    for line in (repo / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("|"):
+            _, name, license_name, *_ = line.split("|")
+            notices[canonical(name.strip())] = license_name.strip()
+    pins = {}
+    for line in (repo / "requirements-halo.txt").read_text(encoding="utf-8").splitlines():
+        record = line.partition("#")[0].strip()
+        if not record:
+            continue
+        if not (match := re.fullmatch(r"([\w.-]+)==([^\s]+)", record)):
+            raise ValueError(f"Expected a pinned dependency in requirements-halo.txt, got {record!r}")
+        name, version = match.groups()
+        pins[canonical(name)] = version
+    missing = sorted(name for name in pins if not notices.get(name))
+    if missing:
+        raise ValueError(f"Missing THIRD_PARTY_LICENSES.md entries for {', '.join(missing)}")
+    return [(name, version, notices[name]) for name, version in sorted(pins.items())]
+
+
+def installed_licenses(venv):
+    if venv is None:
+        return {}
+    sites = sorted(venv.glob("lib/python*/site-packages"))
+    if not sites:
+        raise ValueError(f"No readable site-packages under {venv}")
+    installed = {}
+    for dist in distributions(path=sites):
+        metadata = dist.metadata
+        name = canonical(metadata["Name"])
+        legacy = metadata.get("License", "")
+        classifiers = [c.rsplit(" :: ", 1)[-1] for c in metadata.get_all("Classifier", [])
+                       if c.startswith("License ::") and " :: " in c]
+        license_name = metadata.get("License-Expression") or LEGACY_LICENSES.get(name)
+        if not license_name and legacy and len(legacy) < 80 and "\n" not in legacy:
+            license_name = {"MIT License": "MIT", "Apache 2.0": "Apache-2.0"}.get(legacy.strip(), legacy.strip())
+        if not license_name:
+            license_name = ", ".join(classifiers)
+        if not license_name:
+            raise ValueError(f"No license recorded for installed distribution {name}")
+        installed[name] = (dist.version, license_name)
+    if not installed:
+        raise ValueError(f"No readable distribution metadata under {venv}")
+    return installed
+
+
+def tracked_assets(repo):
+    result = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, text=True)
+    if result.returncode == 0:
+        tracked = set(result.stdout.rstrip("\0").split("\0"))
+    else:   # not a git checkout (e.g. an exported copy): every present file counts as shipped
+        tracked = {str(p.relative_to(repo)) for p in Path(repo).rglob("*") if p.is_file()}
+    required = {f"{VENDOR}/{file}" for file in ("VENDORED_FROM.txt", "LICENCE.md", "cake-autorate.sh")}
+    required.add("halo/model.pkl")
+    if missing := (required - tracked) | {path for path in required if not (repo / path).is_file()}:
+        raise ValueError(f"Missing tracked audit inputs: {', '.join(sorted(missing))}")
+    if ("GPL-2.0" not in (repo / VENDOR / "VENDORED_FROM.txt").read_text()
+            or "GNU General Public License" not in (repo / VENDOR / "LICENCE.md").read_text()):
+        raise ValueError("cake-autorate provenance or GPL license text is missing")
+    media = {p for p in tracked if Path(p).suffix.lower() in MEDIA}
+    diagrams = media & PROJECT_DIAGRAMS
+    upstream = media & VENDOR_DIAGRAMS
+    visualizer = media & VISUALIZER_ASSETS
+    if other := media - diagrams - upstream - visualizer:
+        raise ValueError(f"Media provenance needs review for {', '.join(sorted(other))}")
+    return len(diagrams), len(upstream), len(visualizer)
+
+
+def generate(repo, venv=None):
+    pins = pin_notices(repo)
+    installed = installed_licenses(venv)
+    diagrams, upstream, visualizer = tracked_assets(repo)
+    lines = [
+        "# Third-party license audit", "",
+        "Scope covers the tracked HALO-Walk worktree, the pinned Python requirements and the distribution metadata "
+        "of the inspected project environment. Python packages and system tools are installed separately.", "",
+        "## Pinned Python dependencies", "",
+        "Every pin in [requirements-halo.txt](../../requirements-halo.txt) has a license entry in "
+        "[THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md). Wheel metadata can list additional licenses for "
+        "components bundled with a distribution.", "",
+        "| Dependency | Pinned version | Project license in notices | Installed distribution and version |",
+        "|---|---|---|---|",
+    ]
+    for name, version, license_name in pins:
+        distribution = name if name in installed else ALIASES.get(name, name)
+        actual = "Metadata unavailable"
+        if venv is not None:
+            if distribution not in installed:
+                raise ValueError(f"Missing installed metadata for {name}")
+            installed_version, installed_license = installed[distribution]
+            components = re.split(r"\s+(?:AND|OR)\s+", installed_license)
+            if license_name not in components:
+                raise ValueError(f"License mismatch for {name}: notices say {license_name}, metadata says {installed_license}")
+            actual = f"{distribution} {installed_version}"
+            if version != installed_version:
+                actual += " (pin differs)"
+        lines.append(f"| {name} | {version} | {license_name} | {actual} |")
+    lines.extend(["", "## Project environment", ""])
+    if installed:
+        lines.extend([
+            "The inventory includes transitive dependencies and tooling. License names come from the installed "
+            "distribution metadata or the accompanying license files for legacy metadata.", "",
+            "| Distribution | Version | License |", "|---|---|---|",
+        ])
+        for name, (version, license_name) in sorted(installed.items()):
+            lines.append(f"| {name} | {version} | {license_name.replace('|', '&#124;')} |")
+        lines.append("")
+    else:
+        lines.extend(["The project virtual environment metadata was unavailable for this audit run.", ""])
+    lines.extend([
+        "## Vendored cake-autorate", "",
+        "The repository redistributes the unmodified v3.2.2 source at upstream revision `495038f` as the C2U "
+        "baseline. The upstream attribution and version are recorded in [VENDORED_FROM.txt]"
+        f"(../../{VENDOR}/VENDORED_FROM.txt). The [GPL-2.0 license text](../../{VENDOR}/LICENCE.md), copyright "
+        f"notices, [shell source](../../{VENDOR}/cake-autorate.sh), and accompanying configuration and installation "
+        "files ship together. This source distribution preserves the notices and GPL terms and supplies the source "
+        "directly. The repository distributes this baseline as source.", "",
+        "## Classifier and data provenance", "",
+        "- [The active HALO-Walk bundle](../../halo/model.pkl) is produced by "
+        "[train_classifier.py](../../analysis/train_classifier.py). Its [training record](../../results/classifier/README.md) "
+        "identifies 628 labeled flows from 24 synthetic DATAGEN batches. The generator emits synthetic bytes. "
+        "Training joins generator labels with flow metadata and uses packet sizes, timing and counters.",
+        "- The legacy model, its feature CSV without a per-capture manifest, and legacy packet captures "
+        "are omitted. [Consolidation provenance](../../PROVENANCE.md)", "",
+        "## Fonts and media", "",
+        f"The tracked media inventory contains {diagrams} project architecture diagram files, {upstream} "
+        f"upstream baseline illustrations and {visualizer} checked-in visualizer assets. "
+        "The HALO-Walk dashboard and deck use system fonts. The dependency notices retain the historical "
+        "IBM Plex Sans and Mono (OFL-1.1) and Chart.js (MIT) references.", "",
+        "To regenerate with the inspected environment, run "
+        "`python3 scripts/license_audit.py --venv /path/to/Codebase/.venv` from the worktree root.", "",
+    ])
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--venv", type=Path, help="read installed .dist-info metadata from this virtual environment")
+    parser.add_argument("--check", action="store_true", help="validate audit inputs without writing the report")
+    args = parser.parse_args(argv)
+    venv = args.venv
+    if venv is None:
+        if (ROOT / ".venv").is_dir():
+            venv = ROOT / ".venv"
+        elif sys.prefix != sys.base_prefix:
+            venv = Path(sys.prefix)
+    try:
+        audit = generate(ROOT, venv)
+        if not args.check:
+            (ROOT / "docs/audits/LICENSE_AUDIT.md").write_text(audit, encoding="utf-8")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

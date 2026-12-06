@@ -1,0 +1,122 @@
+{
+  "physical": {
+    "class": "physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether)",
+    "summary": "9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
+    "detail": "Median upload goodput was 2.35 Mbit/s for HALO and 2.37 Mbit/s for static CAKE. Individual unshaped trials ranged from 32.99 to 64.25 Mbit/s. Each arm had three repetitions under variable cellular conditions. Total USB traffic through restoration was 327,213,623 bytes.",
+    "sources": [
+      "20261206T081302.271358Z/W23_RESULTS.md",
+      "w23_physical_summary.txt"
+    ]
+  },
+  "hybrid": {
+    "class": "hybrid (physical phone over venue Wi-Fi, emulated WAN)",
+    "summary": "9/9 trials verified, stage INCOMPLETE. The inner checkpoint tried to unload nft_nat and nft_ct while the outer guard still used them. Host restoration was verified against the outer snapshot.",
+    "detail": "Median download UDP echo p95 RTT was 81.2 ms (HALO), 840.2 ms (static CAKE) and 862.4 ms (off). Median download goodput in the same order was 8.96, 9.48 and 10.39 Mbit/s. Each arm had three repetitions. These are descriptive observations.",
+    "sources": [
+      "20261206T082959.527331Z/W23_RESULTS.md",
+      "w23_hybrid_summary.txt",
+      "README.md"
+    ]
+  },
+  "native": {
+    "class": "native (host kernel netns)",
+    "summary": "Earlier native campaign verified 30/30 trials. In the separate frozen S2 check on 4217aa9, the 50→10 Mbit/s profile met M4 in 3/3 repetitions with median T_adapt 1.80 s and maximum 1.90 s.",
+    "sources": [
+      "README.md",
+      "native-4217aa9-frozen-s2.txt"
+    ]
+  },
+  "vm": {
+    "class": "emulation (disposable KVM guest)",
+    "summary": "Scenario follow-up on c661358. S2 at 50→10 Mbit/s met M4 in 3/3 repetitions with T_adapt 1.7–1.8 s. Controller CPU was 0.35–0.40% of one core.",
+    "detail": "S1 call p99 was 11.9 and 14.5 ms. S4 call p99 was 44.5 and 40.9 ms (21.9 and 19.9 ms after expiry). S4V6 was 41.1 ms (20.7 ms after expiry). The S4N no-lease control recorded 341.9 ms p99 and 7.9% loss. The preregistered matrix retains its original verdicts.",
+    "sources": [
+      "final_w22_scores.txt",
+      "README.md"
+    ],
+    "raw_sources": [
+      "final-w22/cb/results/raw/S4/C3/r941",
+      "final-w22/cb/results/raw/S4/C3/r942",
+      "final-w22/cb/results/raw/S4V6/C3/r943",
+      "final-w22/cb/results/raw/S4N/C3/r944",
+      "final-w22/cb/results/raw/S1/C3/r945",
+      "final-w22/cb/results/raw/S1/C3/r946",
+      "final-w22/cb/results/raw/S2/C3/r947",
+      "final-w22/cb/results/raw/S2/C3/r948",
+      "final-w22/cb/results/raw/S2/C3/r949",
+      "final-w22/cb/results/raw/CPU/C3/r950",
+      "final-w22/cb/results/raw/CPU/C3/r951",
+      "final-w22/cb/results/raw/CPU/C3/r952"
+    ]
+  },
+  "unit": {
+    "class": "emulation (disposable KVM guest)",
+    "summary": "The guest unit run on integrated head 7836872 reported 649 passed and 2 xfailed.",
+    "sources": [
+      "final-w24u-unit.txt",
+      "README.md"
+    ],
+    "raw_sources": [
+      "final-w24u/out/unit.log",
+      "final-w24u/host/source_commit.txt"
+    ]
+  },
+  "rejected": {
+    "class": "emulation (disposable KVM guest)",
+    "summary": "The W21 drain-tin call placement was rejected after meeting M4 in 5/24 repetitions versus 17/24 for its VM baseline.",
+    "sources": [
+      "w21_score_s2.txt",
+      "README.md"
+    ],
+    "raw_sources": [
+      "w21-cand/cb/results/raw/S2/C3/r901",
+      "w21-cand/cb/results/raw/S2/C3/r902",
+      "w21-cand/cb/results/raw/S2/C3/r903",
+      "w21-cand/cb/results/raw/S2/C3/r904",
+      "w21-cand/cb/results/raw/S2/C3/r905",
+      "w21-cand/cb/results/raw/S2/C3/r906",
+      "w21-cand/cb/results/raw/S2X/C3/r907",
+      "w21-cand/cb/results/raw/S2X/C3/r908",
+      "w21-cand/cb/results/raw/S2X/C3/r909",
+      "w21-cand/cb/results/raw/S2X/C3/r910",
+      "w21-cand/cb/results/raw/S2X/C3/r911",
+      "w21-cand/cb/results/raw/S2X/C3/r912",
+      "w21-cand/cb/results/raw/S2X/C3/r913",
+      "w21-cand/cb/results/raw/S2X/C3/r914",
+      "w21-cand/cb/results/raw/S2X/C3/r915",
+      "w21-cand/cb/results/raw/S2X/C3/r916",
+      "w21-cand/cb/results/raw/S2X/C3/r917",
+      "w21-cand/cb/results/raw/S2X/C3/r918",
+      "w21-cand/cb/results/raw/S2X/C3/r919",
+      "w21-cand/cb/results/raw/S2X/C3/r920",
+      "w21-cand/cb/results/raw/S2X/C3/r921",
+      "w21-cand/cb/results/raw/S2X/C3/r922",
+      "w21-cand/cb/results/raw/S2X/C3/r923",
+      "w21-cand/cb/results/raw/S2X/C3/r924"
+    ]
+  },
+  "vm_w26": {
+    "class": "emulation (disposable KVM guest)",
+    "summary": "W26 follow-up on a124901. The user approved the stricter explicit-policy verifier contract on 2026-12-06. A bounded shadow check precedes apply. Only measured neutral or improved health can promote the last-known-good checkpoint. Insufficient evidence after apply triggers restoration.",
+    "detail": "S6 verified rollback in 3/3 runs (regression detection 1.525–1.527 s, restore 0.000 s at log precision, kill to SAFE 0.048–0.054 s). The guest unit log records 667 passed and 2 xfailed. At 50→10 Mbit/s, S2 met frozen M4 in 2/3 runs (adaptation 1.90, 1.70, 2.40 s), bringing post-registration follow-ups to 5/6. S4 whole-call p99 one-way delay was 39.6 and 41.5 ms (22.5 and 18.4 ms after expiry), with both runs meeting the measured bulk floor and expiry checks. S1 whole-call p99 was 16.7 ms. S1 and S4 recorded zero call loss. The registered verdicts retain their original cohort.",
+    "sources": [
+      "final_w26_scores.txt",
+      "README.md"
+    ],
+    "raw_sources": [
+      "final-w26/cb/results/raw/S6/C3/r961",
+      "final-w26/cb/results/raw/S6/C3/r962",
+      "final-w26/cb/results/raw/S6/C3/r963",
+      "final-w26/cb/results/raw/S4/C3/r964",
+      "final-w26/cb/results/raw/S4/C3/r965",
+      "final-w26/cb/results/raw/S2/C3/r966",
+      "final-w26/cb/results/raw/S2/C3/r967",
+      "final-w26/cb/results/raw/S2/C3/r968",
+      "final-w26/cb/results/raw/S1/C3/r969",
+      "final-w26/out/unit.log",
+      "final-w26/host/source_commit.txt",
+      "final-w26/host/jobs_rc.txt",
+      "final-w26/out/runs.txt"
+    ]
+  }
+}

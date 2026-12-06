@@ -1,0 +1,7 @@
+arm      load      measure                         med p50  med p95  med loss%  med Mbit/s (n=3)
+off      download  UDP echo RTT                      725.8    862.4      1.64      10.39
+static   download  UDP echo RTT                      201.2    840.2      1.10       9.48
+halo     download  UDP echo RTT                       27.6     81.2      0.00       8.96
+off      upload    UDP echo RTT                      709.8    792.8      7.41       3.69
+static   upload    UDP echo RTT                       27.1     47.8      0.00       3.36
+halo     upload    UDP echo RTT                       26.4     39.6      0.00       3.42

@@ -1,0 +1,85 @@
+Recovery-check guest smoke | f8cf1aaa9405d4fa430c240346df7868149439e7
+
+Decision: smoke passed its operational checks. The registered long trial is
+justified. This is a two-pair readiness check; all statistical acceptance and
+long-panel guard outcomes remain pending. Keep the smoke export separate
+from the long trial and disclose that reps 901 and 925 were seen in smoke.
+Use only the fresh long-trial executions when scoring that panel.
+
+Evidence: .orchestra/runs/vmlab/recovery-smoke-f8cf1aa
+Manifest: .orchestra/runs/impl/recovery-smoke-f8cf1aa.jobs, byte-identical to
+the export's jobs.txt. All four wrapper and scenario return codes were zero.
+Host and all four guest before/after state snapshots matched byte for byte.
+The four arm receipts match the manifest and the recovery_check=0/1 settings.
+Paired metadata match seeds 901221 and 925221, NAT with no cross traffic or
+ISP jitter, Linux 6.8.0-147-generic and the registered capacity schedules.
+Guest platform reports 4 CPUs, iproute2 6.1.0, nftables 1.0.9, iperf 3.16.
+This is emulation evidence.
+
+Frozen profile r901, control -> candidate (single pair, descriptive):
+- Whole-transfer bulk goodput: 51.114 -> 56.875 Mbit/s (+5.760 Mbit/s).
+- Low-phase call added p99: 99.319 -> 90.855 ms. Total call loss zero in both.
+- M4 components: adaptation 1.700 -> 1.600 s, recovery 14.922 -> 10.226 s,
+  0 -> 0 steady-state rate changes/min. Both observed triples lie within the
+  frozen limits. One pair does not establish the panel M4 result.
+- Candidate first checked while still low, then reverted in 0.302 s. At
+  +5.579 s after restoration, it checked from 17.974 to 20.770 Mbit/s and
+  entered normal slow_up at +6.187 s. Control first used slow_up at +11.890 s.
+
+Permanent low r925, control -> candidate (single pair, descriptive):
+- Four checks in four distinct extended holds. Each returned to the exact
+  pre-check shaper rate in 0.301, 0.302, 0.301, and 0.401 s. Rate telemetry
+  shows the check and restoration at all four points. This exercises the
+  capacity-probe revert; S6 watchdog/transaction rollback is a separate guard.
+- Whole-call added p99: 43.641 -> 44.742 ms (+1.101 ms). Total loss unchanged
+  at 0.00754%. Bulk goodput: 29.905 -> 29.961 Mbit/s. No restoration, so
+  the existing step scorer does not yield an M4 recovery endpoint.
+
+Controls emitted no recovery-check events. No tc_error, estimator_degraded,
+or SAFE events appeared in any of the four controller event streams.
+S2X endpoints came from analysis.packet_metrics.extract at the checkpoint with
+the harness defaults. Probe and revert timings came from downstream rate
+events and were cross-checked in telemetry.csv. The exact no-restoration
+latency bound, comparisons to C1/C2U, and the cross-scenario guards still
+require the registered jobs.
+
+SHA-256 of reviewed inputs, paths relative to HALO-Walk root
+79012fb0bf4ae595f2dad4f20c46b03124471568937b8464cd9b7bc96d44fa79  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/jobs.txt
+1207c9d77db5a292af3859522b0cff998a64b386c409e0406e80628a4c079959  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/host/source_commit.txt
+6d6fec088c86ca3bf8b3e2a0e2fb765311e55163d1c8e7972d7bb06827af483a  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/host/jobs_rc.txt
+b657d518ee9d4e76634a94282f46271ff85da917848052a9cff1418c4219cb0b  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/host/before.txt
+b657d518ee9d4e76634a94282f46271ff85da917848052a9cff1418c4219cb0b  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/host/after.txt
+d33f70c3e6fa05739e80664b802d207f6c05643f2005aeefbd5538059e530896  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/out/platform.txt
+91268579b69f1a52ebc2e9c5a385df2315279b7597d01255d29e5754d5ef2144  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/out/runs.txt
+8b81a05a0d17f619967988a7662d9e00e2e9aa948f1851ee05cf5d2f5140b1af  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/guest/S2X_C3_r901/experiment.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/guest/S2X_C3_r901/state_before.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/guest/S2X_C3_r901/state_after.txt
+2e29be5db4c17143b94c3bd7e82b6ad4d433d0ffffd9cdbbae153046141aefa6  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r901/meta.json
+f9fecf5e97234b00d138b50b5e02f55e56c0fa6e00504adfc4d09826e210733f  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r901/bulk.json
+b03a561bfdc4279506a708b4479cd25c8f79bc6e5916087f3e2ec561a759607e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r901/call.csv
+0ebbb4931f30ef189473d36b988375742bb240b6a02581cbbe75b2b3780cd996  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r901/ctl/events.jsonl
+29ce216851f5a1e6420a7b71ef85a1f88898752f19ef3266ac1db8a586eea289  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r901/ctl/telemetry.csv
+c6580b35f4f8797b3f789b10c722c5891d3fe09d2601a2cea4adefefa8067531  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/guest/S2X_C3_r925/experiment.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/guest/S2X_C3_r925/state_before.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/guest/S2X_C3_r925/state_after.txt
+aacf86dad9e933f5869fc9fe9452e1524aebe3b014798afd95a043d56c984d77  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r925/meta.json
+4ae2dd9757ca8a00577b69a0f0c26d1f3e8fc0ab7fffb2a1ad412de051713ae9  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r925/bulk.json
+2971e039ccd78e0c7fb6b175c3f9dd5e57dfcb7d12a25f092f4b0d1762eab304  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r925/call.csv
+b3483b283bd87713dbed2db5d41f627744c93fd8b9680186f8eac86521240b54  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r925/ctl/events.jsonl
+ae48d42bf3643895ffc1fcb76ccf45680a4b2b89e7c8178ba0214d9ae5ac535f  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/control/raw/S2X/C3/r925/ctl/telemetry.csv
+eada52d459a312b2dbf51d53fc9849d2023bf051c44977362174788f24dbe2a1  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/guest/S2X_C3_r901/experiment.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/guest/S2X_C3_r901/state_before.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/guest/S2X_C3_r901/state_after.txt
+7e035f67f467702a1c562159f3718365a42eff035573ebbb98f9c4df3d1c6bb3  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r901/meta.json
+e39516448b099efef2e54d7b200e398cb3d7bc16b68794b59ca404b970a76b98  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r901/bulk.json
+7fb3b43403233dc18bc8bdcd0cb55f3fa3e871e2233adc786fee1648f8accea3  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r901/call.csv
+0531a925989293cc1ad2909933945a9882ce6ebe89973d4926c3ddc7b57ed7d9  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r901/ctl/events.jsonl
+353ac24ed85e0795de04bd8ea9090e5c7b7fad55f15256203610ef24ec07fa4e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r901/ctl/telemetry.csv
+ff1536275eb71a38ada3099e850af0032dda76aa55849bab6fc2d0a65c0445d1  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/guest/S2X_C3_r925/experiment.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/guest/S2X_C3_r925/state_before.txt
+07d2d50fbe8cccffa4b9dfc4f0a91517993171e5744eeceb3f90fa3d0583418e  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/guest/S2X_C3_r925/state_after.txt
+0e5fa382b1cbec5cb674b283292bc32f424fbaabe55c34824200ad4166962033  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r925/meta.json
+1253497a1f24727b792a9dde0e0c9de1e4628239565e72557c8cc1fb7f81f718  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r925/bulk.json
+dbde01d016c66aa29d68c4123bc595f2c860c086f274dc5a244c95a164b19363  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r925/call.csv
+b5cc874b29d9c19abc36c9a307b5aa336919e892afcfd2f91b51b19fe557d467  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r925/ctl/events.jsonl
+3f8f78bffae6bfef4ef984de71be15f96b24efd438e5fb99a078fc7b21f4cddf  .orchestra/runs/vmlab/recovery-smoke-f8cf1aa/cb/results/recovery/candidate/raw/S2X/C3/r925/ctl/telemetry.csv

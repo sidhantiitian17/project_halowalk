@@ -1,0 +1,5667 @@
+{
+ "schema": 1,
+ "assessed_commit": "d62c403",
+ "assessed_date": "2026-11-29",
+ "source": {
+  "path": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+  "sha256": "9eb5875bef8cb6471fae944959ec7bee4434b588341de32984b961dfaa2ec91e",
+  "text": ".orchestra/memory/sources/case_study_3.txt"
+ },
+ "evidence": {
+  "SRC": {
+   "path": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+   "sha256": "9eb5875bef8cb6471fae944959ec7bee4434b588341de32984b961dfaa2ec91e",
+   "class": "official_source",
+   "environment": "document",
+   "note": "3 pages",
+   "commit": "d62c403"
+  },
+  "SUM": {
+   "path": "Codebase/results/summary.json",
+   "sha256": "84df286d49224868511d91cf79f8268e3db6e7000aa6ac837cd885a42b621ee1",
+   "class": "historical_emulation",
+   "environment": "netns in QEMU TCG VM, kernel 6.8.0-149",
+   "note": "M1-M12",
+   "commit": "d62c403"
+  },
+  "TAB": {
+   "path": "Codebase/results/tables.md",
+   "sha256": "3d0695cde1554d0a2ecef29b5a731af23422ca746bd39a59b706d1c0a966bfa9",
+   "class": "historical_emulation",
+   "environment": "netns in QEMU TCG VM",
+   "note": "per-scenario tables",
+   "commit": "d62c403"
+  },
+  "AUD": {
+   "path": "Codebase/docs/AUDIT_v2.md",
+   "sha256": "d58b628d407c7224d1c572cf2ef618ecaf87b196702af8041c6e6b598528af4a",
+   "class": "historical_audit",
+   "environment": "document",
+   "note": "2026-11-22 audit",
+   "commit": "d62c403"
+  },
+  "FRZ": {
+   "path": "Codebase/CODE_FREEZE.md5",
+   "sha256": "c7cde5744680c86f6a9668d1eca33b00b4c6336a497a5a30b6884488f3f2aba6",
+   "class": "freeze_manifest",
+   "environment": "host",
+   "note": "22/22 matched on 2026-11-29",
+   "commit": "d62c403"
+  },
+  "UT": {
+   "path": ".orchestra/logs/check-20261128T184815Z.log",
+   "sha256": "fd85408eff18647b0d9526326f6e586ce32a0a9102b3cac5e0380588aac107b6",
+   "class": "native_unit",
+   "environment": "host bwrap sandbox, no root, no network",
+   "note": "build ok, 319 passed, 1 xfailed, 2026-11-29",
+   "commit": "d62c403"
+  },
+  "EVAL": {
+   "path": "Codebase/results/classifier/eval.json",
+   "sha256": "8a480389ff2fc7c5ae3e12ee75e74b81b45f6f25c80b58da4228f4cd7881acbe",
+   "class": "synthetic_classifier",
+   "environment": "offline, synthetic flows",
+   "note": "628 flows",
+   "commit": "d62c403"
+  },
+  "DECK": {
+   "path": "earlier project deck (Teliport S4 Case Study 3 pptx, not included in this repository)",
+   "sha256": "b7b686cad88e8bc93affd7efe3c826d20b891320d38e4f2a32583665b9636bd0",
+   "class": "presentation",
+   "environment": "document",
+   "note": "18 slides; claims are not evidence",
+   "commit": "d62c403"
+  },
+  "README": {
+   "path": "Codebase/README.md",
+   "sha256": "b6c5835533a3aadab61b8c4614ff469dac951c5b07a3544d11dd109d89784452",
+   "class": "documentation",
+   "environment": "document",
+   "note": "",
+   "commit": "d62c403",
+   "superseded_by": "README2"
+  },
+  "SETUP": {
+   "path": "Codebase/docs/SETUP_HALO.md",
+   "sha256": "4fcca3557313202bec2a0a9d3e9c3906ab5f33eee54e2defcf02abbd11dbffbd",
+   "class": "documentation",
+   "environment": "document",
+   "note": "not followed from a clean machine",
+   "commit": "d62c403"
+  },
+  "LIC": {
+   "path": "Codebase/THIRD_PARTY_LICENSES.md",
+   "sha256": "f122399412dcc35a682f11f2b4cb571fc76bb126a3f0e4fe712ccabc9e3b8026",
+   "class": "documentation",
+   "environment": "document",
+   "note": "not audited",
+   "commit": "d62c403"
+  },
+  "VER": {
+   "path": "Codebase/VERSIONS.lock",
+   "sha256": "76ac6b9116c2a30c52706d098e5db58f93fa8813c951ddb76a4cb48f99eed209",
+   "class": "documentation",
+   "environment": "document",
+   "note": "",
+   "commit": "d62c403"
+  },
+  "NATIVE_UR": {
+   "path": ".orchestra/results/native_baseline_user_reported.json",
+   "sha256": "59022c6a9c774853dbd7bb1ef174a8e83c1e5ac33b095732db64cf8d7bc80eaa",
+   "class": "user_reported_unverified",
+   "environment": "native host, commit unrecorded, not rerun",
+   "note": "",
+   "commit": "d62c403"
+  },
+  "S4_SCRIPT": {
+   "path": ".orchestra/memory/reports/s4_check.py",
+   "sha256": "fdf4c3440d567bf2de26cef42683208a2638bea483dec0bdc857c6899f46c92d",
+   "class": "analysis_script",
+   "environment": "read-only host analysis",
+   "note": "",
+   "commit": "d62c403"
+  },
+  "S4_OUT": {
+   "path": ".orchestra/memory/reports/s4_check_output.txt",
+   "sha256": "2175f51aa3e167c3007072710b329810e4053897d8d6a329e392e6aea06eb1cb",
+   "class": "historical_emulation_analysis",
+   "environment": "derived from Codebase/results/raw/S4 at d62c403",
+   "note": "",
+   "commit": "d62c403"
+  },
+  "README2": {
+   "path": "Codebase/README.md",
+   "sha256": "f3f5195158ae9f13ae78dff14622101ffedfb7758e795d8528821d9fafa70649",
+   "class": "documentation",
+   "environment": "document",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "REVIEW_S4SEC": {
+   "path": ".orchestra/memory/reviews/s4_security_review_2026-11-29.md",
+   "sha256": "ff661a78c14458a9e2ea3f4c209de7207035271e09904d295345bc9ebd259027",
+   "class": "independent_review",
+   "environment": "Codex gpt-6.2-sol, static packet, no execution",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_VM_E0_SCORE": {
+   "path": ".orchestra/memory/reports/s4_vm_20261128/score_E0_gate.json",
+   "sha256": "5ebe2a68eae36b4108b7d3a43e52787eb52e1fe98b1360b37ceb15f1ec6e5eb0",
+   "class": "emulation_experiment",
+   "environment": "netns in KVM guest (6.8.0-147, 4 vCPU), host Ryzen 5 5600H on mains, powersave",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_VM_E0_RAW": {
+   "path": ".orchestra/memory/reports/s4_vm_20261128/raw_E0.tar.gz",
+   "sha256": "f60ca67199292eb9711f3f95962db26128df4aa4fbadd184a37060885321e12a",
+   "class": "emulation_raw",
+   "environment": "netns in KVM guest",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_VM_E0_DIAG": {
+   "path": ".orchestra/memory/reports/s4_vm_20261128/diagnosis.txt",
+   "sha256": "9d129ca67d0ad3c24ddd09074ddb7e3d99d6e2b107e7a6424b8677e9d7043643",
+   "class": "emulation_analysis",
+   "environment": "post-hoc, derived from S4_VM_E0_RAW and historical TCG C3",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_R3_SCORE": {
+   "path": ".orchestra/memory/reports/s4_vm_rev3_20261128/score_main.json",
+   "sha256": "fa26b302ac5e0b9bb2219887d3d69a6b906a3ada85aa7262103340d7613152ac",
+   "class": "emulation_experiment",
+   "environment": "netns in KVM guest (6.8.0-147, 4 vCPU), host Ryzen 5 5600H mains powersave",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_R3_E7B": {
+   "path": ".orchestra/memory/reports/s4_vm_rev3_20261128/score_e7b.json",
+   "sha256": "a0d55b17dd1eaa937a9c3d5bb06b4fe6947c4905a4fbf3186ee1dac1054f4e5c",
+   "class": "emulation_experiment",
+   "environment": "netns in KVM guest (6.8.0-147, 4 vCPU), host Ryzen 5 5600H mains powersave",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_R3_RAW": {
+   "path": ".orchestra/memory/reports/s4_vm_rev3_20261128/raw_main.tar.xz",
+   "sha256": "9317cece40004ba4fa2b0deb12560cb4023a69db8dd9e8c76285879e86286a64",
+   "class": "emulation_raw",
+   "environment": "netns in KVM guest (6.8.0-147, 4 vCPU), host Ryzen 5 5600H mains powersave",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "S4_R3_RAW_E7B": {
+   "path": ".orchestra/memory/reports/s4_vm_rev3_20261128/raw_e7b.tar.xz",
+   "sha256": "f86914c657caf14ccb2514c75c6b3ba9ef475e6036e141988da034da85a1af7a",
+   "class": "emulation_raw",
+   "environment": "netns in KVM guest (6.8.0-147, 4 vCPU), host Ryzen 5 5600H mains powersave",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4fix_20261129_eval_score": {
+   "path": ".orchestra/memory/reports/s4_fix_20261129/score_eval.json",
+   "sha256": "0c2b44377dfbcf8c645d970daa0e5a0ae07a97dff1f1a3bc7b6af7930fb0f568",
+   "class": "emulation",
+   "environment": "emulation: netns rig inside KVM guest, Ubuntu 24.04 kernel 6.8.0-147; baseline d62c403 vs candidate 76b038a",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4fix_20261129_eval_raw": {
+   "path": ".orchestra/memory/reports/s4_fix_20261129/raw_eval.tar.xz",
+   "sha256": "13449ffb54c4ffc9028c3aac2cbbb39cd2daa1df9bb7e021ea50d5b47b6571c0",
+   "class": "emulation",
+   "environment": "emulation: netns rig inside KVM guest, Ubuntu 24.04 kernel 6.8.0-147; baseline d62c403 vs candidate 76b038a",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4fix_20261129_regress_score": {
+   "path": ".orchestra/memory/reports/s4_fix_20261129/score_regress.json",
+   "sha256": "cd82995f1745fe965385133c880ddd95f5ab677f4a123c194e3f792736764741",
+   "class": "emulation",
+   "environment": "emulation: netns rig inside KVM guest, Ubuntu 24.04 kernel 6.8.0-147; baseline d62c403 vs candidate 76b038a",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4fix_20261129_regress_raw": {
+   "path": ".orchestra/memory/reports/s4_fix_20261129/raw_regress.tar.xz",
+   "sha256": "9e0dc9a32f48c1c616cc04309d17f331a637f43cc450a7f03a1e169f2a2e807d",
+   "class": "emulation",
+   "environment": "emulation: netns rig inside KVM guest, Ubuntu 24.04 kernel 6.8.0-147; baseline d62c403 vs candidate 76b038a",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4fix_20261129_unit": {
+   "path": ".orchestra/memory/reports/s4_fix_20261129/unit_tests_76b038a.log",
+   "sha256": "96a7fb13d86b91e4944e23b2e42716a2d355d88533898e098efc3bb506c5ba61",
+   "class": "emulation",
+   "environment": "emulation: netns rig inside KVM guest, Ubuntu 24.04 kernel 6.8.0-147; baseline d62c403 vs candidate 76b038a",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_cause_batt_static": {
+   "path": ".orchestra/memory/reports/s4_r3_cause_20261129_battery/cause_score.json",
+   "sha256": "6a46f8464a50e555d08d8813afcf5bd1ca4dff946e06c1836078ba24ad18010c",
+   "class": "emulation_experiment",
+   "environment": "KVM guest emulation, kernel 6.8.0-147; HOST ON BATTERY (ACAD offline all run, powersave governor)",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_cause_batt_h3": {
+   "path": ".orchestra/memory/reports/s4_r3_cause_20261129_battery/h3_ablation_score.json",
+   "sha256": "53aecaa2a40c22079664cd14031a720f2ea7c6c10eaaf129ceeb51a90e9d1198",
+   "class": "emulation_experiment",
+   "environment": "KVM guest emulation, kernel 6.8.0-147; HOST ON BATTERY (ACAD offline all run, powersave governor)",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_cause_batt_raw": {
+   "path": ".orchestra/memory/reports/s4_r3_cause_20261129_battery/raw.tar.xz",
+   "sha256": "c35548df3ce8156a7a9f318dc9b36e0aa87e7eb2cbcb77e0b1db88a86d3ad2e8",
+   "class": "emulation_raw",
+   "environment": "KVM guest emulation, kernel 6.8.0-147; HOST ON BATTERY (ACAD offline all run, powersave governor)",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_cause_mains_static": {
+   "path": ".orchestra/memory/reports/s4_r3_cause_20261129_mains/cause_score.json",
+   "sha256": "8f5847f4697e6138f5bd5129f3ea4487f1d8f6b8cc186f477f7cf73cfeffcf83",
+   "class": "emulation_experiment",
+   "environment": "KVM guest emulation, kernel 6.8.0-147; host on mains (429/429 samples ac=1), powersave governor, quiet platform profile",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_cause_mains_h3": {
+   "path": ".orchestra/memory/reports/s4_r3_cause_20261129_mains/h3_ablation_score.json",
+   "sha256": "6d3ddb41542537411e1832c7ee94d3563b3da2f4d5d9ae9c78b7177a0f8a68e8",
+   "class": "emulation_experiment",
+   "environment": "KVM guest emulation, kernel 6.8.0-147; host on mains (429/429 samples ac=1), powersave governor, quiet platform profile",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_cause_mains_raw": {
+   "path": ".orchestra/memory/reports/s4_r3_cause_20261129_mains/raw.tar.xz",
+   "sha256": "71c08bb5519e877955d4ec3c3801aa27ad4177c8083820462b9a1f131758a7a3",
+   "class": "emulation_raw",
+   "environment": "KVM guest emulation, kernel 6.8.0-147; host on mains (429/429 samples ac=1), powersave governor, quiet platform profile",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_review_3cabe63": {
+   "path": ".orchestra/memory/reviews/s4_r3_codex_2026-11-29.md",
+   "sha256": "dc31dbbb81ca49e21b194e5da9bf6d36eb76b4737b031ff99d4614fc69f8acd5",
+   "class": "independent_review",
+   "environment": "Codex gpt-6.2-sol, static packet, no execution",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r3_unit_3cabe63": {
+   "path": ".orchestra/memory/reports/s4_r3_unit_tests_3cabe63.log",
+   "sha256": "32f21c91514fa1486c2b47ebc7f4dd9984446ec9599997624bcf25d743259218",
+   "class": "unit_test",
+   "environment": "bwrap sandbox on host, mains",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_review_162ca93": {
+   "path": ".orchestra/memory/reviews/s4_r4_codex_fresh_2026-11-29.md",
+   "sha256": "74474efaf7d31b8e7375a36fb441315c86659c3b988beb99496bb914bf478c90",
+   "class": "independent_review",
+   "environment": "Codex gpt-6.2-sol fresh session, static",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_unit_162ca93": {
+   "path": ".orchestra/memory/reports/s4_r4_unit_162ca93.log",
+   "sha256": "ac6b477e53506e88146482a2dfc460353fb241a06368a3714fd3600c451db068",
+   "class": "unit_test",
+   "environment": "bwrap sandbox, mains, Serena running on host",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_repro_3cabe63": {
+   "path": ".orchestra/memory/reports/s4_r4_repro_3cabe63.log",
+   "sha256": "be985bdca1019034ae024fb5fed3368d3a5ed1d2248f7ca9f059847217bc4f01",
+   "class": "unit_test",
+   "environment": "bwrap sandbox, repro tests against 3cabe63",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_review_3dbb6af": {
+   "path": ".orchestra/memory/reviews/s4_r4_codex_fresh2_2026-11-29.md",
+   "sha256": "6ed113264cdd8d4bbb1013baeb9a72606001f764521a644c458e82801b372da7",
+   "class": "independent_review",
+   "environment": "Codex gpt-6.2-sol fresh session, static",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_unit_3dbb6af": {
+   "path": ".orchestra/memory/reports/s4_r4_unit_3dbb6af.log",
+   "sha256": "366b71114865b1b34b91213bb0cc637a7a6bd391ba8c1e3a453294ace95449d0",
+   "class": "unit_test",
+   "environment": "bwrap sandbox on host",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_sentinel_guest": {
+   "path": ".orchestra/memory/reports/s4_r4_vm_20261129/guest_sentinel_d62c403.log",
+   "sha256": "fd225750f986d77373e573aa28cfa03731df86d882782d4908cae838c516b8f4",
+   "class": "unit_test",
+   "environment": "KVM guest, network namespace, mains",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_targeted_3dbb6af": {
+   "path": ".orchestra/memory/reports/s4_r4_vm_20261129/targeted_3dbb6af_score.json",
+   "sha256": "7a6bfbfc541fbb294488beb89b89399b6d67623a30e0c9f2d7ed799a676740c7",
+   "class": "emulation_diagnostic",
+   "environment": "KVM guest, N=2, candidate rejected by review; diagnosis only",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r4_h5_osc": {
+   "path": ".orchestra/memory/reports/s4_r4_vm_20261129/h5_osc_76b038a_score.json",
+   "sha256": "078024dad29119bc31f996d55171041a0042b8f3a8de37f819f2e255d9c1bf98",
+   "class": "emulation_experiment",
+   "environment": "KVM guest, mains, N=6 paired, 76b038a",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r5_repro": {
+   "path": ".orchestra/memory/reports/s4_r5_repro_3dbb6af.log",
+   "sha256": "06b4bbc2f6e4e3b35e84fe6a91ba9d6dc4160a81a6e0b98c30e3aa78b6e59e8b",
+   "class": "unit_test",
+   "environment": "host bwrap sandbox, fake nft; 3dbb6af",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r5_unit": {
+   "path": ".orchestra/memory/reports/s4_r5_unit_candidate.log",
+   "sha256": "412bec37081c19e6d74d967a0c3dbeddcc254f0293714f36dc271e9ce09da0c9",
+   "class": "unit_test",
+   "environment": "host bwrap sandbox; 0bd6ae6 content; sentinel case invalid there",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "s4r5_review": {
+   "path": ".orchestra/memory/reviews/s4_r5_codex_fresh_2026-11-29.md",
+   "sha256": "b60e870dec6804ee8fc5628930646ffed623ca224d9459e5e7d614e1d092e3d1",
+   "class": "independent_review",
+   "environment": "Codex gpt-6.2-sol fresh read-only session, static",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "ss_unit_host": {
+   "path": ".orchestra/memory/experiments/safe_state/results/r1_unit_host.log",
+   "sha256": "097786cb025b01610bd8aff8906579be12c0c9ba3142eda99d038c780e2be10a",
+   "class": "native_unit",
+   "environment": "host bwrap sandbox, no root/network; 2026-11-29 candidate a5607da",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "ss_unit_guest": {
+   "path": ".orchestra/memory/experiments/safe_state/results/r1_unit_guest.log",
+   "sha256": "7e0a89dac557b1be5dbec45dcc8f30fd9f434794cd2a585e819493eb431eb55e",
+   "class": "emulation_unit",
+   "environment": "KVM guest 4 vCPU, kernel 6.8.0-147, own netns; 2026-11-29 candidate a5607da",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "ss_kernel": {
+   "path": ".orchestra/memory/experiments/safe_state/results/r1_kernel.json",
+   "sha256": "90670cab7239f2e6b86a8157dc6cdbb428e0f237a7b3500776ef6870bc2dcf95",
+   "class": "emulation_kernel",
+   "environment": "netns rig in KVM guest 4 vCPU, kernel 6.8.0-147; K1-K7 79/79; 2026-11-29 candidate a5607da",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "ss_heldout": {
+   "path": ".orchestra/memory/experiments/safe_state/results/r1_heldout.json",
+   "sha256": "d3a959c3f65c0b6fe46cc53dd38d2886b38a68609f420f56d7705124340495d8",
+   "class": "emulation_kernel",
+   "environment": "netns rig in KVM guest; held-out K2/K3 IPv6 18/18, run once after freeze; 2026-11-29 candidate a5607da",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "ss_cpu": {
+   "path": ".orchestra/memory/experiments/safe_state/results/r1_cpu.json",
+   "sha256": "866a4f19c535b4f6c71ba28379fe90cdd463261432a352536d51d8ca87b74475",
+   "class": "emulation_cpu",
+   "environment": "netns rig in KVM guest 4 vCPU, scenario CPU 50/10, N=3, base 2ccd61c vs 2026-11-29 candidate a5607da",
+   "note": "",
+   "commit": "2ccd61c"
+  },
+  "spike_kvm_20261130": {
+   "path": "analysis/spike/runs/20261130T194324Z/out/tables.md",
+   "sha256": "057d77747303bb41a5ec3474a0061674c6fcf9114f131dd087b648d24fa986ec",
+   "class": "emulation",
+   "environment": "KVM guest 4 vCPU kernel 6.8.0-147, netns rig, N=3 EXPLORATORY (research mission v4.1 \u00a72A)",
+   "note": "",
+   "commit": "2ccd61c"
+  }
+ },
+ "team_criteria": [
+  {
+   "id": "M1",
+   "name": "Rig fidelity (20/50/100 Mbit/s)",
+   "criterion": "adopted: |rate error| <= 4% AND p99 inter-dequeue deviation <= 5 ms at 20, 50 and 100 Mbit/s (strict Mininet-HiFi: p99 deviation <= 1 MTU serialisation time, reported separately)",
+   "recorded_pass": true,
+   "note": "PASS (adopted; strict fails)",
+   "requirement": "CS3-CN-08"
+  },
+  {
+   "id": "M2",
+   "name": "S1 call latency under ISO download (C0..C4)",
+   "criterion": "C3 call p99 added delay <= 15 ms AND C3 < C0 (Mann-Whitney U, Holm-corrected p < 0.05)",
+   "recorded_pass": true,
+   "note": "PASS",
+   "requirement": "CS3-UC-01"
+  },
+  {
+   "id": "M3",
+   "name": "S1x32 call latency with 32 bulk flows",
+   "criterion": "C3 median-over-reps call p99 added delay <= 10 ms (S1x32, 32 bulk flows)",
+   "recorded_pass": true,
+   "note": "PASS, tuned on scenario",
+   "requirement": "CS3-UC-01"
+  },
+  {
+   "id": "M4",
+   "name": "S2 capacity step: adaptation, recovery, stability",
+   "criterion": "C3: T_adapt <= 2 s AND recovery <= 30 s AND steady-state dl rate changes <= 6 /min (medians over reps)",
+   "recorded_pass": true,
+   "note": "PASS, thin",
+   "requirement": "CS3-UC-02"
+  },
+  {
+   "id": "M5",
+   "name": "Estimator accuracy",
+   "criterion": "estimator |c_est - true| / true <= 10% at 10, 20, 50 and 100 Mbit/s",
+   "recorded_pass": true,
+   "note": "PASS, N=2",
+   "requirement": "CS3-EV-01.2"
+  },
+  {
+   "id": "M6",
+   "name": "S3 gaming latency + TV fairness",
+   "criterion": "C3: gaming p99 added delay <= 15 ms AND demand-normalised Jain index over 3 TVs >= 0.9",
+   "recorded_pass": true,
+   "note": "PASS",
+   "requirement": "CS3-UC-03"
+  },
+  {
+   "id": "M7",
+   "name": "S4 lease abuse / starvation / expiry",
+   "criterion": "min 1-s bulk goodput in lease window >= 0.8 * R/16 AND kernel lease expiry <= TTL + 1 s (controller killed)",
+   "recorded_pass": true,
+   "note": "PASS; call quality not judged",
+   "requirement": "CS3-CN-04.2"
+  },
+  {
+   "id": "M8",
+   "name": "Classifier accuracy + calibration",
+   "criterion": "ECE(chosen calibration) <= 0.05 AND macro-F1 without TTL > macro-F1 of heuristic",
+   "recorded_pass": true,
+   "note": "PASS, synthetic",
+   "requirement": "CS3-EV-01.1"
+  },
+  {
+   "id": "M9",
+   "name": "AI gate C4 (ML) vs C3 (heuristic)",
+   "criterion": "gate evaluated validly: C3 and C4 each >= 3 reps in S1, S3, S5 (outcome reported in value)",
+   "recorded_pass": true,
+   "note": "gate valid; no ML latency gain",
+   "requirement": "CS3-CH-05.2"
+  },
+  {
+   "id": "M10",
+   "name": "S5 misclassification override latency",
+   "criterion": "override correction latency (POST -> flow re-marked into Voice tin) <= 1 s",
+   "recorded_pass": true,
+   "note": "PASS after harness fix",
+   "requirement": "CS3-CN-05.2"
+  },
+  {
+   "id": "M11",
+   "name": "S6 rollback + watchdog SAFE",
+   "criterion": "rollback: restore <= 1 s after the REGRESSED verdict (rollback_s; detection = health window, reported separately) AND SAFE <= 3 s after kill -9",
+   "recorded_pass": true,
+   "note": "PASS",
+   "requirement": "CS3-CN-10.4"
+  },
+  {
+   "id": "M12",
+   "name": "Controller CPU cost",
+   "criterion": "controller CPU (C3/C4) minus C1 <= 2% of one core",
+   "recorded_pass": false,
+   "note": "FAIL",
+   "requirement": "CS3-EV-05.1"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "CS3-BG-01",
+   "parent": null,
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "Handle a mixed household load of these seven activities.",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "Each activity appears in an evaluated scenario.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "Evaluated: call, gaming, TV, bulk download. No voice-only generator; updates and backup are not distinct; no upload bulk in the evaluation matrix (upload appears only in DATAGEN).",
+   "next": "Pre-register an upload-saturation (cloud backup) scenario.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.1",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "video conferencing",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1/S2 call",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated; S4 heuristic call degradation unexplained",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.2",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "interactive gaming",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "S3 gaming p99 added 10.1 ms, N=3",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated, low N",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.3",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "voice",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "NOT_STARTED",
+   "gaps": "no voice-only traffic generator or scenario",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.4",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "adaptive video",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "S3 three TV clients",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated, synthetic ABR",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.5",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "downloads",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1 bulk download",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.6",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "software updates",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "NOT_STARTED",
+   "gaps": "not distinct from generic bulk download",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-01.7",
+   "parent": "CS3-BG-01",
+   "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+   "clause": "cloud backup",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/gen.py",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "NOT_STARTED",
+   "gaps": "no upload saturation in any evaluation scenario",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-02",
+   "parent": null,
+   "text": "High throughput alone is insufficient if large queues introduce delay and jitter.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "Judge delay and jitter under load, not only throughput.",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "",
+   "acceptance": "Report p99 added delay and jitter under load.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "analysis/analyze.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1: 600.1 ms FIFO vs 7.7 ms HALO",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no pass criterion for jitter",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-03",
+   "parent": null,
+   "text": "An adaptive QoS controller can observe link conditions and broad traffic behavior, apply fair scheduling, and change policy as demand changes.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "Wording is 'can'; treated as expected capability.",
+   "acceptance": "Covered by children.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/controller.py:Ctl",
+    "halo/estimator.py",
+    "halo/enforcer.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-03.1",
+   "parent": "CS3-BG-03",
+   "text": "An adaptive QoS controller can observe link conditions and broad traffic behavior, apply fair scheduling, and change policy as demand changes.",
+   "clause": "observe link conditions",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M5 error 0.5-5.2 %, N=2",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated, N=2",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-03.2",
+   "parent": "CS3-BG-03",
+   "text": "An adaptive QoS controller can observe link conditions and broad traffic behavior, apply fair scheduling, and change policy as demand changes.",
+   "clause": "broad traffic behavior",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M8 offline",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "synthetic only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-03.3",
+   "parent": "CS3-BG-03",
+   "text": "An adaptive QoS controller can observe link conditions and broad traffic behavior, apply fair scheduling, and change policy as demand changes.",
+   "clause": "apply fair scheduling",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M6 Jain 0.947, N=3",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-03.4",
+   "parent": "CS3-BG-03",
+   "text": "An adaptive QoS controller can observe link conditions and broad traffic behavior, apply fair scheduling, and change policy as demand changes.",
+   "clause": "change policy as demand changes",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "demand-driven policy change is not judged by any criterion",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-04",
+   "parent": null,
+   "text": "It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "M2/M6 delay limits and M7 bulk floor (team criteria).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/policy.py",
+    "halo/enforcer.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "S4 heuristic call degraded after lease expiry: p99 OWD 1066.7 ms, loss 12.22 % over the whole call.",
+   "next": "Controlled S4 variants (CS3-CH-02.2).",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-04.1",
+   "parent": "CS3-BG-04",
+   "text": "It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress.",
+   "clause": "protect interactive applications",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "S4_OUT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "Unclassified call next to same-host bulk is unprotected without an active lease (S4 C3, supported, not experimentally verified)",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-04.2",
+   "parent": "CS3-BG-04",
+   "text": "It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress.",
+   "clause": "bulk traffic continues to make reasonable progress",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "override path bypasses lease limits (untested); S1x32 bulk 11.62 vs static 14.50 Mbit/s",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-05",
+   "parent": null,
+   "text": "The objective is to create a technically credible reference implementation using openly documented interfaces and measurable experiments.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "stated-objective",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/",
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulation only; no held-out set; low N",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-05.1",
+   "parent": "CS3-BG-05",
+   "text": "The objective is to create a technically credible reference implementation using openly documented interfaces and measurable experiments.",
+   "clause": "openly documented interfaces",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "stated-objective",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "v2 interface docs are partial; docs/ still describes v1",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-05.2",
+   "parent": "CS3-BG-05",
+   "text": "The objective is to create a technically credible reference implementation using openly documented interfaces and measurable experiments.",
+   "clause": "measurable experiments",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "stated-objective",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no clean-machine reproduction",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-06",
+   "parent": null,
+   "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "deck slide 17 boundary table",
+   "evidence": [
+    "SRC",
+    "DECK",
+    "README",
+    "README2"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "not present in repository docs; docs/known_limitations.md is v1",
+   "next": "Port the slide 17 boundary table into a v2 repo document.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-06.1",
+   "parent": "CS3-BG-06",
+   "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
+   "clause": "security",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-06.2",
+   "parent": "CS3-BG-06",
+   "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
+   "clause": "performance",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-06.3",
+   "parent": "CS3-BG-06",
+   "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
+   "clause": "hardware",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-06.4",
+   "parent": "CS3-BG-06",
+   "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
+   "clause": "operational",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-07",
+   "parent": null,
+   "text": "For the student community, the intent is not to reproduce a proprietary commercial product.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "Scope limit, nothing to build.",
+   "obligation": "context",
+   "basis": "scope-boundary",
+   "ambiguity": "",
+   "acceptance": "",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC"
+   ],
+   "commit": "d62c403",
+   "status": "NOT_APPLICABLE",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-BG-08",
+   "parent": null,
+   "text": "Static priority rules cannot always determine which activity matters at a particular moment.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Background"
+   },
+   "interpretation": "Motivation: which activity matters changes over time; a fixed priority map is insufficient. Context for intent (CS3-CH-05) and the changing-intent comparison (static C1/C1b vs adaptive/intent arms).",
+   "obligation": "descriptive",
+   "basis": "descriptive-inferred",
+   "ambiguity": "PDF sentence 2 of Background (p.2); missed in the original registry extraction, found by Codex critical review CX2-13 (2026-12-01). New ID appended; existing IDs unchanged.",
+   "acceptance": "Show a changing-importance case (S8 / LEASE-02 / DAY-01) where a fixed priority map is compared with intent/adaptive arms.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [
+    "CS3-CH-05"
+   ],
+   "tests": [],
+   "outcome": "",
+   "evidence": [],
+   "commit": "d62c403",
+   "status": "NOT_STARTED",
+   "gaps": "No experiment yet contrasts static priority with changing intent under a pre-registered rule.",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01",
+   "parent": null,
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "All children verified.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.1",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "intent-aware QoS controller",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/api.py",
+    "halo/policy.py:shield_lease",
+    "halo/enforcer.py:Enforcer"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m4_api.py",
+    "test_m5_policy.py"
+   ],
+   "outcome": "S4 lease granted and expired by kernel",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "S4 shows C3 call harm; cause unknown",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.2",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "classifies broad traffic categories",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "two-stage XGBoost",
+    "port heuristic",
+    "transformers",
+    "with-TTL model",
+    "conformal sets",
+    "DPI/SNI"
+   ],
+   "selected": "port heuristic ships; calibrated XGBoost optional",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "M9: ML showed no latency gain; transformers heavy; TTL leaks topology; DPI/SNI private",
+   "tradeoffs": "heuristic does not match UDP/443",
+   "impl": [
+    "halo/classifier.py"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m2_classifier.py",
+    "test_classifier_bundle.py"
+   ],
+   "outcome": "offline macro-F1 ML 0.933, heuristic 0.480",
+   "evidence": [
+    "SRC",
+    "EVAL",
+    "SUM",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "shipped heuristic F1 0.480; synthetic traffic only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.3",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "without reading private payloads",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "nft mirror + ctnetlink",
+    "eBPF",
+    "scapy",
+    "conntrack -E"
+   ],
+   "selected": "nft-mirrored first packets + ctnetlink counters",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "no required gain from eBPF; scapy is v1; conntrack -E lacks per-second counters",
+   "tradeoffs": "up to 96 bytes per mirrored packet are read",
+   "impl": [
+    "halo/controller.py:Ctl.sniffer"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m2_classifier.py::features invariant to payload"
+   ],
+   "outcome": "only L2-L4 headers parsed",
+   "evidence": [
+    "SRC",
+    "UT",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "recvmsg(96) can copy payload bytes into process memory; deck says '0 payload bytes parsed'",
+   "next": "Decide: cut capture to header length, or state the 96-byte read precisely.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.4",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "estimates link capacity",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "passive OWD vote+arrival rate",
+    "SLoPS/pathload",
+    "packet-pair/pathChirp",
+    "BOCPD",
+    "CUSUM"
+   ],
+   "selected": "passive OWD vote + confirmation + arrival rate",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "SLoPS slow and needs far end; packet-pair noisy; BOCPD dropped; CUSUM ablation only",
+   "tradeoffs": "saturation probing keeps CPU high (M12)",
+   "impl": [
+    "halo/estimator.py"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m3_estimator.py"
+   ],
+   "outcome": "M5 0.5-5.2 %",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "N=2, emulated, constant-rate links",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.5",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "applies queueing",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "CAKE diffserv4",
+    "HTB+CAKE leaves",
+    "strict priority",
+    "HFSC",
+    "L4S/DualPI2",
+    "IFB"
+   ],
+   "selected": "CAKE diffserv4, download on LAN egress",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "HTB loses CAKE shaper; strict priority starves; HFSC hard to verify; L4S needs L4S senders; IFB not needed for forwarded traffic",
+   "tradeoffs": "IFB+ctinfo not implemented; NAT not exercised",
+   "impl": [
+    "halo/enforcer.py"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m6_enforcer.py"
+   ],
+   "outcome": "CAKE in emulated runs",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no native-hardware run",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.6",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "shaping policies",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "CAKE diffserv4",
+    "HTB+CAKE leaves",
+    "strict priority",
+    "HFSC",
+    "L4S/DualPI2",
+    "IFB"
+   ],
+   "selected": "CAKE diffserv4, download on LAN egress",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "HTB loses CAKE shaper; strict priority starves; HFSC hard to verify; L4S needs L4S senders; IFB not needed for forwarded traffic",
+   "tradeoffs": "IFB+ctinfo not implemented; NAT not exercised",
+   "impl": [
+    "halo/enforcer.py",
+    "halo/controller.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "M4",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "download via LAN egress only; IFB not implemented",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-01.7",
+   "parent": "CS3-CH-01",
+   "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+   "clause": "verifies whether the policy improved user experience",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-imperative",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "deterministic FSM+shield",
+    "bandit/RL",
+    "MPC",
+    "LLM intent parser",
+    "auto-demotion to Bulk"
+   ],
+   "selected": "deterministic FSM + shield, no auto-demotion",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "RL explores on live traffic; MPC needs uncertain utility models; auto-demotion builds a standing queue",
+   "tradeoffs": "bulk stays Best Effort",
+   "impl": [
+    "halo/verifier.py:verdict",
+    "halo/controller.py:Ctl.start_txn"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m7_verifier.py"
+   ],
+   "outcome": "M11: bad pushed policy rolled back",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "verification runs only for /v1/policy transactions, not automatic adaptation; verdict is delay/loss/throughput, not per-application QoE; no 'improved' outcome is evaluated",
+   "next": "Design QoE-aware verification of adaptive actions (roadmap P1).",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-02",
+   "parent": null,
+   "text": "The controller should support a temporary user intent such as prioritizing a work call while retaining fairness.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/api.py",
+    "halo/enforcer.py:Enforcer.add_lease"
+   ],
+   "depends": [
+    "CS3-CH-01.1"
+   ],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-02.1",
+   "parent": "CS3-CH-02",
+   "text": "The controller should support a temporary user intent such as prioritizing a work call while retaining fairness.",
+   "clause": "temporary user intent",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [
+    "test_m4_api.py",
+    "test_m6_enforcer.py"
+   ],
+   "outcome": "kernel expiry 15.2-16.0 s of 16 s TTL",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-02.2",
+   "parent": "CS3-CH-02",
+   "text": "The controller should support a temporary user intent such as prioritizing a work call while retaining fairness.",
+   "clause": "prioritizing a work call",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "Official text sets no number. For this investigation: each question (timing of delay/loss in all reps; tin, mark and shaper rate in C3 and C4; role of policy, lease budget, controller kill, harness) answered with a file and number, or declared undecidable. Requirement-level acceptance (call protected under an active lease, with vs without lease) is to be pre-registered before any change.",
+   "candidates": "Selected: gated UDP lease admission + behavioural flow protection + renewal fix; hybrid ML as comparison arm. Rejected: TCP-only removal, longer lease, port 443 rule, small-packet admission, controller-only admission, CAKE isolation change, always-on ML (reasons in experiments/s4_fix/DESIGN.md)",
+   "selected": null,
+   "rationale": "Rev3 verified causes A (TCP through lease bucket) and B (unmarked call shares device best-effort share); flow mark alone protects (E14).",
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [
+    "CS3-CH-02.1",
+    "CS3-CH-01.2",
+    "CS3-CN-10.4"
+   ],
+   "tests": [],
+   "outcome": "S4 fix candidate 76b038a (branch s4-flow-protection, NOT merged), KVM emulation N=6: H1 median bad packets 323 -> 0 and H2 2057 -> 0 (rule and hybrid, 6/6 clean). Rule: AC1-AC4,AC6,AC8,AC9 pass; AC5 FAIL (H5,H6 clean 0/6) and AC7 FAIL (H3 other-device bulk 6.533 vs baseline 7.022 Mbit/s). Hybrid: AC5 FAIL (greedy bytes in Voice). H6 rule arm worse than baseline (0/6 vs 6/6 clean). AI gate not met. Evidence .orchestra/memory/reports/s4_fix_20261129/.",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "S4_OUT",
+    "S4_SCRIPT",
+    "REVIEW_S4SEC"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "Candidate 0bd6ae6 (s4-flow-protection) REJECTED by fresh review; not merged. Open: R1-R6 in reviews/s4_r5_codex_fresh_2026-11-29.md (R3 = F4 drain suspends uplink cap; R5 = F5 rollback unreported). A2 lease re-boost fix has no kernel check. S2 not run on drain changes. AC5-H5 and AC7 unresolved, no exceptions. S2 T_adapt > 2 s on base and candidate.",
+   "next": "User decision on experiments/s4_split/ARCH.md (kernel-authoritative + enable gate; order and review). Nothing implemented.",
+   "verification_plan": "experiments/s4_fix/DESIGN.md AC1-AC9 + AI gate, frozen before implementation; guest; baseline paired; Codex review"
+  },
+  {
+   "id": "CS3-CH-02.3",
+   "parent": "CS3-CH-02",
+   "text": "The controller should support a temporary user intent such as prioritizing a work call while retaining fairness.",
+   "clause": "retaining fairness",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M7 bulk floor met",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "override bypasses lease limits (untested)",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-03",
+   "parent": null,
+   "text": "The solution should be decomposed into independently testable modules.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "Modules are separate files with unit tests that run without the rig.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/",
+    "tests_halo/"
+   ],
+   "depends": [],
+   "tests": [
+    "tests_halo (319 passed, 1 xfailed)"
+   ],
+   "outcome": "suite passed in no-root, no-network sandbox on 2026-11-29",
+   "evidence": [
+    "SRC",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-04",
+   "parent": null,
+   "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "deck slide 12 contract table",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "not in v2 repo docs (docs/architecture.md is v1); several stated success targets (e.g. features within 2 s for >=99 % of flows) have no measurement found",
+   "next": "Write v2 module contracts in the repo and map each success condition to a test or mark it unmeasured.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-04.1",
+   "parent": "CS3-CH-04",
+   "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+   "clause": "inputs",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-04.2",
+   "parent": "CS3-CH-04",
+   "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+   "clause": "outputs",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-04.3",
+   "parent": "CS3-CH-04",
+   "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+   "clause": "state transitions",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-04.4",
+   "parent": "CS3-CH-04",
+   "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+   "clause": "failure handling",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-04.5",
+   "parent": "CS3-CH-04",
+   "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+   "clause": "success conditions",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "some success targets unmeasured",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-05",
+   "parent": null,
+   "text": "Where AI is used, the project should compare it with a deterministic baseline and show that the model improves a measurable outcome rather than merely adding a conversational interface.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "Does offline F1 gain count as 'a measurable outcome' when the live loop shows no latency gain and the heuristic ships?",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/classifier.py",
+    "analysis/train_classifier.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "EVAL",
+    "TAB"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-05.1",
+   "parent": "CS3-CH-05",
+   "text": "Where AI is used, the project should compare it with a deterministic baseline and show that the model improves a measurable outcome rather than merely adding a conversational interface.",
+   "clause": "compare it with a deterministic baseline",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M8 offline, M9 live",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "EVAL"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "synthetic; N=3",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CH-05.2",
+   "parent": "CS3-CH-05",
+   "text": "Where AI is used, the project should compare it with a deterministic baseline and show that the model improves a measurable outcome rather than merely adding a conversational interface.",
+   "clause": "show that the model improves a measurable outcome",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Challenge"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-should",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "offline F1 0.933 vs 0.480; live M9 no measurable latency gain",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "EVAL"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no live-loop improvement established; S4 C4 vs C3 is confounded and not part of the AI gate",
+   "next": "Pre-register QUIC/443 scenario (S8) and re-run the AI gate.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-01",
+   "parent": null,
+   "text": "A large ISO download starts during a video conference; the controller limits the bulk queue and protects call latency.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "M2/M3 (team).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "scenarios/run.py (S1, S1x32)"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1 p99 added 7.7 ms (N=6); static CAKE 6.2 ms",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated; no advantage over static CAKE at known rate; M3 ceiling tuned on S1x32",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-01.1",
+   "parent": "CS3-UC-01",
+   "text": "A large ISO download starts during a video conference; the controller limits the bulk queue and protects call latency.",
+   "clause": "limits the bulk queue",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no CAKE backlog time series",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-01.2",
+   "parent": "CS3-UC-01",
+   "text": "A large ISO download starts during a video conference; the controller limits the bulk queue and protects call latency.",
+   "clause": "protects call latency",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-02",
+   "parent": null,
+   "text": "WAN bandwidth drops from 100 Mbps to 20 Mbps; the controller recalculates shaping rather than continuing to build a large queue.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "M4: adapt <= 2 s, recover <= 30 s (team).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/estimator.py",
+    "scenarios/run.py (S2)"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "T_adapt median 1.9 s (2.3/1.8/1.9), recovery 14.0 s, N=3",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "run as 50->10 not 100->20; thin margin; low-phase p99 added 157.4 ms",
+   "next": "Run unscaled 100->20 on a faster platform.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-02.1",
+   "parent": "CS3-UC-02",
+   "text": "WAN bandwidth drops from 100 Mbps to 20 Mbps; the controller recalculates shaping rather than continuing to build a large queue.",
+   "clause": "recalculates shaping",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-02.2",
+   "parent": "CS3-UC-02",
+   "text": "WAN bandwidth drops from 100 Mbps to 20 Mbps; the controller recalculates shaping rather than continuing to build a large queue.",
+   "clause": "rather than continuing to build a large queue",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "157.4 ms p99 added in low phase",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-03",
+   "parent": null,
+   "text": "Three televisions stream video while a gaming device requires low latency; the system balances service quality across the household.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "M6 (team).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "scenarios/run.py (S3)"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "10.1 ms, Jain 0.947, N=3",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated; static CAKE 6.6 ms and Jain 0.966",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-03.1",
+   "parent": "CS3-UC-03",
+   "text": "Three televisions stream video while a gaming device requires low latency; the system balances service quality across the household.",
+   "clause": "gaming device requires low latency",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-03.2",
+   "parent": "CS3-UC-03",
+   "text": "Three televisions stream video while a gaming device requires low latency; the system balances service quality across the household.",
+   "clause": "balances service quality across the household",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "",
+   "obligation": "illustrative",
+   "basis": "illustrative",
+   "ambiguity": "Official heading says 'Illustrative ... rather than exhaustive': an example, not a mandate. Project intends to address every relevant use case.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "TV stalls/rung quality not judged",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-UC-04",
+   "parent": null,
+   "text": "Teams may add scenarios if they remain generic, ethically collected, openly reproducible and aligned with the central problem.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 2,
+    "section": "Illustrative Use Cases and Test Scenarios"
+   },
+   "interpretation": "Added scenarios S4-S7, EST, CPU must meet these four conditions.",
+   "obligation": "optional",
+   "basis": "permissive-conditional",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "scenarios/run.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "synthetic, seeded",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "reproduction on another machine not shown",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-01",
+   "parent": null,
+   "text": "Do not decrypt application traffic.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "No decryption or key handling in halo/.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/controller.py:Ctl.sniffer",
+    "halo/classifier.py"
+   ],
+   "depends": [],
+   "tests": [
+    "search of halo/ for TLS/crypto imports and decryption calls 2026-11-29: none",
+    "source reading of sniffer 2026-11-29"
+   ],
+   "outcome": "headers, sizes, timing only",
+   "evidence": [
+    "SRC",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": "static property; see CS3-CH-01.3 for payload bytes read",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-02",
+   "parent": null,
+   "text": "Use Linux traffic control or another open and inspectable enforcement mechanism.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "Enforcement is tc and nftables.",
+   "candidates": [
+    "CAKE diffserv4",
+    "HTB+CAKE leaves",
+    "strict priority",
+    "HFSC",
+    "L4S/DualPI2",
+    "IFB"
+   ],
+   "selected": "CAKE diffserv4, download on LAN egress",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "HTB loses CAKE shaper; strict priority starves; HFSC hard to verify; L4S needs L4S senders; IFB not needed for forwarded traffic",
+   "tradeoffs": "IFB+ctinfo not implemented; NAT not exercised",
+   "impl": [
+    "halo/enforcer.py"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m6_enforcer.py"
+   ],
+   "outcome": "tc CAKE + nftables used in all emulated runs",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-03",
+   "parent": null,
+   "text": "Support IPv4 and, where available, IPv6.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/enforcer.py",
+    "halo/controller.py:canon_ip"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-03.1",
+   "parent": "CS3-CN-03",
+   "text": "Support IPv4 and, where available, IPv6.",
+   "clause": "Support IPv4",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1-S6 IPv4",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-03.2",
+   "parent": "CS3-CN-03",
+   "text": "Support IPv4 and, where available, IPv6.",
+   "clause": "where available, IPv6",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "S7 call p99 added 11.7 ms, N=3 (static CAKE 5.6)",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "only the call-plus-download case; leases/overrides over IPv6 not run end to end",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-04",
+   "parent": null,
+   "text": "Provide policy rollback and prevent starvation of low-priority traffic.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/enforcer.py:Enforcer.rollback",
+    "halo/policy.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-04.1",
+   "parent": "CS3-CN-04",
+   "text": "Provide policy rollback and prevent starvation of low-priority traffic.",
+   "clause": "policy rollback",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M11 restore 0.01 s after verdict, N=6",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated; 1.90 s detection not judged",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-04.2",
+   "parent": "CS3-CN-04",
+   "text": "Provide policy rollback and prevent starvation of low-priority traffic.",
+   "clause": "prevent starvation of low-priority traffic",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M7 bulk >= 0.8*R/16",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "override path has no limits (untested)",
+   "next": "Add override-abuse tests, then bound overrides (needs independent review).",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-05",
+   "parent": null,
+   "text": "Classifiers must expose confidence and allow correction of misclassification.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/classifier.py",
+    "halo/api.py:override"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-05.1",
+   "parent": "CS3-CN-05",
+   "text": "Classifiers must expose confidence and allow correction of misclassification.",
+   "clause": "expose confidence",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/controller.py (flows.json p)",
+    "halo/api.py:flows"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m4_api.py::state_and_metrics"
+   ],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no end-to-end check of /v1/flows confidence recorded; no UI",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-05.2",
+   "parent": "CS3-CN-05",
+   "text": "Classifiers must expose confidence and allow correction of misclassification.",
+   "clause": "allow correction of misclassification",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [
+    "test_m4_api.py",
+    "test_m10_ovr_client.py"
+   ],
+   "outcome": "M10 0.18 s, N=6",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "ML half of the six runs does not exercise the override; harness changed post hoc (legacy 0.76-1.22 s)",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-06",
+   "parent": null,
+   "text": "The project must document third-party licenses and must not redistribute code, data or media contrary to its license.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "THIRD_PARTY_LICENSES.md"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "LIC"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-06.1",
+   "parent": "CS3-CN-06",
+   "text": "The project must document third-party licenses and must not redistribute code, data or media contrary to its license.",
+   "clause": "document third-party licenses",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "LIC"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "lists v1 components; halowalk-visualizer dependencies (react, three) absent",
+   "next": "Regenerate license list from v2 and visualizer dependencies.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-06.2",
+   "parent": "CS3-CN-06",
+   "text": "The project must document third-party licenses and must not redistribute code, data or media contrary to its license.",
+   "clause": "must not redistribute code, data or media contrary to its license",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "LIC"
+   ],
+   "commit": "d62c403",
+   "status": "NOT_STARTED",
+   "gaps": "no audit; deck and visual assets (including event branding) unchecked",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-07",
+   "parent": null,
+   "text": "Generated data and network impairment settings must be included so that evaluators can reproduce important results.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "results/raw/",
+    "rig/rig_up.sh",
+    "analysis/analyze.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "2636 tracked files under results/raw with meta.json seeds; analysis reproduced summary.json (2026-11-28)",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no re-run of experiments from scratch; batch.sh has a hard-coded path; DATAGEN predates freeze",
+   "next": "Clean-machine reproduction.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-08",
+   "parent": null,
+   "text": "If a hardware capability is emulated, the report must label it as emulation and explain the model and its limitations.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "README, setup guide and deck label emulation",
+   "evidence": [
+    "SRC",
+    "README",
+    "SETUP",
+    "DECK",
+    "README2"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "final report not frozen; visualizer labelling unchecked; docs/known_limitations.md says WSL2 (v1)",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-09",
+   "parent": null,
+   "text": "Credentials, private keys and tokens must not be committed to source control. Example secrets must be clearly fictitious.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-09.1",
+   "parent": "CS3-CN-09",
+   "text": "Credentials, private keys and tokens must not be committed to source control. Example secrets must be clearly fictitious.",
+   "clause": "must not be committed to source control",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [
+    "test_repo_hygiene.py",
+    "git log -p pattern scan 2026-11-29: 0 hits"
+   ],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": "pattern-based scan only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-09.2",
+   "parent": "CS3-CN-09",
+   "text": "Credentials, private keys and tokens must not be committed to source control. Example secrets must be clearly fictitious.",
+   "clause": "Example secrets must be clearly fictitious",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [
+    "test_repo_hygiene.py"
+   ],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": ".env.example still carries v1 variables",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-10",
+   "parent": null,
+   "text": "Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/policy.py:Limits",
+    "halo/watchdog.py",
+    "halo/enforcer.py:safe_state"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-10.1",
+   "parent": "CS3-CN-10",
+   "text": "Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state.",
+   "clause": "bounded",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [
+    "test_m5_policy.py"
+   ],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "override ttl has no upper bound and no share limit (halo/api.py:Override)",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-10.2",
+   "parent": "CS3-CN-10",
+   "text": "Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state.",
+   "clause": "observable",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "events.jsonl, telemetry, /metrics",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no live view",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-10.3",
+   "parent": "CS3-CN-10",
+   "text": "Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state.",
+   "clause": "reversible",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M11",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-CN-10.4",
+   "parent": "CS3-CN-10",
+   "text": "Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state.",
+   "clause": "failure must return the system to a known safe state",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Constraints and Design Boundaries"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "explicit-must",
+   "ambiguity": "",
+   "acceptance": "experiments/safe_state/DESIGN.md: U and K1-K7 plus held-out",
+   "candidates": "A gate+verified maintained SAFE+flock fencing; B cooperative latch; C single writer daemon",
+   "selected": null,
+   "rationale": "A: closes writer races in the kernel; B keeps check-then-write race; C large rewrite and override latency",
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [
+    "Enforcer",
+    " watchdog",
+    " controller lifecycle; precedes CN-10 leases and policy phases"
+   ],
+   "tests": [],
+   "outcome": "SAFE 2.01 s after kill -9, N=6",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "Candidate a5607da (branch safe-state, NOT merged, NOT accepted): independent implementation review NOT run (Codex usage limit). Emulation only; no reboot/power loss; killed controller needs a supervisor restart (lab has none); S1-S7 not rerun on candidate; uninterruptible kernel sleep not bounded. main (d62c403 code) still has SAFE-RACE and unverified safe_state",
+   "next": "",
+   "verification_plan": "unit tests, guest kernel cases K1-K7, one design review, one independent implementation review"
+  },
+  {
+   "id": "CS3-DL-01",
+   "parent": null,
+   "text": "Traffic-class and link-capacity estimator.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/classifier.py",
+    "halo/estimator.py"
+   ],
+   "depends": [
+    "CS3-CH-01.2",
+    "CS3-CH-01.4"
+   ],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "EVAL",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-02",
+   "parent": null,
+   "text": "Dynamic QoS policy engine and enforcement module.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": [
+    "deterministic FSM+shield",
+    "bandit/RL",
+    "MPC",
+    "LLM intent parser",
+    "auto-demotion to Bulk"
+   ],
+   "selected": "deterministic FSM + shield, no auto-demotion",
+   "rationale": "Team record in deck slide 16; not re-evaluated.",
+   "rejected": "RL explores on live traffic; MPC needs uncertain utility models; auto-demotion builds a standing queue",
+   "tradeoffs": "bulk stays Best Effort",
+   "impl": [
+    "halo/policy.py",
+    "halo/enforcer.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "emulated only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03",
+   "parent": null,
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "analysis/analyze.py (figs/dashboard.png)",
+    "halo/api.py:metrics"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "static offline figure of one S1 run; /metrics has shaper rate and CAKE tin counters",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "no live v2 dashboard; queue depth in the figure is a proxy; legacy dashboard/ is v1; visualizer has no data connection found",
+   "next": "Define telemetry contract, then a live dashboard fed by real telemetry.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03.1",
+   "parent": "CS3-DL-03",
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": "latency",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "static only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03.2",
+   "parent": "CS3-DL-03",
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": "jitter",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "static only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03.3",
+   "parent": "CS3-DL-03",
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": "loss",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "static only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03.4",
+   "parent": "CS3-DL-03",
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": "throughput",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "static only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03.5",
+   "parent": "CS3-DL-03",
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": "queue depth",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "figure uses OWD proxy; live backlog only as raw /metrics",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-03.6",
+   "parent": "CS3-DL-03",
+   "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+   "clause": "fairness",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "static only",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-04",
+   "parent": null,
+   "text": "Automated baseline-versus-optimized experiments.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "scenarios/run.py",
+    "scenarios/batch.sh",
+    "analysis/analyze.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "C0-C4 matrix, 119 run bundles incl. DATAGEN",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "batch.sh hard-coded path; baseline coverage uneven (S4-S6 have no baseline); no significant HALO-vs-static result",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-05",
+   "parent": null,
+   "text": "API or user interface for temporary service intent.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "An API creates, lists, deletes a time-limited intent that is enforced and expires.",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "halo/api.py:add_intent"
+   ],
+   "depends": [],
+   "tests": [
+    "test_m4_api.py",
+    "S4 runs"
+   ],
+   "outcome": "lease accepted over the API and expired by kernel in 6 emulated runs",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ",
+    "UT"
+   ],
+   "commit": "d62c403",
+   "status": "VERIFIED",
+   "gaps": "no user interface",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06",
+   "parent": null,
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "deck slide 9 names all six layers",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "docs/architecture.{md,png,svg} describe v1; slide not visually reviewed",
+   "next": "Export a v2 diagram into the repo.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06.1",
+   "parent": "CS3-DL-06",
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": "device",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06.2",
+   "parent": "CS3-DL-06",
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": "edge",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06.3",
+   "parent": "CS3-DL-06",
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": "network",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06.4",
+   "parent": "CS3-DL-06",
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": "data",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06.5",
+   "parent": "CS3-DL-06",
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": "analytics",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-06.6",
+   "parent": "CS3-DL-06",
+   "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+   "clause": "user-interface",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-07",
+   "parent": null,
+   "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "docs/SETUP_HALO.md",
+    "VERSIONS.lock"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP",
+    "VER"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "never followed from a clean machine; docs/setup_guide.md is v1",
+   "next": "Clean-VM walkthrough.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-07.1",
+   "parent": "CS3-DL-07",
+   "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+   "clause": "prerequisites",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP",
+    "VER"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-07.2",
+   "parent": "CS3-DL-07",
+   "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+   "clause": "exact versions",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP",
+    "VER"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "conntrack-tools and compiler versions not pinned",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-07.3",
+   "parent": "CS3-DL-07",
+   "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+   "clause": "commands",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP",
+    "VER"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-07.4",
+   "parent": "CS3-DL-07",
+   "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+   "clause": "configuration",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP",
+    "VER"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-07.5",
+   "parent": "CS3-DL-07",
+   "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+   "clause": "verification steps",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP",
+    "VER"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-08",
+   "parent": null,
+   "text": "Automated or scripted demonstration that can reset the environment, introduce the selected condition, collect evidence and generate a result report.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [
+    "scenarios/run.py",
+    "analysis/analyze.py"
+   ],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTING",
+   "gaps": "no single v2 demo command; demo_all.sh and scripts/run_full_demo.sh are v1",
+   "next": "One v2 demo wrapper over run.py + analyze.py.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-08.1",
+   "parent": "CS3-DL-08",
+   "text": "Automated or scripted demonstration that can reset the environment, introduce the selected condition, collect evidence and generate a result report.",
+   "clause": "reset the environment",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-08.2",
+   "parent": "CS3-DL-08",
+   "text": "Automated or scripted demonstration that can reset the environment, introduce the selected condition, collect evidence and generate a result report.",
+   "clause": "introduce the selected condition",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-08.3",
+   "parent": "CS3-DL-08",
+   "text": "Automated or scripted demonstration that can reset the environment, introduce the selected condition, collect evidence and generate a result report.",
+   "clause": "collect evidence",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-08.4",
+   "parent": "CS3-DL-08",
+   "text": "Automated or scripted demonstration that can reset the environment, introduce the selected condition, collect evidence and generate a result report.",
+   "clause": "generate a result report",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SETUP"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "separate manual analyze.py step",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-09",
+   "parent": null,
+   "text": "Known-limitations section explaining where real product hardware, certification, scale testing or proprietary integration would be required.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "deck slide 17 covers all four",
+   "evidence": [
+    "SRC",
+    "DECK",
+    "README",
+    "README2"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "README lacks certification/scale; docs/known_limitations.md is v1",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-09.1",
+   "parent": "CS3-DL-09",
+   "text": "Known-limitations section explaining where real product hardware, certification, scale testing or proprietary integration would be required.",
+   "clause": "real product hardware",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-09.2",
+   "parent": "CS3-DL-09",
+   "text": "Known-limitations section explaining where real product hardware, certification, scale testing or proprietary integration would be required.",
+   "clause": "certification",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-09.3",
+   "parent": "CS3-DL-09",
+   "text": "Known-limitations section explaining where real product hardware, certification, scale testing or proprietary integration would be required.",
+   "clause": "scale testing",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-DL-09.4",
+   "parent": "CS3-DL-09",
+   "text": "Known-limitations section explaining where real product hardware, certification, scale testing or proprietary integration would be required.",
+   "clause": "proprietary integration",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Expected Output and Acceptance Evidence"
+   },
+   "interpretation": "",
+   "obligation": "mandatory",
+   "basis": "listed",
+   "ambiguity": "",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "DECK"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-01",
+   "parent": null,
+   "text": "Accuracy of classification and link estimation.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-01.1",
+   "parent": "CS3-EV-01",
+   "text": "Accuracy of classification and link estimation.",
+   "clause": "classification",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M8 synthetic; shipped heuristic F1 0.480",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no real traffic",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-01.2",
+   "parent": "CS3-EV-01",
+   "text": "Accuracy of classification and link estimation.",
+   "clause": "link estimation",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M5 <= 5.2 %",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "N=2, emulated",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-02",
+   "parent": null,
+   "text": "Reduction in interactive latency, jitter and packet loss.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-02.1",
+   "parent": "CS3-EV-02",
+   "text": "Reduction in interactive latency, jitter and packet loss.",
+   "clause": "latency",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1 600.1 -> 7.7 ms vs FIFO",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "not better than static CAKE at known rate",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-02.2",
+   "parent": "CS3-EV-02",
+   "text": "Reduction in interactive latency, jitter and packet loss.",
+   "clause": "jitter",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1 1.26 FIFO, 1.07 HALO, 0.84 static",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no criterion; reduction not established",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-02.3",
+   "parent": "CS3-EV-02",
+   "text": "Reduction in interactive latency, jitter and packet loss.",
+   "clause": "packet loss",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "S1 0.89 % -> 0.00 %",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "S4 C3 loss 12.22 %",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-03",
+   "parent": null,
+   "text": "Fairness and absence of starvation.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-03.1",
+   "parent": "CS3-EV-03",
+   "text": "Fairness and absence of starvation.",
+   "clause": "Fairness",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "Jain 0.947",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-03.2",
+   "parent": "CS3-EV-03",
+   "text": "Fairness and absence of starvation.",
+   "clause": "absence of starvation",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "M7",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "override path untested",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-04",
+   "parent": null,
+   "text": "Adaptation speed and policy stability.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-04.1",
+   "parent": "CS3-EV-04",
+   "text": "Adaptation speed and policy stability.",
+   "clause": "Adaptation speed",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "1.9 s median, N=3",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "thin; one rep 2.3 s",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-04.2",
+   "parent": "CS3-EV-04",
+   "text": "Adaptation speed and policy stability.",
+   "clause": "policy stability",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "0 dl changes/min steady state",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "no long-duration test",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-05",
+   "parent": null,
+   "text": "CPU overhead, reproducibility and clarity of results.",
+   "clause": null,
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "FAILED",
+   "gaps": "CPU child fails the team limit",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-05.1",
+   "parent": "CS3-EV-05",
+   "text": "CPU overhead, reproducibility and clarity of results.",
+   "clause": "CPU overhead",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "M12: controller CPU <= 2 % of a core (heuristic and ML)",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "9.07 % heur, 9.10 % ML, N=2, TCG",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "FAILED",
+   "gaps": "native CPU unmeasured; trade-off with M4",
+   "next": "Native/KVM CPU baseline.",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-05.2",
+   "parent": "CS3-EV-05",
+   "text": "CPU overhead, reproducibility and clarity of results.",
+   "clause": "reproducibility",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "analysis reproducible",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "PARTIALLY_VERIFIED",
+   "gaps": "experiments not reproduced elsewhere",
+   "next": "",
+   "verification_plan": ""
+  },
+  {
+   "id": "CS3-EV-05.3",
+   "parent": "CS3-EV-05",
+   "text": "CPU overhead, reproducibility and clarity of results.",
+   "clause": "clarity of results",
+   "source": {
+    "doc": "Case Study 3_MCV_Adaptive QoS Engine for Mixed Home Broadband Traffic.pdf",
+    "page": 3,
+    "section": "Evaluation Criteria"
+   },
+   "interpretation": "",
+   "obligation": "evaluation",
+   "basis": "evaluation-criterion",
+   "ambiguity": "Judging criterion with no official numeric threshold; M1-M12 are team thresholds.",
+   "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
+   "candidates": null,
+   "selected": null,
+   "rationale": null,
+   "rejected": null,
+   "tradeoffs": null,
+   "impl": [],
+   "depends": [],
+   "tests": [],
+   "outcome": "",
+   "evidence": [
+    "SRC",
+    "SUM",
+    "TAB",
+    "FRZ"
+   ],
+   "commit": "d62c403",
+   "status": "IMPLEMENTED",
+   "gaps": "no independent readability check",
+   "next": "",
+   "verification_plan": ""
+  }
+ ],
+ "safety": [
+  {
+   "id": "SAF-01",
+   "text": "Automation, including manual correction paths, is bounded and observable",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [
+    "CS3-CN-10.1",
+    "CS3-CN-10.2"
+   ],
+   "status": "PARTIALLY_VERIFIED",
+   "note": "override ttl and share unbounded (source reading)"
+  },
+  {
+   "id": "SAF-02",
+   "text": "Policy changes are verified, then committed",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [
+    "CS3-CH-01.7"
+   ],
+   "status": "IMPLEMENTING",
+   "note": "only /v1/policy transactions are verified"
+  },
+  {
+   "id": "SAF-03",
+   "text": "Last-known-good rollback",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [
+    "CS3-CN-04.1",
+    "CS3-CN-10.3"
+   ],
+   "status": "PARTIALLY_VERIFIED",
+   "note": "emulation (M11)"
+  },
+  {
+   "id": "SAF-04",
+   "text": "Watchdog forces a known safe state",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [
+    "CS3-CN-10.4"
+   ],
+   "status": "PARTIALLY_VERIFIED",
+   "note": "emulation (M11)"
+  },
+  {
+   "id": "SAF-05",
+   "text": "Starvation prevention",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [
+    "CS3-CN-04.2",
+    "CS3-EV-03.2"
+   ],
+   "status": "PARTIALLY_VERIFIED",
+   "note": "override path untested"
+  },
+  {
+   "id": "SAF-06",
+   "text": "No scenario-name branching or harness flags in Codebase/halo/",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [],
+   "status": "PARTIALLY_VERIFIED",
+   "note": "historical audit 2026-11-22; not re-checked"
+  },
+  {
+   "id": "SAF-07",
+   "text": "Enforcement for IPv4 and IPv6",
+   "source": "CLAUDE.md 'Engineering and acceptance constraints'",
+   "related": [
+    "CS3-CN-03"
+   ],
+   "status": "PARTIALLY_VERIFIED",
+   "note": "emulation, S7 only for IPv6"
+  }
+ ],
+ "enhancements": [
+  {
+   "id": "ENH-01",
+   "text": "Native hardware (non-TCG) verification",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [
+    "CS3-EV-05.1"
+   ],
+   "status": "NOT_STARTED",
+   "note": ""
+  },
+  {
+   "id": "ENH-02",
+   "text": "Physical Wi-Fi testbed",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [],
+   "status": "NOT_STARTED",
+   "note": ""
+  },
+  {
+   "id": "ENH-03",
+   "text": "Interactive 3D visualizer",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [],
+   "status": "IMPLEMENTING",
+   "note": "procedural animation; no data connection found"
+  },
+  {
+   "id": "ENH-04",
+   "text": "Final evidence-backed presentation",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [],
+   "status": "IMPLEMENTING",
+   "note": "18-slide deck; not revalidated"
+  },
+  {
+   "id": "ENH-05",
+   "text": "IFB + ctinfo + NAT download path",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [
+    "CS3-CH-01.6"
+   ],
+   "status": "NOT_STARTED",
+   "note": ""
+  },
+  {
+   "id": "ENH-06",
+   "text": "Live metrics UI",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [
+    "CS3-DL-03"
+   ],
+   "status": "NOT_STARTED",
+   "note": ""
+  },
+  {
+   "id": "ENH-07",
+   "text": "Pre-registered same-host QUIC/443 scenario (S8) and AI-gate re-run",
+   "source": "user priority list 2026-11-29 / CLAUDE.md roadmap",
+   "related": [
+    "CS3-CH-05.2"
+   ],
+   "status": "NOT_STARTED",
+   "note": ""
+  }
+ ],
+ "pending": [
+  {
+   "id": "PEND-01",
+   "text": "Official submission format and deadline: unconfirmed (user, 2026-11-29). Not a constraint until confirmed.",
+   "status": "BLOCKED"
+  }
+ ]
+}

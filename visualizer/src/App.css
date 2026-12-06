@@ -1,0 +1,20 @@
+.console { width: min(1240px, 100%); margin: auto; padding: clamp(18px, 4vw, 52px); }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+header { margin-bottom: 23px; }
+.brand { color: #9fb2c5; margin: 0 0 6px; font: 600 12px ui-monospace, monospace; letter-spacing: 0.2em; }
+.brand span { color: #62e8d6; }
+h1 { margin: 0; font-size: clamp(26px, 4.6vw, 52px); letter-spacing: -0.055em; line-height: 1.05; }
+.fps, .legend { display: flex; align-items: center; gap: 8px; color: #b8c8d8; font: 12px ui-monospace, monospace; white-space: nowrap; }
+.fps span { color: #e8fcf8; font-variant-numeric: tabular-nums; }
+.fps i, .legend i { width: 7px; height: 7px; border-radius: 50%; background: #5af4e0; display: inline-block; }
+.viewport { position: relative; overflow: hidden; height: clamp(340px, 69vh, 690px); border: 1px solid #28394d; border-radius: 20px; background: #0c1522; }
+.legend { position: absolute; left: 16px; bottom: 16px; gap: 16px; padding: 10px 13px; border: 1px solid #34475b; border-radius: 9px; background: #0b1420e8; pointer-events: none; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend span:last-child i { background: #ffb769; }
+footer { padding-top: 14px; flex-wrap: wrap; color: #aab9c9; font-size: 13px; }
+footer p { margin: 0; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button { padding: 8px 12px; border: 1px solid #354860; border-radius: 8px; background: #111e2d; color: #dce7f3; cursor: pointer; }
+button:hover, button[aria-pressed="true"] { background: #1c3545; border-color: #5d9f9c; }
+button:focus-visible { outline: 2px solid #5af4e0; outline-offset: 3px; }
+.fallback { padding: 24px; color: #e5f0fb; }

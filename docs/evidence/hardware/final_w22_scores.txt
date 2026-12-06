@@ -1,0 +1,17 @@
+== S1
+final-w22      C3 r945 p50=10.3 p99=11.9 loss=0.0% 
+final-w22      C3 r946 p50=10.3 p99=14.5 loss=0.0% 
+== S4
+final-w22      C3 r941 p50=10.4 p99=44.5 loss=0.0% | after-expiry p99=21.9 n=1189
+final-w22      C3 r942 p50=10.4 p99=40.9 loss=0.0% | after-expiry p99=19.9 n=1189
+== S4V6
+final-w22      C3 r943 p50=10.4 p99=41.1 loss=0.0% | after-expiry p99=20.7 n=1187
+== S4N
+final-w22      C3 r944 p50=10.4 p99=341.9 loss=7.9% 
+== CPU
+final-w22      C3 r950 p50=10.2 p99=10.3 loss=0.0% 
+final-w22      C3 r951 p50=10.2 p99=10.3 loss=0.0% 
+final-w22      C3 r952 p50=10.2 p99=10.3 loss=0.0% 
+r950 ctl_pct_of_core= 0.3998082698931543
+r951 ctl_pct_of_core= 0.34982041935064206
+r952 ctl_pct_of_core= 0.34981792687767266

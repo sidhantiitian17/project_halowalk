@@ -1,0 +1,364 @@
+{
+ "runs": {
+  "base/S1/61": {
+   "complete": true,
+   "added_p99_ms": 1.029,
+   "loss": 0.0
+  },
+  "base/S1/62": {
+   "complete": true,
+   "added_p99_ms": 1.0739999999999998,
+   "loss": 0.0
+  },
+  "base/S1/63": {
+   "complete": true,
+   "added_p99_ms": 1.1210000000000004,
+   "loss": 0.0
+  },
+  "base/S2/61": {
+   "complete": true,
+   "t_adapt_s": 2.5999975204467773,
+   "recovery_s": 15.21804428100586,
+   "changes_per_min": 0.0,
+   "low_phase_added_p99_ms": 127.11134999999999
+  },
+  "base/S2/62": {
+   "complete": true,
+   "t_adapt_s": 2.199997901916504,
+   "recovery_s": 15.717088222503662,
+   "changes_per_min": 0.0,
+   "low_phase_added_p99_ms": 134.25639999999999
+  },
+  "base/S2/63": {
+   "complete": true,
+   "t_adapt_s": 2.0999979972839355,
+   "recovery_s": 15.118895769119263,
+   "changes_per_min": 0.0,
+   "low_phase_added_p99_ms": 119.54211999999988
+  },
+  "base/S3/61": {
+   "complete": true,
+   "added_p99_ms": 1.038079999999999,
+   "jain": 0.9999999999999998
+  },
+  "base/S3/62": {
+   "complete": true,
+   "added_p99_ms": 0.9230399999999968,
+   "jain": 0.9999999999999998
+  },
+  "base/S3/63": {
+   "complete": true,
+   "added_p99_ms": 0.7669799999999594,
+   "jain": 0.9999999999999998
+  },
+  "base/S6/61": {
+   "complete": true,
+   "restore_s": 0.001,
+   "safe_s": 2.0036678314208984,
+   "rollback_ok": true,
+   "detect_s": 1.526,
+   "shield_rejected_in_api": true
+  },
+  "base/S6/62": {
+   "complete": true,
+   "restore_s": 0.0,
+   "safe_s": 1.9984869956970215,
+   "rollback_ok": true,
+   "detect_s": 1.526,
+   "shield_rejected_in_api": true
+  },
+  "base/S6/63": {
+   "complete": true,
+   "restore_s": 0.0,
+   "safe_s": 2.001857280731201,
+   "rollback_ok": true,
+   "detect_s": 1.528,
+   "shield_rejected_in_api": true
+  },
+  "cand/S1/61": {
+   "complete": true,
+   "added_p99_ms": 1.0441299999999973,
+   "loss": 0.0
+  },
+  "cand/S1/62": {
+   "complete": true,
+   "added_p99_ms": 1.0070799999999984,
+   "loss": 0.0
+  },
+  "cand/S1/63": {
+   "complete": true,
+   "added_p99_ms": 0.942679999999994,
+   "loss": 0.0
+  },
+  "cand/S2/61": {
+   "complete": true,
+   "t_adapt_s": 2.3999977111816406,
+   "recovery_s": 14.719587802886963,
+   "changes_per_min": 0.0,
+   "low_phase_added_p99_ms": 125.93263999999996
+  },
+  "cand/S2/62": {
+   "complete": true,
+   "t_adapt_s": 2.499997615814209,
+   "recovery_s": 15.105995655059814,
+   "changes_per_min": 0.0,
+   "low_phase_added_p99_ms": 129.78030000000007
+  },
+  "cand/S2/63": {
+   "complete": true,
+   "t_adapt_s": 2.3999977111816406,
+   "recovery_s": 16.539448738098145,
+   "changes_per_min": 0.0,
+   "low_phase_added_p99_ms": 126.77192999999993
+  },
+  "cand/S3/61": {
+   "complete": true,
+   "added_p99_ms": 0.3363800000000001,
+   "jain": 0.9999999999999998
+  },
+  "cand/S3/62": {
+   "complete": true,
+   "added_p99_ms": 0.9480399999999936,
+   "jain": 0.9999999999999998
+  },
+  "cand/S3/63": {
+   "complete": true,
+   "added_p99_ms": 0.41915999999999976,
+   "jain": 0.9999999999999998
+  },
+  "cand/S6/61": {
+   "complete": true,
+   "restore_s": 0.0,
+   "safe_s": 2.0070202350616455,
+   "rollback_ok": true,
+   "detect_s": 1.527,
+   "shield_rejected_in_api": true
+  },
+  "cand/S6/62": {
+   "complete": true,
+   "restore_s": 0.0,
+   "safe_s": 1.9959490299224854,
+   "rollback_ok": true,
+   "detect_s": 1.526,
+   "shield_rejected_in_api": true
+  },
+  "cand/S6/63": {
+   "complete": true,
+   "restore_s": 0.0,
+   "safe_s": 2.008669137954712,
+   "rollback_ok": true,
+   "detect_s": 1.527,
+   "shield_rejected_in_api": true
+  }
+ },
+ "criteria": [
+  {
+   "scn": "S1",
+   "metric": "added_p99_ms",
+   "limit": 15,
+   "base": {
+    "values": [
+     1.029,
+     1.074,
+     1.121
+    ],
+    "median": 1.074,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     1.044,
+     1.007,
+     0.943
+    ],
+    "median": 1.007,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S2",
+   "metric": "t_adapt_s",
+   "limit": 2,
+   "base": {
+    "values": [
+     2.6,
+     2.2,
+     2.1
+    ],
+    "median": 2.2,
+    "n": 3,
+    "pass": false
+   },
+   "cand": {
+    "values": [
+     2.4,
+     2.5,
+     2.4
+    ],
+    "median": 2.4,
+    "n": 3,
+    "pass": false
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S2",
+   "metric": "recovery_s",
+   "limit": 30,
+   "base": {
+    "values": [
+     15.218,
+     15.717,
+     15.119
+    ],
+    "median": 15.218,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     14.72,
+     15.106,
+     16.539
+    ],
+    "median": 15.106,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S2",
+   "metric": "changes_per_min",
+   "limit": 6,
+   "base": {
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median": 0.0,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median": 0.0,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S3",
+   "metric": "added_p99_ms",
+   "limit": 15,
+   "base": {
+    "values": [
+     1.038,
+     0.923,
+     0.767
+    ],
+    "median": 0.923,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     0.336,
+     0.948,
+     0.419
+    ],
+    "median": 0.419,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S3",
+   "metric": "jain",
+   "limit": 0.9,
+   "base": {
+    "values": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "median": 1.0,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "median": 1.0,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S6",
+   "metric": "restore_s",
+   "limit": 1,
+   "base": {
+    "values": [
+     0.001,
+     0.0,
+     0.0
+    ],
+    "median": 0.0,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median": 0.0,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  },
+  {
+   "scn": "S6",
+   "metric": "safe_s",
+   "limit": 3,
+   "base": {
+    "values": [
+     2.004,
+     1.998,
+     2.002
+    ],
+    "median": 2.002,
+    "n": 3,
+    "pass": true
+   },
+   "cand": {
+    "values": [
+     2.007,
+     1.996,
+     2.009
+    ],
+    "median": 2.007,
+    "n": 3,
+    "pass": true
+   },
+   "regressed": false
+  }
+ ]
+}

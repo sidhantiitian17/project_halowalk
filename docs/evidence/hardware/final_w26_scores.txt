@@ -1,0 +1,10 @@
+  -> : 2/3 reps pass M4; T_adapt median 1.90 max 2.40
+C3 r969 p50=10.3 p99=16.7 loss=0.0% 
+C3 r964 p50=10.4 p99=39.6 loss=0.0% | after-expiry p99=22.5 n=1184
+C3 r965 p50=10.4 p99=41.5 loss=0.0% | after-expiry p99=18.4 n=1188
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+TypeError: s6_metrics() takes 1 positional argument but 2 were given
+S6 r961 {'shield_rejected_in_api': True, 'bad_policy_resp': '{"accepted":true,"transaction":"prepare -> shadow-check -> apply -> read-back -> health window -> commit|rollback"}', 'txn_rejected_events': 0, 'restore_s': 0.0, 'detect_s': 1.525, 'rollback_ok': True, 'rollback_total_s': 1.5257999897003174, 'safe_s': 0.0538334846496582, 'detect_after_kill_s': 0.021554946899414062, 'hb_age_s': 0.10502982139587402}
+S6 r962 {'shield_rejected_in_api': True, 'bad_policy_resp': '{"accepted":true,"transaction":"prepare -> shadow-check -> apply -> read-back -> health window -> commit|rollback"}', 'txn_rejected_events': 0, 'restore_s': 0.0, 'detect_s': 1.525, 'rollback_ok': True, 'rollback_total_s': 1.5250000953674316, 'safe_s': 0.05047011375427246, 'detect_after_kill_s': 0.011249303817749023, 'hb_age_s': 0.07101726531982422}
+S6 r963 {'shield_rejected_in_api': True, 'bad_policy_resp': '{"accepted":true,"transaction":"prepare -> shadow-check -> apply -> read-back -> health window -> commit|rollback"}', 'txn_rejected_events': 0, 'restore_s': 0.0, 'detect_s': 1.527, 'rollback_ok': True, 'rollback_total_s': 1.5273001194000244, 'safe_s': 0.04776144027709961, 'detect_after_kill_s': 0.018997669219970703, 'hb_age_s': 0.08144855499267578}

@@ -1,0 +1,7 @@
+{"seed": 20261203,
+ "reps": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412],
+ "scenarios": {"S1": ["C0", "C1", "C3"], "S2": ["C1", "C1L", "C2U", "C3"], "S2X": ["C1", "C2U", "C3"], "S3": ["C1", "C3"],
+               "S4": ["C3"], "S6": ["C3"], "S7": ["C1", "C3"], "CPU": ["C1", "C3"]},
+ "metrics": {"call_added_p99_ms": {"margin": "-5", "band": "5"}, "call_added_p50_ms": {"margin": "-5", "band": "5"},
+             "game_added_p99_ms": {"margin": "-5", "band": "5"}, "low_phase_added_p99_ms": {"margin": "-5", "band": "5"},
+             "s4_whole_p99_ms": {"margin": "-5", "band": "5"}, "s4_after_expiry_p99_ms": {"margin": "-5", "band": "5"}}}

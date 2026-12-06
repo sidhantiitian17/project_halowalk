@@ -1,0 +1,66 @@
+{
+  "scenarios": {
+    "EST10": ["C2"], "EST20": ["C2"], "EST50": ["C2"], "EST100": ["C2"],
+    "S1": ["C1", "C3", "C4"], "S3": ["C1", "C3", "C4"], "S9": ["C1", "C3"],
+    "S4": ["C3"], "S4N": ["C3"], "S4V6": ["C3"], "S5": ["C3", "C4"],
+    "S5V6": ["C3"], "S6": ["C3"]
+  },
+  "reps": [801, 802, 803, 804, 805, 806],
+  "seed": 17,
+  "paired_scenarios": [["S4", "S4N"]],
+  "export": "w17-cov",
+  "lease": {
+    "scenarios": ["S4", "S4N"],
+    "call_launch_s": 10,
+    "max_launch_lateness_s": 1,
+    "call_window_s": [1, 6],
+    "decision": "Launch both calls at the same registered point in the bulk and video schedule. Compare absolute downstream call p99 in the central pre-kill window, paired by repetition and rig settings. Require the 95% paired-bootstrap upper bound for leased minus unleased p99 below zero, no observed median increase in window loss, and admission, kernel expiry and the registered M7 bulk floor in every leased run. S4V6 must independently satisfy the same admission, expiry and floor and have IPv6 call and download traffic."
+  },
+  "m5": {
+    "scenarios": ["EST10", "EST20", "EST50", "EST100"],
+    "decision": "Use the original M5 estimator and error limit. Require median error <= 10% in each complete C2 cell, with the 1.30x plan-rate validity check."
+  },
+  "m9": {
+    "flows": {"S1": "call", "S3": "game", "S5": "call"},
+    "decision": "Use the original M9 independent bootstrap difference of medians for C4 minus C3 added p99. ML ships if any scenario has an upper 95% CI bound below zero and no scenario has a lower bound above zero. Require the entire registered panel and measured classifier mode."
+  },
+  "m10": {
+    "scenarios": ["S5", "S5V6"],
+    "decision": "Score C3 for each address family against the original 1 s median limit. Use helper POST to API kernel-write completion (API receive time plus reported apply latency) with successful enforcing receipt and a matching kernel override element for the device and class. Report client roundtrip and the existing M10 observations alongside it."
+  },
+  "adaptation": {
+    "baseline": "C1",
+    "treatment": "C3",
+    "endpoints": {
+      "S1": {
+        "call_added_p99_ms": ["video conference", "lower"],
+        "bulk_goodput_mbps": ["large download", "higher"]
+      },
+      "S3": {
+        "game_added_p99_ms": ["gaming", "lower"],
+        "tv1_goodput_mbps": ["adaptive video TV1", "higher"],
+        "tv2_goodput_mbps": ["adaptive video TV2", "higher"],
+        "tv3_goodput_mbps": ["adaptive video TV3", "higher"]
+      },
+      "S9": {
+        "voice_down_added_p99_ms": ["voice downlink", "lower"],
+        "voice_up_added_p99_ms": ["voice uplink", "lower"],
+        "call_down_added_p99_ms": ["conference downlink", "lower"],
+        "call_up_added_p99_ms": ["conference uplink", "lower"],
+        "game_down_added_p99_ms": ["gaming downlink", "lower"],
+        "game_up_added_p99_ms": ["gaming uplink", "lower"],
+        "tv1_stall_s": ["adaptive video TV1", "lower"],
+        "tv2_stall_s": ["adaptive video TV2", "lower"],
+        "download_goodput_mbps": ["large download", "higher"],
+        "backup_goodput_mbps": ["cloud backup", "higher"],
+        "update_completion_s": ["software update", "lower"]
+      }
+    },
+    "decision": "Report every endpoint separately as improved, worsened, or inconclusive. Use a 95% paired-bootstrap interval of the median C3 minus C1 delta with full registered blocks, matched seed and rig settings. The claim of improvement across the whole panel requires every interval to favor C3 and every C3 S9 run to pass the existing absolute guardrails. Endpoint intervals are nominal. This tests routine C3 policy against static CAKE, with no causal attribution to the rate estimator alone."
+  },
+  "recovery": {
+    "scenario": "S6",
+    "decision": "Require every C3 run to satisfy existing M11 rollback and SAFE checks plus same-run authenticated dashboard metrics with a complete matching rollback event before kill9."
+  },
+  "source": "Held-out repetitions 801–806 are fixed before collection. Run jobs in order in one disposable guest with default impairment settings. Retain raw attempts and return codes. Every decision requires the full registered panel for that decision. No replacement or pooling with archived repetitions."
+}

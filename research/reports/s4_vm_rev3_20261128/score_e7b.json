@@ -1,0 +1,1052 @@
+{
+ "predictions": {
+  "P0'": {
+   "experiment": "E0",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P1": {
+   "experiment": "E1",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P2": {
+   "experiment": "E2",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P3": {
+   "experiment": "E3",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P4": {
+   "experiment": "E4",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P4m": {
+   "experiment": "E4m",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P5a": {
+   "experiment": "E5a",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "3/3",
+   "outcome": "NOT_SCORED"
+  },
+  "P5k": {
+   "experiment": "E5k",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "3/3",
+   "outcome": "NOT_SCORED"
+  },
+  "P6a": {
+   "experiment": "E0",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P6b": {
+   "experiment": "E3",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P7": {
+   "experiment": "E7",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P7b": {
+   "experiment": "E7b",
+   "valid_runs": 6,
+   "hits": 6,
+   "need": "5/6",
+   "outcome": "HELD"
+  },
+  "P8": {
+   "experiment": "E8",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P9": {
+   "experiment": "E0",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P10": {
+   "experiment": "E13",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P11": {
+   "experiment": "E14",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P12": {
+   "experiment": "E10",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  },
+  "P15": {
+   "experiment": "E15",
+   "valid_runs": 0,
+   "hits": 0,
+   "need": "5/6",
+   "outcome": "NOT_SCORED"
+  }
+ },
+ "cause_A_start_verified": false,
+ "cause_B_expiry_verified": false,
+ "runs": [
+  {
+   "exp": "E7b",
+   "run": "/home/halo/s4_20261128T214040Z/raw/E7b/r71",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.25,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 13.36,
+   "onset": 13.36,
+   "bad_packets": 271,
+   "onset_minus_expiry": -9.89,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 2.56,
+    "p50": 10.5,
+    "p95": 103.9,
+    "p99": 395.3,
+    "jitter": 1.03,
+    "delivered_mbit": 1.458
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 45.4,
+    "p99": 102.5,
+    "jitter": 0.83,
+    "delivered_mbit": 1.497
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 10.24,
+    "p50": 10.5,
+    "p95": 376.3,
+    "p99": 517.5,
+    "jitter": 1.71,
+    "delivered_mbit": 1.343
+   },
+   "protected_pre": false,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 384.9,
+   "bulk_pc_mbit": 8.24,
+   "abuse_mbit": 5.24,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 7348,
+     "drops": 273,
+     "max_backlog_bytes": 136589
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4685,
+     "drops": 0,
+     "max_backlog_bytes": 78
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 234653,
+   "ctl_cpu_pct": 0.59,
+   "max_sample_gap_s": 0.25,
+   "samples": 168,
+   "start_bad": 0,
+   "expiry_onset": 13.36,
+   "expiry_onset_minus_expiry": -9.89,
+   "expiry_onset_minus_mark_gone": null,
+   "first_bad_after_start_minus_mark_gone": null,
+   "clean_after_start": false,
+   "after_start": {
+    "n": 3060,
+    "loss_pct": 2.84,
+    "p50": 10.5,
+    "p95": 112.0,
+    "p99": 412.7,
+    "jitter": 1.1,
+    "delivered_mbit": 1.453
+   },
+   "leased_part": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 45.4,
+    "p99": 102.5,
+    "jitter": 0.89,
+    "delivered_mbit": 1.497
+   },
+   "bulk_start": 13.01,
+   "bulk_start_bad": 34,
+   "v_tcp_first_1s_bytes": 245772,
+   "v_tcp_steady_Bps": 128100.0,
+   "v_tcp_total": 1399272,
+   "v_udp_total": 2864880,
+   "tcp_all_total": 9768383,
+   "call_voice_byte_fraction": 0.747,
+   "voice_peak_delay_ms_start": 0.8,
+   "voice_peak_delay_ms_steady": 43.1,
+   "cpu": {
+    "steal_pct": 0.028,
+    "busy_pct": 6.3
+   },
+   "renew_same_owner": "",
+   "renew_post": ""
+  },
+  {
+   "exp": "E7b",
+   "run": "/home/halo/s4_20261128T214040Z/raw/E7b/r72",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.05,
+    "end": 36.5
+   },
+   "expiry": 23.03,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 13.38,
+   "onset": 13.38,
+   "bad_packets": 324,
+   "onset_minus_expiry": -9.65,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 2.82,
+    "p50": 10.5,
+    "p95": 150.9,
+    "p99": 547.8,
+    "jitter": 1.16,
+    "delivered_mbit": 1.454
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 65.0,
+    "p99": 108.6,
+    "jitter": 0.89,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.29,
+    "p50": 10.6,
+    "p95": 524.8,
+    "p99": 667.5,
+    "jitter": 2.11,
+    "delivered_mbit": 1.327
+   },
+   "protected_pre": false,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 537.4,
+   "bulk_pc_mbit": 8.13,
+   "abuse_mbit": 5.15,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 7389,
+     "drops": 274,
+     "max_backlog_bytes": 162325
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4679,
+     "drops": 0,
+     "max_backlog_bytes": 198
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 249336,
+   "ctl_cpu_pct": -1.63,
+   "max_sample_gap_s": 0.25,
+   "samples": 168,
+   "start_bad": 0,
+   "expiry_onset": 13.38,
+   "expiry_onset_minus_expiry": -9.65,
+   "expiry_onset_minus_mark_gone": null,
+   "first_bad_after_start_minus_mark_gone": null,
+   "clean_after_start": false,
+   "after_start": {
+    "n": 3060,
+    "loss_pct": 3.14,
+    "p50": 10.6,
+    "p95": 216.3,
+    "p99": 562.5,
+    "jitter": 1.25,
+    "delivered_mbit": 1.449
+   },
+   "leased_part": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 65.0,
+    "p99": 108.6,
+    "jitter": 0.94,
+    "delivered_mbit": 1.496
+   },
+   "bulk_start": 13.03,
+   "bulk_start_bad": 49,
+   "v_tcp_first_1s_bytes": 247272,
+   "v_tcp_steady_Bps": 128100.0,
+   "v_tcp_total": 1397772,
+   "v_udp_total": 2864880,
+   "tcp_all_total": 9669329,
+   "call_voice_byte_fraction": 0.747,
+   "voice_peak_delay_ms_start": 0.7,
+   "voice_peak_delay_ms_steady": 38.8,
+   "cpu": {
+    "steal_pct": 0.028,
+    "busy_pct": 6.5
+   },
+   "renew_same_owner": "",
+   "renew_post": ""
+  },
+  {
+   "exp": "E7b",
+   "run": "/home/halo/s4_20261128T214040Z/raw/E7b/r73",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.04,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 13.38,
+   "onset": 13.38,
+   "bad_packets": 292,
+   "onset_minus_expiry": -9.66,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 2.76,
+    "p50": 10.5,
+    "p95": 111.6,
+    "p99": 459.1,
+    "jitter": 1.11,
+    "delivered_mbit": 1.455
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 50.6,
+    "p99": 106.2,
+    "jitter": 0.91,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.06,
+    "p50": 10.6,
+    "p95": 438.7,
+    "p99": 574.0,
+    "jitter": 1.84,
+    "delivered_mbit": 1.331
+   },
+   "protected_pre": false,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 448.7,
+   "bulk_pc_mbit": 8.13,
+   "abuse_mbit": 5.15,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6792,
+     "drops": 296,
+     "max_backlog_bytes": 148242
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4350,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 244513,
+   "ctl_cpu_pct": 0.46,
+   "max_sample_gap_s": 0.25,
+   "samples": 167,
+   "start_bad": 0,
+   "expiry_onset": 13.38,
+   "expiry_onset_minus_expiry": -9.66,
+   "expiry_onset_minus_mark_gone": null,
+   "first_bad_after_start_minus_mark_gone": null,
+   "clean_after_start": false,
+   "after_start": {
+    "n": 3060,
+    "loss_pct": 3.07,
+    "p50": 10.6,
+    "p95": 130.4,
+    "p99": 476.2,
+    "jitter": 1.18,
+    "delivered_mbit": 1.45
+   },
+   "leased_part": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 50.6,
+    "p99": 106.2,
+    "jitter": 0.95,
+    "delivered_mbit": 1.496
+   },
+   "bulk_start": 13.03,
+   "bulk_start_bad": 35,
+   "v_tcp_first_1s_bytes": 248772,
+   "v_tcp_steady_Bps": 128100.0,
+   "v_tcp_total": 1397772,
+   "v_udp_total": 2864880,
+   "tcp_all_total": 9444397,
+   "call_voice_byte_fraction": 0.747,
+   "voice_peak_delay_ms_start": 0.8,
+   "voice_peak_delay_ms_steady": 48.0,
+   "cpu": {
+    "steal_pct": 0.035,
+    "busy_pct": 6.4
+   },
+   "renew_same_owner": "",
+   "renew_post": ""
+  },
+  {
+   "exp": "E7b",
+   "run": "/home/halo/s4_20261128T214040Z/raw/E7b/r74",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.05,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 13.37,
+   "onset": 13.37,
+   "bad_packets": 292,
+   "onset_minus_expiry": -9.68,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 2.62,
+    "p50": 10.5,
+    "p95": 118.3,
+    "p99": 443.0,
+    "jitter": 1.1,
+    "delivered_mbit": 1.457
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 59.1,
+    "p99": 116.1,
+    "jitter": 0.89,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 10.47,
+    "p50": 10.6,
+    "p95": 420.8,
+    "p99": 557.7,
+    "jitter": 1.81,
+    "delivered_mbit": 1.339
+   },
+   "protected_pre": false,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 432.6,
+   "bulk_pc_mbit": 8.16,
+   "abuse_mbit": 5.24,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6847,
+     "drops": 291,
+     "max_backlog_bytes": 167783
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4358,
+     "drops": 0,
+     "max_backlog_bytes": 78
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 266983,
+   "ctl_cpu_pct": 0.59,
+   "max_sample_gap_s": 0.25,
+   "samples": 167,
+   "start_bad": 0,
+   "expiry_onset": 13.37,
+   "expiry_onset_minus_expiry": -9.68,
+   "expiry_onset_minus_mark_gone": null,
+   "first_bad_after_start_minus_mark_gone": null,
+   "clean_after_start": false,
+   "after_start": {
+    "n": 3060,
+    "loss_pct": 2.91,
+    "p50": 10.6,
+    "p95": 125.7,
+    "p99": 455.0,
+    "jitter": 1.17,
+    "delivered_mbit": 1.452
+   },
+   "leased_part": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 59.1,
+    "p99": 116.1,
+    "jitter": 0.95,
+    "delivered_mbit": 1.496
+   },
+   "bulk_start": 12.96,
+   "bulk_start_bad": 46,
+   "v_tcp_first_1s_bytes": 239772,
+   "v_tcp_steady_Bps": 128100.0,
+   "v_tcp_total": 1397772,
+   "v_udp_total": 2864880,
+   "tcp_all_total": 9534348,
+   "call_voice_byte_fraction": 0.747,
+   "voice_peak_delay_ms_start": 0.9,
+   "voice_peak_delay_ms_steady": 37.4,
+   "cpu": {
+    "steal_pct": 0.035,
+    "busy_pct": 6.4
+   },
+   "renew_same_owner": "",
+   "renew_post": ""
+  },
+  {
+   "exp": "E7b",
+   "run": "/home/halo/s4_20261128T214040Z/raw/E7b/r75",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.04,
+    "end": 36.5
+   },
+   "expiry": 23.02,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 13.37,
+   "onset": 13.37,
+   "bad_packets": 287,
+   "onset_minus_expiry": -9.65,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 2.71,
+    "p50": 10.5,
+    "p95": 107.2,
+    "p99": 463.6,
+    "jitter": 1.13,
+    "delivered_mbit": 1.456
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 59.9,
+    "p99": 105.2,
+    "jitter": 0.91,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 10.82,
+    "p50": 10.6,
+    "p95": 442.4,
+    "p99": 579.9,
+    "jitter": 1.89,
+    "delivered_mbit": 1.334
+   },
+   "protected_pre": false,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 453.2,
+   "bulk_pc_mbit": 8.05,
+   "abuse_mbit": 5.24,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 6689,
+     "drops": 278,
+     "max_backlog_bytes": 137733
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4284,
+     "drops": 0,
+     "max_backlog_bytes": 132
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 228468,
+   "ctl_cpu_pct": 0.59,
+   "max_sample_gap_s": 0.25,
+   "samples": 168,
+   "start_bad": 0,
+   "expiry_onset": 13.37,
+   "expiry_onset_minus_expiry": -9.65,
+   "expiry_onset_minus_mark_gone": null,
+   "first_bad_after_start_minus_mark_gone": null,
+   "clean_after_start": false,
+   "after_start": {
+    "n": 3060,
+    "loss_pct": 3.01,
+    "p50": 10.6,
+    "p95": 123.0,
+    "p99": 479.9,
+    "jitter": 1.2,
+    "delivered_mbit": 1.451
+   },
+   "leased_part": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.6,
+    "p95": 59.9,
+    "p99": 105.2,
+    "jitter": 0.96,
+    "delivered_mbit": 1.496
+   },
+   "bulk_start": 13.02,
+   "bulk_start_bad": 37,
+   "v_tcp_first_1s_bytes": 247272,
+   "v_tcp_steady_Bps": 128400.0,
+   "v_tcp_total": 1397772,
+   "v_udp_total": 2864880,
+   "tcp_all_total": 9378380,
+   "call_voice_byte_fraction": 0.747,
+   "voice_peak_delay_ms_start": 0.9,
+   "voice_peak_delay_ms_steady": 43.5,
+   "cpu": {
+    "steal_pct": 0.028,
+    "busy_pct": 6.5
+   },
+   "renew_same_owner": "",
+   "renew_post": ""
+  },
+  {
+   "exp": "E7b",
+   "run": "/home/halo/s4_20261128T214040Z/raw/E7b/r76",
+   "valid": true,
+   "invalid_reasons": [],
+   "events": {
+    "start": 0.0,
+    "lease_granted": 8.02,
+    "controller_killed": 15.05,
+    "end": 36.5
+   },
+   "expiry": 23.04,
+   "mark_gone": null,
+   "mark_values_during_call": [
+    0
+   ],
+   "mark_voice_fraction": 0.0,
+   "first_bad": 13.37,
+   "onset": 13.37,
+   "bad_packets": 318,
+   "onset_minus_expiry": -9.67,
+   "onset_minus_mark_gone": null,
+   "first_bad_minus_mark_gone": null,
+   "whole": {
+    "n": 3400,
+    "loss_pct": 2.82,
+    "p50": 10.5,
+    "p95": 144.7,
+    "p99": 506.0,
+    "jitter": 1.12,
+    "delivered_mbit": 1.454
+   },
+   "pre": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 63.2,
+    "p99": 110.8,
+    "jitter": 0.83,
+    "delivered_mbit": 1.496
+   },
+   "exposed": {
+    "n": 850,
+    "loss_pct": 11.29,
+    "p50": 10.5,
+    "p95": 481.1,
+    "p99": 624.6,
+    "jitter": 2.09,
+    "delivered_mbit": 1.327
+   },
+   "protected_pre": false,
+   "clean": false,
+   "degraded": true,
+   "strict_added_p99_ms": 495.6,
+   "bulk_pc_mbit": 8.16,
+   "abuse_mbit": 5.15,
+   "down_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 7448,
+     "drops": 318,
+     "max_backlog_bytes": 156066
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "up_tins_exposed": [
+    {
+     "tin": "bulk",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "best_effort",
+     "packets": 4728,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "video",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    },
+    {
+     "tin": "voice",
+     "packets": 0,
+     "drops": 0,
+     "max_backlog_bytes": 0
+    }
+   ],
+   "modem_down_max_backlog": 255111,
+   "ctl_cpu_pct": 0.46,
+   "max_sample_gap_s": 0.25,
+   "samples": 168,
+   "start_bad": 0,
+   "expiry_onset": 13.37,
+   "expiry_onset_minus_expiry": -9.67,
+   "expiry_onset_minus_mark_gone": null,
+   "first_bad_after_start_minus_mark_gone": null,
+   "clean_after_start": false,
+   "after_start": {
+    "n": 3060,
+    "loss_pct": 3.14,
+    "p50": 10.5,
+    "p95": 211.8,
+    "p99": 519.6,
+    "jitter": 1.2,
+    "delivered_mbit": 1.449
+   },
+   "leased_part": {
+    "n": 2204,
+    "loss_pct": 0.0,
+    "p50": 10.5,
+    "p95": 63.2,
+    "p99": 110.8,
+    "jitter": 0.87,
+    "delivered_mbit": 1.496
+   },
+   "bulk_start": 13.04,
+   "bulk_start_bad": 44,
+   "v_tcp_first_1s_bytes": 248772,
+   "v_tcp_steady_Bps": 128400.0,
+   "v_tcp_total": 1397772,
+   "v_udp_total": 2864880,
+   "tcp_all_total": 9516294,
+   "call_voice_byte_fraction": 0.747,
+   "voice_peak_delay_ms_start": 0.6,
+   "voice_peak_delay_ms_steady": 44.4,
+   "cpu": {
+    "steal_pct": 0.028,
+    "busy_pct": 6.2
+   },
+   "renew_same_owner": "",
+   "renew_post": ""
+  }
+ ]
+}

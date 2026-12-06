@@ -1,0 +1,4 @@
+halo-native-retest-s2.qqS2bAP1 S2   C3   r01 50->10    T_adapt=1.7999982833862305 rec=15.727810621261597 chg/min=0.0 lowp99=122.53930000000003 complete=True PASS
+halo-native-retest-s2.qqS2bAP1 S2   C3   r02 50->10    T_adapt=1.7999982833862305 rec=15.537702322006226 chg/min=0.0 lowp99=123.19593999999998 complete=True PASS
+halo-native-retest-s2.qqS2bAP1 S2   C3   r03 50->10    T_adapt=1.8999981880187988 rec=15.529448509216309 chg/min=0.0 lowp99=129.6771 complete=True PASS
+  -> halo-native-retest-s2.qqS2bAP1: 3/3 reps pass M4; T_adapt median 1.80 max 1.90

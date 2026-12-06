@@ -1,0 +1,1 @@
+v3.2.2 495038f https://github.com/lynxthecat/cake-autorate (GPL-2.0, baseline tool only, unmodified)
