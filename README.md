@@ -22,9 +22,9 @@ Case Study 3 asks a residential gateway to share a variable-capacity connection 
 
 ## Architecture and control loop
 
-![HALO-Walk architecture diagram from the original design](docs/architecture/architecture.png)
+![HALO-Walk current gateway architecture, control plane, kernel packet path and evidence pipeline](docs/images/readme-v4-architecture.svg)
 
-The diagram shows the original design. The current v2 implementation uses a gateway controller, API and watchdog over a shared kernel data plane. The WAN egress shaper manages upload. LAN egress shapes download after packets cross the access link. The rig puts an HTB bottleneck and byte FIFO ahead of the gateway and uses netem for ISP delay. [Original diagram and test topologies](docs/architecture/architecture.md) · [Current implementation and sequence diagrams](docs/ARCHITECTURE_V2.md) · [Research design and alternatives](research/design.md)
+The vector schematic shows the current v2 implementation. It uses a gateway controller, API and watchdog over a shared kernel data plane. The WAN egress shaper manages upload. LAN egress shapes download after packets cross the access link. The rig puts an HTB bottleneck and byte FIFO ahead of the gateway and uses netem for ISP delay. [Original diagram and test topologies](docs/architecture/architecture.md) · [Current implementation and sequence diagrams](docs/ARCHITECTURE_V2.md) · [Research design and alternatives](research/design.md)
 
 1. **Observe.** The collector extracts bounded packet-prefix metadata and pairs it with timestamped directional conntrack byte and packet counters. IPv4 uploads use NFLOG before source NAT. Other sampled paths mirror bounded frame prefixes. Counter differences over a sampling interval yield rates as `8 × Δbytes / Δseconds` in bits per second. One-way probe replies provide direction-specific delay. [Controller](halo/controller.py) · [NFLOG](halo/nflog.py) · [Capture audit](docs/audits/CAPTURE_AUDIT.md)
 2. **Classify.** The live heuristic uses packet sizes, timing and counter behavior to identify broad traffic classes. It returns a class, confidence and abstention, with a separate rolling rule for ambiguous UDP. Uncertain traffic goes to Best Effort. The optional two-stage XGBoost bundle starts from signed packet sizes and timing, then uses later counter features. The offline and live gate results scope use of the model. [Classifier](halo/classifier.py) · [Offline evaluation](results/classifier/README.md) · [M9 gate](docs/evidence/EVIDENCE.md#m9--ai-gate-c4-ml-vs-c3-heuristic)
@@ -40,41 +40,44 @@ The diagram shows the original design. The current v2 implementation uses a gate
 
 The registered tests use paired seed blocks and exact signed-rank tests where specified. Walsh bounds and Bonferroni thresholds govern paired comparisons, including harm guards. S1 found an improvement over FIFO. S2X found lower low-phase call p99 than static CAKE and upstream cake-autorate, with a bulk-goodput penalty against both. S3 found game-latency equivalence against static CAKE and inconclusive TV fairness. Jain fairness is `(Σx)² / (n × Σx²)` for observed rates. The absolute M4 criterion passed for 100→20 Mbit/s and failed for 50→10. Median C3 process CPU was 0.3748% of one core. Six C3 S9 trials met all seven household activity thresholds. [Registered questions and results](docs/evidence/EVIDENCE.md#primary-questions) · [CPU](docs/evidence/EVIDENCE.md#cpu) · [Household workload](docs/evidence/EVIDENCE.md#day-01-household-workload) · [Statistics](analysis/stats_core.py)
 
-![Registered KVM medians and exact intervals for S1 call delay and M4 adaptation](docs/images/kvm-registered.png)
+![Registered KVM medians and exact intervals for S1 call delay and M4 adaptation](docs/images/readme-v4-kvm.svg)
 
 ### KVM follow-ups and native namespaces
 
 At 50→10 Mbit/s later KVM revisions met M4 in **5/6** combined W22 and W26 repetitions. W26 also verified rollback and SAFE in **3/3** S6 trials. The W17/W26 evidence contains **14** receipts meeting the corrected lease timing contract. In a separate native run on revision `4217aa9`, the modeled namespace rig met M4 in **3/3** repetitions at 50→10 Mbit/s. [W26 and W22 source ledger](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) · [Lease receipts](experiments/w27/W27_REPORT.md#lease-timing-and-diagnostic-switches) · [Native scores](docs/evidence/hardware/native-4217aa9-frozen-s2.txt)
 
-![Follow-up KVM adaptation per S2 repetition with the M4 limit](docs/images/kvm-follow-ups.png)
+![Follow-up KVM adaptation per S2 repetition with the M4 limit](docs/images/readme-v4-follow-ups.svg)
 
 ### Hybrid Wi-Fi and emulated WAN
 
 The final hybrid cohort verified **9/9** trials. Median download UDP-echo RTT p95 was **81.22 ms** with HALO, **840.23 ms** with static CAKE and **862.42 ms** with shaping off. The inner checkpoint mismatch left the stage **INCOMPLETE**. The outer host snapshot verified separately. [Hybrid campaign](docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md) · [Restoration record](docs/evidence/hardware/FAILURE_RESTORATION.md)
 
-![Hybrid cohort UDP echo tail latency and transfer goodput under download and upload load](docs/images/w23-hybrid.png)
+![Hybrid cohort UDP echo tail latency and transfer goodput under download and upload load](docs/images/readme-v4-hybrid.svg)
 
 ### Physical IPv4
 
 The final physical cohort verified **9/9** trials on a phone, gateway and cellular USB tether. Path counters and CAKE tin deltas establish traversal and enforcement. The chart shows gateway ICMP RTT and transfer goodput from the physical summary. The campaign's scope is traversal and enforcement. [Physical campaign](docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md) · [Physical measurement limits](docs/limitations/LIMITATIONS.md#measurement-environment)
 
-![Physical cohort gateway ICMP tail latency and transfer goodput under download and upload load](docs/images/w23-physical.png)
+![Physical cohort gateway ICMP tail latency and transfer goodput under download and upload load](docs/images/readme-v4-physical.svg)
 
 ### Presentation and interfaces
 
 Open the offline deck at its [title](docs/presentation/index.html#slide-1), [architecture](docs/presentation/index.html#slide-4), [S1 call results](docs/presentation/index.html#slide-10) or [SAFE recovery](docs/presentation/index.html#slide-13). The rendered [evidence traceability excerpt](docs/images/evidence-traceability.png) shows how the evidence report breaks the official text into individual clauses. [Full evidence traceability](docs/evidence/EVIDENCE.md#pdf-requirement-traceability)
 
+<details>
+<summary>Actual dashboard and simulator screenshots</summary>
+
 ![Live HALO dashboard rendering archived guest telemetry from the final S6 run](docs/images/dashboard-guest-s6.png)
 
 *Screenshot of the live dashboard (`halo/dashboard.html`, 2026-12-06) rendering the archived `/v1/metrics` snapshot from the final KVM guest run `final-w28` S6/C3 r971 (emulation, disposable KVM guest), served offline. It shows the controller STEADY, the enforcement gate open, the per-tin CAKE counters, queue depth, Jain fairness and the verified rollback event detected in 1.524 s.*
 
-![Title slide of the offline presentation](docs/images/presentation-title.png)
-
-*Screenshot of the offline presentation (`docs/presentation/index.html`, 2026-12-06).*
+[View the original presentation title slide screenshot](docs/images/presentation-title.png).
 
 ![HALO-Walk 3D packet-diagnostics visualizer](docs/images/visualizer.png)
 
 *Screenshot of the visualizer built from `visualizer/` (2026-12-06).* The visualizer simulates packet motion. The gateway dashboard reads state and measurements from the API. [Interactive visualizer](visualizer/README.md) · [Gateway dashboard](halo/dashboard.html) · [Image sources](docs/images/SOURCES.md)
+
+</details>
 
 <details>
 <summary>Historical analyzer panels from QEMU TCG</summary>

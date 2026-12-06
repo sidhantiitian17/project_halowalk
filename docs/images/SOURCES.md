@@ -19,3 +19,17 @@ The checked confirmatory and final-follow-up guest exports carried historical pa
 | dashboard-guest-s6.png | Headless Chrome screenshot (2026-12-06) of `halo/dashboard.html` served by a local static stub that returns the archived `dashboard_metrics.json` of KVM guest run `final-w28` S6/C3 r971 for `/v1/metrics` (placeholder token auto-filled in the served copy only). Class: emulation (disposable KVM guest). |
 | presentation-title.png | Headless Chrome screenshot (2026-12-06) of `docs/presentation/index.html`, slide 1. |
 | visualizer.png | Headless Chrome screenshot (2026-12-06) of the production build (`npm ci && npm run build`) of `visualizer/`, served locally. |
+
+## Post-release README vector refresh
+
+The following new SVGs are documentation-only redraws, not new measurements or synthetic screenshots. The original PNGs and their source records remain unchanged. The frozen submission provenance manifest and Release describe the original submission snapshot; these SVGs and the README refresh are later documentation additions.
+
+| New vector image | Data / design source |
+| --- | --- |
+| [Current architecture](readme-v4-architecture.svg) | [Current v2 architecture and sequences](../ARCHITECTURE_V2.md); schematic, not benchmark evidence. |
+| [Registered KVM](readme-v4-kvm.svg) | [Registered evidence](../evidence/EVIDENCE.md#primary-questions), S1 and M4 exact median intervals; S1 delay uses a log scale. |
+| [KVM follow-ups](readme-v4-follow-ups.svg) | [Six W22/W26 per-run scores](../../experiments/w27/W27_REPORT.md#final-w26-guest-follow-up); later results do not replace registered verdict. |
+| [Hybrid](readme-v4-hybrid.svg) | [Hybrid score summary](../evidence/hardware/w23_hybrid_summary.txt); stage remains incomplete. |
+| [Physical](readme-v4-physical.svg) | [Physical score summary](../evidence/hardware/w23_physical_summary.txt); verified traversal/enforcement only. |
+
+Charts are drawn directly as SVG using the stated values and units. The actual dashboard, presentation and visualizer screenshots remain accessible as original evidence and are not AI-generated replacements.
