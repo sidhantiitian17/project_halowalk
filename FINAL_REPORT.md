@@ -202,7 +202,7 @@ validation on real CPE hardware and ISP links; and broader classifier training d
 
 ---
 
-## 11. Suggested slide outline (for the presentation)
+## 11. Slide outline (for the presentation)
 1. Title: HALO-Walk, intent-aware adaptive QoS
 2. Problem: bufferbloat in a mixed household (§1–2)
 3. Key idea: own the queue (§1)
@@ -217,5 +217,4 @@ validation on real CPE hardware and ISP links; and broader classifier training d
 12. Requirement coverage and validation rigour (§7–8)
 13. Limitations and next steps (§9–10)
 14. Conclusion (§10)
-
-The ready-made offline deck is at [`docs/presentation/index.html`](docs/presentation/index.html); the full repository map is in [`INDEX.md`](INDEX.md).
+15. the full repository map is in [`INDEX.md`](INDEX.md).
