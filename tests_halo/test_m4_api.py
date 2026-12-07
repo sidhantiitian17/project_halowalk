@@ -253,11 +253,50 @@ def test_override_rejects_foreign_lease_including_address_aliases(scoped_client,
     assert _override(scoped_client, "operator", **target, cls="bulk").status_code == 200
 
 
-def test_named_bulk_device_override_needs_ownership_or_admin(scoped_client, fake_sh):
-    request = {"device": "10.0.0.3", "cls": "bulk"}
-    assert _override(scoped_client, "alice", **request).status_code == 403
+@pytest.mark.parametrize("target", [
+    {"device": "10.0.0.3"},
+    {"flow": ["udp", "10.0.0.3", 5000, "198.51.100.1", 443]},
+])
+def test_named_bulk_override_needs_ownership_or_admin(scoped_client, fake_sh, target):
+    result = _override(scoped_client, "alice", **target, cls="bulk")
+    assert result.status_code == 403 and result.json()["detail"] == "admin_required"
     assert not fake_sh.matching(r"^nft")
-    assert _override(scoped_client, "operator", **request).status_code == 200
+    assert _override(scoped_client, "operator", **target, cls="bulk").status_code == 200
+
+
+@pytest.mark.parametrize("target", [
+    {"device": "fe80:0::2"},
+    {"flow": ["udp", "fd00:0::2", 5000, "2001:db8::1", 443]},
+])
+def test_lease_rejects_foreign_override_and_allows_its_owner(scoped_client, fake_sh, target):
+    assert _override(scoped_client, "alice", **target, cls="other").status_code == 200
+    fake_sh.calls.clear()
+    result = _intent(scoped_client, "bob", "10.0.0.2")
+    assert result.status_code == 409 and result.json()["reasons"] == ["override_owned_by_another_principal"]
+    assert not fake_sh.matching(r"^nft")
+    assert not os.path.exists(api.LEASES)
+    assert _intent(scoped_client, "alice", "10.0.0.2").status_code == 201
+    assert next(iter(api.load(api.OVR, {}).values()))["owner"] == "alice"
+
+
+@pytest.mark.parametrize("override_owner, expected", [("bob", 409), ("alice", 200)])
+def test_renew_lease_checks_override_on_new_alias(scoped_client, fake_sh, override_owner, expected):
+    flow = ["udp", "fd00::42", 5000, "2001:db8::1", 443]
+    assert _override(scoped_client, override_owner, flow=flow, cls="other").status_code == 200
+    grant = _intent(scoped_client, "alice", "10.0.0.2").json()
+    assert grant["admitted"] and "fd00::42" not in grant["ips"]
+    fake_sh.responses[r"^ip neigh show dev lan0"] += "fd00::42 lladdr 02:00:00:00:00:02 STALE\n"
+    fake_sh.calls.clear()
+    result = scoped_client.put(f"/v1/intents/{grant['lease_id']}", headers=_headers("alice"),
+                               json={"owner": "alice", "ttl": 600})
+    assert result.status_code == expected, result.text
+    if expected == 409:
+        assert result.json()["reasons"] == ["override_owned_by_another_principal"]
+        assert not fake_sh.matching(r"^nft")
+        assert "fd00::42" not in api.load(api.LEASES, [])[0]["ips"]
+    else:
+        assert "fd00::42" in result.json()["ips"]
+    assert next(iter(api.load(api.OVR, {}).values()))["owner"] == override_owner
 
 
 def test_named_override_requires_neighbour_lookup_when_leases_exist(scoped_client, fake_sh):

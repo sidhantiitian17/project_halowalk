@@ -85,8 +85,7 @@ def device_addrs(ip, *, check=False):
             continue
         neighbors[addr] = mac
     mac = neighbors.get(target)
-    return mac, [str(addr) for addr, owner in neighbors.items()
-                 if owner == mac and not (addr.version == 6 and addr.is_link_local)]
+    return mac, [str(addr) for addr, owner in neighbors.items() if owner == mac]
 
 
 def _read_registry(path, empty):
@@ -116,8 +115,20 @@ def _priority_budget(count):
     return policy.priority_budget(count, rates, per_grant, lim)
 
 
-def _lease_reasons(req, leases, now, principal):
-    overrides = _priority_overrides(_active_overrides(now))
+def _foreign_override(active, mac, addrs, ips, principal):
+    if principal is None or principal in ADMINS:
+        return False
+    for key, record in active.items():
+        if record.get("owner") == principal:
+            continue
+        parts = key.split("|")
+        if key.lower() == mac or key in addrs or (len(parts) == 5 and parts[1] in ips):
+            return True
+    return False
+
+
+def _lease_reasons(req, leases, active_overrides, principal):
+    overrides = _priority_overrides(active_overrides)
     if principal is None:
         # Any override by the shared bearer counts against this caller's lease owner label.
         overrides = [{**o, "owner": req["owner"]} for o in overrides]
@@ -152,6 +163,11 @@ def _save_leases(leases, undo):
 
 def _leased_ips(leases):
     return {str(ipaddress.ip_address(ip)) for lease in leases for ip in lease["ips"]}
+
+
+def _lease_enforcement_ips(addrs):
+    ips = (ipaddress.ip_address(addr) for addr in addrs)
+    return [str(ip) for ip in ips if not (ip.version == 6 and ip.is_link_local)]
 
 
 def _restore_lease(lease, ips, replaced_ips=()):
@@ -261,7 +277,7 @@ def health():
 def add_intent(i: Intent, principal: str | None = Depends(auth)):
     """Grant a lease and report the requested deadline, granted_at + ttl."""
     _require_owner(i.owner, principal)
-    mac, ips = device_addrs(i.device)
+    mac, addrs = device_addrs(i.device)
     if not mac:
         return JSONResponse({"admitted": False, "reasons": ["device_not_found_on_lan"]}, status_code=404)
     now = time.time()
@@ -269,14 +285,18 @@ def add_intent(i: Intent, principal: str | None = Depends(auth)):
     cur = next((l for l in active if l["lease_id"] == mac), None)
     replacing = cur is not None and cur["owner"] == i.owner
     others = [l for l in active if l["lease_id"] != mac] if replacing else active
-    reasons = _lease_reasons(i.model_dump(), others, now, principal)
+    overrides = _active_overrides(now)
+    reasons = _lease_reasons(i.model_dump(), others, overrides, principal)
     if reasons:
         return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
     if cur is not None and not replacing:
         return JSONResponse({"admitted": False, "reasons": ["device_already_leased"]}, status_code=409)
+    ips = _lease_enforcement_ips(addrs)
     taken = _leased_ips(others)
     if taken.intersection(ips):
         return JSONResponse({"admitted": False, "reasons": ["device_already_leased"]}, status_code=409)
+    if _foreign_override(overrides, mac, addrs, ips, principal):
+        return JSONResponse({"admitted": False, "reasons": ["override_owned_by_another_principal"]}, status_code=409)
     try:
         if cur is None:
             enf.add_lease(mac, ips, i.ttl)
@@ -308,15 +328,19 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
         return JSONResponse({"admitted": False, "reasons": ["not_lease_owner"]}, status_code=409)
     others = [l for l in active if l["lease_id"] != lease_id]
     req = {"device": cur["device"], "cls": cur["cls"], "ttl": r.ttl, "owner": r.owner}
-    reasons = _lease_reasons(req, others, now, principal)
+    overrides = _active_overrides(now)
+    reasons = _lease_reasons(req, others, overrides, principal)
     if reasons:
         return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
-    mac, ips = device_addrs(cur["device"])              # privacy addresses rotate: renew what the device has now
+    mac, addrs = device_addrs(cur["device"])            # privacy addresses rotate: renew what the device has now
     if mac != lease_id:
         return JSONResponse({"admitted": False, "reasons": ["device_not_found_on_lan"]}, status_code=404)
+    ips = _lease_enforcement_ips(addrs)
     taken = _leased_ips(others)
     if taken.intersection(ips):
         return JSONResponse({"admitted": False, "reasons": ["device_already_leased"]}, status_code=409)
+    if _foreign_override(overrides, mac, addrs, ips, principal):
+        return JSONResponse({"admitted": False, "reasons": ["override_owned_by_another_principal"]}, status_code=409)
     old_ips = sorted(_leased_ips([cur]) - taken)
     try:
         enf.renew_lease(lease_id, ips, r.ttl, old_ips=old_ips)
@@ -380,7 +404,7 @@ def _override_addr(value):
     return addr
 
 
-def _override_owner(principal, ip, leases, bulk_device):
+def _override_owner(principal, ip, leases, demoting):
     if principal is None or principal in ADMINS:
         return
     try:
@@ -391,7 +415,7 @@ def _override_owner(principal, ip, leases, bulk_device):
                 ip in _leased_ips([lease]) or ip == str(ipaddress.ip_address(lease["device"]))]
     if any(lease["owner"] != principal for lease in matching):
         raise HTTPException(409, "device_already_leased")
-    if bulk_device and not matching:
+    if demoting and not matching:
         raise HTTPException(403, "admin_required")
 
 
@@ -439,7 +463,7 @@ def override(o: Override, bg: BackgroundTasks, principal: str | None = Depends(a
         raise HTTPException(422, "device or flow required")
 
     leases = [lease for lease in _lease_registry() if lease["expires_at"] > t_rx]
-    _override_owner(principal, ip, leases, not o.flow and o.cls == "bulk")
+    _override_owner(principal, ip, leases, o.cls == "bulk")
     active = _active_overrides(t_rx)
     previous = active.pop(name, None)
     renewing = previous is not None and previous.get("owner") == principal
