@@ -264,3 +264,21 @@ def test_real_api_hourly_ceiling_stops_renewal_and_the_lease_lapses(live, monkey
     rows = live.client.get("/v1/intent-events", headers=live.headers).json()["events"]
     assert any(r["event"] == "auto_backoff" and "limit" in r["summary"] for r in rows)
     assert live.client.get("/v1/intents", headers=live.headers).json()["registry"] == []
+
+
+# ------------------------------------------------------------------ S8 sudden-call plan (dry run only, nothing is executed)
+def test_s8_job_plan_dry_run(capsys):
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scenarios"))
+    import s8
+    lines = s8.job_lines([1201, 1202], seed=7)
+    assert len(lines) == 8 and s8.validate(lines) == 8
+    assert {l.split()[0] for l in lines} == {"S8N", "S8A", "S8U", "S8L"} and all(l.split()[1] == "C3" for l in lines)
+    for bad in (["S8A C3 5"], ["S8A C1 1201"], ["S8A C3 1201"], ["S8A C3 1201", "S8A C3 1201"], ["S4 C3 1201"]):
+        with pytest.raises(ValueError):
+            s8.validate(bad)
+    assert s8.main(["--dry-run", "--reps", "1201"]) == 0
+    assert "4 jobs valid" in capsys.readouterr().out
+    import ast
+    src = (Path(__file__).resolve().parents[1] / "scenarios" / "run.py").read_text()
+    ast.parse(src)

@@ -12,8 +12,10 @@ from pathlib import Path
 
 if __package__:
     from . import baselines
+    from .s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 else:
     import baselines
+    from s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
@@ -371,6 +373,8 @@ def main():
     independent = cfg in ("C1L", "C2U")
     if cfg in ("C0", "C1", "C1L", "C2U") and (lease_scenario or scn in ("S5V6", "S6", "DATAGEN")):
         raise SystemExit(f"{scn} requires a HALO controller and does not support {cfg}")
+    if scn in S8_ARMS and cfg != "C3":
+        raise SystemExit("S8 (post-hoc sudden call) runs with C3 only")
     if scn in ("S3B", "S9") and cfg not in ("C0", "C1", "C3"):
         raise SystemExit(f"{scn} supports C0, C1 and C3")
     s2x = s2x_profile() if scn == "S2X" else None
@@ -590,6 +594,28 @@ def main():
                     time.sleep(0.1)
                 mark("lease_expired_in_kernel", after_grant_s=round((seen_gone or 0) - t_grant, 3), ttl=ttl)
             time.sleep(max(0, 34 - (time.time() - T0[0])))
+        elif scn in S8_ARMS:
+            # post-hoc "sudden call" (docs/INTENT_LAYER.md section 10): bulk is already running when a call starts
+            start_link(20, 4)
+            T0[0] = time.time(); mark("start")
+            meta["s8_arm"] = S8_ARMS[scn]
+            meta["control_addresses"] = {"api": address, "device": device, "wan": W4}
+            bulk("pc", CALL_START_S + CALL_DUR_S, os.path.join(out, "bulk.json"), n=8)
+            if scn == "S8A":
+                ns("gw", "%s -m halo.autointent --api http://%s:8080 --out %s" % (PY, address, os.path.join(out, "ctl")),
+                   os.path.join(out, "autointent.log"), env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000"})
+            time.sleep(max(0, CALL_START_S - (time.time() - T0[0])))
+            call("laptop", CALL_DUR_S, os.path.join(out, "call.csv"), dport=443, seed=seed)
+            mark("call_start")
+            if scn in ("S8U", "S8L"):
+                time.sleep(INTENT_DELAY_S)
+                body = {"device": device, "cls": "call", "ttl": INTENT_TTL_S, "owner": "alice"}
+                if scn == "S8U":
+                    body.update(source="ui", reason="User set a 1 h priority timer for the laptop")
+                else:
+                    body.update(source="laya", reason=LAYA_TEXT)
+                mark("intent_requested", resp=api("POST", "/v1/intents", body, address=address), arm=scn)
+            time.sleep(max(0, CALL_START_S + CALL_DUR_S + 2 - (time.time() - T0[0])))
         elif scn == "S6":
             start_link(20, 4)
             T0[0] = time.time(); mark("start")
