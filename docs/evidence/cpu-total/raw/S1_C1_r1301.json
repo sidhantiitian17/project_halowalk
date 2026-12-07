@@ -1,0 +1,20 @@
+{
+  "scenario": "S1",
+  "config": "C1",
+  "rep": 1301,
+  "run_rc": 0,
+  "ncpu": 4,
+  "class": "emulation (disposable KVM guest), POST-HOC",
+  "n_samples": 36,
+  "window_s": 30.18,
+  "halo_procs_pct_of_core": {},
+  "halo_total_pct_of_core": 0.0,
+  "system_pct_of_core": 8.7157,
+  "softirq_pct_of_core": 3.5791,
+  "irq_pct_of_core": 0.0,
+  "user_pct_of_core": 4.3413,
+  "total_busy_pct_of_core": 16.8018,
+  "total_busy_pct_of_all_cores": 4.2491,
+  "gw_forwarded_mbps": 15.879,
+  "total_busy_pct_of_core_per_mbps": 1.0581
+}

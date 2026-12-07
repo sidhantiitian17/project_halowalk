@@ -231,6 +231,18 @@ Hinglish, misspellings, ambiguous, adversarial and non-request cases. It was wri
   so it cannot grow silently; the original 39 sentences still require zero.
 - Results: [client/laya_intent/data](client/laya_intent/data).
 
+**Total gateway CPU, HALO vs static CAKE** (KVM, 3 reps per arm; [docs/evidence/cpu-total](docs/evidence/cpu-total/README.md)).
+The measurement counts the HALO processes (controller, watchdog and API) plus kernel system and softirq time, with
+throughput delivered at the same level in both arms.
+
+| Scenario | Total busy, static CAKE → HALO (% of one core) | Increment | HALO processes | Increment per Mbit/s |
+| --- | --- | --- | --- | --- |
+| S1 (15.9 Mbit/s) | 16.63 → 17.66 | **+1.0** | 0.77 | +0.065 |
+| S9 (≈ 41.5 Mbit/s) | 27.74 → 31.69 | **+3.9** | 0.78 | +0.094 |
+
+Most of the increment is kernel softirq time (nftables marking and conntrack). The registered M12 value
+(0.3748 %, controller process only) is unchanged; this table measures a wider scope.
+
 ## 7. Requirement coverage (reconciled against the final code and two independent audits)
 
 | Category | VERIFIED | PARTIAL | DOCUMENTED |

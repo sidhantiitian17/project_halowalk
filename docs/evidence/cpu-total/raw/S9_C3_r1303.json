@@ -1,0 +1,24 @@
+{
+  "scenario": "S9",
+  "config": "C3",
+  "rep": 1303,
+  "run_rc": 0,
+  "ncpu": 4,
+  "class": "emulation (disposable KVM guest), POST-HOC",
+  "n_samples": 80,
+  "window_s": 70.46,
+  "halo_procs_pct_of_core": {
+    "api": 0.0993,
+    "controller": 0.5109,
+    "watchdog": 0.1845
+  },
+  "halo_total_pct_of_core": 0.7948,
+  "system_pct_of_core": 10.3603,
+  "softirq_pct_of_core": 14.4334,
+  "irq_pct_of_core": 0.0,
+  "user_pct_of_core": 6.429,
+  "total_busy_pct_of_core": 31.6911,
+  "total_busy_pct_of_all_cores": 8.0684,
+  "gw_forwarded_mbps": 41.872,
+  "total_busy_pct_of_core_per_mbps": 0.75686
+}

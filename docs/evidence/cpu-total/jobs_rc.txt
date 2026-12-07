@@ -1,0 +1,12 @@
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S1 C1 1301] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S1 C3 1301] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S9 C1 1301] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S9 C3 1301] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S1 C1 1302] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S1 C3 1302] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S9 C1 1302] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S9 C3 1302] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S1 C1 1303] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S1 C3 1303] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S9 C1 1303] rc=0
+job=[sh /opt/halo-venv/bin/python experiments/cpu-total/sample.py S9 C3 1303] rc=0
