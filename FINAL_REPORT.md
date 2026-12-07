@@ -132,7 +132,7 @@ Paired seed blocks and exact signed-rank tests, with Walsh bounds and Bonferroni
 - Rollback and SAFE (S6): **3/3**, with regression detected in **1.52 s**, restore 0 s and SAFE in **0.04–0.05 s**.
 - Lease timing contract: **14/14** archived receipts pass.
 - Native host-kernel namespaces: 30/30 gate checks; M4 50→10 met in **3/3** runs (1.80–1.90 s).
-- Final unit suite: **677 passed**, 1 skipped, 1 expected failure.
+- Unit suite at `v4-submission` (host re-run 2026-12-07): **661 passed**, 17 skipped, 1 expected failure ([log](docs/evidence/polish/v4-unit-host.txt)). The W26 KVM guest recorded 667 passed, 2 xfailed ([W27](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up)).
 
 ![KVM follow-ups](docs/images/kvm-follow-ups.png)
 
@@ -241,11 +241,11 @@ The line-by-line mapping (requirement → how HALO solves it → tests → runs 
 ## 9. Honest limitations
 - **M4 at 50→10 Mbit/s fails the pre-registered test** (median 2.4 s). Later follow-ups passed 5/6. The cause: the gateway shapes downloads after the access queue, so TCP bursts refill it on reopen.
 - The ML classifier is better offline but showed **no live gain**, so the heuristic ships.
-- **Overrides and `/v1/policy` are not principal-scoped**: overrides bypass lease admission and have no TTL ceiling. Starvation prevention is therefore claimed only for admitted leases (PARTIAL).
+- **Overrides and `/v1/policy` (post-submission W31 code):** with named principals (`HALO_API_TOKENS`), only admins may change policy, a non-admin needs an active lease on the target device to override it, foreign overrides on the same device are rejected, and override TTL is bounded to 1–7200 s and capped at the authorizing lease's deadline. With only the shared `HALO_API_TOKEN` the bearer keeps operator access and owner names are labels. The frozen `v4-submission` prototype lacked these checks. Broader starvation prevention stays PARTIAL ([authorization](docs/ARCHITECTURE_V2.md#override-and-policy-authorization), [limitations](docs/limitations/LIMITATIONS.md#starvation-and-device-overrides)).
 - **Hardware:** this laptop's Realtek RTL8852AE (rtw89) cannot run Wi-Fi client and hotspot at once on Linux, which is why the USB-tether topology was used. There is no Ethernet or ISP-router test, and embedded CPE CPU and production qualification remain open.
 - The physical run proves enforcement, not QoS benefit. The hybrid stage verdict is INCOMPLETE because of a harness defect.
 
-- **Intent layer (branch `feature/intent-layer`):** Devices panel, auto-intent and the Laya client have unit-test evidence only (fake kernel). Post-hoc demo, not a result: the rule parser got the action right on 30/39 hand-written utterances and the Laya parser was not run. The S8 sudden-call scenario is wired and dry-run only. See [`docs/INTENT_LAYER.md`](docs/INTENT_LAYER.md).
+- **Intent layer (post-hoc):** S8 sudden call ran in KVM, N = 6 per arm: the intent layer gave no practically meaningful latency benefit over C3 alone (≤ 0.1 ms) and no throughput cost ([S8 results](experiments/s8-posthoc/RESULTS.md)). On 227 labelled utterances (not independent) the rule parser beat Laya 0.5.12 on action accuracy (0.749 vs 0.405) ([benchmark data](client/laya_intent/data)). Laya is an optional multilingual front end, not a QoS improvement. See [`docs/INTENT_LAYER.md`](docs/INTENT_LAYER.md).
 
 Full list: [`docs/limitations/LIMITATIONS.md`](docs/limitations/LIMITATIONS.md).
 

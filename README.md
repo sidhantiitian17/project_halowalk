@@ -236,8 +236,10 @@ The `/ui` Devices panel (labels, priority timer with custom h/m/s, live countdow
 adjust, cancel), `halo/autointent.py` (a service that asks for a short `source=auto` call lease through the same
 `/v1/intents` path) and `client/laya_intent/` (a multilingual natural-language front end, evaluated against a
 rule parser) are documented in [docs/INTENT_LAYER.md](docs/INTENT_LAYER.md). Evidence is unit tests on a fake kernel.
-Post-hoc demo: on 39 hand-written utterances the rule parser got the action right 30/39 times and applied nothing
-silently wrong; the Laya parser was not run. No live run of this layer exists yet (S8 is wired, dry-run only).
+Post-hoc results: the S8 sudden-call scenario ran in KVM with N = 6 per arm; the intent layer added no practically
+meaningful latency benefit over C3 alone (≤ 0.1 ms) and cost no throughput ([S8 results](experiments/s8-posthoc/RESULTS.md)).
+On 227 labelled utterances (written by the implementer, not independent) the rule parser beat Laya 0.5.12 on action
+accuracy, 0.749 vs 0.405 ([benchmark data](client/laya_intent/data)). Laya is kept as an optional multilingual front end.
 
 ## Quick start
 
@@ -258,7 +260,7 @@ The guest API serves the dashboard at `/ui`. The visualizer runs its own simulat
 
 | Evidence | Command and result |
 | --- | --- |
-| Unit suite | `.venv/bin/python -m pytest tests_halo -q`. W24 integrated guest recorded 649 passed and 2 xfailed. W26 recorded 667 passed and 2 xfailed. [W24 unit log](docs/evidence/hardware/final-w24u-unit.txt) · [W26 unit provenance](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
+| Unit suite | `.venv/bin/python -m pytest tests_halo -q`. W24 integrated guest recorded 649 passed and 2 xfailed. W26 recorded 667 passed and 2 xfailed. Host run on 2026-12-07 at the post-hoc merge `340bf57`: 880 passed, 1 skipped, 1 xfailed. [W24 unit log](docs/evidence/hardware/final-w24u-unit.txt) · [W26 unit provenance](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
 | Preregistered KVM | Generate the matrix jobs with `python3 -m scenarios.matrix --plan "$inputs/registration/confirm_v2.json" --out "$replay_dir/confirm.jobs"` after extracting the archive. The registered EST20 and EST100 repetitions are listed separately in the evidence report. In the prepared KVM guest the per-job runner is `sudo .venv/bin/python -m scenarios.run "$scenario" "$arm" "$rep"`. The archived cohort was scored with the frozen source via the exact `python3 -m analysis.build_evidence` invocation in the replay guide. [Registered matrix](docs/evidence/EVIDENCE.md#confirmatory-matrix) · [Archive and frozen scoring commands](docs/setup/REPLAY.md) |
 | Follow-up KVM | Use the per-job runner for the documented S1, S2, S4 and S6 repetitions on their recorded revisions. The W27 ledger gives run IDs, score extracts and raw inputs. [W26 and W22 sources](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
 | Native host namespaces | `sudo env HW_PYTHON="$PWD/.venv/bin/python" hw/native_rig.sh --w19` runs the native workload. The separate `4217aa9` S2 score covers its three repetitions. [Native runner](hw/native_rig.sh) · [Native evidence](docs/evidence/hardware/README.md) |

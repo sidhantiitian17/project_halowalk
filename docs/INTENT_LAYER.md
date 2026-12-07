@@ -260,7 +260,7 @@ Command: `python3 -m client.laya_intent.bench --parser rules`. Output: `client/l
 | Parser | action | exact (all fields) | class | duration | target | applied without confirm | silently wrong | applied on non-requests | sent to confirm |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | rules.py | 30/39 (0.769) | 29/39 (0.744) | 0.818 | 0.903 | 0.968 | 23 | 0 | 0 | 8 |
-| Laya | not run (package not installed; no weights downloaded) | | | | | | | | |
+| Laya | not run on this 39-utterance demo; see the 227-utterance benchmark below | | | | | | | | |
 
 By category (action correct): english 10/12, hindi 6/6, hinglish 7/7, misspelling 1/4, ambiguous 3/4,
 adversarial 3/6. The rule parser misses paraphrases without a keyword and misspelt keywords; those are the cases a
@@ -288,13 +288,12 @@ for it. The rule parser's 8 confident applies on non-requests (for example "the 
 firewall") are still bounded by the gateway: the intent API only admits calls and gaming, with TTL, quota and shield
 checks. Adapter status: `VERIFIED = True` records only that the real laya 0.5.12 call shape matches the adapter.
 
-S8 sudden call: wired and dry-run only (`python3 scenarios/s8.py --dry-run --reps 1201 1202 1203`, 12 jobs valid).
-Not run. To run it after approval:
+S8 sudden call: *(updated 2026-12-07)* ran post-hoc in KVM with N = 6 per arm (reps 1201–1206, 24 runs); results in
+[experiments/s8-posthoc/RESULTS.md](../experiments/s8-posthoc/RESULTS.md). The original run recipe, kept for replay:
 
 ```
 python3 scenarios/s8.py --reps 1201 1202 1203 > /tmp/s8.jobs
 ~/halowalk/.orchestra/vmlab/vmlab.sh s8-posthoc-1 <repo> /tmp/s8.jobs
 ```
 
-Job lines look like `S8A C3 1201` (arms `S8N`, `S8A`, `S8U`, `S8L`). A post-hoc scorer for call delay and loss in the
-window after the intent is still to be written; `analysis/analyze.py` is untouched.
+Job lines look like `S8A C3 1201` (arms `S8N`, `S8A`, `S8U`, `S8L`). The post-hoc scorer is `analysis/s8_posthoc.py`; `analysis/analyze.py` is untouched.

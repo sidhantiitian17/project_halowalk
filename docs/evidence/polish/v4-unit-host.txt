@@ -1,0 +1,2 @@
+# host re-run 2026-12-07, tag v4-submission (7c08a27), cmd: .venv/bin/python -m pytest tests_halo -q -p no:cacheprovider
+661 passed, 17 skipped, 1 xfailed in 23.38s
