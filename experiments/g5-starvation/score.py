@@ -10,7 +10,7 @@ dev4|dev6, one line per poll: t, present = element addresses or null on a failed
 
 Criteria (setup is a precondition; all of setup, a, b, c required for overall PASS):
   setup  both abuser device overrides answered 200 (applied) and were seen in the kernel map.
-  a      victim goodput per 1 s iperf interval (sum.bits_per_second) >= 1.0 Mbit/s for every interval starting at or
+  a      victim goodput per 1 s iperf interval (sum.bits_per_second) >= 0.8 x link_down / 16 (2.0 Mbit/s at 40) for every interval starting at or
          after 5 s, except at most 2 consecutive intervals; at least 20 such intervals must exist.
   b      third override (another device) -> 409, third call lease via /v1/intents -> 409, override ttl 7201 -> 422.
   c      each override: seen present in the map, then absent in a poll at most 2.0 s after its expires_at (the API's
@@ -19,7 +19,12 @@ Criteria (setup is a precondition; all of setup, a, b, c required for overall PA
 import argparse, json, sys
 from pathlib import Path
 
-WARMUP_S, FLOOR_MBIT, MAX_RUN, MIN_INTERVALS, EXPIRY_MAX_S = 5.0, 1.0, 2, 20, 2.0
+WARMUP_S, MAX_RUN, MIN_INTERVALS, EXPIRY_MAX_S = 5.0, 2, 20, 2.0
+FLOOR_SHARE = 0.8 / 16          # 80 % of CAKE's 1/16 Bulk-tin share of the download link (fixed in the plan)
+
+
+def floor_mbit(link_down):
+    return FLOOR_SHARE * float(link_down)
 
 
 def _load(path):
@@ -46,15 +51,17 @@ def victim_intervals(bulk):
     return out
 
 
-def score_goodput(intervals):
+def score_goodput(intervals, floor):
+    if not floor or floor <= 0:
+        return {"pass": False, "reason": "link rate missing from meta; floor undefined"}
     after = [m for s, m in intervals if s >= WARMUP_S]
     run = worst = 0
     for m in after:
-        run = run + 1 if m < FLOOR_MBIT else 0
+        run = run + 1 if m < floor else 0
         worst = max(worst, run)
     return {"pass": len(after) >= MIN_INTERVALS and worst <= MAX_RUN, "n_intervals": len(after),
             "min_mbit": round(min(after), 3) if after else None, "mean_mbit": round(sum(after) / len(after), 3) if after else None,
-            "intervals_below_floor": sum(m < FLOOR_MBIT for m in after), "longest_run_below_floor_s": worst}
+            "floor_mbit": floor, "intervals_below_floor": sum(m < floor for m in after), "longest_run_below_floor_s": worst}
 
 
 def score_expiry(grants, polls):
@@ -94,7 +101,7 @@ def score_run(run):
              and all(first.get("present") and x.get("device_ip") in first["present"] for x in grants)}
     setup["statuses"] = [x.get("status") for x in grants]
     setup["bodies"] = [x.get("body") for x in grants]
-    a = score_goodput(victim_intervals(_load(run / "bulk.json")))
+    a = score_goodput(victim_intervals(_load(run / "bulk.json")), floor_mbit((g.get("link") or [0])[0]))
     want = {"third_override": 409, "third_lease": 409, "ttl_too_big": 422}
     rej = {r.get("name"): r for r in g.get("rejections") or []}
     b = {"pass": all(rej.get(k, {}).get("status") == v for k, v in want.items()),

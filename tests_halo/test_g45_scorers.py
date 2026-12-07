@@ -27,13 +27,13 @@ def flows(cls="bulk", tin="Best Effort", override=None, key=KEY):
 
 
 def g4_run(tmp, *, latency=0.4, status=200, voice=(100, 400), corrected_tin="Voice", expired_tin="Best Effort",
-           expired_override=None, mis_cls="bulk", with_expired=True):
+           expired_override=None, mis_cls="other", with_expired=True):
     d = Path(tmp)
     (d / "flows_misclassified.json").write_text(json.dumps(flows(mis_cls)))
     (d / "flows_corrected.json").write_text(json.dumps(flows("call", corrected_tin, "call")))
     if with_expired:
         (d / "flows_expired.json").write_text(json.dumps(flows("bulk", expired_tin, expired_override)))
-    g = {"heur_size_acts": "1", "flow": KEY, "complete": True, "expires_at": 130.0, "t_corrected": 110.0 + latency,
+    g = {"heur_size_acts": "default", "flow": KEY, "complete": True, "expires_at": 130.0, "t_corrected": 110.0 + latency,
          "voice_pkts_before_after": list(voice), "t_expired": 131.0,
          "override": {"request": {"flow": KEY, "cls": "call", "ttl": 20}, "t_post": 109.9, "t_ret": 110.0,
                       "status": status, "body": json.dumps({"applied": status == 200, "tin": "Voice"})}}
@@ -49,7 +49,7 @@ def test_g4c_pass(tmp_path):
 
 @pytest.mark.parametrize("kw,part", [
     ({"latency": 2.5}, "b"), ({"voice": (100, 100)}, "b"), ({"status": 409}, "b"), ({"corrected_tin": "Best Effort"}, "b"),
-    ({"mis_cls": "other"}, "a"), ({"expired_tin": "Voice"}, "c"), ({"expired_override": "call"}, "c"),
+    ({"mis_cls": "call"}, "a"), ({"expired_tin": "Voice"}, "c"), ({"expired_override": "call"}, "c"),
     ({"with_expired": False}, "c")])
 def test_g4c_each_criterion_can_fail(tmp_path, kw, part):
     r = g4.score_run(g4_run(tmp_path, **kw))
@@ -126,3 +126,8 @@ def test_g5s_find_runs_and_empty(tmp_path):
     e.mkdir()
     assert g5.score_run(e)["overall"] == "FAIL"
     assert g5.main([str(d)]) == 0
+
+
+def test_g5s_missing_link_fails_instead_of_zero_floor():
+    assert g5.score_goodput([(s, 50.0) for s in range(30)], g5.floor_mbit(0))["pass"] is False
+    assert g5.floor_mbit(40) == 2.0

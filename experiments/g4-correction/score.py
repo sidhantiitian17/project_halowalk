@@ -10,7 +10,8 @@ voice_pkts_before_after, t_expired, heur_size_acts}; flows_misclassified.json, f
 flows_expired.json (copies of /run/halo/flows.json).
 
 Criteria (all three required for overall PASS):
-  a  flows_misclassified.json holds a tcp flow to port 443 (the stream) with cls == "bulk".
+  a  flows_misclassified.json holds the tcp/443 stream after > 8 MB, and the live controller did not identify it as a
+     call (cls != "call" and tin != "Voice").
   b  override POST answered 200 with applied true; flows_corrected.json shows that exact flow with tin == "Voice" and
      override == "call"; correction latency = t_corrected - override t_ret <= 2.0 s (t_corrected is the harness
      poll time, 50 ms cadence); Voice-tin packet counter (tc -s, lan0 = download direction) increased.
@@ -45,7 +46,7 @@ def score_run(run):
     # (a)
     mis = _load(run / "flows_misclassified.json")
     f = _flow(mis, key) if key else None
-    res["a"] = {"pass": bool(f and f.get("cls") == "bulk" and key[0] == "tcp" and key[4] == 443),
+    res["a"] = {"pass": bool(f and f.get("cls") != "call" and f.get("tin") != "Voice" and key[0] == "tcp" and key[4] == 443),
                 "cls": f and f.get("cls"), "tin": f and f.get("tin")}
     # (b)
     ov = g.get("override") or {}

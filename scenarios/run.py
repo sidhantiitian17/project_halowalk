@@ -367,11 +367,9 @@ def poll_flows(pred, timeout, interval=0.05):
 
 
 def run_g4c(start_link, T0, mark, meta, out, address):
-    """G4C: 2.5 Mbit/s TCP/443 stream, (a) elephant misclassification, (b) flow override -> Voice, (c) expiry -> revert.
-    The product default ignores the size verdict on non-BULK ports (controller.HEUR_SIZE_ACTS); the diagnostic switch
-    HALO_HEUR_SIZE_ACTS=1 is therefore set for the controller (inherited environment) and recorded in meta."""
-    os.environ.setdefault("HALO_HEUR_SIZE_ACTS", "1")
-    g = meta["g4c"] = {"heur_size_acts": os.environ["HALO_HEUR_SIZE_ACTS"], "wan": W4, "dport": 443,
+    """G4C: 2.5 Mbit/s call-like TCP/443 stream, (a) the shipped controller does not identify it as a call once it has
+    carried > 8 MB, (b) flow override -> Voice, (c) expiry -> revert. Shipped defaults only: no diagnostic switch."""
+    g = meta["g4c"] = {"heur_size_acts": os.environ.get("HALO_HEUR_SIZE_ACTS", "default"), "wan": W4, "dport": 443,
                        "sport": g45.G4C_SPORT, "rate_mbit": g45.G4C_RATE_MBIT, "ttl": g45.G4C_TTL_S, "complete": False}
     start_link(20, 4)
     T0[0] = time.time(); mark("start")
@@ -382,17 +380,18 @@ def run_g4c(start_link, T0, mark, meta, out, address):
         os.path.join(out, "stream.csv")), os.path.join(out, "stream.log"))
     mark("stream_start")
     stream = lambda doc: g45.find_stream(doc, W4)
-    # (a) the controller classifies the stream as bulk (elephant rule)
-    hit = poll_flows(lambda d: (f := stream(d)) and f["cls"] == "bulk" and f, g45.G4C_CLASSIFY_TIMEOUT_S)
+    # (a) record the live classification once the stream has carried more than 8 MB (the size rule's threshold)
+    hit = poll_flows(lambda d: (f := stream(d)) and max(f.get("bytes_up", 0), f.get("bytes_dn", 0)) > 8_000_000 and f,
+                     g45.G4C_CLASSIFY_TIMEOUT_S)
     if not hit:
         mark("misclassification_not_observed")
-        g["failure"] = "no flow with cls == bulk within %.0f s" % g45.G4C_CLASSIFY_TIMEOUT_S
+        g["failure"] = "stream not seen above 8 MB within %.0f s" % g45.G4C_CLASSIFY_TIMEOUT_S
         if _read_flows() is not None:
             shutil.copy("/run/halo/flows.json", Path(out, "flows_last_seen.json"))
         return
     t_mis, doc, f = hit
     Path(out, "flows_misclassified.json").write_text(json.dumps(doc))
-    mark("misclassified_bulk", timestamp=t_mis, tin=f["tin"], flows_t=doc.get("t"))
+    mark("classified_before_override", timestamp=t_mis, cls=f["cls"], tin=f["tin"], flows_t=doc.get("t"))
     key = f["key"]
     g["flow"] = key
     # (b) POST /v1/overrides for exactly that flow
