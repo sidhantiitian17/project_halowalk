@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """M8 - experiment harness: RESET -> (baseline window) -> INDUCE -> COLLECT -> per-run evidence bundle.
 
-  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S3B S4 S4N S4V6 S5 S5V6 S6 S7 S9 EST<rate> DATAGEN CPU
+  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S3B S4 S4N S4V6 S5 S5V6 S6 S7 S9 G4C G5S G6L EST<rate> DATAGEN CPU
                                         config  : C0 FIFO | C1 static CAKE | C2 autorate-only
                                                   C3 HALO-Walk heuristic | C4 HALO-Walk ML
                                                   C1L oracle-low CAKE | C2U upstream cake-autorate
@@ -287,11 +287,11 @@ def s2x_profile():
     return down, low, up, low_up, upratio
 
 
-def household(out, meta, profile, mark):
+def household(out, meta, profile, mark, *, update_bursts=3, on_load=None):
     hosts = {"voice": "phone", "call": "laptop", "game": "gamer", "tv1": "tv1", "tv2": "tv2",
              "update": "tv3", "backup": "backup", "download": "pc"}
     pre, load = profile["pre_s"], profile["load_s"]
-    meta["s9"] = {"hosts": hosts, "pre_s": pre, "load_s": load, "update_bursts": 3,
+    meta["s9"] = {"hosts": hosts, "pre_s": pre, "load_s": load, "update_bursts": update_bursts,
                   "update_bytes_per_burst": 8 << 20, "update_interval_s": 20, "tv_segment_s": 2}
     seed = meta["seed"]
     p0 = len(procs)
@@ -301,9 +301,11 @@ def household(out, meta, profile, mark):
     game(hosts["game"], pre + load, f"{out}/game.csv", seed=seed + 2)
     time.sleep(pre)
     mark("load_on")
+    if on_load:
+        on_load()
     for name in ("tv1", "tv2"):
         tv(hosts[name], load, f"{out}/{name}.csv", name)
-    gen(hosts["update"], f"update_client --dst {W4} --dport 443 --dur {load} --bursts 3 "
+    gen(hosts["update"], f"update_client --dst {W4} --dport 443 --dur {load} --bursts {update_bursts} "
         f"--interval 20 --bytes {8 << 20} --out {out}/update.json")
     bulk(hosts["backup"], load, f"{out}/backup.json", n=1, port=5202, up=True)
     bulk(hosts["download"], load, f"{out}/download.json", n=1)
@@ -515,6 +517,54 @@ def run_g5s(start_link, T0, mark, meta, out, address, rep):
     time.sleep(max(0, g45.G5S_DUR_S + 4 - (time.time() - T0[0])))       # generators finish and write their JSON
 
 
+G6L_DOWN_MBPS = (50, 20, 35, 10, 50, 30, 15, 50, 25, 50)   # one capacity per phase, upload = 0.2 x download
+G6L_STEP_S, G6L_UP_RATIO, G6L_PRE_S = 120, 0.2, 10
+
+
+def run_g6l(start_link, T0, mark, meta, out):
+    """G6L (post-hoc long-run stability): the S9 household mix for 10 x 120 s while the emulated access capacity
+    follows G6L_DOWN_MBPS; the controller keeps the S9 plan rate (50/10). Scored by experiments/g6-stability/score.py.
+
+    Household generators are sized to the whole load (rt/call/game/tv/iperf3 take --dur; the update client is given one
+    burst slot per 20 s). Limitation: the S9 mix is one TCP download (-P 1), one upload and 2 TV clients, so load per
+    phase is fixed while capacity varies (the TVs adapt their ladder)."""
+    import threading
+
+    profile = json.loads(S9_PLAN.read_text(encoding="utf-8"))["profile"]
+    load_s = G6L_STEP_S * len(G6L_DOWN_MBPS)
+    profile = {**profile, "pre_s": G6L_PRE_S, "load_s": load_s}
+    start_link(G6L_DOWN_MBPS[0], round(G6L_DOWN_MBPS[0] * G6L_UP_RATIO, 3),
+               plan=(profile["down_mbps"], profile["up_mbps"]))
+    meta["g6l"] = {"down_mbps": list(G6L_DOWN_MBPS), "up_ratio": G6L_UP_RATIO, "step_s": G6L_STEP_S, "load_s": load_s,
+                   "plan_dl": profile["down_mbps"], "plan_ul": profile["up_mbps"], "steps_start_at": "load_on"}
+    T0[0] = time.time(); mark("start")
+    failure = []
+
+    def steps():
+        try:
+            t_first = time.monotonic()
+            for i, down in enumerate(G6L_DOWN_MBPS):
+                time.sleep(max(0, t_first + i * G6L_STEP_S - time.monotonic()))
+                up = round(down * G6L_UP_RATIO, 3)
+                start_t = time.time()
+                if i:                                   # phase 0 equals the capacity the link was started with
+                    set_rate(down, up)
+                mark("capacity_step", index=i, down=down, up=up, apply_start_t=start_t)
+        except BaseException as error:                  # reported after the household returns
+            failure.append(error)
+
+    stepper = threading.Thread(target=steps, daemon=True)
+    household(out, meta, profile, mark, update_bursts=load_s // 20, on_load=stepper.start)
+    stepper.join(timeout=30)
+    if failure:
+        raise RuntimeError(f"G6L capacity stepper failed: {failure[0]!r}")
+    if stepper.is_alive() or sum(e["name"] == "capacity_step" for e in meta["events"]) != len(G6L_DOWN_MBPS):
+        raise RuntimeError("G6L capacity steps incomplete")
+    for f in ("watchdog_trip.json", "safe.json"):         # present only if the watchdog fenced or SAFE was entered
+        if os.path.exists("/run/halo/" + f):
+            shutil.copy("/run/halo/" + f, out)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario")
@@ -549,13 +599,13 @@ def main():
         raise SystemExit("S8 (post-hoc sudden call) runs with C3 only")
     if scn in ("S3B", "S9") and cfg not in ("C0", "C1", "C3"):
         raise SystemExit(f"{scn} supports C0, C1 and C3")
-    if scn in ("G4C", "G5S") and cfg != "C3":
+    if scn in ("G4C", "G5S", "G6L") and cfg != "C3":
         raise SystemExit(f"{scn} (post-hoc scenario) runs with C3 only")
     s2x = s2x_profile() if scn == "S2X" else None
     if not independent:
         ensure_sentinel()
     rig_env, rig_mode = rig_settings()
-    if scn == "S9":
+    if scn in ("S9", "G6L"):
         rig_env["RIG_EXTRA_LAN_HOSTS"] = "1"
     if args.out_dir:
         out = str(args.out_dir.resolve())
@@ -710,6 +760,8 @@ def main():
             start_link(profile["down_mbps"], profile["up_mbps"])
             T0[0] = time.time(); mark("start")
             household(out, meta, profile, mark)
+        elif scn == "G6L":
+            run_g6l(start_link, T0, mark, meta, out)
         elif lease_scenario:
             # intent lease + abusive boost + starvation stress + kernel-enforced expiry with the controller dead
             start_link(20, 4, watchdog=False)
