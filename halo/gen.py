@@ -12,7 +12,7 @@ All namespaces of the rig share one kernel clock, so one-way delay (OWD) is exac
   bulk_client         long TCP download or upload (ISO / update / backup)
   update_client       finite TCP download bursts on fresh connections
 """
-import argparse, json, os, random, select, socket, struct, sys, threading, time
+import argparse, csv, ctypes as ct, json, math, os, random, select, socket, struct, sys, threading, time
 
 HDR = struct.Struct("!IId")           # magic, seq, send_ts
 MAGIC, HELLO = 0x48414C4F, 0x48454C4F
@@ -228,6 +228,7 @@ def rt_client(a):
             sleep_until(t0 + n / a.pps_up)
         else:
             time.sleep(0.05)
+    ended = now()
     time.sleep(0.6)
     stop[0] = True
     th.join()
@@ -236,8 +237,12 @@ def rt_client(a):
         f.write("t,seq,owd_ms\n")
         for r in rows:
             f.write("%.6f,%d,%.3f\n" % r)
-    json.dump({"sid": a.sid, "cls": a.cls, "t0": t0, "sent_up": n, "sent_down": sent_down[0],
-               "recv_down": len(rows)}, open(a.out + ".json", "w"))
+    stats = {"sid": a.sid, "cls": a.cls, "t0": t0, "sent_up": n, "sent_down": sent_down[0],
+             "recv_down": len(rows)}
+    if getattr(a, "workload_timing", False):
+        stats["workload"] = {"start_t": t0, "end_t": ended}
+    with open(a.out + ".json", "w") as f:
+        json.dump(stats, f)
 
 
 # ----------------------------------------------------------------------------- TCP byte server
@@ -301,7 +306,7 @@ def tcp_connect(dst, dport, sport=0, timeout=None):
     return s
 
 
-def fetch(s, n, deadline=None):
+def fetch(s, n, deadline=None, on_bytes=None):
     s.sendall(b"GET %d\n" % n)
     got = 0
     while got < n:
@@ -314,10 +319,14 @@ def fetch(s, n, deadline=None):
         if not d:
             raise OSError("closed")
         got += len(d)
+        if on_bytes is not None:
+            on_bytes(len(d))
 
 
 def tv_client(a):
     """DASH-like: one segment of `seg` seconds every `seg` seconds, rung chosen from last throughput."""
+    if a.buffer_s is not None:
+        return buffered_tv(a)
     s = tcp_connect(a.dst, a.dport, a.sport)
     label("tcp", s, a.dst, a.dport, "streaming", {"sid": a.sid})
     ladder = sorted(a.ladder)
@@ -341,6 +350,76 @@ def tv_client(a):
         f.write("t,rung_mbps,bytes,dl_s,stall\n")
         for r in rows:
             f.write("%.3f,%.1f,%d,%.3f,%d\n" % r)
+
+
+def buffered_tv(a):
+    """Fill a bounded playback buffer and record completed segments and rebuffer time."""
+    if (not all(math.isfinite(v) and v > 0 for v in (a.dur, a.seg, a.buffer_s, *a.ladder))
+            or a.buffer_s < a.seg):
+        raise ValueError("positive duration and rungs required, with a buffer of at least one segment")
+    ladder = sorted(a.ladder)
+    rung = ladder[0]
+    buffer_s = 0.0
+    playing = False
+    estimate = None
+    window_s = 5
+    progress = [0] * math.ceil(a.dur / window_s)
+    receives = [] if getattr(a, "workload_timing", False) else None
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    with tcp_connect(a.dst, a.dport, a.sport, timeout=5.0) as s, open(a.out, "w", newline="") as f:
+        label("tcp", s, a.dst, a.dport, "streaming", {"sid": a.sid})
+        rows = csv.writer(f)
+        rows.writerow(("start_s", "end_s", "rung_mbps", "bytes", "complete", "stall_s", "buffer_s"))
+        t0 = last_end = time.monotonic()
+        start_t = now() if receives is not None else None
+        deadline = t0 + a.dur
+        got = 0
+
+        def count(size):
+            nonlocal got
+            got += size
+            elapsed = min(a.dur, time.monotonic() - t0)
+            window = int(elapsed / window_s)
+            progress[min(window, len(progress) - 1)] += size
+            if receives is not None:
+                receives.append((elapsed, size))
+
+        while True:
+            wait = min(max(0.0, buffer_s + a.seg - a.buffer_s), deadline - time.monotonic())
+            if wait > 0:
+                time.sleep(wait)
+            started = time.monotonic()
+            if started >= deadline:
+                break
+            got = 0
+            wanted = int(rung * 1e6 / 8 * a.seg)
+            s.settimeout(deadline - started)
+            try:
+                fetch(s, wanted, deadline=deadline, on_bytes=count)
+            except TimeoutError:
+                # The last partial segment counts towards goodput, with no playback credit.
+                pass
+            ended = min(deadline, time.monotonic())
+            complete = got == wanted
+            stall = max(0.0, ended - last_end - buffer_s) if playing else 0.0
+            buffer_s = max(0.0, buffer_s - (ended - last_end))
+            if complete:
+                buffer_s += a.seg
+                playing = True
+            rows.writerow((started - t0, ended - t0, rung, got, int(complete), stall, buffer_s))
+            if not complete:
+                break
+            sample = got * 8e-6 / max(0.001, ended - started)
+            estimate = sample if estimate is None else 0.5 * (estimate + sample)
+            budget = (0.65 if buffer_s <= a.seg else 0.8) * estimate
+            rung = max((rate for rate in ladder if rate <= budget), default=ladder[0])
+            last_end = ended
+        elapsed = min(a.dur, time.monotonic() - t0)
+    stats = {"window_s": window_s, "received_bytes": progress}
+    if receives is not None:
+        stats.update(workload={"start_t": start_t, "end_t": start_t + elapsed}, receives=receives)
+    with open(a.out + ".json", "w") as f:
+        json.dump(stats, f)
 
 
 def web_client(a):
@@ -421,6 +500,61 @@ def bulk_client(a):
     s.close()
 
 
+def timed_iperf(a):
+    """Run the iperf3 client and timestamp the start of its receiver intervals."""
+    lib = ct.CDLL("libiperf.so.0")
+    test_ptr = ct.c_void_p
+    callback = ct.CFUNCTYPE(None, test_ptr)
+    signatures = {
+        "iperf_new_test": (test_ptr, []),
+        "iperf_defaults": (ct.c_int, [test_ptr]),
+        "iperf_parse_arguments": (ct.c_int, [test_ptr, ct.c_int, ct.POINTER(ct.c_char_p)]),
+        "iperf_set_on_test_start_callback": (None, [test_ptr, callback]),
+        "iperf_on_test_start": (None, [test_ptr]),
+        "iperf_run_client": (ct.c_int, [test_ptr]),
+        "iperf_get_test_json_output_string": (ct.c_char_p, [test_ptr]),
+        "iperf_free_test": (None, [test_ptr]),
+        "iperf_strerror": (ct.c_char_p, [ct.c_int]),
+    }
+    for name, (result, arguments) in signatures.items():
+        fn = getattr(lib, name)
+        fn.restype, fn.argtypes = result, arguments
+
+    def check(result):
+        if result < 0:
+            errno = ct.c_int.in_dll(lib, "i_errno").value
+            raise RuntimeError(lib.iperf_strerror(errno).decode())
+
+    start = None
+
+    @callback
+    def on_start(test):
+        nonlocal start
+        # libiperf calls this immediately after initializing stream clocks.
+        start = time.time()
+        lib.iperf_on_test_start(test)
+
+    args = a.iperf_args
+    argv = (ct.c_char_p * (len(args) + 2))(b"iperf3", *map(os.fsencode, args))
+    test = lib.iperf_new_test()
+    if not test:
+        raise RuntimeError("iperf_new_test failed")
+    try:
+        check(lib.iperf_defaults(test))
+        check(lib.iperf_parse_arguments(test, len(args) + 1, argv))
+        lib.iperf_set_on_test_start_callback(test, on_start)
+        check(lib.iperf_run_client(test))
+        data = json.loads(lib.iperf_get_test_json_output_string(test))
+    finally:
+        lib.iperf_free_test(test)
+    if start is None or not data.get("intervals"):
+        raise RuntimeError("iperf3 produced no timed receiver intervals")
+    data["workload"] = {"start_t": start, "end_t": start + data["intervals"][-1]["sum"]["end"]}
+    with open(a.out, "w", encoding="utf-8") as stream:
+        json.dump(data, stream)
+
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -431,12 +565,15 @@ def main():
                     ("pps_down", float, 50), ("size_down", int, 200), ("dur", float, 20), ("cls", str, "call"),
                     ("sid", str, "rt"), ("seed", int, 1), ("out", str, "/tmp/rt.csv")):
         q.add_argument("--" + k, type=t, default=d)
+    q.add_argument("--workload-timing", action="store_true")
     q = sub.add_parser("chunk_server"); q.add_argument("--ports", type=int, nargs="+", required=True)
     q = sub.add_parser("tv_client")
     for k, t, d in (("dst", str, None), ("dport", int, 443), ("sport", int, 0), ("seg", float, 2.0), ("dur", float, 20),
                     ("sid", str, "tv"), ("out", str, "/tmp/tv.csv")):
         q.add_argument("--" + k, type=t, default=d)
     q.add_argument("--ladder", type=float, nargs="+", default=[1.5, 3.0, 5.0])
+    q.add_argument("--buffer-s", type=float, help="enable buffered playback with this limit in seconds")
+    q.add_argument("--workload-timing", action="store_true")
     q = sub.add_parser("web_client")
     for k, t, d in (("dst", str, None), ("dport", int, 443), ("dur", float, 20), ("sid", str, "web"), ("seed", int, 1)):
         q.add_argument("--" + k, type=t, default=d)
@@ -449,6 +586,9 @@ def main():
                     ("bursts", int, 3), ("interval", float, 20), ("bytes", int, 8 << 20),
                     ("out", str, "/tmp/update.json")):
         q.add_argument("--" + k, type=t, default=d)
+    q = sub.add_parser("timed_iperf")
+    q.add_argument("out")
+    q.add_argument("iperf_args", nargs=argparse.REMAINDER)
     a = p.parse_args()
     globals()[a.cmd](a)
 

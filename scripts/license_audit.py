@@ -13,7 +13,26 @@ ROOT = Path(__file__).resolve().parents[1]
 VENDOR = "rig/vendor/cake-autorate"
 MEDIA = {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".mp3", ".mp4", ".wav", ".webm",
          ".woff", ".woff2", ".ttf", ".otf", ".eot"}
-PROJECT_DIAGRAMS = {"docs/architecture/architecture.svg", "docs/architecture/architecture.png"}
+PROJECT_MEDIA = {
+    "docs/architecture/architecture.svg": "Original project diagram from docs/architecture/architecture.md",
+    "docs/architecture/architecture.png": "Raster of docs/architecture/architecture.svg",
+    "docs/images/dashboard-guest-s6.png": "Chrome capture of halo/dashboard.html with the archived final-w28 S6/C3/r971 metrics",
+    "docs/images/evidence-traceability.png": "scripts/make_readme_figures.py: render_traceability_excerpt",
+    "docs/images/historical-m01.png": "Archived Codebase/results/figs/m01.png from Analysis.m1",
+    "docs/images/historical-s1-dashboard.png": "Archived Codebase/results/figs/dashboard.png from Analysis.dashboard",
+    "docs/images/kvm-follow-ups.png": "scripts/make_readme_figures.py: plot_follow_up",
+    "docs/images/kvm-registered.png": "scripts/make_readme_figures.py: plot_registered",
+    "docs/images/presentation-title.png": "Chrome capture of slide 1 in docs/presentation/index.html",
+    "docs/images/readme-v4-architecture.svg": "Direct SVG redraw of docs/ARCHITECTURE_V2.md (e63251b)",
+    "docs/images/readme-v4-follow-ups.svg": "Direct SVG chart from the per-run scores in experiments/w27/W27_REPORT.md (e63251b)",
+    "docs/images/readme-v4-hybrid.svg": "Direct SVG chart from docs/evidence/hardware/w23_hybrid_summary.txt (e63251b)",
+    "docs/images/readme-v4-kvm.svg": "Direct SVG chart from the registered S1 and M4 evidence in docs/evidence/EVIDENCE.md (e63251b)",
+    "docs/images/readme-v4-physical.svg": "Direct SVG chart from docs/evidence/hardware/w23_physical_summary.txt (e63251b)",
+    "docs/images/visualizer-archived.png": "Archived halowalk-visualizer/audit-pw-initial.png simulation screenshot",
+    "docs/images/visualizer.png": "Chrome capture of the local visualizer production build",
+    "docs/images/w23-hybrid.png": "scripts/make_readme_figures.py: plot_hardware (hybrid)",
+    "docs/images/w23-physical.png": "scripts/make_readme_figures.py: plot_hardware (physical)",
+}
 VENDOR_DIAGRAMS = {f"{VENDOR}/images/{name}.png" for name in (
     "bandwidth-compromise", "cake-bandwidth-adaptation", "cake-bandwidth-autorate-rate-control",
 )}
@@ -95,18 +114,18 @@ def tracked_assets(repo):
             or "GNU General Public License" not in (repo / VENDOR / "LICENCE.md").read_text()):
         raise ValueError("cake-autorate provenance or GPL license text is missing")
     media = {p for p in tracked if Path(p).suffix.lower() in MEDIA}
-    diagrams = media & PROJECT_DIAGRAMS
+    project = media & PROJECT_MEDIA.keys()
     upstream = media & VENDOR_DIAGRAMS
     visualizer = media & VISUALIZER_ASSETS
-    if other := media - diagrams - upstream - visualizer:
+    if other := media - project - upstream - visualizer:
         raise ValueError(f"Media provenance needs review for {', '.join(sorted(other))}")
-    return len(diagrams), len(upstream), len(visualizer)
+    return sorted(project), len(upstream), len(visualizer)
 
 
 def generate(repo, venv=None):
     pins = pin_notices(repo)
     installed = installed_licenses(venv)
-    diagrams, upstream, visualizer = tracked_assets(repo)
+    project, upstream, visualizer = tracked_assets(repo)
     lines = [
         "# Third-party license audit", "",
         "Scope covers the tracked HALO-Walk worktree, the pinned Python requirements and the distribution metadata "
@@ -160,10 +179,12 @@ def generate(repo, venv=None):
         "- The legacy model, its feature CSV without a per-capture manifest, and legacy packet captures "
         "are omitted. [Consolidation provenance](../../PROVENANCE.md)", "",
         "## Fonts and media", "",
-        f"The tracked media inventory contains {diagrams} project architecture diagram files, {upstream} "
+        f"The tracked media inventory contains {len(project)} project images, {upstream} "
         f"upstream baseline illustrations and {visualizer} checked-in visualizer assets. "
         "The HALO-Walk dashboard and deck use system fonts. The dependency notices retain the historical "
         "IBM Plex Sans and Mono (OFL-1.1) and Chart.js (MIT) references.", "",
+        "| Project image | Generator or source |", "|---|---|",
+        *(f"| [{path}](../../{path}) | {PROJECT_MEDIA[path]} |" for path in project), "",
         "To regenerate with the inspected environment, run "
         "`python3 scripts/license_audit.py --venv /path/to/Codebase/.venv` from the worktree root.", "",
     ])

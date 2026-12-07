@@ -8,7 +8,7 @@
 Two-phase transaction: checkpoint(LKG) -> apply -> read-back -> health window -> commit | rollback.
 `nft -f` is atomic; `tc` is not, so read-back + rollback covers it.
 """
-import contextlib, ctypes, errno, hashlib, json, math, os, re, socket, struct, subprocess, threading, time
+import contextlib, ctypes, errno, fcntl, hashlib, ipaddress, json, math, os, re, socket, struct, subprocess, threading, time
 
 from halo import owner
 
@@ -45,6 +45,8 @@ table inet halo {
   map flow6 { type inet_proto . ipv6_addr . inet_service . ipv6_addr . inet_service : mark; flags timeout; size 65535; }
   map dev4  { type ipv4_addr : mark; flags timeout; size 1024; }
   map dev6  { type ipv6_addr : mark; flags timeout; size 1024; }
+  map flow_dev4 { type inet_proto . ipv4_addr . inet_service . ipv4_addr . inet_service : mark; flags timeout; size 65535; }
+  map flow_dev6 { type inet_proto . ipv6_addr . inet_service . ipv6_addr . inet_service : mark; flags timeout; size 65535; }
   set intent_mac { type ether_addr; flags timeout; size 64; }
   set intent_v4  { type ipv4_addr;  flags timeout; size 256; }
   set intent_v6  { type ipv6_addr;  flags timeout; size 256; }
@@ -54,10 +56,12 @@ table inet halo {
     iifname "%(lan)s" meta mark set meta l4proto . ip6 saddr . th sport . ip6 daddr . th dport map @flow6
     oifname "%(lan)s" meta mark set meta l4proto . ip  daddr . th dport . ip  saddr . th sport map @flow4
     oifname "%(lan)s" meta mark set meta l4proto . ip6 daddr . th dport . ip6 saddr . th sport map @flow6
-    iifname "%(lan)s" meta mark != %(explicit_video)#x meta mark set ip  saddr map @dev4
-    iifname "%(lan)s" meta mark != %(explicit_video)#x meta mark set ip6 saddr map @dev6
-    oifname "%(lan)s" meta mark != %(explicit_video)#x meta mark set ip  daddr map @dev4
-    oifname "%(lan)s" meta mark != %(explicit_video)#x meta mark set ip6 daddr map @dev6
+    # The device lookup takes precedence. A miss ends the rule before either
+    # assignment. A second lookup can refine only a matched device Voice mark.
+    iifname "%(lan)s" meta mark set ip  saddr map @dev4 meta mark 0x4 meta mark set meta l4proto . ip  saddr . th sport . ip  daddr . th dport map @flow_dev4
+    iifname "%(lan)s" meta mark set ip6 saddr map @dev6 meta mark 0x4 meta mark set meta l4proto . ip6 saddr . th sport . ip6 daddr . th dport map @flow_dev6
+    oifname "%(lan)s" meta mark set ip  daddr map @dev4 meta mark 0x4 meta mark set meta l4proto . ip  daddr . th dport . ip  saddr . th sport map @flow_dev4
+    oifname "%(lan)s" meta mark set ip6 daddr map @dev6 meta mark 0x4 meta mark set meta l4proto . ip6 daddr . th dport . ip6 saddr . th sport map @flow_dev6
     # intent lease = a priority BUDGET, not a blank cheque: per leased device, bidirectional real-time (udp) traffic
     # (avgpkt >= LEASE_MIN_AVGPKT in both directions) is boosted to Voice up to LEASE_UDP_*. Packets over budget keep
     # the mark of their flow, so a boosted device cannot starve the other tins by opening bulk flows.
@@ -218,6 +222,29 @@ def nft_run(text, check=True):
                 raise
     else:
         sh("nft -f -", inp=text, check=check)
+
+
+@contextlib.contextmanager
+def grant_lock(state_dir, *, blocking=True):
+    """Serialize API grant changes with controller mark commits."""
+    os.makedirs(state_dir, exist_ok=True)
+    with open(os.path.join(state_dir, "grants.lock"), "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        except BlockingIOError:
+            yield False
+        else:
+            yield True
+
+
+def override_timeout(deadline):
+    """Round down to nftables' timeout resolution."""
+    ms = math.floor((deadline - time.time()) * 1000)
+    return f"{ms}ms" if ms > 0 else None
+
+
+def _timeout(ttl):
+    return ttl if isinstance(ttl, str) else f"{ttl}s"
 
 
 # ---- rtnetlink: CAKE rate change + read-back without fork/exec ---------------------------------------------------
@@ -441,17 +468,17 @@ class Enforcer:
         except RuntimeError:
             # Controller replacements are atomic and hold the tin lock. A failed
             # batch is retried by the next classification, without per-flow calls.
-            if lines[0].startswith("destroy element inet halo flow"):
+            if lines[0].startswith(("destroy element inet halo flow", "destroy element inet halo dev")):
                 raise
             for l in lines:
                 nft_run(l + "\n", check=False)
 
     @staticmethod
-    def flow_element(key, tin, ttl=30):
+    def flow_element(key, tin, ttl=30, *, device=False):
         proto, lip, lport, wip, wport = key
-        m = "flow6" if ":" in lip else "flow4"
-        return "add element inet halo %s { %s . %s . %d . %s . %d timeout %ds : 0x%x }" % (
-            m, proto, lip, lport, wip, wport, ttl, tin)
+        m = ("flow_dev" if device else "flow") + ("6" if ":" in lip else "4")
+        return "add element inet halo %s { %s . %s . %d . %s . %d timeout %s : 0x%x }" % (
+            m, proto, lip, lport, wip, wport, _timeout(ttl), tin)
 
     @staticmethod
     def flow_delete(key):
@@ -460,9 +487,10 @@ class Enforcer:
         return "delete element inet halo %s { %s . %s . %d . %s . %d }" % (m, proto, lip, lport, wip, wport)
 
     @staticmethod
-    def flow_destroy(key):
+    def flow_destroy(key, *, device=False):
         """delete-if-present (nft >= 1.0.8, Linux >= 6.3): lets replace-in-place be one atomic transaction"""
-        return Enforcer.flow_delete(key).replace("delete element", "destroy element", 1)
+        line = Enforcer.flow_delete(key).replace("delete element", "destroy element", 1)
+        return line.replace("halo flow", "halo flow_dev", 1) if device else line
 
     def add_lease(self, mac, ips, ttl):
         self._require_active()
@@ -506,11 +534,33 @@ class Enforcer:
                 out.append({"mac": e.get("val"), "expires_s": e.get("expires")})
         return out
 
-    def override_device(self, ip, tin, ttl):
+    @staticmethod
+    def device_destroy(ip):
         m = "dev6" if ":" in ip else "dev4"
+        return "destroy element inet halo %s { %s }" % (m, ip)
+
+    def device_flow_destroys(self, ip):
+        """Find per-flow shield marks to remove alongside a revoked device override."""
+        name = "flow_dev6" if ":" in ip else "flow_dev4"
+        raw = sh(["nft", "-j", "-nn", "list", "map", "inet", "halo", name])
+        lines = []
+        for item in json.loads(raw or "{}").get("nftables", []):
+            for pair in item.get("map", {}).get("elem", []):
+                val, _ = pair
+                proto, lip, lport, wip, wport = val.get("elem", {}).get("val", val)["concat"]
+                if ipaddress.ip_address(lip) == ipaddress.ip_address(ip):
+                    key = (proto, lip, int(lport), wip, int(wport))
+                    lines.append(self.flow_destroy(key, device=True))
+        return lines
+
+    @staticmethod
+    def device_element(ip, tin, ttl):
+        m = "dev6" if ":" in ip else "dev4"
+        return "add element inet halo %s { %s timeout %s : 0x%x }" % (m, ip, _timeout(ttl), tin)
+
+    def override_device(self, ip, tin, ttl):
         # one atomic transaction (destroy = delete-if-present, nft >= 1.0.8 / Linux >= 6.3)
-        self.nft_batch(["destroy element inet halo %s { %s }" % (m, ip),
-                        "add element inet halo %s { %s timeout %ds : 0x%x }" % (m, ip, ttl, tin)])
+        self.nft_batch([self.device_destroy(ip), self.device_element(ip, tin, ttl)])
 
     # ---- checkpoint / rollback (Koo-Toueg: permanent = LKG, tentative = candidate) --------
     def snapshot(self, params=None):
@@ -592,7 +642,8 @@ BASE_RULES = [
      {"mangle": {"key": META_MARK, "value": {"|": [META_MARK, 0x100]}}}],
 ]
 CONTENT_FLUSHES = ([["flush", "set", "inet", "halo", name] for name in ("intent_mac", "intent_v4", "intent_v6")] +
-                   [["flush", "map", "inet", "halo", name] for name in ("flow4", "flow6", "dev4", "dev6")])
+                   [["flush", "map", "inet", "halo", name]
+                    for name in ("flow4", "flow6", "dev4", "dev6", "flow_dev4", "flow_dev6")])
 KERNEL_ERRORS = (OSError, RuntimeError, ValueError, TypeError, KeyError, OverflowError, struct.error)
 
 

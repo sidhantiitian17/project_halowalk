@@ -1,3 +1,8 @@
+import json
+from pathlib import Path
+
+import pytest
+
 from halo import classifier, enforcer
 
 
@@ -171,9 +176,72 @@ def test_override_wins_over_behaviour_demotion_and_resets_evidence(monkeypatch, 
     f = c.flows[CALL]
     f["demoted"] = True
     with open(os.path.join(str(state_dir), "overrides.json"), "w") as fh:
-        json.dump({"|".join(map(str, CALL)): {"cls": "call", "until": 200.0}}, fh)
+        json.dump({"|".join(map(str, CALL)): {"cls": "call", "until": C.time.time() + 100}}, fh)
     c.classify(102.0)
     assert f["tin"] == 4 and not f["rt_on"] and "rt" not in f
+
+
+@pytest.mark.parametrize("scope", ["flow", "device"])
+def test_override_mark_deadline_on_classify_and_drain(monkeypatch, state_dir, scope):
+    wall = [100.0]
+    monkeypatch.setattr(C.time, "time", lambda: wall[0])
+    c = _heur_ctl(monkeypatch, {CALL: _flow(CALL, (0, 1000))})
+    name = CALL[1] if scope == "device" else "|".join(map(str, CALL))
+    Path(state_dir, "overrides.json").write_text(json.dumps({name: {"cls": "call", "until": 101.5}}))
+    c.classify(100.0)
+    assert c.flows[CALL]["tin"] == 4
+    base_map = "dev4" if scope == "device" else "flow4"
+    assert any(f"add element inet halo {base_map}" in line and "timeout 1500ms : 0x4" in line
+               for line in c.marks)
+    wall[0] = 101.0
+    c.marks.clear()
+    c.voice_to_video(101.0)
+    expected_map = "flow_dev4" if scope == "device" else "flow4"
+    assert any(f"add element inet halo {expected_map}" in line and "timeout 500ms : 0x203" in line
+               for line in c.marks)
+    wall[0] = 101.5
+    c.marks.clear()
+    c.video_to_voice(101.0)  # A queued decision still carries the older classification time.
+    assert not c.marks
+
+
+def test_device_and_flow_override_precedence_filters_expired_records(monkeypatch, state_dir):
+    wall = [100.0]
+    monkeypatch.setattr(C.time, "time", lambda: wall[0])
+    c = _heur_ctl(monkeypatch, {CALL: _flow(CALL, (0, 1000))})
+    path = Path(state_dir, "overrides.json")
+    key = "|".join(map(str, CALL))
+    path.write_text(json.dumps({key: {"cls": "call", "until": 105},
+                                CALL[1]: {"cls": "bulk", "until": 102}}))
+    c.classify(100.0)
+    assert c.flows[CALL]["tin"] == 1
+    assert any("add element inet halo dev4" in line for line in c.marks)
+    assert all("element inet halo flow4" not in line for line in c.marks)
+    wall[0] = 102.0
+    c.classify(102.0)
+    assert c.flows[CALL]["tin"] == 4
+    assert any("timeout 3000ms : 0x4" in line for line in c.marks)
+    path.write_text(json.dumps({key: {"cls": "gaming", "until": 102},
+                                CALL[1]: {"cls": "other", "until": 110}}))
+    c.classify(102.0)
+    assert c.flows[CALL]["ovr"] == "other"
+    table = enforcer.nft_table()
+    for version in (4, 6):
+        assert table.rfind(f"map @flow{version}") < table.index(f"map @dev{version}")
+        assert f"map @dev{version} meta mark 0x4 meta mark set" in table
+
+
+def test_stale_drain_cannot_restore_a_revoked_override(monkeypatch, state_dir):
+    monkeypatch.setattr(C.time, "time", lambda: 100.0)
+    c = _heur_ctl(monkeypatch, {CALL: _flow(CALL, (0, 1000))})
+    path = Path(state_dir, "overrides.json")
+    path.write_text(json.dumps({"|".join(map(str, CALL)): {"cls": "call", "until": 160}}))
+    c.classify(100.0)
+    assert c.marks
+    c.marks.clear()
+    path.write_text("{}")
+    c.voice_to_video(100.0)
+    assert not c.marks
 
 
 def test_one_way_stream_does_not_force_fast_polling(monkeypatch, state_dir):

@@ -176,8 +176,33 @@ before the published deadline.
 `renew_intent()` replaces timed entries, `del_intent()` removes them, and `list_intents()`
 exposes both kernel and registry views. The dashboard displays the kernel-backed lease status alongside
 registry information. CAKE host isolation and metered UDP admission support the S4 bulk floor observed
-under admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota.
+under admitted leases.
 The broader CN-04 and EV-03 starvation requirements remain partial. [Intent API](../halo/api.py) · [Lease rules](../halo/enforcer.py) · [Dashboard metrics](../halo/dashboard_metrics.py)
+
+### Override and policy authorization
+
+Set `HALO_API_TOKENS` to comma-separated `name:token` bindings and `HALO_API_ADMINS` to comma-separated
+principal names. Whenever named authentication is configured, only admins can submit
+`POST /v1/policy`. A named non-admin needs an active lease covering the target device to
+apply any device or flow override. Admins can apply overrides without a lease. Named grants
+reject intersecting overrides held by another principal, including device MACs or known IP
+aliases that match the LAN endpoint of a flow. With only `HALO_API_TOKEN`, the shared bearer
+retains operator access and lease owner names are labels.
+
+Overrides accept 1–7200 seconds. Replacing an active override on the same target resets its
+expiry using the new TTL, capped at the authorizing lease's deadline when applicable.
+Revoking a lease or shortening it past an override's deadline removes affected overrides.
+Successful override renewals share a 0.5-second minimum gap per principal.
+For both the controller and nftables, an active device IP override takes precedence over
+an active exact flow override. The controller can apply the Voice shield's per-flow Video
+downgrade within the selected override's lifetime. Controller mark timeouts use the
+remaining lifetime of the selected override.
+Call, gaming, and streaming overrides share the priority grant quota with leases, with one slot
+per named principal and two total by default. In named mode, admission involving a priority
+override reserves 4 Mbit/s download and 2 Mbit/s upload per grant, using the existing lease
+meter rates as the reservation size. The total must fit within 25% of the current CAKE shaper
+rate in each direction. This is an admission check. CAKE schedules traffic in each tin and
+the existing nftables meters apply to lease boosts. [API implementation](../halo/api.py)
 
 ## Controller kill, watchdog and verified SAFE
 

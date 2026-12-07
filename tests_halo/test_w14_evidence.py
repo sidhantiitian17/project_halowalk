@@ -228,3 +228,21 @@ def test_license_audit_validates_pins_and_reads_venv_metadata(tmp_path):
     metadata.parent.mkdir(parents=True)
     metadata.write_text("Name: sample-pkg\nVersion: 1\nLicense-Expression: MIT\n")
     assert license_audit.installed_licenses(tmp_path) == {"sample-pkg": ("1", "MIT")}
+
+
+def test_license_audit_rejects_unregistered_tracked_image(tmp_path):
+    from shutil import copyfile
+    import subprocess
+
+    for entry in (f"{license_audit.VENDOR}/VENDORED_FROM.txt", f"{license_audit.VENDOR}/LICENCE.md",
+                  f"{license_audit.VENDOR}/cake-autorate.sh", "halo/model.pkl"):
+        path = tmp_path / entry
+        path.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(REPO / entry, path)
+    image = tmp_path / "docs/images/unregistered.svg"
+    image.parent.mkdir(parents=True)
+    copyfile(REPO / "docs/images/readme-v4-architecture.svg", image)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    with pytest.raises(ValueError, match="Media provenance needs review for docs/images/unregistered.svg"):
+        license_audit.tracked_assets(tmp_path)

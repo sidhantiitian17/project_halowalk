@@ -1,0 +1,8 @@
+fix-final  S2   C3   r1103 50->10    T_adapt=2.2999978065490723 rec=15.211832761764526 chg/min=0.0 lowp99=115.95661999999996 complete=True FAIL
+fix-final  S2   C3   r1104 50->10    T_adapt=2.499997615814209 rec=1.751067876815796 chg/min=0.0 lowp99=130.89764999999997 complete=True FAIL
+fix-final  S2   C3   r1105 50->10    T_adapt=1.7999982833862305 rec=15.216876745223999 chg/min=0.0 lowp99=126.13999999999987 complete=True PASS
+  -> fix-final: 1/3 reps pass M4; T_adapt median 2.30 max 2.50
+fix-final      C3 r1101 p50=10.3 p99=16.7 loss=0.0% 
+fix-final      C3 r1102 p50=10.3 p99=12.9 loss=0.0% 
+fix-final      C3 r1110 p50=10.4 p99=46.0 loss=0.0% | after-expiry p99=23.5 n=1190
+fix-final      C3 r1111 p50=10.4 p99=38.4 loss=0.0% | after-expiry p99=20.8 n=1194

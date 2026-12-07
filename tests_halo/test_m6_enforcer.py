@@ -134,7 +134,7 @@ def test_leases_parse(enf):
 
 # --------------------------------------------------------------------------- safe state
 FLUSH_SETS = ("intent_mac", "intent_v4", "intent_v6")
-FLUSH_MAPS = ("flow4", "flow6", "dev4", "dev6")
+FLUSH_MAPS = ("flow4", "flow6", "dev4", "dev6", "flow_dev4", "flow_dev6")
 
 
 def test_safe_state_closes_gate_then_repairs_shapers(fake_sh, state_dir):
@@ -181,7 +181,7 @@ def test_safe_state_tolerates_total_failure(fake_sh, state_dir):
     """Even if every command fails, safe_state records the unverified attempt."""
     fake_sh.fail = r"."
     result = E.safe_state(8.0, 1.6)
-    assert len(fake_sh.matching(r"^nft flush")) == 8
+    assert len(fake_sh.matching(r"^nft flush")) == 1 + len(FLUSH_MAPS) + len(FLUSH_SETS)
     assert os.path.exists(os.path.join(state_dir, "safe.json"))
     assert not result["verified"]
 

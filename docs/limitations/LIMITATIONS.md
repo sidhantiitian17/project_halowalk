@@ -29,18 +29,14 @@ W24 has guest unit evidence, and the later W26 S4 receipts use the full 16 s API
 ## Starvation and device overrides
 
 CAKE host isolation, metered UDP leases and the S4 bulk floor support the starvation-prevention
-claim for admitted leases in the tested workloads. An authenticated override assigns the device
-to a CAKE tin outside lease admission and has no application-level TTL ceiling or lease quota.
+claim for admitted leases in the tested workloads.
 Broader starvation prevention across override behavior and saturation remains **PARTIAL** for
 CS3-CN-04 and CS3-EV-03. [Evidence matrix](../evidence/EVIDENCE.md#pdf-requirement-traceability)
 
-API authorization is token-based but not principal-scoped for global and device-level writes. With multiple
-tokens (`HALO_API_TOKENS`), any authenticated principal can push a `/v1/policy` transaction and can override a device
-or flow that another principal holds under a lease; overrides also bypass lease admission (quota, concurrency, TTL
-ceiling). Leases themselves are admitted per principal. A product would need an admin principal for `/v1/policy`,
-owner checks and a bounded TTL plus admission for `/v1/overrides`. This is a known limitation of the frozen
-prototype (`v4-submission`), identified again by an automated security review during consolidation (2026-12-06)
-and not changed here.
+The frozen prototype (`v4-submission`) allowed a bearer to bypass lease ownership and admission with
+an override and allowed any named principal to submit global policy. W31 adds owner checks, bounded
+TTL and renewal rate, shared priority quotas, and an admin role for policy changes in named multi-principal
+mode. [Current API authorization](../ARCHITECTURE_V2.md#override-and-policy-authorization)
 
 ## W26 policy verification and guest follow-up
 

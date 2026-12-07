@@ -174,6 +174,65 @@ def test_saturated_shaper_keeps_full_rate_probing(tmp_path, fake_sh, state_dir):
     assert c.gov.is_fast(now)                             # saturated: full rate
 
 
+def test_prober_skips_malformed_replies_without_consuming_pending_probe(monkeypatch):
+    import struct
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from halo import controller
+
+    now = 100.0
+    reply = struct.pack("!IIdd", 0x48414C4F, 7, now, now)
+    datagrams = iter([
+        (reply[:-1], []),
+        (reply + b"\x00", []),
+        (reply, [(socket.SOL_SOCKET, 35, b"")]),
+        (struct.pack("!IIdd", 0, 7, now, now), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now - 1, now), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now, float("nan")), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now, float("inf")), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now, 1e308), []),
+        (reply, []),
+        (reply, []),
+    ])
+    c = object.__new__(controller.Ctl)
+    c.a = SimpleNamespace(reflectors=["127.0.0.1", "127.0.0.2"])
+    estimator = SimpleNamespace(p=SimpleNamespace(thresh_ms=1), last_delta=0)
+    c.est = {"ul": estimator, "dl": estimator}
+    c.gov = Mock()
+    c.gov.is_fast.return_value = False
+    c._pwake = (object(),)
+    c._burst = c.stop = False
+    c.pending = {7: (now, 0)}
+    sock, wrong_sock = Mock(), Mock()
+
+    def recvmsg(*_):
+        assert 7 in c.pending
+        data, ancillary = next(datagrams)
+        return data, ancillary, 0, None
+
+    def record_reply(*args):
+        assert args == (0, now, 0, 0, 0)
+        c.stop = True
+
+    c._probe_reply = Mock(side_effect=record_reply)
+    sock.recvmsg.side_effect = recvmsg
+    wrong_sock.recvmsg.side_effect = recvmsg
+    allocated = iter((sock, wrong_sock))
+    ready = iter([sock] * 8 + [wrong_sock, sock])
+    monkeypatch.setattr(controller, "socket", SimpleNamespace(
+        socket=lambda *_: next(allocated), AF_INET=socket.AF_INET, SOCK_DGRAM=socket.SOCK_DGRAM, SOL_SOCKET=socket.SOL_SOCKET))
+    monkeypatch.setattr(controller, "select", SimpleNamespace(select=lambda *_: ([next(ready)], [], [])))
+    monkeypatch.setattr(controller, "time", SimpleNamespace(time=lambda: now))
+    monkeypatch.setattr(controller, "rate_loop_thread", lambda: None)
+    monkeypatch.setattr(controller, "name_thread", lambda _: None)
+
+    c.prober()
+
+    assert not c.pending
+    c._probe_reply.assert_called_once()
+
+
 def test_prober_wire_quiet_sends_nothing_itself_fast_sends_20hz_burst_reaches_all(tmp_path, fake_sh, state_dir):
     """real UDP sockets on loopback with 4 echo reflectors: in calm mode the prober thread sends nothing (the rate loop
     carries the probe, via send_probe), at the full rate it sends ~20 Hz, and a burst reaches every reflector at once"""

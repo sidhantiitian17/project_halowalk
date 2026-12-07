@@ -12,9 +12,12 @@ from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from halo import owner, policy, verifier
-from halo.classifier import BULK_PORTS, CALL_PORTS, GAME_PORTS, HORIZONS, N1, Model, heuristic, realtime_step
+from halo.classifier import (
+    BULK_PORTS, CALL_PORTS, GAME_PORTS, HORIZONS, N1, TRANSFER_WINDOWS,
+    Model, heuristic, realtime_step, transfer_shape,
+)
 from halo import enforcer as _enf_mod
-from halo.enforcer import LAN, MON, STATE_DIR, WAN, Enforcer, safe_state, sh
+from halo.enforcer import LAN, MON, STATE_DIR, WAN, Enforcer, grant_lock, override_timeout, safe_state, sh
 from halo.estimator import DirEstimator, EstParams
 from halo.capture import MIRROR_SNAPLEN, open_mirror
 from halo.nflog import ipv4_samples, open_ipv4_samples
@@ -23,6 +26,7 @@ from halo.probe_gov import CONFIRM_N, CONFIRM_WIN, ProbeGovernor, collapsed, dec
 from halo.probe_metrics import PROBE_TIMEOUT_S, ProbeMetrics
 
 LAN4, LAN6 = "10.0.0.", "fd00::"
+PROBE_MAGIC = 0x48414C4F
 LAN_CIDRS = tuple(ipaddress.ip_network(net) for net in os.environ.get("HALO_LAN_CIDRS", "").split())
 # `conntrack -L -o extended`: original tuple, then "[UNREPLIED]" while the reply direction has seen no packet,
 # then the reply tuple (then [ASSURED], mark=, zone=, use=). The flag between the tuples must be allowed, or every
@@ -371,7 +375,7 @@ class Ctl:
         calm-mode probe rides on its tick, so a calm second costs one wakeup less)"""
         ts, seq = time.time(), next(self._seq)
         try:
-            self.socks[i].send(struct.pack("!IId", 0x48414C4F, seq, ts))
+            self.socks[i].send(struct.pack("!IId", PROBE_MAGIC, seq, ts))
             self.pending[seq] = (ts, i)
             self.n_probe += 1
         except (OSError, IndexError):
@@ -428,17 +432,26 @@ class Ctl:
                     d, anc, _, _ = s.recvmsg(64, 64)
                 except OSError:
                     continue
-                tr = time.time()
-                for lvl, typ, cd in anc:
-                    if lvl == socket.SOL_SOCKET and typ == 35:
-                        sec, nsec = struct.unpack("ll", cd[:16]); tr = sec + nsec * 1e-9
-                _, sq, ts, tref = struct.unpack("!IIdd", d[:24])
-                pending = self.pending.pop(sq, None)
-                if pending is None:   # unknown or already expired
+                if len(d) != 24:
                     continue
+                try:
+                    magic, sq, ts, tref = struct.unpack("!IIdd", d)
+                    tr = time.time()
+                    for lvl, typ, cd in anc:
+                        if lvl == socket.SOL_SOCKET and typ == 35:
+                            sec, nsec = struct.unpack("ll", cd[:16])
+                            tr = sec + nsec * 1e-9
+                except struct.error:
+                    continue
+                pending = self.pending.get(sq)
                 ri = idx[s]
-                up, dn = (tref - ts) * 1e3, (tr - tref) * 1e3
-                self._probe_reply(ri, tr, up, dn, (tr - pending[0]) * 1e3)
+                if magic != PROBE_MAGIC or pending is None or (ts, ri) != pending[:2]:
+                    continue
+                up, dn, rtt = (tref - ts) * 1e3, (tr - tref) * 1e3, (tr - ts) * 1e3
+                if not all(map(math.isfinite, (up, dn, rtt))):
+                    continue
+                self.pending.pop(sq)
+                self._probe_reply(ri, tr, up, dn, rtt)
                 act = gov.sample(time.time(), max(self.est["ul"].last_delta, self.est["dl"].last_delta) > thresh)
                 if act == "burst":
                     self._burst = True
@@ -522,6 +535,19 @@ class Ctl:
                 del f["pkts"][2 * N1:]
 
     # ---------------------------------------------------------------- conntrack accounting (M1)
+    def record_window(self, f, d, now):
+        if len(f["bins"]) < 8:
+            f["bins"].append(d)
+        if f.get("proto") == "tcp" and self.a.classifier == "heur":
+            if "transfer_windows" not in f:
+                f["transfer_windows"] = deque(maxlen=TRANSFER_WINDOWS)
+            f["transfer_windows"].append(d)
+        f["win"] = d
+        f["win_n"] = f.get("win_n", 0) + 1
+        f["rate"] = (d[1] * 8 / d[0] / 1e6, d[2] * 8 / d[0] / 1e6)
+        if d[1] or d[2]:
+            f["seen"] = now
+
     def poll_conntrack(self, now):
         # direct exec (no shell): one process per dump. A dump walks the whole conntrack table under the kernel's
         # bucket locks, which competes with packet forwarding (A/B in S3: game p99 22-38 ms with 1 s dumps vs 9-12 ms
@@ -559,13 +585,7 @@ class Ctl:
                 if f["ct"] is not None:
                     pt, pc = f["ct"]
                     d = (now - pt, c[0] - pc[0], c[1] - pc[1], c[2] - pc[2], c[3] - pc[3])
-                    if len(f["bins"]) < 8:
-                        f["bins"].append(d)
-                    f["win"] = d
-                    f["win_n"] = f.get("win_n", 0) + 1
-                    f["rate"] = (d[1] * 8 / d[0] / 1e6, d[2] * 8 / d[0] / 1e6)
-                    if d[1] or d[2]:
-                        f["seen"] = now
+                    self.record_window(f, d, now)
                     host[key[1]] = host.get(key[1], 0.0) + f["rate"][1]
                 f["ct"], f["tot"] = (now, c), (c[0], c[1])
         self.host_rate = host
@@ -585,18 +605,29 @@ class Ctl:
             self.event("classifier_error", err=str(e))
 
     # ---------------------------------------------------------------- classification + marks (M2 -> M5 -> M6)
-    def classify(self, now):
-        a, dump = self.a, []
-        ovr = {}
+    def _read_overrides(self):
         try:
             fn = os.path.join(STATE_DIR, "overrides.json")
             st = os.stat(fn)
-            sig = (st.st_mtime_ns, st.st_size)
+            sig = (st.st_ino, st.st_mtime_ns, st.st_size)
             if self._ovr_cache[0] != sig:                    # re-parse only when the API rewrote it
                 self._ovr_cache = (sig, json.load(open(fn)))
-            ovr = self._ovr_cache[1]
         except Exception:
             self._ovr_cache = (None, {})
+        return self._ovr_cache[1]
+
+    @staticmethod
+    def _override_for(overrides, key, now):
+        # Same precedence as the nft marks chain: active device IP, then exact flow.
+        for name in (key[1], "|".join(map(str, key))):
+            record = overrides.get(name)
+            if record and record["until"] > now:
+                return name, record
+        return None, None
+
+    def classify(self, now):
+        a, dump = self.a, []
+        ovr = self._read_overrides()
         with self.flock:
             items = list(self.flows.items())
         inputs, prepared, overrides_changed = {}, [], {}
@@ -610,9 +641,10 @@ class Ctl:
                             self.voice_dl = max(0.0, self.voice_dl - self._promoted_dl.pop(key))
                 continue
             old_cls = f["cls"]
-            o = ovr.get("|".join(map(str, key))) or ovr.get(key[1])
-            if o and o["until"] > now:
-                stamp = (o["cls"], o["until"])
+            name, o = self._override_for(ovr, key, now)
+            f["override_record"] = (name, o)
+            if o:
+                stamp = (name, o["cls"], o["until"])
                 if stamp != f.get("override_stamp"):
                     overrides_changed[key] = stamp
                 f.update(cls=o["cls"], p=1.0, abstain=False, stage=9, ovr=o["cls"])
@@ -645,6 +677,8 @@ class Ctl:
                     elif a.classifier == "hybrid" and ab and f["proto"] == "udp":
                         self._classify_ml(f, age)
                     else:
+                        if a.classifier == "heur" and ab and f.get("transfer_windows"):
+                            c, p, ab = transfer_shape(f["proto"], f["pkts"], f["transfer_windows"])
                         f.update(cls=c, p=p, abstain=ab, stage=1)
                 elif a.classifier == "ml":
                     self._classify_ml(f, age)
@@ -752,9 +786,21 @@ class Ctl:
 
     def _commit_tins(self, now, inputs, decisions, refresh, overrides_changed):
         """Publish this batch's state only after its kernel marks are confirmed."""
+        with grant_lock(STATE_DIR, blocking=False) as acquired:
+            if not acquired:
+                return False, set(), False, []
+            return self._write_tins(now, inputs, decisions, refresh, overrides_changed)
+
+    def _write_tins(self, now, inputs, decisions, refresh, overrides_changed):
         lines, marks, changed, events = [], [], set(), []
+        overrides = self._read_overrides()
+        stale, devices = set(), set()
         for key, (tin, capdem, _, _) in decisions.items():
             f, base, explicit, _ = inputs[key]
+            live = self._override_for(overrides, key, time.time()) if overrides else (None, None)
+            if live != f.get("override_record", (None, None)) or explicit != (live[1] is not None):
+                stale.add(key)
+                continue
             if capdem != f.get("capdem", False):
                 events.append(("shield_voice_cap" if capdem else "voice_cap_restored", {"key": key}))
             if tin != f["tin"]:
@@ -768,19 +814,40 @@ class Ctl:
             previous_flow = self._promoted.get(key, inputs[key])[0]
             previous = previous_flow.get("mark", previous_flow["tin"])
             refresh_due = refresh and now - f.get("t_mark", 0) > 10
+            name, record = live
+            ttl = override_timeout(record["until"]) if explicit else 30
+            if ttl is None:
+                continue
+            if name == key[1]:
+                # Restore the base device entry on first observation after a table
+                # reinstall. Keep exact flow entries available for device expiry.
+                if key in overrides_changed and name not in devices:
+                    lines.extend((Enforcer.device_destroy(name), Enforcer.device_element(name, base, ttl)))
+                    devices.add(name)
+                device_video = mark == _enf_mod.EXPLICIT_VIDEO_MARK
+                if device_video and (not f.get("device_video") or key in overrides_changed or refresh_due):
+                    lines.extend((Enforcer.flow_destroy(key, device=True),
+                                  Enforcer.flow_element(key, mark, ttl, device=True)))
+                    marks.append((f, {"device_video": True, "t_mark": now}))
+                elif not device_video and (f.get("device_video") or (base == 4 and key in overrides_changed)):
+                    lines.append(Enforcer.flow_destroy(key, device=True))
+                    marks.append((f, {"device_video": False}))
+                continue
             if (self.a.classifier != "none" or explicit or previous_flow.get("t_mark")) and (
                     mark != previous or key in overrides_changed or (refresh_due and (tin != 2 or f.get("t_mark")))):
-                lines.extend((Enforcer.flow_destroy(key), Enforcer.flow_element(key, mark)))
-                marks.append((f, mark))
+                lines.extend((Enforcer.flow_destroy(key), Enforcer.flow_element(key, mark, ttl)))
+                marks.append((f, {"t_mark": now, "mark": mark}))
         if lines:
             try:
                 self.enf.nft_batch(lines)
             except Exception as e:
                 events.append(("nft_error", {"err": str(e)[:200]}))
                 return False, set(), False, events[-1:]
-            for f, mark in marks:
-                f.update(t_mark=now, mark=mark)
+            for f, updates in marks:
+                f.update(updates)
         for key, (tin, capdem, since, rt_video) in decisions.items():
+            if key in stale:
+                continue
             item = inputs[key]
             f, base, explicit, demoted = item
             if base == 4 or "capdem" in f:

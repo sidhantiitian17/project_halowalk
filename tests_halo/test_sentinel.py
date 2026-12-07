@@ -1,7 +1,7 @@
 """M12 in-process C calm-mode sentinel (halo/csrc/sentinel.c + halo/sentinel.py): probing, alerts, heartbeat gating,
 clean shutdown, and the fallback to the pure-Python calm path.  Runs on loopback (no root); skipped if the library
 is not built (`make`)."""
-import os, socket, struct, subprocess, threading, time
+import math, os, socket, struct, subprocess, threading, time
 
 import pytest
 
@@ -20,6 +20,7 @@ class Reflector(threading.Thread):
         self.s.settimeout(0.05)
         self.port = self.s.getsockname()[1]
         self.extra_ms, self.drop, self.run_, self.n, self.extra_n = 0.0, False, True, 0, None
+        self.malformed = False
         self.start()
 
     def run(self):
@@ -32,6 +33,14 @@ class Reflector(threading.Thread):
             if self.drop or len(d) < 16:
                 continue
             m, sq, ts = struct.unpack("!IId", d[:16])
+            if self.malformed:
+                for bad in (
+                    struct.pack("!IIdd", 0, sq, ts, float("nan")),
+                    struct.pack("!IIdd", m, sq, ts - 2, time.time()),
+                    struct.pack("!IIdd", m, sq, ts, float("inf")),
+                    struct.pack("!IIdd", m, sq, ts, float("nan")) + b"\0",
+                ):
+                    self.s.sendto(bad, a)
             ex = self.extra_ms
             if self.extra_n is not None:                      # only the first extra_n replies are delayed
                 ex = ex if self.extra_n > 0 else 0.0
@@ -163,6 +172,19 @@ def test_fast_mode_probes_at_full_rate_and_queues_samples(refl, tmp_path):
         time.sleep(0.02)
         sent.disarm()
         assert sent.state().armed == 0
+    finally:
+        sent.stop()
+
+
+def test_native_malformed_replies_preserve_the_probe(refl, tmp_path):
+    refl.malformed = True
+    sent = _load(refl, tmp_path)
+    try:
+        sent.set_fast(0.05, 0.4)
+        time.sleep(0.5)
+        replies = [e for e in sent.drain() if e[0] == S.EV_PROBE]
+        assert replies
+        assert all(math.isfinite(e[2]) and math.isfinite(e[3]) and abs(e[2]) < 1000 for e in replies)
     finally:
         sent.stop()
 

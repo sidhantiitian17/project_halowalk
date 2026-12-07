@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 TIN = {"bulk": 1, "other": 2, "streaming": 3, "call": 4, "gaming": 4}
 TIN_NAME = {1: "Bulk", 2: "Best Effort", 3: "Video", 4: "Voice"}
 INTERACTIVE = ("call", "gaming")
+PRIORITY_OVERRIDES = (*INTERACTIVE, "streaming")
 CLASSES = ("call", "gaming", "streaming", "bulk", "other")
 
 
@@ -104,8 +105,8 @@ def shield_rate(new, cur, lim_min, lim_max, lim: Limits, emergency=False, since_
     return Verdict(True, round(r, 3), reasons)
 
 
-def shield_lease(req, active, lim: Limits):
-    """admit / reject an intent lease. req: {device, ttl, owner, cls}; active: list of leases."""
+def shield_priority(req, active, lim: Limits):
+    """Apply the common count limits to a lease or a promoting override."""
     reasons = []
     ttl = int(req.get("ttl", 0))
     if ttl <= 0 or ttl > lim.max_lease_ttl:
@@ -114,9 +115,28 @@ def shield_lease(req, active, lim: Limits):
         reasons.append("max_concurrent_leases(%d)" % lim.max_leases)
     if sum(1 for l in active if l.get("owner") == req.get("owner")) >= lim.leases_per_owner:
         reasons.append("owner_quota")
-    if req.get("cls", "call") not in INTERACTIVE:
-        reasons.append("only_interactive_boost")
     return Verdict(not reasons, req, reasons)
+
+
+def shield_lease(req, active, lim: Limits):
+    """Admit a lease. Active grants include priority overrides."""
+    verdict = shield_priority(req, active, lim)
+    if req.get("cls", "call") not in INTERACTIVE:
+        verdict.reasons.append("only_interactive_boost")
+        verdict.ok = False
+    return verdict
+
+
+def priority_budget(count, rates, per_grant, lim: Limits):
+    """Reserve one lease-rate allowance per grant within each CAKE priority threshold."""
+    reasons = []
+    for direction in ("dl", "ul"):
+        rate = rates[direction]
+        if rate is None or not rate > 0:
+            reasons.append(f"priority_rate_unavailable_{direction}")
+        elif count * per_grant[direction] > lim.voice_share * rate:
+            reasons.append(f"priority_budget_{direction}")
+    return reasons
 
 
 def shield_policy(pol, lim: Limits):
