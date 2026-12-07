@@ -154,6 +154,68 @@ cellular link, the shaped upload rate was set far below the link's capacity.
 
 ---
 
+## 6A. Post-hoc additions after submission (2026-12-07)
+
+These results came after the `v4-submission` tag. They are **post-hoc** and are not part of the pre-registered matrix.
+Every result is emulation in a disposable KVM guest unless stated otherwise.
+
+**Regression on the hardened code** ([experiments/vm-post-hoc](experiments/vm-post-hoc/README.md)). The override and policy
+safety work, the classifier rule and the review repairs did not degrade the guarantees.
+- At revision `adaa3f1`, M4 50→10 passed 5/6 (median 1.80 s), S1 call p99 was 12.2 ms and S6 rolled back correctly
+  (detected in 1.52 s).
+- Controller CPU was 0.45 % of one core.
+- The guest unit suite passed 740 tests.
+
+**Classifier (deterministic, no ML).** We replayed the full C3 runtime path, including `realtime_step()`, over 628 flows with
+session-grouped folds.
+- Macro-F1 improved from **0.4855 to 0.5701**.
+- There were 0 wrongful Voice promotions in 436 non-interactive flows.
+- `AUTO_BULK_TIN` stays `False`. The historical baseline reproduces at 0.4798.
+- Details: [experiments/w32/RESULTS.md](experiments/w32/RESULTS.md).
+
+**S3B household contention demo** (n = 2 per arm, ~60 s common overlap):
+
+| Arm | Game p95 (ms) | Video stalls | Bulk starvation |
+| --- | --- | --- | --- |
+| FIFO | ≈ 600 | 0 | none |
+| Static CAKE | 12–17 | 0 | none |
+| HALO | 12–17 | 0 | none |
+
+HALO and static CAKE cannot be told apart at n = 2. The registered S3 result (M6 passed) is unchanged.
+
+**S8 "sudden call" with the intent layer** (N = 6 per arm, seed-paired exact signed-rank tests;
+[experiments/s8-posthoc/RESULTS.md](experiments/s8-posthoc/RESULTS.md)).
+
+| Arm | First-30 s call p99 (ms) | Whole-call p99 (ms) | Bulk goodput (Mbit/s) | Wrongful auto-leases | Time to protection |
+| --- | --- | --- | --- | --- | --- |
+| no intent | 11.19 | 11.19 | 16.44 | 0 | unprotected |
+| auto-detect | 11.13 | 11.14 | 16.44 | 0 | 5.0 s |
+| UI timer | 11.12 | 11.12 | 16.42 | 0 | 15.0 s |
+| Laya (simulated) | 11.17 | 11.17 | 16.41 | 0 | 15.0 s |
+
+The C3 controller already protects the call without any intent, so the intent layer adds **no practically meaningful latency
+benefit** here (differences ≤ 0.1 ms). Its value is user control and explainability; its cost is none.
+- Bulk throughput was unchanged (all p > 0.26). There were no wrongful auto-leases.
+- Time to protection is the API-logged grant time. S8 records no kernel-level effect time.
+
+**Natural-language intent front end, evaluated against a rule parser.** The set has 227 labelled utterances in English, Hindi,
+Hinglish, misspellings, ambiguous, adversarial and non-request cases. It was written by the implementer, so it is not independent.
+
+| Metric | Rules (deterministic) | Laya 0.5.12 (on-device, CPU) |
+| --- | --- | --- |
+| Action accuracy | **0.749** | 0.405 |
+| Exact-intent accuracy | **0.714** | 0.304 |
+| Wrong device (of acted-on) | **1/119** | 39/122 |
+| Correct abstain on non-requests | **0.674** | 0.442 |
+| Latency median / p95 | 0.06 / 0.07 ms | 212 / 235 ms |
+
+- The rule parser is better on every measure except misspellings, where Laya scores 8/22 against 5/22.
+- Laya is therefore kept as an optional multilingual front end, not as an AI that improves QoS. It runs on the user's device,
+  and no gateway process is added.
+- The rule parser still applies 8 of the 86 non-request utterances with high confidence. The benchmark test pins that number
+  so it cannot grow silently; the original 39 sentences still require zero.
+- Results: [client/laya_intent/data](client/laya_intent/data).
+
 ## 7. Requirement coverage (reconciled against the final code and two independent audits)
 
 | Category | VERIFIED | PARTIAL | DOCUMENTED |

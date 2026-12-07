@@ -144,3 +144,14 @@ enforcement (tc call) ≈ 1 ms; peak modem queue 123–253 KB (well below the 1.
   They are reported as follow-ups and do not replace the registered verdict. One diagnostic
   100→20 repetition took 7.1 s and is reported as observed.
 - Control: static CAKE at the true minimum (C1L) never built a modem queue (peak 1.5 KB), at the cost of bulk throughput.
+
+## Post-hoc intent layer and NL benchmark (2026-12-07)
+
+- S8 (KVM emulation, N = 6 per arm) found no practically meaningful call-latency benefit from intents, because C3 already
+  protects the call (≤ 0.1 ms differences). Time to protection is the API grant time, not a kernel-observed effect time.
+- The 227-utterance NL set was written by the implementer and is not independent. Laya 0.5.12 underperformed the rule parser
+  (exact 0.304 vs 0.714) and adds ~212 ms per utterance on the user's device. The rule parser confidently applies 8 of the 86
+  non-request utterances, so the confirm and undo safeguards matter.
+- S3B is a 2-repetition exploratory demo; it cannot separate HALO from static CAKE.
+- Any authenticated principal may cancel an auto-sourced lease (user action beats automation); the auto service holds one lease at
+  a time (`leases_per_owner = 1`).
