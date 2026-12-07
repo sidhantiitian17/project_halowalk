@@ -504,7 +504,7 @@ def run_g5s(start_link, T0, mark, meta, out, address, rep):
                                                     "reason": "G5S third grant"}, "carol"),
         req("ttl_too_big", "POST", "/v1/overrides", {"device": third, "cls": "call", "ttl": g45.G5S_TTL_TOO_BIG}, "carol")]
     for r in g["rejections"]:
-        mark("rejection_probe", name=r["name"], status=r["status"])
+        mark("rejection_probe", probe=r["name"], status=r["status"])
     expiries = [x["expires_at"] for x in g["grants"] if x["expires_at"]]
     stop = (max(expiries) if expiries else time.time() + g45.G5S_TTL_S) + g45.G5S_EXPIRY_MAX_S + 4
     while time.time() < stop:
