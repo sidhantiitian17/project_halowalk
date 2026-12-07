@@ -55,6 +55,15 @@ The pinned packages are `xgboost==3.4.1`, `scikit-learn==1.9.1`, `numpy==2.5.3`,
 
 `pip check` should print `No broken requirements found.` The build produces `halo/libhalo_sentinel.so`. Pytest should exit zero with passing tests and any expected failures listed in its summary.
 
+## Build the submission ZIP
+
+From a clean checkout, run `scripts/make_submission_zip.sh`. It writes
+`dist/halo-walk-submission-<shortrev>.zip` from the current commit and a
+`.zip.sha256` checksum alongside it. The ZIP contains the committed source
+under `halo-walk/`. Verify it from `dist/` with
+`sha256sum -c halo-walk-submission-<shortrev>.zip.sha256`, replacing
+`<shortrev>` with the revision in the filename. [Evidence archives and replay](REPLAY.md)
+
 ## Configuration
 
 - For a manual controller launch in the gateway, pass `--plan-dl` and `--plan-ul` for the advertised link rates in Mbit/s, and `--safe-dl` and `--safe-ul` for the known safe fallback rates. The watchdog takes the same safe rates as its second and third arguments, after the heartbeat timeout in seconds. On the 20/4 Mbit/s rig, the scenario harness uses `--plan-dl 20 --plan-ul 4 --safe-dl 8 --safe-ul 1.6`. Use `--classifier heur` to select the heuristic and `--reflectors` to set the probe targets. The default reflectors are reachable in the rig. Demo runs use the scenario harness's rates and traffic profiles.
