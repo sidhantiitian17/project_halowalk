@@ -571,7 +571,13 @@ def restore(run, path, *, active=False):
             return False
 
     if active:
-        checkpoints = ACTIVE_CHECKPOINTS.get() or ()
+        checkpoints = list(ACTIVE_CHECKPOINTS.get() or ())
+        # Roll back only this checkpoint and those opened after it (nested inside it). A sibling path in the
+        # same folder that was opened earlier encloses this one and still owns its changes.
+        own = next((i for i in range(len(checkpoints) - 1, -1, -1)
+                    if checkpoints[i].run is run and checkpoints[i].path == path), None)
+        if own is not None:
+            checkpoints = checkpoints[own:]
         for checkpoint in reversed(checkpoints):
             if (checkpoint.run is run
                     and checkpoint.path.parent.is_relative_to(path.parent)

@@ -3,6 +3,7 @@ from copy import deepcopy
 import ctypes
 import ipaddress
 import json
+import os
 import socket
 import struct
 import subprocess
@@ -184,7 +185,8 @@ def test_usb_aborts_before_load_and_restores(monkeypatch, tmp_path, abort):
 
 
 def test_hybrid_filter_installed_before_dnat_forwarding_and_probes():
-    result = subprocess.run(["hw/run_venue_hybrid.sh", "--dry-run"], capture_output=True, text=True, check=True)
+    result = subprocess.run(["hw/run_venue_hybrid.sh", "--dry-run"], capture_output=True, text=True, check=True,
+                            env={**os.environ, "HALO_PHONE_IP": w23.VENUE_CLIENT})
     output = result.stdout
     forward = output.index("type filter hook forward priority -10")
     dnat = output.index("ip daddr 192.168.1.115 tcp dport 5201 counter dnat ip to 198.18.170.2")
@@ -372,3 +374,44 @@ def test_usb_restore_normalizes_only_observed_tether_and_connectivity_churn(monk
         with pytest.raises(RuntimeError, match="restore differs"):
             state.restore(run, tmp_path)
         assert diff.read_text()
+
+
+def test_venue_addresses_follow_environment_not_constants(monkeypatch):
+    import ipaddress as ip
+    from types import SimpleNamespace
+    from hw import run_w23 as mod
+    live = SimpleNamespace(dry=False)
+    iface = ip.IPv4Interface("192.0.2.117/24")
+    monkeypatch.setenv("HALO_PHONE_IP", "192.0.2.108")
+    assert mod.venue_addresses(live, iface) == ("192.0.2.108", "192.0.2.117")
+    monkeypatch.setenv("HALO_PHONE_IP", "10.0.0.5")
+    with pytest.raises(RuntimeError, match="venue Wi-Fi subnet"):
+        mod.venue_addresses(live, iface)
+    monkeypatch.setenv("HALO_PHONE_IP", "192.0.2.117")
+    with pytest.raises(RuntimeError, match="another address"):
+        mod.venue_addresses(live, iface)
+    monkeypatch.delenv("HALO_PHONE_IP")
+    with pytest.raises(RuntimeError, match="HALO_PHONE_IP is not set"):
+        mod.venue_addresses(live, iface)
+    assert mod.venue_addresses(SimpleNamespace(dry=True), ip.IPv4Interface("192.168.1.115/24"))[0] == mod.VENUE_CLIENT
+
+
+@pytest.mark.parametrize("record_phone, trial_phone, ok", [
+    ("192.0.2.108", "192.0.2.108", True),    # DHCP address recorded by the stage itself
+    ("192.0.2.108", "192.0.2.109", False),   # trial disagrees with the stage record
+    (None, "192.0.2.108", False),               # no stage record: fixed placeholder check applies
+])
+def test_hw_w23_hybrid_identity_follows_stage_route_record(monkeypatch, tmp_path, record_phone, trial_phone, ok):
+    stage = tmp_path / "hybrid"
+    if record_phone:
+        stage.mkdir()
+        write_json(stage / "phone-return-route.json", [{"dst": record_phone, "dev": WIFI_STA}])
+    meta = {"class": w23.CLASSES["hybrid"], "arm": "off", "rep": 1, "lan": WIFI_STA, "wan": VETH,
+            "client": trial_phone, "server": "192.0.2.117", "path_server": w23.SERVERS[0], "step": True}
+    monkeypatch.setattr(score_hw, "verify_step", lambda *_: None)
+    monkeypatch.setattr(score_hw, "phone_rows", lambda *_, **__: [("off", "download", "RTT", 1, 2, 3, 0, 5, 9)])
+    off = stage / "off" / "r01"
+    off.mkdir(parents=True)
+    write_json(off / "run.json", meta)
+    report, _ = score_hw.w23_report(tmp_path)
+    assert ("| hybrid/off/r01 | off |  | Incomplete. W23 trial identity mismatch |" in report) is (not ok)

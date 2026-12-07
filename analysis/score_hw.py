@@ -422,6 +422,14 @@ def w23_report(root):
         abort = stage / "abort.json"
         rows.extend((f"## {w23.CLASSES[mode]}", ""))
         expected = (VETH, w23.VENUE_CLIENT, w23.VENUE_HOST) if mode == "hybrid" else None
+        route_record = stage / "phone-return-route.json"
+        if mode == "hybrid" and route_record.is_file() and not (stage / "address-redaction.json").is_file():
+            # Venue addresses come from DHCP. The stage's own route record pins the phone; every trial must then
+            # share that phone and one gateway address. Archived and sanitized campaigns keep the fixed check above.
+            phone_ip = read_json(route_record)[0]["dst"]
+            first = stage / ARMS[0] / f"r{W19_REPS[0]:02d}" / "run.json"
+            gateway_ip = read_json(first)["server"] if first.is_file() else None
+            expected = (VETH, phone_ip, gateway_ip)
         redaction = stage / "address-redaction.json"
         sanitized = redaction.is_file()
         stage_verified = True

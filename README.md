@@ -1,26 +1,86 @@
 # HALO-Walk
 
-> **Start here:** [Final research report and conclusion](FINAL_REPORT.md): the crux, final architecture, best solution, results and limitations in one document.
+**An adaptive QoS engine for a home broadband gateway (Tata Elxsi Case Study 3).**
 
-HALO-Walk is an intent-aware Linux gateway prototype for mixed home broadband traffic. It observes traffic and link conditions, adapts Linux CAKE shapers, and uses nftables to apply per-flow decisions and temporary device priority. Explicit policy changes go through a health check before the controller promotes a recovery checkpoint. [V2 architecture](docs/ARCHITECTURE_V2.md)
+## The problem
 
-The preregistered KVM matrix scored **228/228 planned runs**. In S1, the median added call p99 was **599.57 ms** with FIFO, **1.16 ms** with static CAKE and **1.09 ms** with HALO. HALO and static CAKE were equivalent on that endpoint within the registered band. A separate physical IPv4 campaign established traversal and enforcement on the tested cellular-tether topology. [Registered S1 results](docs/evidence/EVIDENCE.md#s1) · [Physical trial report](docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md)
+A home connection is shared by calls, games, video, downloads, updates and backups, and its real capacity changes over time.
+When a big transfer fills the queue at the modem, every packet waits behind it, so calls and games stutter on a "fast" link (bufferbloat).
+Static traffic shaping helps only if you know the real capacity, and in a real home you often don't.
+
+## The idea: own the queue
+
+HALO runs on the gateway. It shapes traffic just below the link's **currently estimated** capacity, so the queue forms
+inside the gateway, where Linux CAKE schedules it fairly by traffic class and by device. It keeps that rate correct as
+capacity changes, keeps calls and games in the fast lane using only packet headers, sizes and timing (no payload
+decryption), and makes every policy change reversible, with automatic rollback and a watchdog safe state.
+
+## Three headline results
+
+1. **When the real capacity is below the plan rate, HALO keeps calls usable and static shaping does not.** With a real
+   phone on real Wi-Fi under a download, echo latency p95 was **840 ms with static CAKE at the 20 Mbit/s plan rate and
+   81 ms with HALO**. The path really delivered only about 10 Mbit/s, so static CAKE never became the bottleneck. In a
+   pre-registered emulated drop from 100 to 20 Mbit/s, call latency p99 in the low phase was **101 ms with HALO**,
+   599 ms with static CAKE and 133 ms with cake-autorate. HALO gave up some bulk throughput in exchange.
+2. **On a stable link, HALO is as good as static CAKE and about 550× better than no QoS:** added call latency p99 was
+   **1.09 ms** (HALO), 1.16 ms (static CAKE) and **599.57 ms** (plain FIFO).
+3. **Safe and light:** a bad change was detected and rolled back in about 1.5 s, the safe state was reached in about
+   0.05 s, and the controller used **0.37 % of one CPU core**.
+
+![Real phone over real Wi-Fi: echo tail latency and goodput with no shaping, static CAKE and HALO](docs/images/readme-v4-hybrid.svg)
+
+## Run the demo
+
+On Linux, from the repository root:
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-halo.txt httpx2
+make
+.venv/bin/python -m pytest tests_halo -q     # unit tests, no root needed
+scripts/demo.sh --dry-run                    # print the demo plan
+sudo scripts/demo.sh --stages S1             # live demo: run it only inside a disposable Linux VM
+```
+
+The live demo changes kernel networking, so run it only in a throwaway VM ([setup guide](docs/setup/SETUP.md)). The
+dashboard is served at `/ui` by the gateway API.
+
+## Limitations
+
+- **Fast adaptation on deep drops at low rates is not solved:** at 50→10 Mbit/s the pre-registered 2 s adaptation test
+  failed (median 2.4 s). Later runs passed 5 of 6.
+- **Downloads are shaped after the access link**, so bursts can briefly refill the modem queue when shaping reopens.
+- **Real hardware:** a real phone on real Wi-Fi with an emulated WAN showed the benefit above. A real cellular ISP run
+  proved that HALO enforces on real traffic, but made no benefit claim. There has been no test on a real ISP router or
+  embedded home-gateway hardware.
+- **The ML classifier** did better offline but gave no live gain, so the simple heuristic ships. The optional
+  natural-language front end is a convenience and does not improve QoS.
+
+## Learn more
+
+- [**Final report**](FINAL_REPORT.md): architecture, algorithms, all results by evidence class, and honest limitations.
+- [**Index**](INDEX.md): where every piece of evidence lives.
+- [Full limitations](docs/limitations/LIMITATIONS.md) · [Requirement mapping](docs/REQUIREMENTS_MAPPING.md) ·
+  [Evidence report](docs/evidence/EVIDENCE.md)
+
+---
+
+# Technical detail
+
+The sections below give the engineering record, including internal work-item references and run identifiers.
 
 ## Contents
 
-- [Problem](#problem)
 - [Architecture and control loop](#architecture-and-control-loop)
 - [Results by evidence class](#results-by-evidence-class)
 - [Requirement mapping](#requirement-mapping)
 - [Quick start](#quick-start)
 - [Testing and replay](#testing-and-replay)
-- [Limitations](#limitations)
+- [Detailed limitations](#detailed-limitations)
 - [Repository map](#repository-map)
 - [Provenance](#provenance)
 
-## Problem
-
-Case Study 3 asks a residential gateway to share a variable-capacity connection among calls, gaming, voice, adaptive video, downloads, software updates and cloud backup. Delay-sensitive traffic needs protection from a growing access queue, adaptive video needs sustained goodput, and transfers need to continue making progress. HALO combines a directional shaper with conservative classification and bounded policy changes. The household workload and illustrative cases define the evaluation scenarios. [Official brief citation](research/sources/README.md) · [Household workload](docs/evidence/EVIDENCE.md#day-01-household-workload)
+HALO-Walk is an intent-aware Linux gateway prototype. It observes traffic and link conditions, adapts Linux CAKE shapers, and uses nftables to apply per-flow decisions and temporary device priority. Explicit policy changes go through a health check before the controller promotes a recovery checkpoint. [V2 architecture](docs/ARCHITECTURE_V2.md) · [Official brief citation](research/sources/README.md) · [Household workload](docs/evidence/EVIDENCE.md#day-01-household-workload)
 
 ## Architecture and control loop
 
@@ -236,8 +296,10 @@ The `/ui` Devices panel (labels, priority timer with custom h/m/s, live countdow
 adjust, cancel), `halo/autointent.py` (a service that asks for a short `source=auto` call lease through the same
 `/v1/intents` path) and `client/laya_intent/` (a multilingual natural-language front end, evaluated against a
 rule parser) are documented in [docs/INTENT_LAYER.md](docs/INTENT_LAYER.md). Evidence is unit tests on a fake kernel.
-Post-hoc demo: on 39 hand-written utterances the rule parser got the action right 30/39 times and applied nothing
-silently wrong; the Laya parser was not run. No live run of this layer exists yet (S8 is wired, dry-run only).
+Post-hoc results: the S8 sudden-call scenario ran in KVM with N = 6 per arm; the intent layer added no practically
+meaningful latency benefit over C3 alone (≤ 0.1 ms) and cost no throughput ([S8 results](experiments/s8-posthoc/RESULTS.md)).
+On 227 labelled utterances (written by the implementer, not independent) the rule parser beat Laya 0.5.12 on action
+accuracy, 0.749 vs 0.405 ([benchmark data](client/laya_intent/data)). Laya is kept as an optional multilingual front end.
 
 ## Quick start
 
@@ -258,7 +320,7 @@ The guest API serves the dashboard at `/ui`. The visualizer runs its own simulat
 
 | Evidence | Command and result |
 | --- | --- |
-| Unit suite | `.venv/bin/python -m pytest tests_halo -q`. W24 integrated guest recorded 649 passed and 2 xfailed. W26 recorded 667 passed and 2 xfailed. [W24 unit log](docs/evidence/hardware/final-w24u-unit.txt) · [W26 unit provenance](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
+| Unit suite | `.venv/bin/python -m pytest tests_halo -q`. W24 integrated guest recorded 649 passed and 2 xfailed. W26 recorded 667 passed and 2 xfailed. Host run on 2026-12-07 at the post-hoc merge `340bf57`: 880 passed, 1 skipped, 1 xfailed. [W24 unit log](docs/evidence/hardware/final-w24u-unit.txt) · [W26 unit provenance](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
 | Preregistered KVM | Generate the matrix jobs with `python3 -m scenarios.matrix --plan "$inputs/registration/confirm_v2.json" --out "$replay_dir/confirm.jobs"` after extracting the archive. The registered EST20 and EST100 repetitions are listed separately in the evidence report. In the prepared KVM guest the per-job runner is `sudo .venv/bin/python -m scenarios.run "$scenario" "$arm" "$rep"`. The archived cohort was scored with the frozen source via the exact `python3 -m analysis.build_evidence` invocation in the replay guide. [Registered matrix](docs/evidence/EVIDENCE.md#confirmatory-matrix) · [Archive and frozen scoring commands](docs/setup/REPLAY.md) |
 | Follow-up KVM | Use the per-job runner for the documented S1, S2, S4 and S6 repetitions on their recorded revisions. The W27 ledger gives run IDs, score extracts and raw inputs. [W26 and W22 sources](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
 | Native host namespaces | `sudo env HW_PYTHON="$PWD/.venv/bin/python" hw/native_rig.sh --w19` runs the native workload. The separate `4217aa9` S2 score covers its three repetitions. [Native runner](hw/native_rig.sh) · [Native evidence](docs/evidence/hardware/README.md) |
@@ -275,12 +337,12 @@ hw/run_usb_physical.sh --dry-run
 sudo env HALO_PYTHON="$PWD/.venv/bin/python" HALO_VENUE_SSID="$HALO_VENUE_SSID" HALO_PHONE_USER="$HALO_PHONE_USER" hw/run_usb_physical.sh
 ```
 
-## Limitations
+## Detailed limitations
 
 - The gateway shapes downloads after the access queue. TCP bursts can refill that queue during a reopen or simultaneous starts.
 - Classifier accuracy depends on the traffic corpus. The online gate retained the heuristic. Physical performance across access technologies, embedded CPU cost and production CPE qualification remain open.
 - CAKE isolation and metered leases support measured bulk progress under tested workloads. Overrides have a bounded TTL and share admission quotas with leases. The wider starvation claim remains partial. [Override and policy authorization](docs/ARCHITECTURE_V2.md#override-and-policy-authorization)
-- The final hybrid trials verified their paths, with the overall stage incomplete pending the inner restoration checkpoint. [Full limitations](docs/limitations/LIMITATIONS.md) · [Rejected candidates and failure records](experiments/README.md)
+- The submitted hybrid campaign verified 9/9 trials with its stage INCOMPLETE (inner restoration checkpoint defect). A post-hoc re-run after the fix verified 9/9 trials and the stage (COMPLETE). [Re-run](docs/evidence/hardware/20261207T112945.008092Z/W23_RESULTS.md) [Full limitations](docs/limitations/LIMITATIONS.md) · [Rejected candidates and failure records](experiments/README.md)
 
 ## Repository map
 

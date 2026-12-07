@@ -1418,3 +1418,22 @@ def test_hw_wifi_radio_requires_concurrent_managed_and_ap(groups, supported):
     else:
         with pytest.raises(RuntimeError, match="simultaneous managed interface and AP"):
             wifi_ap.check_radio(fake)
+
+
+def test_hw_inner_sibling_checkpoint_does_not_roll_back_outer_ownership(tmp_path, hw_runner):
+    # Regression (hybrid 20261206T082959.527331Z): the stage checkpoint `hybrid/host` and the nested
+    # `hybrid/network-host` share a parent folder. Leaving the nested one must not roll back the outer
+    # checkpoint's ownership (there, modules still held by the guard table installed between the two).
+    del hw_runner.roots["veth-host"]
+    folder = tmp_path / "hybrid"
+    folder.mkdir()
+    with hardware.checkpoint(hw_runner, folder / "host") as (_, outer):
+        outer.claim(qdiscs=["wlo1"])
+        hw_runner.roots["wlo1"] = "cake"
+        with hardware.checkpoint(hw_runner, folder / "network-host"):
+            pass
+        assert hw_runner.deleted == []
+        assert hw_runner.roots["wlo1"] == "cake"
+        assert (folder / "network-host/after-00/restore.diff").read_text() == ""
+    assert hw_runner.deleted == ["wlo1"]
+    assert (folder / "host/after-00/restore.diff").read_text() == ""

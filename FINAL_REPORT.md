@@ -19,6 +19,21 @@ interactive traffic using broad, privacy-preserving classification and short use
 change is **verified then committed**, with automatic rollback and a watchdog **SAFE state**. It uses no payload decryption:
 only headers, sizes, timing and kernel counters.
 
+**Headline results.**
+1. **When capacity is not what the plan says, HALO keeps calls usable and static CAKE does not.**
+   - *Hybrid, real phone on real Wi-Fi:* median download UDP-echo RTT p95 was **840 ms with static CAKE at the plan rate
+     and 81 ms with HALO** (862 ms unshaped; 3 reps per arm). Static CAKE was set at the 20 Mbit/s plan rate, but the
+     real path delivered only about 10 Mbit/s (unshaped goodput 9.77–10.49 Mbit/s). CAKE was therefore never the
+     bottleneck, and the queue built up upstream, outside its control. HALO estimates the real capacity and shapes just
+     below it. ([campaign](docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md))
+   - *Emulation, S2X capacity drop 100→20 Mbit/s:* low-phase added call p99 was **599.46 ms** with static CAKE,
+     **132.53 ms** with cake-autorate and **101.31 ms** with HALO (N = 12, registered). This cost bulk goodput: 51.6
+     vs 66.2 (static) and 60.5 (cake-autorate) Mbit/s. ([S2X](docs/evidence/EVIDENCE.md#s2x))
+2. **On a stable link, HALO equals static CAKE and is 550× better than FIFO:** S1 added call p99 was **1.09 ms**
+   (HALO), 1.16 ms (static CAKE) and **599.57 ms** (FIFO). ([S1](docs/evidence/EVIDENCE.md#s1))
+3. **Safe and cheap:** rollback was detected in about 1.5 s, SAFE was reached in 0.04–0.05 s, and the registered
+   controller CPU was 0.3748 % of one core.
+
 ---
 
 ## 2. Problem statement (what had to be solved)
@@ -132,7 +147,7 @@ Paired seed blocks and exact signed-rank tests, with Walsh bounds and Bonferroni
 - Rollback and SAFE (S6): **3/3**, with regression detected in **1.52 s**, restore 0 s and SAFE in **0.04–0.05 s**.
 - Lease timing contract: **14/14** archived receipts pass.
 - Native host-kernel namespaces: 30/30 gate checks; M4 50→10 met in **3/3** runs (1.80–1.90 s).
-- Final unit suite: **677 passed**, 1 skipped, 1 expected failure.
+- Unit suite at `v4-submission` (host re-run 2026-12-07): **661 passed**, 17 skipped, 1 expected failure ([log](docs/evidence/polish/v4-unit-host.txt)). The W26 KVM guest recorded 667 passed, 2 xfailed ([W27](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up)).
 
 ![KVM follow-ups](docs/images/kvm-follow-ups.png)
 
@@ -141,6 +156,8 @@ Paired seed blocks and exact signed-rank tests, with Walsh bounds and Bonferroni
 862 ms unshaped**, about a 10× reduction, for about 14 % less goodput than unshaped (8.96 vs 10.39 Mbit/s). Upload p95 was
 39.6 / 47.8 / 792.8 ms. (The stage verdict is INCOMPLETE because of a test-harness cleanup ordering defect; the host was
 verified clean.)
+
+**Post-hoc re-run (2026-12-07, after the harness fix, campaign `20261207T112945.008092Z`): 9/9 trials verified, stage verified, campaign COMPLETE.** Median download p95 was **70.88 ms HALO**, 842.67 static and 847.38 off (goodput 9.34 / 9.87 / 10.68 Mbit/s); upload p95 was 30.87 / 32.19 / 810.80 ms. [Re-run report](docs/evidence/hardware/20261207T112945.008092Z/W23_RESULTS.md) · [fix and aborted attempts](docs/evidence/hardware/FAILURE_RESTORATION.md)
 
 ![Hybrid](docs/images/w23-hybrid.png)
 
@@ -216,6 +233,18 @@ Hinglish, misspellings, ambiguous, adversarial and non-request cases. It was wri
   so it cannot grow silently; the original 39 sentences still require zero.
 - Results: [client/laya_intent/data](client/laya_intent/data).
 
+**Total gateway CPU, HALO vs static CAKE** (KVM, 3 reps per arm; [docs/evidence/cpu-total](docs/evidence/cpu-total/README.md)).
+The measurement counts the HALO processes (controller, watchdog and API) plus kernel system and softirq time, with
+throughput delivered at the same level in both arms.
+
+| Scenario | Total busy, static CAKE → HALO (% of one core) | Increment | HALO processes | Increment per Mbit/s |
+| --- | --- | --- | --- | --- |
+| S1 (15.9 Mbit/s) | 16.63 → 17.66 | **+1.0** | 0.77 | +0.065 |
+| S9 (≈ 41.5 Mbit/s) | 27.74 → 31.69 | **+3.9** | 0.78 | +0.094 |
+
+Most of the increment is kernel softirq time (nftables marking and conntrack). The registered M12 value
+(0.3748 %, controller process only) is unchanged; this table measures a wider scope.
+
 ## 7. Requirement coverage (reconciled against the final code and two independent audits)
 
 | Category | VERIFIED | PARTIAL | DOCUMENTED |
@@ -241,11 +270,11 @@ The line-by-line mapping (requirement → how HALO solves it → tests → runs 
 ## 9. Honest limitations
 - **M4 at 50→10 Mbit/s fails the pre-registered test** (median 2.4 s). Later follow-ups passed 5/6. The cause: the gateway shapes downloads after the access queue, so TCP bursts refill it on reopen.
 - The ML classifier is better offline but showed **no live gain**, so the heuristic ships.
-- **Overrides and `/v1/policy` are not principal-scoped**: overrides bypass lease admission and have no TTL ceiling. Starvation prevention is therefore claimed only for admitted leases (PARTIAL).
+- **Overrides and `/v1/policy` (post-submission W31 code):** with named principals (`HALO_API_TOKENS`), only admins may change policy, a non-admin needs an active lease on the target device to override it, foreign overrides on the same device are rejected, and override TTL is bounded to 1–7200 s and capped at the authorizing lease's deadline. With only the shared `HALO_API_TOKEN` the bearer keeps operator access and owner names are labels. The frozen `v4-submission` prototype lacked these checks. Broader starvation prevention stays PARTIAL ([authorization](docs/ARCHITECTURE_V2.md#override-and-policy-authorization), [limitations](docs/limitations/LIMITATIONS.md#starvation-and-device-overrides)).
 - **Hardware:** this laptop's Realtek RTL8852AE (rtw89) cannot run Wi-Fi client and hotspot at once on Linux, which is why the USB-tether topology was used. There is no Ethernet or ISP-router test, and embedded CPE CPU and production qualification remain open.
-- The physical run proves enforcement, not QoS benefit. The hybrid stage verdict is INCOMPLETE because of a harness defect.
+- The physical run proves enforcement, not QoS benefit. The submitted hybrid stage verdict is INCOMPLETE because of a harness defect; after the fix, a post-hoc hybrid re-run (2026-12-07) is COMPLETE with 9/9 trials and reproduced the benefit (download p95 70.88 ms HALO vs 842.67 ms static).
 
-- **Intent layer (branch `feature/intent-layer`):** Devices panel, auto-intent and the Laya client have unit-test evidence only (fake kernel). Post-hoc demo, not a result: the rule parser got the action right on 30/39 hand-written utterances and the Laya parser was not run. The S8 sudden-call scenario is wired and dry-run only. See [`docs/INTENT_LAYER.md`](docs/INTENT_LAYER.md).
+- **Intent layer (post-hoc):** S8 sudden call ran in KVM, N = 6 per arm: the intent layer gave no practically meaningful latency benefit over C3 alone (≤ 0.1 ms) and no throughput cost ([S8 results](experiments/s8-posthoc/RESULTS.md)). On 227 labelled utterances (not independent) the rule parser beat Laya 0.5.12 on action accuracy (0.749 vs 0.405) ([benchmark data](client/laya_intent/data)). Laya is an optional multilingual front end, not a QoS improvement. See [`docs/INTENT_LAYER.md`](docs/INTENT_LAYER.md).
 
 Full list: [`docs/limitations/LIMITATIONS.md`](docs/limitations/LIMITATIONS.md).
 
@@ -253,10 +282,12 @@ Full list: [`docs/limitations/LIMITATIONS.md`](docs/limitations/LIMITATIONS.md).
 
 ## 10. Conclusion
 
-**HALO-Walk (C3) is the best solution we tested for Case Study 3.** By moving the bottleneck queue into the gateway and
-scheduling it with CAKE at a continuously estimated rate, it cuts the delay that bulk traffic imposes on calls from
-**~600 ms to ~1 ms** in pre-registered emulation, and from **~840–860 ms to ~81 ms** with a real phone over real Wi-Fi. It
-does this with **no payload inspection**, under **0.4 % CPU**, with user intents that expire in the kernel, and with every
+**HALO-Walk (C3) is the best solution we tested for Case Study 3.** Its value shows when real capacity differs from the
+plan rate. With a real phone on real Wi-Fi, static CAKE at the plan rate left download echo p95 at **840 ms**, and
+HALO brought it to **81 ms**. In the registered 100→20 Mbit/s drop, low-phase call p99 was **101 ms**, against 599 ms for
+static CAKE and 133 ms for cake-autorate. On a stable link it matches static CAKE (**1.09 vs 1.16 ms**) and is about
+550× better than FIFO (599.57 ms). It does this with **no payload inspection**, at **0.3748 % of a core** for the
+controller (registered; 0.45 % post-hoc on the hardened code), with user intents that expire in the kernel, and with every
 policy change verified, reversible and backed by a watchdog SAFE state (rollback detected in about 1.5 s; SAFE reached in
 about 0.05 s). It was proven to enforce on real physical hardware and checked by two independent audits.
 Its main open gap is sub-2 s adaptation on deep capacity drops at low rates (50→10 Mbit/s).
