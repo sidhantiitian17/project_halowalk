@@ -230,6 +230,15 @@ The full mapping has one row per official ID and links the implementation, test 
 
 </details>
 
+## Intent layer (implementation and post-hoc demo)
+
+The `/ui` Devices panel (labels, priority timer with custom h/m/s, live countdown from the server deadline, atomic
+adjust, cancel), `halo/autointent.py` (a service that asks for a short `source=auto` call lease through the same
+`/v1/intents` path) and `client/laya_intent/` (a multilingual natural-language front end, evaluated against a
+rule parser) are documented in [docs/INTENT_LAYER.md](docs/INTENT_LAYER.md). Evidence is unit tests on a fake kernel.
+Post-hoc demo: on 39 hand-written utterances the rule parser got the action right 30/39 times and applied nothing
+silently wrong; the Laya parser was not run. No live run of this layer exists yet (S8 is wired, dry-run only).
+
 ## Quick start
 
 Use Linux for the controller. Use a disposable Linux guest for the live demo and follow the kernel and package setup before running it. From the repository root:

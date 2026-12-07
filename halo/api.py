@@ -5,11 +5,12 @@ lease owners to authenticated principals. HALO_API_ADMINS lists privileged princ
 names. With HALO_API_TOKEN alone, owner is a label."""
 import functools, ipaddress, json, os, re, signal, socket, sys, threading, time
 from pathlib import Path
+from typing import Literal
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
-from halo import owner, policy
+from halo import intent_log, owner, policy
 from halo.dashboard_metrics import DashboardMetrics
 from halo.enforcer import (
     LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
@@ -42,8 +43,13 @@ def _grant_locked(fn):
     return run
 
 
-DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
-dashboard_metrics = DashboardMetrics(STATE_DIR, os.environ.get("HALO_CTL_OUT", "/tmp/halo_ctl"), enf)
+DATA = os.environ.get("HALO_DATA_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+CTL_OUT = os.environ.get("HALO_CTL_OUT", "/tmp/halo_ctl")
+AUTO_COOLDOWN_S = float(os.environ.get("HALO_AUTO_COOLDOWN_S", "1800"))      # user stop/cancel pauses auto leases on that device
+AUTO_CEILING_S = float(os.environ.get("HALO_AUTO_CEILING_S", "1800"))        # auto-lease seconds per device per rolling hour
+AUTO_PRINCIPALS = set(os.environ.get("HALO_AUTO_PRINCIPALS", "auto").split(",")) - {""}   # named principals that are the detector
+MAC_RE = re.compile(r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$")
+dashboard_metrics = DashboardMetrics(STATE_DIR, CTL_OUT, enf)
 _UI = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
 
 
@@ -239,17 +245,35 @@ _LEASE_TTL_DESCRIPTION = (
 )
 
 
+Source = Literal["ui", "auto", "laya", "api"]
+
+
 class Intent(BaseModel):
     device: str = Field(..., description="LAN IPv4/IPv6 address of the device to protect")
     cls: str = "call"
     ttl: int = Field(3600, description=_LEASE_TTL_DESCRIPTION)
     owner: str = "user"
     reason: str = ""
+    source: Source = Field("api", description="Who asked: ui, auto (detector), laya (natural language) or api")
 
 
 class IntentRenew(BaseModel):
     owner: str
     ttl: int = Field(description=_LEASE_TTL_DESCRIPTION)
+    source: Source | None = None
+    reason: str | None = None
+
+
+class IntentAdjust(BaseModel):
+    owner: str
+    delta_s: int | None = Field(None, description="Seconds to add to (or, negative, remove from) the time left")
+    remaining_s: int | None = Field(None, description="Set the time left to exactly this many seconds")
+    source: Source = "api"
+    reason: str = ""
+
+
+class Label(BaseModel):
+    label: str
 
 
 class Override(BaseModel):
@@ -257,6 +281,8 @@ class Override(BaseModel):
     flow: list | None = Field(None, description="[proto, lan_ip, lan_port, wan_ip, wan_port]")
     cls: str
     ttl: int = Field(600, ge=1, le=lim.max_lease_ttl)
+    source: Source = "api"
+    reason: str = ""
 
 
 class Policy(BaseModel):
@@ -312,21 +338,121 @@ def health():
     return {"controller_heartbeat_age_s": age, "safe_state": hb}
 
 
-@app.post("/v1/intents", status_code=201)
-@_grant_locked
-def add_intent(i: Intent, principal: str | None = Depends(auth)):
-    """Grant a lease and report the requested deadline, granted_at + ttl."""
-    _require_owner(i.owner, principal)
+# ---- intent layer: sources, user suppression of auto leases, auto-lease time ceiling -------------------------------
+def _state_file(name):
+    return os.path.join(STATE_DIR, name)
+
+
+def _labels():
+    labels = load(os.path.join(DATA, "device_labels.json"), {})
+    return labels if isinstance(labels, dict) else {}
+
+
+def _note(event, **fields):
+    """Intent activity goes to events.jsonl; a failed write never blocks enforcement."""
+    intent_log.log_event(CTL_OUT, event, **fields)
+
+
+def _suppressed_until(mac, now):
+    records = load(_state_file("suppress.json"), {})
+    until = records.get(mac) if isinstance(records, dict) else None
+    return until if isinstance(until, (int, float)) and until > now else None
+
+
+def _suppress(mac, now):
+    records = load(_state_file("suppress.json"), {})
+    records = {k: v for k, v in (records.items() if isinstance(records, dict) else ())
+               if isinstance(v, (int, float)) and v > now}
+    until = now + AUTO_COOLDOWN_S
+    records[mac] = until
+    save(_state_file("suppress.json"), records)
+    return until
+
+
+def _auto_reasons(mac, ttl, now):
+    """Extra admission rules that apply only to automatic leases (user cooldown and hourly time ceiling)."""
+    reasons = []
+    until = _suppressed_until(mac, now)
+    if until is not None:
+        reasons.append("auto_suppressed_by_user(until=%d)" % until)
+    ledger = load(_state_file("auto_ledger.json"), {}).get(mac, [])
+    if intent_log.ledger_used(ledger, now) + intent_log.ledger_extra(ledger, now, now + ttl, now) > AUTO_CEILING_S:
+        reasons.append("auto_hourly_ceiling(%ds)" % AUTO_CEILING_S)
+    return reasons
+
+
+def _ledger_add(mac, start, end, now):
+    ledger = load(_state_file("auto_ledger.json"), {})
+    ledger = {k: intent_log.ledger_prune(v, now) for k, v in ledger.items()}
+    ledger[mac] = intent_log.ledger_prune(ledger.get(mac, []) + [[start, end]], now)
+    save(_state_file("auto_ledger.json"), {k: v for k, v in ledger.items() if v})
+
+
+def _is_auto(principal, declared):
+    """Auto limits follow the authenticated principal. With only the shared bearer there is no identity to check,
+    so the declared source is all there is (documented limitation)."""
+    return principal in AUTO_PRINCIPALS if PRINCIPALS else declared == "auto"
+
+
+def _check_source(principal, declared):
+    if PRINCIPALS and declared == "auto" and principal not in AUTO_PRINCIPALS:
+        raise HTTPException(403, "auto_source_requires_auto_principal")
+
+
+def _bad_ttl():
+    return JSONResponse({"admitted": False, "reasons": ["ttl_invalid(1..%d)" % lim.max_lease_ttl]}, status_code=422)
+
+
+def _plain(result):
+    """Attach plain-word reasons to a rejection body (codes stay as they are)."""
+    if isinstance(result, JSONResponse):
+        body = json.loads(result.body)
+        if body.get("reasons"):
+            body["reasons_plain"] = intent_log.plain_reasons(body["reasons"])
+            return JSONResponse(body, status_code=result.status_code)
+    return result
+
+
+def _logged(result, ctx, event):
+    """Record the outcome of an intent request and return it (with plain-word reasons when rejected)."""
+    mac = ctx.get("mac")
+    base = {"source": ctx.get("source"), "device": ctx.get("device"), "mac": mac,
+            "label": _labels().get(mac) if mac else None, "cls": ctx.get("cls"), "owner": ctx.get("owner"),
+            "reason": (ctx.get("reason") or "")[:200], "ttl": ctx.get("ttl")}
+    if isinstance(result, JSONResponse):
+        result = _plain(result)
+        _note("reject", **base, status=result.status_code, reasons=json.loads(result.body).get("reasons", []))
+    elif isinstance(result, dict) and result.get("admitted"):
+        _note(event, **base, granted_at=result["granted_at"], expires_at=result["expires_at"],
+              remaining_s=round(result["expires_at"] - result["granted_at"]), lease_source=result.get("source"))
+    return result
+
+
+def _clip(text):
+    return (text or "")[:200]
+
+
+def _add_intent(i, principal, ctx):
+    auto = _is_auto(principal, i.source)
+    if auto:
+        i = i.model_copy(update={"source": "auto"})          # the detector's requests are always recorded and limited as auto
+    ctx.update(source=i.source, device=i.device, cls=i.cls, owner=i.owner, reason=i.reason, ttl=i.ttl)
+    if i.source != "api" and not 1 <= i.ttl <= lim.max_lease_ttl:
+        return _bad_ttl()
     mac, addrs = device_addrs(i.device)
     if not mac:
         return JSONResponse({"admitted": False, "reasons": ["device_not_found_on_lan"]}, status_code=404)
+    ctx["mac"] = mac
     now = time.time()
     active = [l for l in _lease_registry() if l["expires_at"] > now]
     cur = next((l for l in active if l["lease_id"] == mac), None)
     replacing = cur is not None and cur["owner"] == i.owner
+    ctx["event"] = "renew" if replacing else "admit"
     others = [l for l in active if l["lease_id"] != mac] if replacing else active
     overrides = _active_overrides(now)
     reasons = _lease_reasons(i.model_dump(), others, overrides, principal)
+    if auto:
+        reasons = reasons + _auto_reasons(mac, i.ttl, now)
     if reasons:
         return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
     if cur is not None and not replacing:
@@ -348,32 +474,53 @@ def add_intent(i: Intent, principal: str | None = Depends(auth)):
     except Exception as error:
         return _lease_failure("enforcement_failed", error)
     granted_at = time.time()
-    lease = {"lease_id": mac, "device": i.device, "ips": ips, "cls": i.cls, "owner": i.owner, "reason": i.reason,
-             "granted_at": granted_at, "expires_at": granted_at + i.ttl}
+    lease = {"lease_id": mac, "device": i.device, "ips": ips, "cls": i.cls, "owner": i.owner, "reason": _clip(i.reason),
+             "source": i.source, "granted_at": granted_at, "expires_at": granted_at + i.ttl}
     if replacing and principal is not None:
         error = _save_changed_lease(others + [lease], undo, cur, lease, addrs)
     else:
         error = _save_leases(others + [lease], undo)
+    if error is None and auto:
+        try:
+            _ledger_add(mac, granted_at, lease["expires_at"], granted_at)
+        except Exception:
+            pass                                    # the ceiling then errs on the permissive side for this one grant
     return error or {"admitted": True, "enforcing": gate_open(), **lease}
 
 
-@app.put("/v1/intents/{lease_id}")
+@app.post("/v1/intents", status_code=201)
 @_grant_locked
-def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(auth)):
-    """Renew a lease and report the requested deadline, granted_at + ttl."""
-    _require_owner(r.owner, principal)
+def add_intent(i: Intent, principal: str | None = Depends(auth)):
+    """Grant a lease and report the requested deadline, granted_at + ttl."""
+    _require_owner(i.owner, principal)
+    _check_source(principal, i.source)
+    ctx = {}
+    result = _add_intent(i, principal, ctx)
+    return _logged(result, ctx, ctx.get("event", "admit"))
+
+
+def _renew(lease_id, owner, ttl, principal, ctx, *, source=None, reason=None, strict=False):
     now = time.time()
     active = [l for l in _lease_registry() if l["expires_at"] > now]
     cur = next((l for l in active if l["lease_id"] == lease_id), None)
     if cur is None:
         return JSONResponse({"admitted": False, "reasons": ["lease_not_found"]}, status_code=404)
+    stored = cur.get("source", "api")                      # the origin of a lease never changes
+    auto = stored == "auto" or _is_auto(principal, source)
+    ctx.update(mac=lease_id, device=cur["device"], cls=cur["cls"], owner=owner, ttl=ttl,
+               source="auto" if auto else (source or stored),
+               reason=reason if reason is not None else cur.get("reason"))
     _require_owner(cur["owner"], principal)
-    if cur["owner"] != r.owner:
+    if cur["owner"] != owner:
         return JSONResponse({"admitted": False, "reasons": ["not_lease_owner"]}, status_code=409)
+    if (strict or (source or "api") != "api") and not 1 <= ttl <= lim.max_lease_ttl:
+        return _bad_ttl()
     others = [l for l in active if l["lease_id"] != lease_id]
-    req = {"device": cur["device"], "cls": cur["cls"], "ttl": r.ttl, "owner": r.owner}
+    req = {"device": cur["device"], "cls": cur["cls"], "ttl": ttl, "owner": owner}
     overrides = _active_overrides(now)
     reasons = _lease_reasons(req, others, overrides, principal)
+    if auto:
+        reasons = reasons + _auto_reasons(lease_id, ttl, now)
     if reasons:
         return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
     mac, addrs = device_addrs(cur["device"])            # privacy addresses rotate: renew what the device has now
@@ -387,17 +534,58 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
         return JSONResponse({"admitted": False, "reasons": ["override_owned_by_another_principal"]}, status_code=409)
     old_ips = sorted(_leased_ips([cur]) - taken)
     try:
-        enf.renew_lease(lease_id, ips, r.ttl, old_ips=old_ips)
+        enf.renew_lease(lease_id, ips, ttl, old_ips=old_ips)      # ONE nft transaction: destroy and add, no gap
     except Exception as error:
         return _lease_failure("enforcement_failed", error)
     granted_at = time.time()
-    lease = {**cur, "ips": ips, "granted_at": granted_at, "expires_at": granted_at + r.ttl}
+    lease = {**cur, "ips": ips, "granted_at": granted_at, "expires_at": granted_at + ttl, "source": stored,
+             "reason": _clip(ctx["reason"])}
     undo = lambda: _restore_lease(cur, old_ips, ips)
     if principal is not None:
         error = _save_changed_lease(others + [lease], undo, cur, lease, addrs)
     else:
         error = _save_leases(others + [lease], undo)
+    if error is None and auto:
+        try:
+            _ledger_add(lease_id, granted_at, lease["expires_at"], granted_at)
+        except Exception:
+            pass
     return error or {"admitted": True, "enforcing": gate_open(), **lease}
+
+
+@app.put("/v1/intents/{lease_id}")
+@_grant_locked
+def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(auth)):
+    """Renew a lease and report the requested deadline, granted_at + ttl."""
+    _require_owner(r.owner, principal)
+    _check_source(principal, r.source)
+    ctx = {}
+    result = _renew(lease_id, r.owner, r.ttl, principal, ctx, source=r.source, reason=r.reason)
+    return _logged(result, ctx, "renew")
+
+
+@app.patch("/v1/intents/{lease_id}")
+@_grant_locked
+def adjust_intent(lease_id: str, a: IntentAdjust, principal: str | None = Depends(auth)):
+    """Change the time left on a lease (delta_s or remaining_s) in one atomic kernel transaction."""
+    _require_owner(a.owner, principal)
+    _check_source(principal, a.source)
+    if (a.delta_s is None) == (a.remaining_s is None):
+        return JSONResponse({"admitted": False, "reasons": ["ttl_invalid: give exactly one of delta_s, remaining_s"]},
+                            status_code=422)
+    now = time.time()
+    cur = next((l for l in _lease_registry() if l["lease_id"] == lease_id and l["expires_at"] > now), None)
+    if cur is None:
+        return _plain(JSONResponse({"admitted": False, "reasons": ["lease_not_found"]}, status_code=404))
+    new = a.remaining_s if a.remaining_s is not None else round(cur["expires_at"] - now) + a.delta_s
+    ctx = {}
+    if not 1 <= new <= lim.max_lease_ttl:
+        result = _bad_ttl()
+        ctx.update(mac=lease_id, device=cur["device"], cls=cur["cls"], owner=a.owner, source=a.source, ttl=new,
+                   reason=a.reason)
+    else:
+        result = _renew(lease_id, a.owner, new, principal, ctx, source=a.source, reason=a.reason or None, strict=True)
+    return _logged(result, ctx, "adjust")
 
 
 @app.get("/v1/intents", dependencies=[Depends(auth)])
@@ -408,14 +596,16 @@ def list_intents():
 
 @app.delete("/v1/intents/{lease_id}")
 @_grant_locked
-def del_intent(lease_id: str, principal: str | None = Depends(auth)):
+def del_intent(lease_id: str, source: Source = "api", principal: str | None = Depends(auth)):
     leases = _lease_registry()
     now = time.time()
     matching = [l for l in leases if l["lease_id"] == lease_id]
     if not matching:
+        _user_stop(lease_id, source, now)
         return {"revoked": lease_id}
     cur = next((l for l in matching if l["expires_at"] > now), matching[0])
-    _require_owner(cur["owner"], principal)
+    if cur.get("source") != "auto":                     # a user may cancel the system's own auto lease, not another user's
+        _require_owner(cur["owner"], principal)
     others = [l for l in leases if l["lease_id"] != lease_id]
     if cur["expires_at"] <= now:
         error = _save_changed_lease(others, None, cur) if PRINCIPALS else _save_leases(others, None)
@@ -427,7 +617,23 @@ def del_intent(lease_id: str, principal: str | None = Depends(auth)):
     except Exception as error:
         return _lease_failure("enforcement_failed", error, undo)
     error = _save_changed_lease(others, undo, cur) if PRINCIPALS else _save_leases(others, undo)
+    if error is None:
+        label = _labels().get(lease_id)
+        _note("cancel", source=source, device=cur["device"], mac=lease_id, label=label, cls=cur["cls"],
+              owner=cur["owner"], lease_source=cur.get("source", "api"), reason=cur.get("reason", ""))
+        _user_stop(lease_id, source, now, cur["device"], label)
     return error or {"revoked": lease_id}
+
+
+def _user_stop(mac, source, now, device=None, label=None):
+    """A stop by anyone but the detector pauses auto leases for that device (invariant: user action beats auto)."""
+    if source == "auto" or not MAC_RE.match(mac):
+        return
+    try:
+        until = _suppress(mac, now)
+    except Exception:
+        return
+    _note("suppress", source=source, device=device, mac=mac, label=label or _labels().get(mac), until=until)
 
 
 def poke_controller():
@@ -444,7 +650,7 @@ def poke_controller():
 def write_label(o):
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, "override_labels.jsonl"), "a") as f:
-        f.write(json.dumps({"t": time.time(), **o.model_dump()}) + "\n")
+        f.write(json.dumps({"t": time.time(), **o.model_dump(exclude={"source", "reason"})}) + "\n")
 
 
 def _override_addr(value):
@@ -568,8 +774,135 @@ def override(o: Override, bg: BackgroundTasks, principal: str | None = Depends(a
     if renewing:
         _override_renewals[principal] = time.monotonic()
     poke_controller()
+    _note("override", source=o.source, device=ip, cls=o.cls, owner=principal, ttl=o.ttl, expires_at=until,
+          reason=_clip(o.reason))
     bg.add_task(write_label, o)
     return {"applied": True, "enforcing": gate_open(), "tin": policy.TIN_NAME[tin], "expires_at": until, "t_rx": t_rx, "apply_latency_s": round(t_applied - t_rx, 3)}
+
+
+# ---- devices view, labels and intent timeline ----------------------------------------------------------------------
+FLOWS_MAX_AGE_S = 10.0
+LABEL_MAX = 40
+LABELS_MAX = 256
+TIMER_PRESETS = (900, 1800, 3600, 7200)
+
+
+def _lan_devices():
+    """{mac: [ip, ...]} for every neighbour the gateway can currently resolve (no FAILED or INCOMPLETE entries)."""
+    devices = {}
+    for line in sh("ip neigh show dev %s" % LAN, check=False).splitlines():
+        fields = line.split()
+        if len(fields) < 4 or "lladdr" not in fields or fields[-1] in ("FAILED", "INCOMPLETE"):
+            continue
+        try:
+            addr = ipaddress.ip_address(fields[0])
+            mac = fields[fields.index("lladdr") + 1].lower()
+        except (ValueError, IndexError):
+            continue
+        if MAC_RE.match(mac):
+            devices.setdefault(mac, set()).add(addr)
+    return {mac: sorted(addrs, key=lambda a: (a.version, int(a))) for mac, addrs in devices.items()}
+
+
+def _now_running(addrs, flows):
+    """Dominant broad class of a device from the controller's flow table (class, confidence, tin and rate only)."""
+    mine = {str(a) for a in addrs}
+    rows = []
+    for f in flows:
+        key = f.get("key")
+        if isinstance(key, list) and len(key) == 5:
+            try:
+                if str(ipaddress.ip_address(key[1])) in mine:
+                    rows.append(f)
+            except ValueError:
+                continue
+    if not rows:
+        return None
+    rate = lambda f: float(f.get("rate_dn") or 0.0)
+    firm = [f for f in rows if not f.get("abstain")]
+    out = {"flows": len(rows), "rate_mbit": round(sum(rate(f) for f in rows), 3)}
+    if not firm:
+        top = max(rows, key=rate)
+        return {**out, "cls": None, "abstained": True, "p": None, "tin": top.get("tin"), "ip": str(top["key"][1])}
+    weight = {}
+    for f in firm:
+        c = f.get("cls") if f.get("cls") in policy.CLASSES else "other"
+        weight[c] = weight.get(c, 0.0) + rate(f) + 1e-9
+    cls = max(weight, key=weight.get)
+    top = max((f for f in firm if (f.get("cls") if f.get("cls") in policy.CLASSES else "other") == cls),
+              key=lambda f: (rate(f), f.get("p") or 0))
+    return {**out, "cls": cls, "abstained": False, "p": round(float(top.get("p") or 0.0), 3), "tin": top.get("tin"),
+            "ip": str(top["key"][1])}
+
+
+@app.get("/v1/devices", dependencies=[Depends(auth)])
+def devices():
+    now = time.time()
+    labels = _labels()
+    snapshot = load(os.path.join(STATE_DIR, "flows.json"), {})
+    fresh = isinstance(snapshot, dict) and isinstance(snapshot.get("t"), (int, float)) and 0 <= now - snapshot["t"] <= FLOWS_MAX_AGE_S
+    flows = snapshot.get("flows", []) if fresh and isinstance(snapshot.get("flows"), list) else []
+    leases = {l["lease_id"]: l for l in _read_registry_safe(LEASES, []) if l["expires_at"] > now}
+    overrides = {}
+    for key, record in _read_registry_safe(OVR, {}).items():
+        if record["until"] > now and "|" not in key:
+            overrides[key] = record
+    out = []
+    for mac, addrs in _lan_devices().items():
+        lease = leases.get(mac)
+        ips = {str(a) for a in addrs}
+        ovr = next(({"cls": r["cls"], "until": r["until"]} for k, r in overrides.items() if k in ips), None)
+        out.append({
+            "mac": mac, "label": labels.get(mac),
+            "ipv4": [str(a) for a in addrs if a.version == 4],
+            "ipv6": [str(a) for a in addrs if a.version == 6 and not a.is_link_local],
+            "now_running": _now_running(addrs, flows),
+            "lease": None if lease is None else {k: lease.get(k) for k in ("cls", "owner", "reason", "granted_at", "expires_at")}
+                                                | {"source": lease.get("source", "api"), "lease_id": mac},
+            "override": ovr,
+            "suppressed_until": _suppressed_until(mac, now),
+        })
+    out.sort(key=lambda d: (d["label"] or "~", d["mac"]))
+    return {"t": now, "limits": {"ttl_min": 1, "ttl_max": lim.max_lease_ttl, "presets": list(TIMER_PRESETS),
+                                 "label_max": LABEL_MAX}, "devices": out}
+
+
+def _read_registry_safe(path, empty):
+    try:
+        data = _read_registry(path, empty)
+    except (OSError, ValueError):
+        return empty
+    return data if isinstance(data, type(empty)) else empty
+
+
+@app.put("/v1/devices/{mac}/label", dependencies=[Depends(auth)])
+def set_label(mac: str, body: Label):
+    mac = mac.lower()
+    label = "".join(ch for ch in body.label if ch.isprintable()).strip()
+    if not MAC_RE.match(mac):
+        raise HTTPException(422, "invalid_mac")
+    if len(label) > LABEL_MAX:
+        raise HTTPException(422, "label_too_long(max %d)" % LABEL_MAX)
+    with _GRANT_LOCK:
+        labels = _labels()
+        if label:
+            if mac not in labels and len(labels) >= LABELS_MAX:
+                raise HTTPException(409, "too_many_labels")
+            labels[mac] = label
+        else:
+            labels.pop(mac, None)
+        os.makedirs(DATA, exist_ok=True)
+        path = os.path.join(DATA, "device_labels.json")
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(labels, f, ensure_ascii=False)
+        os.replace(path + ".tmp", path)
+    return {"mac": mac, "label": label or None}
+
+
+@app.get("/v1/intent-events", dependencies=[Depends(auth)])
+def intent_events(limit: int = 50):
+    limit = max(1, min(limit, 200))
+    return {"t": time.time(), "events": intent_log.present(intent_log.read_events(CTL_OUT), time.time(), limit)}
 
 
 @app.get("/v1/flows", dependencies=[Depends(auth)])
