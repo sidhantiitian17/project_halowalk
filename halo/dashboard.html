@@ -53,6 +53,16 @@ button:disabled { opacity: .55; cursor: default; }
 #intent-status { margin-top: .55rem; }
 #fairness-value { font-size: 2.4rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .formula { font: .9rem/1.5 ui-monospace, monospace; margin: .65rem 0 .25rem; }
+.device-list { display: grid; gap: .75rem; }
+.device { border: 1px solid var(--line); border-radius: .5rem; padding: .8rem .9rem; display: grid; gap: .55rem; background: var(--bg); }
+.device-head, .device-line, .chips, .hms { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.device-head input { width: 14rem; font-weight: 600; }
+.device .addr { font: .8rem ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere; }
+.hms input { width: 4.2rem; }
+.hms label { display: flex; align-items: center; gap: .25rem; font-size: .85rem; }
+.countdown { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 650; }
+.src { display: inline-block; font-size: .75rem; padding: .05rem .4rem; border: 1px solid var(--line); border-radius: .3rem; color: var(--muted); }
+.row-error { color: var(--notice); }
 @media (max-width: 830px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -149,6 +159,22 @@ button:disabled { opacity: .55; cursor: default; }
     </form>
     <small>For a named token, enter its principal in the owner field.</small>
     <p id="intent-status" role="status"></p>
+  </section>
+
+  <section class="wide" aria-labelledby="devices-title">
+    <h2 id="devices-title">Devices</h2>
+    <p class="muted">Every priority goes through the same safety rules, whoever asks for it. Shortest timer 1 second, longest <span id="ttl-max">n/a</span>.</p>
+    <div id="device-list" class="device-list"></div>
+    <p id="device-status" role="status"></p>
+  </section>
+
+  <section class="wide" aria-labelledby="activity-title">
+    <h2 id="activity-title">Intent activity</h2>
+    <div class="scroll"><table aria-label="Intent activity timeline">
+      <thead><tr><th>Time</th><th>Source</th><th>What happened and why</th><th>Result</th></tr></thead>
+      <tbody id="activity"></tbody>
+    </table></div>
+    <small>Kernel timeouts end every priority; an expiry row is derived from the deadline the kernel enforces.</small>
   </section>
 </div>
 </main>
@@ -295,6 +321,12 @@ function updateCountdowns() {
     cell.textContent = withUnit(seconds, " s");
     if (seconds === 0) flag.textContent = "No";
   }
+  for (const row of deviceRows.values()) {
+    const expiresAt = Number(row.countdown.dataset.expiresAt);
+    if (!row.countdown.hidden && Number.isFinite(expiresAt)) {
+      row.countdown.textContent = formatDuration(remainingSeconds(expiresAt, deviceClock.t, performance.now() - deviceClock.received)) + " left";
+    }
+  }
 }
 
 function apiFetch(path, active, options = {}) {
@@ -307,6 +339,7 @@ function updateButtons() {
   byId("grant").disabled = !session || writing;
   byId("disconnect").disabled = !session;
   for (const button of byId("leases").querySelectorAll("button")) button.disabled = !session || writing;
+  for (const button of document.querySelectorAll(".dev-action")) button.disabled = !session || writing;
 }
 
 function clearSession(message) {
@@ -316,7 +349,10 @@ function clearSession(message) {
   show("connection", message);
   show("sample-time", "");
   show("intent-status", "");
+  show("device-status", "");
   render({});
+  renderDevices(null);
+  renderActivity(null);
   updateButtons();
 }
 
@@ -375,6 +411,288 @@ async function writeIntent(method, path, body) {
   }
 }
 
+// BEGIN PURE
+const REASON_TEXT = {
+  owner_quota: "You already have a priority running. Only one per person at a time.",
+  max_concurrent_leases: "The network already has the maximum number of priorities running.",
+  only_interactive_boost: "Only calls and gaming can be prioritised. Downloads and video cannot.",
+  ttl_out_of_bounds: "The time must be between 1 second and the maximum shown.",
+  ttl_invalid: "The time must be between 1 second and the maximum shown.",
+  priority_budget_dl: "Not enough protected download bandwidth is left for another priority.",
+  priority_budget_ul: "Not enough protected upload bandwidth is left for another priority.",
+  priority_rate_unavailable_dl: "The gateway cannot read the download rate, so it cannot admit a priority.",
+  priority_rate_unavailable_ul: "The gateway cannot read the upload rate, so it cannot admit a priority.",
+  device_already_leased: "Someone else already has a priority on this device.",
+  override_owned_by_another_principal: "Another person has corrected this device. Wait for that to end.",
+  auto_suppressed_by_user: "Automatic priority is paused for this device because you cancelled it.",
+  auto_hourly_ceiling: "Automatic priority has used its limit for this device this hour.",
+  device_not_found_on_lan: "The gateway cannot see this device on the network right now.",
+  not_lease_owner: "This priority belongs to someone else.",
+  lease_not_found: "There is no active priority on this device.",
+  enforcement_failed: "The gateway could not apply the change. Nothing was changed.",
+  registry_write_failed: "The gateway could not record the change and undid it.",
+  admin_required: "Only an administrator can do this.",
+};
+
+function plainReason(code) {
+  const key = String(code).split(/[(:]/)[0];
+  return REASON_TEXT[key] ?? `Refused by the safety rules (${String(code).slice(0, 80)}).`;
+}
+
+function formatDuration(total) {
+  const s = Math.max(0, Math.round(total));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const parts = [h ? `${h} h` : "", m ? `${m} min` : "", sec || !s ? `${sec} s` : ""];
+  return parts.filter(Boolean).join(" ");
+}
+
+function parseDuration(hours, minutes, seconds, max) {
+  const fields = [hours, minutes, seconds].map(v => String(v ?? "").trim());
+  if (fields.some(v => v !== "" && !/^\d{1,6}$/.test(v))) return {ok: false, error: "Use whole numbers for hours, minutes and seconds."};
+  const [h, m, s] = fields.map(v => (v === "" ? 0 : Number(v)));
+  const total = h * 3600 + m * 60 + s;
+  if (total < 1) return {ok: false, error: "Enter at least 1 second."};
+  if (total > max) return {ok: false, error: `The longest timer is ${formatDuration(max)}.`};
+  return {ok: true, seconds: total};
+}
+
+// The countdown is always the server's expires_at minus the server clock, advanced by the time since it was received.
+function remainingSeconds(expiresAt, serverTime, elapsedMs) {
+  return Math.max(0, Math.ceil(expiresAt - (serverTime + elapsedMs / 1000)));
+}
+// END PURE
+
+const deviceRows = new Map();
+let deviceClock = {t: 0, received: 0};
+let deviceLimits = {ttl_min: 1, ttl_max: 7200, presets: [900, 1800, 3600, 7200]};
+let pendingDevices = false;
+const SOURCE_LABEL = {ui: "You", auto: "Auto", laya: "Laya", api: "API"};
+const RESULT_LABEL = {admit: "Granted", renew: "Renewed", adjust: "Changed", cancel: "Cancelled", reject: "Refused",
+  suppress: "Auto paused", expired: "Expired", override: "Class set"};
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function actionButton(text, handler, className) {
+  const button = el("button", text, className);
+  button.type = "button";
+  button.classList.add("dev-action");
+  button.disabled = !session || writing;
+  button.addEventListener("click", handler);
+  return button;
+}
+
+function errorText(response, data) {
+  if (Array.isArray(data?.reasons_plain) && data.reasons_plain.length) return data.reasons_plain.join(" ");
+  if (Array.isArray(data?.reasons)) return data.reasons.map(plainReason).join(" ");
+  if (typeof data?.detail === "string") return plainReason(data.detail);
+  return `The request failed (${response.status}).`;
+}
+
+async function deviceWrite(method, path, body, done) {
+  if (!session || writing) return;
+  const active = session;
+  writing = true;
+  updateButtons();
+  show("device-status", "Working…");
+  try {
+    const response = await apiFetch(path, active, {method, body: body === undefined ? undefined : JSON.stringify(body)});
+    const data = await response.json().catch(() => ({}));
+    if (session !== active) return;
+    show("device-status", response.ok ? done : errorText(response, data));
+  } catch {
+    if (session === active) show("device-status", "The request did not complete. The list below shows what the gateway has now.");
+  } finally {
+    writing = false;
+    updateButtons();
+    refreshDevices();
+    refresh();
+  }
+}
+
+function primaryAddress(device) {
+  return device.ipv4[0] ?? device.ipv6[0] ?? null;
+}
+
+function ownerName() {
+  return byId("owner").value.trim() || "user";
+}
+
+function buildDevice(mac) {
+  const root = el("article", null, "device");
+  root.setAttribute("aria-label", `Device ${mac}`);
+  const row = {mac, root, device: null, labelDirty: false};
+
+  const head = el("div", null, "device-head");
+  row.label = el("input");
+  row.label.type = "text";
+  row.label.maxLength = 40;
+  row.label.placeholder = "Name this device";
+  row.label.setAttribute("aria-label", `Friendly name for ${mac}`);
+  row.label.addEventListener("input", () => { row.labelDirty = true; });
+  const saveLabel = () => {
+    if (!row.labelDirty) return;
+    row.labelDirty = false;
+    deviceWrite("PUT", `/v1/devices/${encodeURIComponent(mac)}/label`, {label: row.label.value.trim()}, "Name saved.");
+  };
+  row.label.addEventListener("change", saveLabel);
+  row.label.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); saveLabel(); } });
+  row.addr = el("span", null, "addr");
+  head.append(row.label, row.addr);
+
+  const running = el("div", null, "device-line");
+  row.running = el("span");
+  row.fixClass = el("select");
+  row.fixClass.setAttribute("aria-label", `Correct the class of ${mac}`);
+  for (const c of ["call", "gaming", "streaming", "bulk", "other"]) row.fixClass.append(new Option(c, c));
+  row.fix = actionButton("Fix class (30 min)", () => {
+    const d = row.device;
+    const ip = d?.now_running?.ip;
+    if (!ip) { show("device-status", "There is no active traffic to correct on this device."); return; }
+    deviceWrite("POST", "/v1/overrides", {device: ip, cls: row.fixClass.value, ttl: 1800, source: "ui",
+      reason: `User corrected the class of ${d.label || ip} to ${row.fixClass.value}`}, "Class corrected.");
+  });
+  running.append(row.running, row.fixClass, row.fix);
+
+  const lease = el("div", null, "device-line");
+  row.lease = el("span");
+  row.countdown = el("span", null, "countdown");
+  row.source = el("span", null, "src");
+  lease.append(row.lease, row.countdown, row.source);
+
+  const timer = el("div", null, "device-line");
+  row.cls = el("select");
+  row.cls.setAttribute("aria-label", `Class for the timer on ${mac}`);
+  row.cls.append(new Option("Call", "call"), new Option("Gaming", "gaming"));
+  const chips = el("div", null, "chips");
+  for (const seconds of deviceLimits.presets) {
+    chips.append(actionButton(formatDuration(seconds).replace(" min", "m").replace(" h", "h").replace(/ /g, ""),
+      () => start(row, seconds)));
+  }
+  const hms = el("div", null, "hms");
+  row.h = el("input"); row.m = el("input"); row.s = el("input");
+  for (const [input, name] of [[row.h, "h"], [row.m, "m"], [row.s, "s"]]) {
+    input.type = "text"; input.inputMode = "numeric"; input.placeholder = "0";
+    input.setAttribute("aria-label", `Custom ${name === "h" ? "hours" : name === "m" ? "minutes" : "seconds"} for ${mac}`);
+    const wrap = el("label"); wrap.append(input, name); hms.append(wrap);
+  }
+  row.startBtn = actionButton("Start custom timer", () => custom(row, "start"), "primary");
+  row.setBtn = actionButton("Set time left", () => custom(row, "set"));
+  row.minus = actionButton("−5 min", () => adjust(row, {delta_s: -300}));
+  row.plus = actionButton("+5 min", () => adjust(row, {delta_s: 300}));
+  row.cancel = actionButton("Cancel priority", () => {
+    deviceWrite("DELETE", `/v1/intents/${encodeURIComponent(mac)}?source=ui`, undefined, "Priority cancelled.");
+  });
+  row.error = el("span", null, "row-error");
+  timer.append(row.cls, chips, hms, row.startBtn, row.setBtn, row.minus, row.plus, row.cancel);
+  row.chips = chips;
+  row.note = el("small", null, "muted");
+  root.append(head, running, lease, timer, row.error, row.note);
+  return row;
+}
+
+function custom(row, mode) {
+  const parsed = parseDuration(row.h.value, row.m.value, row.s.value, deviceLimits.ttl_max);
+  row.error.textContent = parsed.ok ? "" : parsed.error;
+  if (!parsed.ok) return;
+  if (mode === "start") start(row, parsed.seconds);
+  else adjust(row, {remaining_s: parsed.seconds});
+}
+
+function start(row, seconds) {
+  const d = row.device;
+  const address = d && primaryAddress(d);
+  row.error.textContent = "";
+  if (!address) { row.error.textContent = "This device has no usable address yet."; return; }
+  deviceWrite("POST", "/v1/intents", {device: address, cls: row.cls.value, ttl: seconds, owner: ownerName(),
+    source: "ui", reason: `User set a ${formatDuration(seconds)} priority timer for ${d.label || address}`},
+  `Priority started for ${formatDuration(seconds)}.`);
+}
+
+function adjust(row, change) {
+  const d = row.device;
+  if (!d?.lease) return;
+  deviceWrite("PATCH", `/v1/intents/${encodeURIComponent(row.mac)}`, {owner: d.lease.owner, source: "ui",
+    reason: `User changed the time left on ${d.label || row.mac}`, ...change}, "Time changed.");
+}
+
+function updateDevice(row, d) {
+  row.device = d;
+  if (!row.labelDirty && document.activeElement !== row.label) row.label.value = d.label ?? "";
+  row.addr.textContent = [d.mac, ...d.ipv4, ...d.ipv6].join(" · ");
+  const nr = d.now_running;
+  if (!nr) row.running.textContent = "Now running: no recent traffic";
+  else if (nr.abstained) row.running.textContent =
+    `Now running: abstained (not sure) · ${nr.tin ?? "n/a"} · ${number(nr.rate_mbit)} Mbit/s`;
+  else row.running.textContent =
+    `Now running: ${nr.cls} (${number(100 * nr.p, 0)}% sure) · ${nr.tin ?? "n/a"} · ${number(nr.rate_mbit)} Mbit/s`;
+  row.lease.textContent = d.lease ? `Priority: ${d.lease.cls} · ` : "No priority timer";
+  row.source.textContent = d.lease ? `${SOURCE_LABEL[d.lease.source] ?? d.lease.source}: ${d.lease.reason || "no reason given"}` : "";
+  row.source.hidden = !d.lease;
+  row.countdown.hidden = !d.lease;
+  row.countdown.dataset.expiresAt = d.lease ? String(d.lease.expires_at) : "";
+  for (const b of [row.setBtn, row.minus, row.plus, row.cancel]) b.hidden = !d.lease;
+  for (const b of [row.startBtn, row.chips, row.cls]) b.hidden = !!d.lease;
+  row.note.textContent = d.suppressed_until
+    ? `Automatic priority is paused here until ${clockText(d.suppressed_until)} because you cancelled it.`
+    : (d.override ? `Class corrected to ${d.override.cls} until ${clockText(d.override.until)}.` : "");
+  updateCountdowns();
+}
+
+function renderDevices(data) {
+  const list = byId("device-list");
+  if (!data) {
+    deviceRows.clear();
+    list.replaceChildren(el("p", "Connect to see devices.", "muted"));
+    show("ttl-max", "n/a");
+    return;
+  }
+  deviceClock = {t: data.t, received: performance.now()};
+  deviceLimits = data.limits ?? deviceLimits;
+  show("ttl-max", formatDuration(deviceLimits.ttl_max));
+  const seen = new Set();
+  for (const d of data.devices) {
+    seen.add(d.mac);
+    if (!deviceRows.has(d.mac)) deviceRows.set(d.mac, buildDevice(d.mac));
+    updateDevice(deviceRows.get(d.mac), d);
+  }
+  for (const mac of [...deviceRows.keys()]) if (!seen.has(mac)) deviceRows.delete(mac);
+  const wanted = data.devices.map(d => d.mac);
+  const current = [...list.children].map(n => n.getAttribute("aria-label")?.slice(7));
+  if (wanted.length !== current.length || wanted.some((m, i) => m !== current[i])) {
+    list.replaceChildren(...(wanted.length ? wanted.map(m => deviceRows.get(m).root) : [el("p", "No devices seen yet.", "muted")]));
+  }
+}
+
+function renderActivity(data) {
+  const rows = (data?.events ?? []).map(event => {
+    const row = cellRow([clockText(event.t), SOURCE_LABEL[event.source] ?? (event.kernel ? "Kernel" : "n/a"),
+      event.summary, RESULT_LABEL[event.event] ?? event.event]);
+    return row;
+  });
+  setRows("activity", rows, 4, data ? "No intent activity yet." : "n/a");
+}
+
+async function refreshDevices() {
+  if (!session || pendingDevices) return;
+  const active = session;
+  pendingDevices = true;
+  try {
+    const [devices, events] = await Promise.all([apiFetch("/v1/devices", active), apiFetch("/v1/intent-events?limit=50", active)]);
+    if (session !== active) return;
+    if (devices.ok) renderDevices(await devices.json());
+    if (events.ok) renderActivity(await events.json());
+  } catch {
+    // The next poll retries; the rows keep the last server state.
+  } finally {
+    pendingDevices = false;
+  }
+}
+
 byId("session-form").addEventListener("submit", event => {
   event.preventDefault();
   const token = byId("token").value.trim();
@@ -384,6 +702,7 @@ byId("session-form").addEventListener("submit", event => {
   session = {token};
   updateButtons();
   refresh();
+  refreshDevices();
 });
 
 byId("disconnect").addEventListener("click", () => clearSession("Enter an API token to view live metrics."));
@@ -398,7 +717,10 @@ byId("intent-form").addEventListener("submit", event => {
 });
 
 render({});
+renderDevices(null);
+renderActivity(null);
 setInterval(refresh, 2000);
+setInterval(refreshDevices, 2000);
 setInterval(updateCountdowns, 1000);
 </script>
 </body>
