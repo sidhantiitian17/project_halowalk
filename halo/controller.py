@@ -428,11 +428,17 @@ class Ctl:
                     d, anc, _, _ = s.recvmsg(64, 64)
                 except OSError:
                     continue
-                tr = time.time()
-                for lvl, typ, cd in anc:
-                    if lvl == socket.SOL_SOCKET and typ == 35:
-                        sec, nsec = struct.unpack("ll", cd[:16]); tr = sec + nsec * 1e-9
-                _, sq, ts, tref = struct.unpack("!IIdd", d[:24])
+                if len(d) != 24:
+                    continue
+                try:
+                    _, sq, ts, tref = struct.unpack("!IIdd", d)
+                    tr = time.time()
+                    for lvl, typ, cd in anc:
+                        if lvl == socket.SOL_SOCKET and typ == 35:
+                            sec, nsec = struct.unpack("ll", cd[:16])
+                            tr = sec + nsec * 1e-9
+                except struct.error:
+                    continue
                 pending = self.pending.pop(sq, None)
                 if pending is None:   # unknown or already expired
                     continue
