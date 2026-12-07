@@ -68,6 +68,17 @@ def pin_notices(repo):
             raise ValueError(f"Expected a pinned dependency in requirements-halo.txt, got {record!r}")
         name, version = match.groups()
         pins[canonical(name)] = version
+    client = repo / "client" / "requirements-laya-client.txt"       # user-device pins: notice required, never installed here
+    for line in (client.read_text(encoding="utf-8").splitlines() if client.is_file() else []):
+        record = line.partition("#")[0].strip()
+        if record:
+            if not (match := re.fullmatch(r"([\w.-]+)==([^\s]+)", record)):
+                raise ValueError(f"Expected a pinned dependency in {client.name}, got {record!r}")
+            if not notices.get(canonical(match.group(1))):
+                raise ValueError(f"Missing THIRD_PARTY_LICENSES.md entry for client pin {match.group(1)}")
+            for need in ("model weights",):
+                if not any(need in n for n in notices):
+                    raise ValueError("THIRD_PARTY_LICENSES.md must record the model weights license")
     missing = sorted(name for name in pins if not notices.get(name))
     if missing:
         raise ValueError(f"Missing THIRD_PARTY_LICENSES.md entries for {', '.join(missing)}")

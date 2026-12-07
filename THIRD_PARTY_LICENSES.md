@@ -10,7 +10,8 @@
 | pandas | BSD-3-Clause | `pip install pandas` |
 | numpy | BSD-3-Clause | `pip install numpy`. Its wheel metadata also lists licenses for bundled components. |
 | FastAPI | MIT | `pip install fastapi` |
-| Laya | Apache 2.0 | `pip install laya`; model weights downloaded from Hugging Face (convaiinnovations/laya) |
+| Laya | Apache-2.0 | Client-side only (`client/laya_intent/`, pinned `laya==0.5.12` in `client/requirements-laya-client.txt`); never on the gateway. Code license from PyPI metadata (checked 2026-12-07). |
+| Laya model weights (convaiinnovations/laya, laya-multilingual, laya-typed-decisions) | Apache-2.0 per Hugging Face model card metadata | Downloaded by laya at first use, never committed. Cards read via the Hugging Face API on 2026-12-07 (`license: apache-2.0`). The 0.8B reader checkpoint that `laya.Agent()` loads by default was not individually identified: unverified, check its model card (the Qwen/Qwen3.5-0.8B and nandakishorm/vega-U cards also read `apache-2.0`). |
 | PyTorch | BSD-3-Clause | CPU-only build, dependency of Laya |
 | scapy | GPLv2 | `pip install scapy`, used for packet feature extraction |
 | Chart.js | MIT | Loaded via CDN in dashboard HTML |
