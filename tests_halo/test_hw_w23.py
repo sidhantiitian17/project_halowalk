@@ -372,3 +372,23 @@ def test_usb_restore_normalizes_only_observed_tether_and_connectivity_churn(monk
         with pytest.raises(RuntimeError, match="restore differs"):
             state.restore(run, tmp_path)
         assert diff.read_text()
+
+
+def test_venue_addresses_follow_environment_not_constants(monkeypatch):
+    import ipaddress as ip
+    from types import SimpleNamespace
+    from hw import run_w23 as mod
+    live = SimpleNamespace(dry=False)
+    iface = ip.IPv4Interface("192.168.1.117/24")
+    monkeypatch.setenv("HALO_PHONE_IP", "192.168.1.108")
+    assert mod.venue_addresses(live, iface) == ("192.168.1.108", "192.168.1.117")
+    monkeypatch.setenv("HALO_PHONE_IP", "10.0.0.5")
+    with pytest.raises(RuntimeError, match="venue Wi-Fi subnet"):
+        mod.venue_addresses(live, iface)
+    monkeypatch.setenv("HALO_PHONE_IP", "192.168.1.117")
+    with pytest.raises(RuntimeError, match="another address"):
+        mod.venue_addresses(live, iface)
+    monkeypatch.delenv("HALO_PHONE_IP")
+    with pytest.raises(RuntimeError, match="HALO_PHONE_IP is not set"):
+        mod.venue_addresses(live, iface)
+    assert mod.venue_addresses(SimpleNamespace(dry=True), ip.IPv4Interface("192.168.1.115/24"))[0] == mod.VENUE_CLIENT

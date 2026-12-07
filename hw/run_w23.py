@@ -27,7 +27,21 @@ CLASSES = {
     "hybrid": "hybrid (physical phone over venue Wi-Fi, emulated WAN)",
     "physical": "physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether)",
 }
+# Dry-run and test placeholders only. Live runs read the gateway address from the Wi-Fi interface and the
+# phone address from HALO_PHONE_IP (DHCP changes both between sessions).
 VENUE_CLIENT, VENUE_HOST = "192.168.1.120", "192.168.1.115"
+
+
+def venue_addresses(run, address):
+    """Return (phone, gateway) for the venue subnet; the phone must share the gateway's Wi-Fi subnet."""
+    host = str(address.ip)
+    client = os.environ.get("HALO_PHONE_IP", "").strip() or (VENUE_CLIENT if run.dry else "")
+    if not client:
+        raise RuntimeError("HALO_PHONE_IP is not set (the phone's current venue Wi-Fi IPv4 address; see .env.example)")
+    phone = ipaddress.IPv4Address(client)
+    if phone not in address.network or str(phone) == host:
+        raise RuntimeError(f"phone {client} must be another address on the venue Wi-Fi subnet {address.network}")
+    return client, host
 HOTSPOT, SSID = "HALO-Walk-AP", "HALO-Walk-Test"
 REGDOM = "IN"
 TABLE = "halo_w23_guard"
@@ -374,11 +388,10 @@ def venue_stage(run, out, baseline):
     hw.preflight_tools(run, out, "hybrid")
     uplink = wifi_ap.discover_uplink(run)
     address = global_address(run, WIFI_STA, dry_address=f"{VENUE_HOST}/24")
-    if str(address.ip) != VENUE_HOST or ipaddress.IPv4Address(VENUE_CLIENT) not in address.network:
-        raise RuntimeError(f"expected {VENUE_HOST} and {VENUE_CLIENT} on the venue Wi-Fi subnet")
-    route(run, VENUE_CLIENT, WIFI_STA, source=VENUE_HOST)
-    network = hw.PhoneNetwork(WIFI_STA, VENUE_CLIENT, f"{VENUE_CLIENT}/32", uplink.gateway,
-                              uplink.gateway, wifi=True, host_source=VENUE_HOST)
+    client, host = venue_addresses(run, address)
+    route(run, client, WIFI_STA, source=host)
+    network = hw.PhoneNetwork(WIFI_STA, client, f"{client}/32", uplink.gateway,
+                              uplink.gateway, wifi=True, host_source=host)
     hw.ssh(run, "preflight", out=out / "phone-preflight.json", network=network)
     if not run.dry:
         state.check_original(baseline, host=True, wan=WIFI_STA, wifi=True)
@@ -400,7 +413,7 @@ def venue_stage(run, out, baseline):
             for flags, port in (("-lnt", 5201), ("-lnu", phone.PROBE_PORT), ("-lnu", 7000)):
                 hw.ready(run, *hw.NX, "ss", "-H", flags, "sport", "=", f":{port}")
             with wifi_ap.guard(run, uplink, out):
-                return trials(run, out, "hybrid", VETH, network, SERVERS[0], wire_server=VENUE_HOST)
+                return trials(run, out, "hybrid", VETH, network, SERVERS[0], wire_server=host)
 
 
 def usb_stage(run, out, baseline, usb):
