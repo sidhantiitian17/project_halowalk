@@ -468,7 +468,8 @@ let deviceLimits = {ttl_min: 1, ttl_max: 7200, presets: [900, 1800, 3600, 7200]}
 let pendingDevices = false;
 const SOURCE_LABEL = {ui: "You", auto: "Auto", laya: "Laya", api: "API"};
 const RESULT_LABEL = {admit: "Granted", renew: "Renewed", adjust: "Changed", cancel: "Cancelled", reject: "Refused",
-  suppress: "Auto paused", expired: "Expired", override: "Class set"};
+  suppress: "Auto paused", expired: "Expired", override: "Class set", auto_ended: "Call ended", auto_skip: "Not boosted",
+  auto_backoff: "Refused", auto_fault: "Detector stopped"};
 
 function el(tag, text, className) {
   const node = document.createElement(tag);

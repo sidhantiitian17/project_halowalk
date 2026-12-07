@@ -149,6 +149,15 @@ def summarize(event):
         return f"Auto priority paused for {dev} until {stamp} because you cancelled it"
     if kind == "expired":
         return f"Priority on {dev} ended (kernel timeout)"
+    if kind == "auto_ended":
+        return f"Auto: call ended on {dev}; not renewing, the kernel ends the priority at its deadline"
+    if kind == "auto_skip":
+        return f"Auto: {reason} on {dev}"
+    if kind == "auto_backoff":
+        why = "; ".join(plain_reasons(event.get("reasons"))) or "refused"
+        return f"Auto: refused on {dev}: {why} Doing nothing else."
+    if kind == "auto_fault":
+        return f"Auto: {reason}. No new automatic priorities until it is restarted."
     if kind == "reject":
         why = "; ".join(plain_reasons(event.get("reasons"))) or "refused"
         return f"{who}: refused on {dev}: {why}"
