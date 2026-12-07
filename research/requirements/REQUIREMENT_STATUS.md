@@ -6,7 +6,7 @@ The frozen report may group or count requirements using different judgments. Fin
 
 Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for change counts. The source memory check reported two stale evidence references and one code-change warning since `d62c403`. It returned zero integrity errors.
 
-55 VERIFIED, 42 DOCUMENTED, 36 PARTIAL, 1 N/A. 102 statuses changed after normalization.
+69 VERIFIED, 42 DOCUMENTED, 22 PARTIAL, 1 N/A. 102 statuses changed after normalization.
 
 | Official ID | Status | Evidence class | Scope | Evidence |
 | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for 
 | CS3-BG-03.2 | DOCUMENTED | Source inspection and documentation | Queueing context and the observe, schedule and adapt design are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-03.3 | DOCUMENTED | Source inspection and documentation | Queueing context and the observe, schedule and adapt design are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-03.4 | DOCUMENTED | Source inspection and documentation | Queueing context and the observe, schedule and adapt design are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-04 | PARTIAL | KVM emulation within tested workloads | Protection and bulk progress are workload-scoped. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-04 | VERIFIED | KVM emulation within tested workloads | G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s. | [Evidence](../../docs/evidence/g5-starvation/README.md) |
 | CS3-BG-04.1 | VERIFIED | KVM emulation within tested workloads | Applies for S1 call protection and measured S4 bulk progress. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-04.2 | VERIFIED | KVM emulation within tested workloads | Applies for S1 call protection and measured S4 bulk progress. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-05 | VERIFIED | Source inspection and measured KVM experiments | Applies for the inspectable implementation and measured experiments. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
@@ -45,11 +45,11 @@ Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for 
 | CS3-CH-01.5 | VERIFIED | KVM emulation within tested workloads | Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-01.6 | VERIFIED | KVM emulation within tested workloads | Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-01.7 | PARTIAL | Source, focused unit tests and KVM recovery receipts | Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CH-02 | PARTIAL | KVM emulation within tested workloads | Applies for the broader fairness requirement. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CH-02 | VERIFIED | KVM emulation within tested workloads | All child requirements VERIFIED (post-hoc group 1, 2026-12-07). | [Evidence](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-02.1 | VERIFIED | KVM emulation within tested workloads | Applies for temporary intent and the paired W17 work-call workload. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-02.2 | VERIFIED | KVM emulation within tested workloads | Applies for temporary intent and the paired W17 work-call workload. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CH-02.3 | PARTIAL | KVM emulation within tested workloads | Applies for the broader fairness requirement. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CH-03 | PARTIAL | Host/guest unit suites and module documentation | The re-audit keeps the overall module-testing requirement PARTIAL. The final package restores the missing citation and includes separate unit suites and guest unit receipts. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CH-02.3 | VERIFIED | KVM emulation within tested workloads | G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s. | [Evidence](../../docs/evidence/g5-starvation/README.md) |
+| CS3-CH-03 | VERIFIED | Unit tests (host) | G2 (post-hoc 2026-12-07): every halo/ module except the traffic generator gen.py >= 87 % line coverage (88 % total), each module's test file passes alone. | [Evidence](../../docs/evidence/coverage/README.md) |
 | CS3-CH-04 | DOCUMENTED | Source inspection and documentation | Inputs, outputs, states, failure handling and success conditions are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-04.1 | DOCUMENTED | Source inspection and documentation | Inputs, outputs, states, failure handling and success conditions are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-04.2 | DOCUMENTED | Source inspection and documentation | Inputs, outputs, states, failure handling and success conditions are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
@@ -71,25 +71,25 @@ Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for 
 | CS3-UC-04 | PARTIAL | KVM receipts and offline replay | Applies for broader household service quality and independent live reproduction of additional scenarios. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-01 | DOCUMENTED | Source inspection and documentation | , with source inspection supporting the no-decryption constraint. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-02 | VERIFIED | Code, KVM and physical IPv4 traversal/enforcement | Inspectable CAKE and nftables enforcement, with separate physical IPv4 traversal and enforcement evidence. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-03 | PARTIAL | KVM emulation within tested workloads | as a broad support claim. Both child requirements have scoped evidence. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-03 | VERIFIED | KVM emulation within tested workloads | G3 (post-hoc 2026-12-07): S1 workload over routed IPv6, added call p99 median C0 599.53 / C1 1.15 / C3 1.10 ms, 9/9 runs clean; children .1/.2 VERIFIED. | [Evidence](../../docs/evidence/ipv6-s7/README.md) |
 | CS3-CN-03.1 | VERIFIED | KVM emulation within tested workloads | in exercised IPv4 and routed IPv6 workloads, including the IPv6 lease and override writes. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-03.2 | VERIFIED | KVM emulation within tested workloads | in exercised IPv4 and routed IPv6 workloads, including the IPv6 lease and override writes. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-04 | PARTIAL | KVM emulation within tested workloads | Bulk progress is measured under admitted leases. The broader override and saturation cases remain open. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-04 | VERIFIED | KVM emulation within tested workloads | All child requirements VERIFIED (post-hoc group 1, 2026-12-07). | [Evidence](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-04.1 | VERIFIED | KVM emulation within tested workloads | Applies for S6 rollback. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-04.2 | PARTIAL | KVM emulation within tested workloads | Bulk progress is measured under admitted leases. The broader override and saturation cases remain open. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-05 | PARTIAL | Source, dashboard/API and KVM override receipts | The override writes were verified without a preceding observed live misclassification. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-04.2 | VERIFIED | KVM emulation within tested workloads | G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s. | [Evidence](../../docs/evidence/g5-starvation/README.md) |
+| CS3-CN-05 | VERIFIED | Source, dashboard/API and KVM override receipts | All child requirements VERIFIED (post-hoc group 1, 2026-12-07). | [Evidence](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-05.1 | VERIFIED | Source, dashboard/API and KVM override receipts | Applies for exposed confidence. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-05.2 | PARTIAL | Source, dashboard/API and KVM override receipts | The override writes were verified without a preceding observed live misclassification. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-05.2 | VERIFIED | KVM emulation | G4 (post-hoc 2026-12-07): a TCP/443 call observed live as bulk was corrected by flow override to Voice in ~1.0 s and reverted after TTL, 3/3 runs, shipped defaults. | [Evidence](../../docs/evidence/g4-correction/README.md) |
 | CS3-CN-06 | PARTIAL | Source inspection and scoped notices/audits | The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. W28 excluded the unproven legacy CSV and scoped the notices. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-06.1 | DOCUMENTED | Source inspection and documentation | Applies for notices, emulation labeling and the fictitious example credential. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-06.2 | PARTIAL | Source inspection and scoped notices/audits | The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. The legacy capture provenance remains unresolved and the CSV is excluded. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-07 | PARTIAL | KVM receipts and offline replay | W28 pinned the archive and supplied sanitized hardware scorer inputs. Exact report replay also uses frozen source inputs. Independent live evaluator reproduction remains open. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-08 | DOCUMENTED | Source inspection and documentation | Applies for notices, emulation labeling and the fictitious example credential. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-09 | PARTIAL | Source inspection and scoped notices/audits | Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-09.1 | PARTIAL | Source inspection and scoped notices/audits | Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-09.1 | VERIFIED | Source inspection (two scanners over full history) | G1 (post-hoc 2026-12-07): credential audit 0 candidates; detect-secrets 2376 hits all triaged benign, 0 suspicious; example secrets are fictitious. | [Evidence](../../docs/audits/SECRET_SCAN_POSTHOC.md) |
 | CS3-CN-09.2 | DOCUMENTED | Source inspection and documentation | Applies for notices, emulation labeling and the fictitious example credential. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-10 | PARTIAL | Source, focused unit tests and KVM recovery receipts | Applies for overall boundedness, including overrides. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-CN-10.1 | PARTIAL | Source, focused unit tests and KVM recovery receipts | Applies for overall boundedness, including overrides. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-10 | VERIFIED | Source, focused unit tests and KVM recovery receipts | All child requirements VERIFIED (post-hoc group 1, 2026-12-07). | [Evidence](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-10.1 | VERIFIED | KVM emulation within tested workloads | G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s. | [Evidence](../../docs/evidence/g5-starvation/README.md) |
 | CS3-CN-10.2 | VERIFIED | Source, focused unit tests and KVM recovery receipts | Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-10.3 | VERIFIED | Source, focused unit tests and KVM recovery receipts | Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-10.4 | VERIFIED | Source, focused unit tests and KVM recovery receipts | Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
@@ -134,9 +134,9 @@ Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for 
 | CS3-EV-02.1 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-EV-02.2 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-EV-02.3 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-03 | PARTIAL | KVM emulation within tested workloads | Applies for fairness and starvation beyond the exercised workloads. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-EV-03 | VERIFIED | KVM emulation within tested workloads | All child requirements VERIFIED (post-hoc group 1, 2026-12-07). | [Evidence](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-EV-03.1 | VERIFIED | KVM emulation within tested workloads | Applies for the registered S3 TV Jain criterion. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-03.2 | PARTIAL | KVM emulation within tested workloads | Applies for fairness and starvation beyond the exercised workloads. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-EV-03.2 | VERIFIED | KVM emulation within tested workloads | G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s. | [Evidence](../../docs/evidence/g5-starvation/README.md) |
 | CS3-EV-04 | PARTIAL | Registered/follow-up KVM and separate native namespaces | Adaptation depends on profile and revision. Stability evidence covers short stepped runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-EV-04.1 | PARTIAL | Registered/follow-up KVM and separate native namespaces | Adaptation depends on profile and revision. Stability evidence covers short stepped runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-EV-04.2 | PARTIAL | Registered/follow-up KVM and separate native namespaces | Adaptation depends on profile and revision. Stability evidence covers short stepped runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
@@ -268,3 +268,25 @@ the single `/v1/intents` path with `source` and `reason`, auto-intent, and the L
 The evidence is unit tests on the fake kernel (`tests_halo/test_intent_layer_api.py`, `test_autointent.py`,
 `test_laya_intent.py`) plus a post-hoc rule-parser demo. No status above changes: the S8 sudden-call arms and any
 live run are pending, and the Laya parser has not been executed. Details: [docs/INTENT_LAYER.md](../../docs/INTENT_LAYER.md).
+
+## Post-hoc group 1 status changes (2026-12-07)
+
+Criteria fixed in advance in [GROUP1_PLAN](../../docs/posthoc/GROUP1_PLAN.md). New runs are post-hoc, not registered results.
+
+| Official ID | Before | After | Evidence |
+| --- | --- | --- | --- |
+| CS3-CN-09.1 | PARTIAL | VERIFIED | [../../docs/audits/SECRET_SCAN_POSTHOC.md](../../docs/audits/SECRET_SCAN_POSTHOC.md) |
+| CS3-CH-03 | PARTIAL | VERIFIED | [../../docs/evidence/coverage/README.md](../../docs/evidence/coverage/README.md) |
+| CS3-CN-05.2 | PARTIAL | VERIFIED | [../../docs/evidence/g4-correction/README.md](../../docs/evidence/g4-correction/README.md) |
+| CS3-CN-04.2 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
+| CS3-EV-03.2 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
+| CS3-CH-02.3 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
+| CS3-BG-04 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
+| CS3-CN-10.1 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
+| CS3-CN-03 | PARTIAL | VERIFIED | [../../docs/evidence/ipv6-s7/README.md](../../docs/evidence/ipv6-s7/README.md) |
+| CS3-CN-10 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-05 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CN-04 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-EV-03 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-CH-02 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-EV-04.2 | PARTIAL | PARTIAL (unchanged) | G6 FAIL 0/3, documented limitation: [../../docs/evidence/g6-stability/README.md](../../docs/evidence/g6-stability/README.md) |

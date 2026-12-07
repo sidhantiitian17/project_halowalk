@@ -16,3 +16,18 @@ Registered results, `analysis/analyze.py` and the pre-registered thresholds are 
 
 Status changes are recorded in `research/requirements/REQUIREMENT_STATUS.md` with the date, the criterion and the evidence link.
 Controller or enforcement changes (if any) require independent review before acceptance.
+
+## Outcome (2026-12-07)
+
+| # | Result | Evidence |
+| --- | --- | --- |
+| G1 | PASS | [secret scan](../audits/SECRET_SCAN_POSTHOC.md) |
+| G2 | PASS | [coverage](../evidence/coverage/README.md) |
+| G3 | PASS 9/9 | [IPv6 S7](../evidence/ipv6-s7/README.md) |
+| G4 | PASS 3/3 | [correction](../evidence/g4-correction/README.md) |
+| G5 | PASS 6/6 (repair attempt 1; first attempt failed on a harness bug, kept) | [starvation](../evidence/g5-starvation/README.md) |
+| G6 | **FAIL 0/3** — recorded as a documented limitation by user decision; EV-04.2 stays PARTIAL | [stability](../evidence/g6-stability/README.md), [limitation](../limitations/LIMITATIONS.md#long-run-policy-stability-post-hoc-g6-2026-12-07-documented-limitation) |
+| G7 | 42 reviewed, 7 gaps fixed; statuses stay DOCUMENTED | [review](G7_DOCUMENTED_REVIEW.md) |
+
+Ledger: 14 IDs moved PARTIAL → VERIFIED (9 directly, 5 parents whose children are all VERIFIED). Totals 69 VERIFIED, 22 PARTIAL,
+42 DOCUMENTED, 1 N/A ([ledger](../../research/requirements/REQUIREMENT_STATUS.md#post-hoc-group-1-status-changes-2026-12-07)).

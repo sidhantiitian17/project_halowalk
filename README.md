@@ -158,13 +158,13 @@ The full mapping has one row per official ID and links the implementation, test 
 
 | Group | IDs | VERIFIED | PARTIAL | DOCUMENTED | N/A |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Background](docs/REQUIREMENTS_MAPPING.md#background) | 27 | 12 | 1 | 13 | 1 |
-| [Constraints](docs/REQUIREMENTS_MAPPING.md#constraints) | 24 | 8 | 12 | 4 | 0 |
-| [Challenge](docs/REQUIREMENTS_MAPPING.md#challenge) | 22 | 7 | 9 | 6 | 0 |
+| [Background](docs/REQUIREMENTS_MAPPING.md#background) | 27 | 13 | 0 | 13 | 1 |
+| [Constraints](docs/REQUIREMENTS_MAPPING.md#constraints) | 24 | 16 | 4 | 4 | 0 |
+| [Challenge](docs/REQUIREMENTS_MAPPING.md#challenge) | 22 | 10 | 6 | 6 | 0 |
 | [Use cases](docs/REQUIREMENTS_MAPPING.md#use-cases) | 10 | 7 | 3 | 0 | 0 |
 | [Deliverables](docs/REQUIREMENTS_MAPPING.md#deliverables) | 34 | 15 | 1 | 18 | 0 |
-| [Evaluation](docs/REQUIREMENTS_MAPPING.md#evaluation) | 17 | 6 | 10 | 1 | 0 |
-| **Total** | **134** | **55** | **36** | **42** | **1** |
+| [Evaluation](docs/REQUIREMENTS_MAPPING.md#evaluation) | 17 | 8 | 8 | 1 | 0 |
+| **Total** | **134** | **69** | **22** | **42** | **1** |
 
 <details>
 <summary>Mandatory and evaluation requirements</summary>
@@ -179,7 +179,7 @@ The full mapping has one row per official ID and links the implementation, test 
 | [CS3-BG-01.5](docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.5) | downloads | VERIFIED |
 | [CS3-BG-01.6](docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.6) | software updates | VERIFIED |
 | [CS3-BG-01.7](docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.7) | cloud backup | VERIFIED |
-| [CS3-BG-04](docs/REQUIREMENTS_MAPPING.md#cs3-bg-04) | It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress. | PARTIAL |
+| [CS3-BG-04](docs/REQUIREMENTS_MAPPING.md#cs3-bg-04) | It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress. | VERIFIED |
 | [CS3-BG-04.1](docs/REQUIREMENTS_MAPPING.md#cs3-bg-04.1) | protect interactive applications | VERIFIED |
 | [CS3-BG-04.2](docs/REQUIREMENTS_MAPPING.md#cs3-bg-04.2) | bulk traffic continues to make reasonable progress | VERIFIED |
 | [CS3-BG-05](docs/REQUIREMENTS_MAPPING.md#cs3-bg-05) | The objective is to create a technically credible reference implementation using openly documented interfaces and measurable experiments. | VERIFIED |
@@ -192,25 +192,25 @@ The full mapping has one row per official ID and links the implementation, test 
 | [CS3-BG-06.4](docs/REQUIREMENTS_MAPPING.md#cs3-bg-06.4) | operational | DOCUMENTED |
 | [CS3-CN-01](docs/REQUIREMENTS_MAPPING.md#cs3-cn-01) | Do not decrypt application traffic. | DOCUMENTED |
 | [CS3-CN-02](docs/REQUIREMENTS_MAPPING.md#cs3-cn-02) | Use Linux traffic control or another open and inspectable enforcement mechanism. | VERIFIED |
-| [CS3-CN-03](docs/REQUIREMENTS_MAPPING.md#cs3-cn-03) | Support IPv4 and, where available, IPv6. | PARTIAL |
+| [CS3-CN-03](docs/REQUIREMENTS_MAPPING.md#cs3-cn-03) | Support IPv4 and, where available, IPv6. | VERIFIED |
 | [CS3-CN-03.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-03.1) | Support IPv4 | VERIFIED |
 | [CS3-CN-03.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-03.2) | where available, IPv6 | VERIFIED |
-| [CS3-CN-04](docs/REQUIREMENTS_MAPPING.md#cs3-cn-04) | Provide policy rollback and prevent starvation of low-priority traffic. | PARTIAL |
+| [CS3-CN-04](docs/REQUIREMENTS_MAPPING.md#cs3-cn-04) | Provide policy rollback and prevent starvation of low-priority traffic. | VERIFIED |
 | [CS3-CN-04.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-04.1) | policy rollback | VERIFIED |
-| [CS3-CN-04.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-04.2) | prevent starvation of low-priority traffic | PARTIAL |
-| [CS3-CN-05](docs/REQUIREMENTS_MAPPING.md#cs3-cn-05) | Classifiers must expose confidence and allow correction of misclassification. | PARTIAL |
+| [CS3-CN-04.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-04.2) | prevent starvation of low-priority traffic | VERIFIED |
+| [CS3-CN-05](docs/REQUIREMENTS_MAPPING.md#cs3-cn-05) | Classifiers must expose confidence and allow correction of misclassification. | VERIFIED |
 | [CS3-CN-05.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-05.1) | expose confidence | VERIFIED |
-| [CS3-CN-05.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-05.2) | allow correction of misclassification | PARTIAL |
+| [CS3-CN-05.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-05.2) | allow correction of misclassification | VERIFIED |
 | [CS3-CN-06](docs/REQUIREMENTS_MAPPING.md#cs3-cn-06) | The project must document third-party licenses and must not redistribute code, data or media contrary to its license. | PARTIAL |
 | [CS3-CN-06.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-06.1) | document third-party licenses | DOCUMENTED |
 | [CS3-CN-06.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-06.2) | must not redistribute code, data or media contrary to its license | PARTIAL |
 | [CS3-CN-07](docs/REQUIREMENTS_MAPPING.md#cs3-cn-07) | Generated data and network impairment settings must be included so that evaluators can reproduce important results. | PARTIAL |
 | [CS3-CN-08](docs/REQUIREMENTS_MAPPING.md#cs3-cn-08) | If a hardware capability is emulated, the report must label it as emulation and explain the model and its limitations. | DOCUMENTED |
 | [CS3-CN-09](docs/REQUIREMENTS_MAPPING.md#cs3-cn-09) | Credentials, private keys and tokens must not be committed to source control. Example secrets must be clearly fictitious. | PARTIAL |
-| [CS3-CN-09.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-09.1) | must not be committed to source control | PARTIAL |
+| [CS3-CN-09.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-09.1) | must not be committed to source control | VERIFIED |
 | [CS3-CN-09.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-09.2) | Example secrets must be clearly fictitious | DOCUMENTED |
-| [CS3-CN-10](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10) | Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state. | PARTIAL |
-| [CS3-CN-10.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.1) | bounded | PARTIAL |
+| [CS3-CN-10](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10) | Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state. | VERIFIED |
+| [CS3-CN-10.1](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.1) | bounded | VERIFIED |
 | [CS3-CN-10.2](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.2) | observable | VERIFIED |
 | [CS3-CN-10.3](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.3) | reversible | VERIFIED |
 | [CS3-CN-10.4](docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.4) | failure must return the system to a known safe state | VERIFIED |
@@ -222,11 +222,11 @@ The full mapping has one row per official ID and links the implementation, test 
 | [CS3-CH-01.5](docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.5) | applies queueing | VERIFIED |
 | [CS3-CH-01.6](docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.6) | shaping policies | VERIFIED |
 | [CS3-CH-01.7](docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.7) | verifies whether the policy improved user experience | PARTIAL |
-| [CS3-CH-02](docs/REQUIREMENTS_MAPPING.md#cs3-ch-02) | The controller should support a temporary user intent such as prioritizing a work call while retaining fairness. | PARTIAL |
+| [CS3-CH-02](docs/REQUIREMENTS_MAPPING.md#cs3-ch-02) | The controller should support a temporary user intent such as prioritizing a work call while retaining fairness. | VERIFIED |
 | [CS3-CH-02.1](docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.1) | temporary user intent | VERIFIED |
 | [CS3-CH-02.2](docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.2) | prioritizing a work call | VERIFIED |
-| [CS3-CH-02.3](docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.3) | retaining fairness | PARTIAL |
-| [CS3-CH-03](docs/REQUIREMENTS_MAPPING.md#cs3-ch-03) | The solution should be decomposed into independently testable modules. | PARTIAL |
+| [CS3-CH-02.3](docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.3) | retaining fairness | VERIFIED |
+| [CS3-CH-03](docs/REQUIREMENTS_MAPPING.md#cs3-ch-03) | The solution should be decomposed into independently testable modules. | VERIFIED |
 | [CS3-CH-04](docs/REQUIREMENTS_MAPPING.md#cs3-ch-04) | Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module. | DOCUMENTED |
 | [CS3-CH-04.1](docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.1) | inputs | DOCUMENTED |
 | [CS3-CH-04.2](docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.2) | outputs | DOCUMENTED |
@@ -277,9 +277,9 @@ The full mapping has one row per official ID and links the implementation, test 
 | [CS3-EV-02.1](docs/REQUIREMENTS_MAPPING.md#cs3-ev-02.1) | latency | VERIFIED |
 | [CS3-EV-02.2](docs/REQUIREMENTS_MAPPING.md#cs3-ev-02.2) | jitter | VERIFIED |
 | [CS3-EV-02.3](docs/REQUIREMENTS_MAPPING.md#cs3-ev-02.3) | packet loss | VERIFIED |
-| [CS3-EV-03](docs/REQUIREMENTS_MAPPING.md#cs3-ev-03) | Fairness and absence of starvation. | PARTIAL |
+| [CS3-EV-03](docs/REQUIREMENTS_MAPPING.md#cs3-ev-03) | Fairness and absence of starvation. | VERIFIED |
 | [CS3-EV-03.1](docs/REQUIREMENTS_MAPPING.md#cs3-ev-03.1) | Fairness | VERIFIED |
-| [CS3-EV-03.2](docs/REQUIREMENTS_MAPPING.md#cs3-ev-03.2) | absence of starvation | PARTIAL |
+| [CS3-EV-03.2](docs/REQUIREMENTS_MAPPING.md#cs3-ev-03.2) | absence of starvation | VERIFIED |
 | [CS3-EV-04](docs/REQUIREMENTS_MAPPING.md#cs3-ev-04) | Adaptation speed and policy stability. | PARTIAL |
 | [CS3-EV-04.1](docs/REQUIREMENTS_MAPPING.md#cs3-ev-04.1) | Adaptation speed | PARTIAL |
 | [CS3-EV-04.2](docs/REQUIREMENTS_MAPPING.md#cs3-ev-04.2) | policy stability | PARTIAL |
