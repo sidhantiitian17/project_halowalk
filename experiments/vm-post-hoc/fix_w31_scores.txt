@@ -1,0 +1,10 @@
+fix-w31    S2   C3   r1009 50->10    T_adapt=1.7999982833862305 rec=15.538365840911865 chg/min=0.0 lowp99=137.95780000000008 complete=True PASS
+fix-w31    S2   C3   r1010 50->10    T_adapt=1.8999981880187988 rec=1.7657952308654785 chg/min=0.0 lowp99=131.6176400000001 complete=True PASS
+fix-w31    S2   C3   r1011 50->10    T_adapt=1.699998378753662 rec=15.51823616027832 chg/min=0.0 lowp99=116.97698999999996 complete=True PASS
+  -> fix-w31: 3/3 reps pass M4; T_adapt median 1.80 max 1.90
+fix-w31        C3 r1001 p50=10.3 p99=14.1 loss=0.0% 
+fix-w31        C3 r1002 p50=10.3 p99=15.2 loss=0.0% 
+fix-w31        C3 r1003 p50=10.4 p99=33.5 loss=0.0% | after-expiry p99=21.5 n=1189
+fix-w31        C3 r1004 p50=10.4 p99=37.5 loss=0.0% | after-expiry p99=19.8 n=1175
+fix-w31        C3 r1005 p50=10.4 p99=45.8 loss=0.0% | after-expiry p99=21.5 n=1189
+fix-w31        C3 r1006 p50=10.4 p99=663.5 loss=7.4% 

@@ -1,0 +1,395 @@
+{
+  "label": "post-hoc",
+  "runs": [
+    {
+      "label": "post-hoc",
+      "scenario": "S3B",
+      "arm": "C0",
+      "rep": 1311,
+      "overlap_start_t": 1796627718.3915572,
+      "overlap_end_t": 1796627778.1440482,
+      "overlap_duration_s": 59.75249099731445,
+      "game_down_owd_p95_ms": 595.0545,
+      "game_down_owd_p99_ms": 609.472,
+      "game_down_received": 3551,
+      "tv_jain": 0.9888513720665663,
+      "tv_min_goodput_mbps": 1.601831260964531,
+      "tv_min_window_goodput_mbps": 1.3076352,
+      "abr_mean_bitrate_mbps": 1.7708333333333333,
+      "abr_stall_count": 0,
+      "abr_stall_s": 0,
+      "tvs": {
+        "tv1": {
+          "goodput_mbps": 2.0424638699244375,
+          "min_window_goodput_mbps": 1.3372928,
+          "mean_bitrate_mbps": 1.9375,
+          "completed_segments": 32,
+          "startup_s": 0.4359343849999959,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv2": {
+          "goodput_mbps": 2.0078035576021764,
+          "min_window_goodput_mbps": 1.3511935999999998,
+          "mean_bitrate_mbps": 1.875,
+          "completed_segments": 32,
+          "startup_s": 0.5836306269999341,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv3": {
+          "goodput_mbps": 1.601831260964531,
+          "min_window_goodput_mbps": 1.3076352,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 32,
+          "startup_s": 0.78926552300004,
+          "stall_count": 0,
+          "stall_s": 0
+        }
+      },
+      "bulk_goodput_mbps": 13.250092991735876,
+      "bulk_min_progress_mbps": 2.7951991901574003,
+      "bulk_starvation_threshold_mbps": 0.1,
+      "bulk_starvation": false,
+      "bulk": {
+        "bulk1": {
+          "goodput_mbps": 7.129860166261117,
+          "min_progress_mbps": 3.1451251843396677,
+          "bytes_at_min_progress": 1179648,
+          "starved": false
+        },
+        "bulk2": {
+          "goodput_mbps": 6.120232825474759,
+          "min_progress_mbps": 2.7951991901574003,
+          "bytes_at_min_progress": 1048576,
+          "starved": false
+        }
+      }
+    },
+    {
+      "label": "post-hoc",
+      "scenario": "S3B",
+      "arm": "C0",
+      "rep": 1314,
+      "overlap_start_t": 1796627946.6682012,
+      "overlap_end_t": 1796628006.434236,
+      "overlap_duration_s": 59.766034841537476,
+      "game_down_owd_p95_ms": 600.7884,
+      "game_down_owd_p99_ms": 609.51808,
+      "game_down_received": 3557,
+      "tv_jain": 0.989345247372598,
+      "tv_min_goodput_mbps": 1.61246581366014,
+      "tv_min_window_goodput_mbps": 1.3094911999999999,
+      "abr_mean_bitrate_mbps": 1.746212121212121,
+      "abr_stall_count": 0,
+      "abr_stall_s": 0,
+      "tvs": {
+        "tv1": {
+          "goodput_mbps": 2.0280372342145148,
+          "min_window_goodput_mbps": 1.34656,
+          "mean_bitrate_mbps": 1.875,
+          "completed_segments": 32,
+          "startup_s": 0.6428755459999138,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv2": {
+          "goodput_mbps": 2.0289517335642695,
+          "min_window_goodput_mbps": 1.3094911999999999,
+          "mean_bitrate_mbps": 1.8636363636363635,
+          "completed_segments": 33,
+          "startup_s": 0.4923277899999903,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv3": {
+          "goodput_mbps": 1.61246581366014,
+          "min_window_goodput_mbps": 1.3482239999999999,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 32,
+          "startup_s": 0.7644229580000683,
+          "stall_count": 0,
+          "stall_s": 0
+        }
+      },
+      "bulk_goodput_mbps": 13.368008797749528,
+      "bulk_min_progress_mbps": 3.1446860606852263,
+      "bulk_starvation_threshold_mbps": 0.1,
+      "bulk_starvation": false,
+      "bulk": {
+        "bulk1": {
+          "goodput_mbps": 6.501806335452828,
+          "min_progress_mbps": 3.494943448347579,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        },
+        "bulk2": {
+          "goodput_mbps": 6.8662024622967,
+          "min_progress_mbps": 3.1446860606852263,
+          "bytes_at_min_progress": 1179648,
+          "starved": false
+        }
+      }
+    },
+    {
+      "label": "post-hoc",
+      "scenario": "S3B",
+      "arm": "C1",
+      "rep": 1312,
+      "overlap_start_t": 1796627793.8280356,
+      "overlap_end_t": 1796627853.7222958,
+      "overlap_duration_s": 59.89426016807556,
+      "game_down_owd_p95_ms": 17.259249999999998,
+      "game_down_owd_p99_ms": 22.22163,
+      "game_down_received": 3594,
+      "tv_jain": 0.9999999723461352,
+      "tv_min_goodput_mbps": 1.644596455880472,
+      "tv_min_window_goodput_mbps": 1.3668096,
+      "abr_mean_bitrate_mbps": 1.5,
+      "abr_stall_count": 0,
+      "abr_stall_s": 0,
+      "tvs": {
+        "tv1": {
+          "goodput_mbps": 1.644596455880472,
+          "min_window_goodput_mbps": 1.3783935999999999,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.8071106950000058,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv2": {
+          "goodput_mbps": 1.644596455880472,
+          "min_window_goodput_mbps": 1.3760767999999999,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.8086125949999996,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv3": {
+          "goodput_mbps": 1.6451766784243764,
+          "min_window_goodput_mbps": 1.3668096,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.8142665049999778,
+          "stall_count": 0,
+          "stall_s": 0
+        }
+      },
+      "bulk_goodput_mbps": 12.255740916876338,
+      "bulk_min_progress_mbps": 3.494043229694782,
+      "bulk_starvation_threshold_mbps": 0.1,
+      "bulk_starvation": false,
+      "bulk": {
+        "bulk1": {
+          "goodput_mbps": 6.118143024387467,
+          "min_progress_mbps": 3.494043229694782,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        },
+        "bulk2": {
+          "goodput_mbps": 6.137597892488872,
+          "min_progress_mbps": 3.495182264627286,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        }
+      }
+    },
+    {
+      "label": "post-hoc",
+      "scenario": "S3B",
+      "arm": "C1",
+      "rep": 1315,
+      "overlap_start_t": 1796628022.1528375,
+      "overlap_end_t": 1796628082.007588,
+      "overlap_duration_s": 59.85475039482117,
+      "game_down_owd_p95_ms": 12.9516,
+      "game_down_owd_p99_ms": 16.484270000000002,
+      "game_down_received": 3592,
+      "tv_jain": 0.8981407883661309,
+      "tv_min_goodput_mbps": 1.645294974089821,
+      "tv_min_window_goodput_mbps": 1.362176,
+      "abr_mean_bitrate_mbps": 1.9696969696969697,
+      "abr_stall_count": 0,
+      "abr_stall_s": 0,
+      "tvs": {
+        "tv1": {
+          "goodput_mbps": 3.188798996587483,
+          "min_window_goodput_mbps": 2.8494591999999996,
+          "mean_bitrate_mbps": 2.909090909090909,
+          "completed_segments": 33,
+          "startup_s": 0.6393729730000359,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv2": {
+          "goodput_mbps": 1.645294974089821,
+          "min_window_goodput_mbps": 1.362176,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.8613236190001317,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv3": {
+          "goodput_mbps": 1.6460691148170707,
+          "min_window_goodput_mbps": 1.3899776,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.8498287700001583,
+          "stall_count": 0,
+          "stall_s": 0
+        }
+      },
+      "bulk_goodput_mbps": 11.186658967707027,
+      "bulk_min_progress_mbps": 3.1446242368928505,
+      "bulk_starvation_threshold_mbps": 0.1,
+      "bulk_starvation": false,
+      "bulk": {
+        "bulk1": {
+          "goodput_mbps": 5.5934210635299895,
+          "min_progress_mbps": 3.844017551191531,
+          "bytes_at_min_progress": 1441792,
+          "starved": false
+        },
+        "bulk2": {
+          "goodput_mbps": 5.5932379041770375,
+          "min_progress_mbps": 3.1446242368928505,
+          "bytes_at_min_progress": 1179648,
+          "starved": false
+        }
+      }
+    },
+    {
+      "label": "post-hoc",
+      "scenario": "S3B",
+      "arm": "C3",
+      "rep": 1313,
+      "overlap_start_t": 1796627870.9601185,
+      "overlap_end_t": 1796627930.8454628,
+      "overlap_duration_s": 59.88534426689148,
+      "game_down_owd_p95_ms": 15.864799999999999,
+      "game_down_owd_p99_ms": 20.31,
+      "game_down_received": 3594,
+      "tv_jain": 0.9999996923974277,
+      "tv_min_goodput_mbps": 1.6434872539325691,
+      "tv_min_window_goodput_mbps": 1.3482752,
+      "abr_mean_bitrate_mbps": 1.5,
+      "abr_stall_count": 0,
+      "abr_stall_s": 0,
+      "tvs": {
+        "tv1": {
+          "goodput_mbps": 1.6434872539325691,
+          "min_window_goodput_mbps": 1.3899776,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.7947174760000735,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv2": {
+          "goodput_mbps": 1.6454216170295521,
+          "min_window_goodput_mbps": 1.3482752,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.8265972180000745,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv3": {
+          "goodput_mbps": 1.6434872539325691,
+          "min_window_goodput_mbps": 1.396928,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.792180486999996,
+          "stall_count": 0,
+          "stall_s": 0
+        }
+      },
+      "bulk_goodput_mbps": 12.219178973524969,
+      "bulk_min_progress_mbps": 3.4942644564921457,
+      "bulk_starvation_threshold_mbps": 0.1,
+      "bulk_starvation": false,
+      "bulk": {
+        "bulk1": {
+          "goodput_mbps": 6.1184080413683715,
+          "min_progress_mbps": 3.4947768787521962,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        },
+        "bulk2": {
+          "goodput_mbps": 6.100770932156596,
+          "min_progress_mbps": 3.4942644564921457,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        }
+      }
+    },
+    {
+      "label": "post-hoc",
+      "scenario": "S3B",
+      "arm": "C3",
+      "rep": 1316,
+      "overlap_start_t": 1796628099.4101999,
+      "overlap_end_t": 1796628159.1996922,
+      "overlap_duration_s": 59.78949236869812,
+      "game_down_owd_p95_ms": 12.13489999999999,
+      "game_down_owd_p99_ms": 17.469440000000002,
+      "game_down_received": 3590,
+      "tv_jain": 0.9325676412994357,
+      "tv_min_goodput_mbps": 1.6482532313921001,
+      "tv_min_window_goodput_mbps": 1.3737599999999999,
+      "abr_mean_bitrate_mbps": 2.421875,
+      "abr_stall_count": 0,
+      "abr_stall_s": 0,
+      "tvs": {
+        "tv1": {
+          "goodput_mbps": 3.233357975476142,
+          "min_window_goodput_mbps": 2.851776,
+          "mean_bitrate_mbps": 2.953125,
+          "completed_segments": 32,
+          "startup_s": 0.6416701900000135,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv2": {
+          "goodput_mbps": 1.6482532313921001,
+          "min_window_goodput_mbps": 1.3737599999999999,
+          "mean_bitrate_mbps": 1.5,
+          "completed_segments": 33,
+          "startup_s": 0.9025269889998526,
+          "stall_count": 0,
+          "stall_s": 0
+        },
+        "tv3": {
+          "goodput_mbps": 3.078179939462955,
+          "min_window_goodput_mbps": 2.8262912,
+          "mean_bitrate_mbps": 2.8125,
+          "completed_segments": 32,
+          "startup_s": 0.6547657149999395,
+          "stall_count": 0,
+          "stall_s": 0
+        }
+      },
+      "bulk_goodput_mbps": 9.578411667652734,
+      "bulk_min_progress_mbps": 3.4940211085557156,
+      "bulk_starvation_threshold_mbps": 0.1,
+      "bulk_starvation": false,
+      "bulk": {
+        "bulk1": {
+          "goodput_mbps": 4.791608035007627,
+          "min_progress_mbps": 3.4952498380834953,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        },
+        "bulk2": {
+          "goodput_mbps": 4.786803632645106,
+          "min_progress_mbps": 3.4940211085557156,
+          "bytes_at_min_progress": 1310720,
+          "starved": false
+        }
+      }
+    }
+  ]
+}
