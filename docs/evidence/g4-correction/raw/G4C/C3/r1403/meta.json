@@ -1,0 +1,112 @@
+{
+ "scenario": "G4C",
+ "config": "C3",
+ "rep": 1403,
+ "seed": 1403190,
+ "kernel": "6.8.0-147-generic",
+ "emulated": true,
+ "delay_ms_each_way": 10,
+ "rig": {
+  "nat": true,
+  "xtraffic_mbit": 0.0,
+  "isp_jitter_ms": 0.0
+ },
+ "modem_buffer_bytes": 1500000,
+ "events": [
+  {
+   "name": "start",
+   "t": 1796646178.4284668,
+   "rel": 0.0
+  },
+  {
+   "name": "stream_start",
+   "t": 1796646178.4492488,
+   "rel": 0.021
+  },
+  {
+   "cls": "bulk",
+   "tin": "Best Effort",
+   "flows_t": 1796646206.478304,
+   "name": "classified_before_override",
+   "t": 1796646206.4942608,
+   "rel": 28.066
+  },
+  {
+   "name": "override_post",
+   "t": 1796646206.5005383,
+   "rel": 28.072
+  },
+  {
+   "name": "override_returned",
+   "t": 1796646206.5076582,
+   "rel": 28.079,
+   "http_status": 200
+  },
+  {
+   "flows_t": 1796646207.5046017,
+   "name": "corrected_voice",
+   "t": 1796646207.51325,
+   "rel": 29.085
+  },
+  {
+   "flows_t": 1796646226.5542266,
+   "tin": "Best Effort",
+   "cls": "bulk",
+   "name": "expired_reverted",
+   "t": 1796646226.6052573,
+   "rel": 48.177
+  },
+  {
+   "name": "end",
+   "t": 1796646231.105706,
+   "rel": 52.677
+  }
+ ],
+ "g4c": {
+  "heur_size_acts": "default",
+  "wan": "10.9.0.2",
+  "dport": 443,
+  "sport": 41443,
+  "rate_mbit": 2.5,
+  "ttl": 20,
+  "complete": true,
+  "flow": [
+   "tcp",
+   "10.0.0.10",
+   41443,
+   "10.9.0.2",
+   443
+  ],
+  "override": {
+   "request": {
+    "flow": [
+     "tcp",
+     "10.0.0.10",
+     41443,
+     "10.9.0.2",
+     443
+    ],
+    "cls": "call",
+    "ttl": 20
+   },
+   "t_post": 1796646206.5005383,
+   "t_ret": 1796646206.5076582,
+   "status": 200,
+   "body": "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796646226.504089,\"t_rx\":1796646206.5028071,\"apply_latency_s\":0.001}"
+  },
+  "expires_at": 1796646226.504089,
+  "t_corrected": 1796646207.51325,
+  "voice_pkts_before_after": [
+   5,
+   709
+  ],
+  "t_expired": 1796646226.6052573
+ },
+ "down": 20,
+ "up": 4,
+ "plan_dl": 20,
+ "plan_ul": 4,
+ "min_dl": 20,
+ "min_ul": 4,
+ "override_client": "netns_helper"
+}

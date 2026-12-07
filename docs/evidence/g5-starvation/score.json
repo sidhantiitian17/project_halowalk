@@ -1,0 +1,422 @@
+[
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1401",
+  "family": "ipv4",
+  "link": [
+   40.0,
+   20.0
+  ],
+  "failure": null,
+  "setup": {
+   "pass": true,
+   "statuses": [
+    200,
+    200
+   ],
+   "bodies": [
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651544.6270764,\"t_rx\":1796651484.6191103,\"apply_latency_s\":0.008}",
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651544.6382048,\"t_rx\":1796651484.6312084,\"apply_latency_s\":0.007}"
+   ]
+  },
+  "a": {
+   "pass": true,
+   "n_intervals": 65,
+   "min_mbit": 3.146,
+   "mean_mbit": 9.953,
+   "floor_mbit": 2.0,
+   "intervals_below_floor": 0,
+   "longest_run_below_floor_s": 0
+  },
+  "b": {
+   "pass": true,
+   "observed": {
+    "third_override": {
+     "status": 409,
+     "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+    },
+    "third_lease": {
+     "status": 409,
+     "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+    },
+    "ttl_too_big": {
+     "status": 422,
+     "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+    }
+   }
+  },
+  "c": {
+   "pass": true,
+   "overrides": [
+    {
+     "device_ip": "10.0.0.11",
+     "first_seen_present_after_s": 0.023,
+     "expires_at": 1796651544.6270764,
+     "absent_at": 1796651544.6686344,
+     "lateness_s": 0.042,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    },
+    {
+     "device_ip": "10.0.0.12",
+     "first_seen_present_after_s": 0.012,
+     "expires_at": 1796651544.6382048,
+     "absent_at": 1796651544.6686344,
+     "lateness_s": 0.03,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    }
+   ]
+  },
+  "overall": "PASS"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1402",
+  "family": "ipv4",
+  "link": [
+   40.0,
+   20.0
+  ],
+  "failure": null,
+  "setup": {
+   "pass": true,
+   "statuses": [
+    200,
+    200
+   ],
+   "bodies": [
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651626.6105578,\"t_rx\":1796651566.601712,\"apply_latency_s\":0.009}",
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651626.6237524,\"t_rx\":1796651566.615,\"apply_latency_s\":0.009}"
+   ]
+  },
+  "a": {
+   "pass": true,
+   "n_intervals": 65,
+   "min_mbit": 3.147,
+   "mean_mbit": 9.889,
+   "floor_mbit": 2.0,
+   "intervals_below_floor": 0,
+   "longest_run_below_floor_s": 0
+  },
+  "b": {
+   "pass": true,
+   "observed": {
+    "third_override": {
+     "status": 409,
+     "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+    },
+    "third_lease": {
+     "status": 409,
+     "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+    },
+    "ttl_too_big": {
+     "status": 422,
+     "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+    }
+   }
+  },
+  "c": {
+   "pass": true,
+   "overrides": [
+    {
+     "device_ip": "10.0.0.11",
+     "first_seen_present_after_s": 0.018,
+     "expires_at": 1796651626.6105578,
+     "absent_at": 1796651626.6652153,
+     "lateness_s": 0.055,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    },
+    {
+     "device_ip": "10.0.0.12",
+     "first_seen_present_after_s": 0.005,
+     "expires_at": 1796651626.6237524,
+     "absent_at": 1796651626.6652153,
+     "lateness_s": 0.041,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    }
+   ]
+  },
+  "overall": "PASS"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1403",
+  "family": "ipv4",
+  "link": [
+   40.0,
+   20.0
+  ],
+  "failure": null,
+  "setup": {
+   "pass": true,
+   "statuses": [
+    200,
+    200
+   ],
+   "bodies": [
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651708.5892031,\"t_rx\":1796651648.5811667,\"apply_latency_s\":0.008}",
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651708.6016912,\"t_rx\":1796651648.5942273,\"apply_latency_s\":0.007}"
+   ]
+  },
+  "a": {
+   "pass": true,
+   "n_intervals": 65,
+   "min_mbit": 4.191,
+   "mean_mbit": 9.905,
+   "floor_mbit": 2.0,
+   "intervals_below_floor": 0,
+   "longest_run_below_floor_s": 0
+  },
+  "b": {
+   "pass": true,
+   "observed": {
+    "third_override": {
+     "status": 409,
+     "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+    },
+    "third_lease": {
+     "status": 409,
+     "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+    },
+    "ttl_too_big": {
+     "status": 422,
+     "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+    }
+   }
+  },
+  "c": {
+   "pass": true,
+   "overrides": [
+    {
+     "device_ip": "10.0.0.11",
+     "first_seen_present_after_s": 0.018,
+     "expires_at": 1796651708.5892031,
+     "absent_at": 1796651708.6005425,
+     "lateness_s": 0.011,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    },
+    {
+     "device_ip": "10.0.0.12",
+     "first_seen_present_after_s": 0.006,
+     "expires_at": 1796651708.6016912,
+     "absent_at": 1796651708.655548,
+     "lateness_s": 0.054,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    }
+   ]
+  },
+  "overall": "PASS"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1404",
+  "family": "ipv6",
+  "link": [
+   40.0,
+   20.0
+  ],
+  "failure": null,
+  "setup": {
+   "pass": true,
+   "statuses": [
+    200,
+    200
+   ],
+   "bodies": [
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651790.5744479,\"t_rx\":1796651730.5665612,\"apply_latency_s\":0.008}",
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651790.5869777,\"t_rx\":1796651730.5792477,\"apply_latency_s\":0.008}"
+   ]
+  },
+  "a": {
+   "pass": true,
+   "n_intervals": 65,
+   "min_mbit": 3.143,
+   "mean_mbit": 9.824,
+   "floor_mbit": 2.0,
+   "intervals_below_floor": 0,
+   "longest_run_below_floor_s": 0
+  },
+  "b": {
+   "pass": true,
+   "observed": {
+    "third_override": {
+     "status": 409,
+     "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+    },
+    "third_lease": {
+     "status": 409,
+     "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+    },
+    "ttl_too_big": {
+     "status": 422,
+     "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+    }
+   }
+  },
+  "c": {
+   "pass": true,
+   "overrides": [
+    {
+     "device_ip": "fd00::11",
+     "first_seen_present_after_s": 0.017,
+     "expires_at": 1796651790.5744479,
+     "absent_at": 1796651790.6248853,
+     "lateness_s": 0.05,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    },
+    {
+     "device_ip": "fd00::12",
+     "first_seen_present_after_s": 0.005,
+     "expires_at": 1796651790.5869777,
+     "absent_at": 1796651790.6248853,
+     "lateness_s": 0.038,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    }
+   ]
+  },
+  "overall": "PASS"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1405",
+  "family": "ipv6",
+  "link": [
+   40.0,
+   20.0
+  ],
+  "failure": null,
+  "setup": {
+   "pass": true,
+   "statuses": [
+    200,
+    200
+   ],
+   "bodies": [
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651872.5630927,\"t_rx\":1796651812.5554874,\"apply_latency_s\":0.008}",
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651872.5742986,\"t_rx\":1796651812.5674798,\"apply_latency_s\":0.007}"
+   ]
+  },
+  "a": {
+   "pass": true,
+   "n_intervals": 65,
+   "min_mbit": 4.192,
+   "mean_mbit": 9.792,
+   "floor_mbit": 2.0,
+   "intervals_below_floor": 0,
+   "longest_run_below_floor_s": 0
+  },
+  "b": {
+   "pass": true,
+   "observed": {
+    "third_override": {
+     "status": 409,
+     "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+    },
+    "third_lease": {
+     "status": 409,
+     "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+    },
+    "ttl_too_big": {
+     "status": 422,
+     "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+    }
+   }
+  },
+  "c": {
+   "pass": true,
+   "overrides": [
+    {
+     "device_ip": "fd00::11",
+     "first_seen_present_after_s": 0.016,
+     "expires_at": 1796651872.5630927,
+     "absent_at": 1796651872.603226,
+     "lateness_s": 0.04,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    },
+    {
+     "device_ip": "fd00::12",
+     "first_seen_present_after_s": 0.005,
+     "expires_at": 1796651872.5742986,
+     "absent_at": 1796651872.603226,
+     "lateness_s": 0.029,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    }
+   ]
+  },
+  "overall": "PASS"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1406",
+  "family": "ipv6",
+  "link": [
+   40.0,
+   20.0
+  ],
+  "failure": null,
+  "setup": {
+   "pass": true,
+   "statuses": [
+    200,
+    200
+   ],
+   "bodies": [
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651954.4733317,\"t_rx\":1796651894.465109,\"apply_latency_s\":0.008}",
+    "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651954.4848044,\"t_rx\":1796651894.477793,\"apply_latency_s\":0.007}"
+   ]
+  },
+  "a": {
+   "pass": true,
+   "n_intervals": 65,
+   "min_mbit": 3.143,
+   "mean_mbit": 9.776,
+   "floor_mbit": 2.0,
+   "intervals_below_floor": 0,
+   "longest_run_below_floor_s": 0
+  },
+  "b": {
+   "pass": true,
+   "observed": {
+    "third_override": {
+     "status": 409,
+     "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+    },
+    "third_lease": {
+     "status": 409,
+     "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+    },
+    "ttl_too_big": {
+     "status": 422,
+     "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+    }
+   }
+  },
+  "c": {
+   "pass": true,
+   "overrides": [
+    {
+     "device_ip": "fd00::11",
+     "first_seen_present_after_s": 0.017,
+     "expires_at": 1796651954.4733317,
+     "absent_at": 1796651954.505814,
+     "lateness_s": 0.032,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    },
+    {
+     "device_ip": "fd00::12",
+     "first_seen_present_after_s": 0.006,
+     "expires_at": 1796651954.4848044,
+     "absent_at": 1796651954.505814,
+     "lateness_s": 0.021,
+     "polling_reached_expiry_plus_2s": true,
+     "pass": true
+    }
+   ]
+  },
+  "overall": "PASS"
+ }
+]

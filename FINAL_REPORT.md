@@ -19,6 +19,10 @@ interactive traffic using broad, privacy-preserving classification and short use
 change is **verified then committed**, with automatic rollback and a watchdog **SAFE state**. It uses no payload decryption:
 only headers, sizes, timing and kernel counters.
 
+**Why not static priority rules?** A fixed port, DSCP or device priority cannot know which activity matters
+now: one laptop runs a work call and a game, calls fall back to TCP/443, and a plan rate can be wrong. HALO
+combines confident-or-abstain classification, short user intents and corrections, and a capacity-following shaper.
+
 **Headline results.**
 1. **When capacity is not what the plan says, HALO keeps calls usable and static CAKE does not.**
    - *Hybrid, real phone on real Wi-Fi:* median download UDP-echo RTT p95 was **840 ms with static CAKE at the plan rate

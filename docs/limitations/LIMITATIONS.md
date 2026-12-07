@@ -30,8 +30,10 @@ W24 has guest unit evidence, and the later W26 S4 receipts use the full 16 s API
 
 CAKE host isolation, metered UDP leases and the S4 bulk floor support the starvation-prevention
 claim for admitted leases in the tested workloads.
-Broader starvation prevention across override behavior and saturation remains **PARTIAL** for
-CS3-CN-04 and CS3-EV-03. [Evidence matrix](../evidence/EVIDENCE.md#pdf-requirement-traceability)
+Post-hoc G5 (2026-12-07) closes the override and saturation case in emulation: with the whole priority budget held by two
+saturating devices, a Bulk victim never fell below 3.14 Mbit/s, 6/6 runs over IPv4 and IPv6 at 40/20 Mbit/s
+([G5 evidence](../evidence/g5-starvation/README.md)); CS3-CN-04 and CS3-EV-03 are now VERIFIED in that scope. At 20/4 Mbit/s
+the priority budget admits no named priority grant at all, so the test could not be run at that rate.
 
 The frozen prototype (`v4-submission`) allowed a bearer to bypass lease ownership and admission with
 an override and allowed any named principal to submit global policy. W31 adds owner checks, bounded
@@ -90,6 +92,16 @@ Three attempts tested how to reduce that delay:
    guest still saw a 39 ms rebound at 1.2–1.4 s. The paired `w06-base`/`w06-cand` comparison showed no
    measurable gain, and the campaign left W06 out of `impl/integ4`.
 
+## Long-run policy stability (post-hoc G6, 2026-12-07): documented limitation
+
+Over 1200 s of household load with ten capacity steps (50→20→35→10→50→30→15→50→25→50 Mbit/s), HALO never entered SAFE and
+the median shaper rate in every phase stayed within 1 % of 0.9 × capacity. It **failed** the stability bound fixed before the
+run: 19–24 download-rate changes per minute whenever capacity is below the plan rate (limit 12), with a few bursts of three
+reversals within 10 s. The cause is the estimator's probe cycle (`halo/estimator.py`): after a 6–12 s hold it probes upward
+every 0.5 s until queueing appears, cuts, and settles — roughly every 14 s. The hold is capped so that a capacity increase is
+found within the 30 s M4 recovery limit, so fewer adjustments trade directly against recovery speed. The estimator was not
+retuned; CS3-EV-04.2 stays **PARTIAL**. [G6 evidence](../evidence/g6-stability/README.md)
+
 ## Traffic onset and baseline trade-offs
 
 - **32 bulk flows starting together.** Whole-call p99 was about 200 ms with both plan-rate static CAKE
@@ -111,6 +123,7 @@ Three attempts tested how to reduce that delay:
 | Certification | Safety, EMC and applicable regulatory certification apply to the finished gateway device. The prototype provides software and no device certification evidence. |
 | Scale | Measure latency, throughput, fairness, memory and CPU on hardware with more than six active household devices and at 1 Gbit/s. Include sustained mixed traffic and flow churn. |
 | Proprietary integration | Integrating with an ISP's CPE management stack would require testing with its TR-069/USP provisioning and operational systems. HALO deliberately uses header and flow metadata and omits DPI. |
+| Operations | Not tested in the prototype. A product needs signed, staged updates of the controller and classifier bundle, with rollback; fleet monitoring from `/v1/health` and the Prometheus `/metrics` endpoint feeding ISP alerting; a plan for failure of the gateway itself (the watchdog SAFE state is the only fallback, with no on-device redundancy); a privilege split, because the daemon currently needs root / `CAP_NET_ADMIN`; and a support process with retention and privacy rules for `events.jsonl` and logged device identifiers. |
 | API security | Harden the environment-configured bearer-token model for product deployment. Add authenticated transport, a credential rotation and revocation lifecycle, and per-role authorization for metrics and privileged operations. The shared-token configuration treats lease owner names as client-supplied labels. [API implementation](../../halo/api.py) |
 | ML classifier | Classifier accuracy and calibration are validated offline on synthetic DATAGEN flows. The bundle can run in the gateway, and real household classification and robustness still require validation. [Offline training and evaluation](../../analysis/train_classifier.py) |
 

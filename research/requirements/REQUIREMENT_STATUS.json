@@ -4,9 +4,9 @@
   "reaudit_commit": "d17b63f7486e5b19a002ff9496089656fef63f3c",
   "assessed_memory_commit": "d62c403",
   "counts": {
-    "VERIFIED": 55,
+    "VERIFIED": 69,
     "DOCUMENTED": 42,
-    "PARTIAL": 36,
+    "PARTIAL": 22,
     "N/A": 1
   },
   "changed_status_count": 102,
@@ -453,13 +453,13 @@
       "id": "CS3-BG-04",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Protection and bulk progress are workload-scoped.",
+      "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 measures call delay and S4 measures a bulk floor under a lease. The paired S4 lease versus no-lease panel met its call-delay, loss, admission, expiry and bulk criteria.",
@@ -533,7 +533,9 @@
         "w17-cov/cb/results/raw/S9/C3/r804",
         "w17-cov/cb/results/raw/S9/C3/r805",
         "w17-cov/cb/results/raw/S9/C3/r806"
-      ]
+      ],
+      "posthoc_evidence": "../../docs/evidence/g5-starvation/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-BG-04.1",
@@ -1405,13 +1407,13 @@
       "id": "CS3-CH-02",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for the broader fairness requirement.",
+      "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 checks a temporary service lease with a bulk progress floor. The paired S4 lease versus no-lease panel met its call-delay, loss, admission, expiry and bulk criteria.",
@@ -1449,7 +1451,8 @@
         "w17-cov/cb/results/raw/S4N/C3/r805",
         "w17-cov/cb/results/raw/S4N/C3/r806"
       ],
-      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md."
+      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md.",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CH-02.1",
@@ -1542,13 +1545,13 @@
       "id": "CS3-CH-02.3",
       "parent": "CS3-CH-02",
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for the broader fairness requirement.",
+      "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 checks bulk progress during a lease. A household-wide allocation guarantee is unmeasured.",
@@ -1580,19 +1583,21 @@
         "w17-cov/cb/results/raw/S4V6/C3/r805",
         "w17-cov/cb/results/raw/S4V6/C3/r806"
       ],
-      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md."
+      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md.",
+      "posthoc_evidence": "../../docs/evidence/g5-starvation/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CH-03",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
-      "evidence_class": "Host/guest unit suites and module documentation",
+      "status": "VERIFIED",
+      "evidence_class": "Unit tests (host)",
       "stored_status": "VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "The re-audit keeps the overall module-testing requirement PARTIAL. The final package restores the missing citation and includes separate unit suites and guest unit receipts.",
+      "scope": "G2 (post-hoc 2026-12-07): every halo/ module except the traffic generator gen.py >= 87 % line coverage (88 % total), each module's test file passes alone.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF requires independently testable modules. Separate module suites exercise the controller, estimator, classifier, enforcement, API and watchdog with stubs. Isolated tests demonstrate module behavior within the stated fixtures, with broader coverage tracked by the module and guest evidence.",
@@ -1609,7 +1614,9 @@
         "tests_halo/test_w26_verification.py",
         "analysis/plans/documented_audit.json"
       ],
-      "change_reason": "The re-audit keeps the overall module-testing requirement PARTIAL. The final package restores the missing citation and includes separate unit suites and guest unit receipts. The PDF requires independently testable modules. Separate module suites exercise the controller, estimator, classifier, enforcement, API and watchdog with stubs. Isolated tests demonstrate module behavior within the stated fixtures, with broader coverage tracked by the module and guest evidence."
+      "change_reason": "The re-audit keeps the overall module-testing requirement PARTIAL. The final package restores the missing citation and includes separate unit suites and guest unit receipts. The PDF requires independently testable modules. Separate module suites exercise the controller, estimator, classifier, enforcement, API and watchdog with stubs. Isolated tests demonstrate module behavior within the stated fixtures, with broader coverage tracked by the module and guest evidence.",
+      "posthoc_evidence": "../../docs/evidence/coverage/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CH-04",
@@ -2460,13 +2467,13 @@
       "id": "CS3-CN-03",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "as a broad support claim. Both child requirements have scoped evidence.",
+      "scope": "G3 (post-hoc 2026-12-07): S1 workload over routed IPv6, added call p99 median C0 599.53 / C1 1.15 / C3 1.10 ms, 9/9 runs clean; children .1/.2 VERIFIED.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "IPv4 and routed IPv6 carry call and download traffic. Routed IPv6 guest runs observed the timed lease and the applied override in the kernel.",
@@ -2517,7 +2524,9 @@
         "w17-cov/cb/results/raw/S5V6/C3/r805",
         "w17-cov/cb/results/raw/S5V6/C3/r806"
       ],
-      "audit_change_reason": "The re-audit separated the broad support claim from the scoped IPv4 and routed IPv6 evidence for its child requirements."
+      "audit_change_reason": "The re-audit separated the broad support claim from the scoped IPv4 and routed IPv6 evidence for its child requirements.",
+      "posthoc_evidence": "../../docs/evidence/ipv6-s7/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-03.1",
@@ -2608,13 +2617,13 @@
       "id": "CS3-CN-04",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Bulk progress is measured under admitted leases. The broader override and saturation cases remain open.",
+      "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 exercises fault recovery. CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open.",
@@ -2656,7 +2665,8 @@
         "confirm2-c4/cb/results/raw/S4/C3/r412",
         "tests_halo/test_m6_enforcer.py",
         "tests_halo/test_safe_state.py"
-      ]
+      ],
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-04.1",
@@ -2701,13 +2711,13 @@
       "id": "CS3-CN-04.2",
       "parent": "CS3-CN-04",
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Bulk progress is measured under admitted leases. The broader override and saturation cases remain open.",
+      "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open. S4V6 also checks the lease floor, and S9 applies absolute download and backup guards.",
@@ -2750,19 +2760,21 @@
         "w17-cov/cb/results/raw/S9/C3/r804",
         "w17-cov/cb/results/raw/S9/C3/r805",
         "w17-cov/cb/results/raw/S9/C3/r806"
-      ]
+      ],
+      "posthoc_evidence": "../../docs/evidence/g5-starvation/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-05",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "Source, dashboard/API and KVM override receipts",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "The override writes were verified without a preceding observed live misclassification.",
+      "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest snapshots expose confidence. Current S5 C3 M10 timing is pass, with 0 observed prior misclassifications.",
@@ -2791,7 +2803,8 @@
         "w17-cov/cb/results/raw/S5/C3/r804",
         "w17-cov/cb/results/raw/S5/C3/r805",
         "w17-cov/cb/results/raw/S5/C3/r806"
-      ]
+      ],
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-05.1",
@@ -2824,13 +2837,13 @@
       "id": "CS3-CN-05.2",
       "parent": "CS3-CN-05",
       "modality": "mandatory",
-      "status": "PARTIAL",
-      "evidence_class": "Source, dashboard/API and KVM override receipts",
+      "status": "VERIFIED",
+      "evidence_class": "KVM emulation",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "The override writes were verified without a preceding observed live misclassification.",
+      "scope": "G4 (post-hoc 2026-12-07): a TCP/443 call observed live as bulk was corrected by flow override to Voice in ~1.0 s and reverted after TTL, 3/3 runs, shipped defaults.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Current S5 C3 M10 timing is pass, with 0 observed prior misclassifications.",
@@ -2855,7 +2868,9 @@
         "w17-cov/cb/results/raw/S5/C3/r805",
         "w17-cov/cb/results/raw/S5/C3/r806"
       ],
-      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md."
+      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md.",
+      "posthoc_evidence": "../../docs/evidence/g4-correction/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-06",
@@ -3052,13 +3067,13 @@
       "id": "CS3-CN-09.1",
       "parent": "CS3-CN-09",
       "modality": "mandatory",
-      "status": "PARTIAL",
-      "evidence_class": "Source inspection and scoped notices/audits",
+      "status": "VERIFIED",
+      "evidence_class": "Source inspection (two scanners over full history)",
       "stored_status": "VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage.",
+      "scope": "G1 (post-hoc 2026-12-07): credential audit 0 candidates; detect-secrets 2376 hits all triaged benign, 0 suspicious; example secrets are fictitious.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The regex audit covers the worktree, index and local Git history. See the audit for findings and its detection limits.",
@@ -3071,7 +3086,9 @@
         "docs/CREDENTIAL_AUDIT.md",
         ".env.example"
       ],
-      "change_reason": "Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage. The regex audit covers the worktree, index and local Git history. See the audit for findings and its detection limits."
+      "change_reason": "Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage. The regex audit covers the worktree, index and local Git history. See the audit for findings and its detection limits.",
+      "posthoc_evidence": "../../docs/audits/SECRET_SCAN_POSTHOC.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-09.2",
@@ -3100,13 +3117,13 @@
       "id": "CS3-CN-10",
       "parent": null,
       "modality": "mandatory",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "Source, focused unit tests and KVM recovery receipts",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for overall boundedness, including overrides.",
+      "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 and S6 exercise bounded leases and recovery. Unit fixtures cover additional enforcement failures.",
@@ -3151,19 +3168,20 @@
         "tests_halo/test_m6_enforcer.py",
         "tests_halo/test_safe_state.py"
       ],
-      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md."
+      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md.",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-10.1",
       "parent": "CS3-CN-10",
       "modality": "mandatory",
-      "status": "PARTIAL",
-      "evidence_class": "Source, focused unit tests and KVM recovery receipts",
+      "status": "VERIFIED",
+      "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for overall boundedness, including overrides.",
+      "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 tests timed leases. S6 checks recovery bounds and unit fixtures check SAFE command and attempt deadlines.",
@@ -3197,7 +3215,9 @@
         "tests_halo/test_m6_enforcer.py",
         "tests_halo/test_safe_state.py"
       ],
-      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md."
+      "intent_layer_note": "Intent layer (branch feature/intent-layer): implementation evidence only. Unit tests on the fake kernel cover the Devices panel, source parity, auto-intent and the Laya client; no live KVM, Wi-Fi or broadband run exists, so status is unchanged. See docs/INTENT_LAYER.md.",
+      "posthoc_evidence": "../../docs/evidence/g5-starvation/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-CN-10.2",
@@ -4645,13 +4665,13 @@
       "id": "CS3-EV-03",
       "parent": null,
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for fairness and starvation beyond the exercised workloads.",
+      "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S3 tests TV goodput balance. CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open.",
@@ -4688,7 +4708,8 @@
         "confirm2-c4/cb/results/raw/S4/C3/r410",
         "confirm2-c4/cb/results/raw/S4/C3/r411",
         "confirm2-c4/cb/results/raw/S4/C3/r412"
-      ]
+      ],
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-EV-03.1",
@@ -4729,13 +4750,13 @@
       "id": "CS3-EV-03.2",
       "parent": "CS3-EV-03",
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for fairness and starvation beyond the exercised workloads.",
+      "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
       "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open.",
@@ -4757,7 +4778,9 @@
         "confirm2-c4/cb/results/raw/S4/C3/r410",
         "confirm2-c4/cb/results/raw/S4/C3/r411",
         "confirm2-c4/cb/results/raw/S4/C3/r412"
-      ]
+      ],
+      "posthoc_evidence": "../../docs/evidence/g5-starvation/README.md",
+      "posthoc_previous_status": "PARTIAL"
     },
     {
       "id": "CS3-EV-04",
@@ -4893,7 +4916,9 @@
         "confirm2-c4/cb/results/raw/S2X/C3/r410",
         "confirm2-c4/cb/results/raw/S2X/C3/r411",
         "confirm2-c4/cb/results/raw/S2X/C3/r412"
-      ]
+      ],
+      "posthoc_note": "G6 (post-hoc 2026-12-07) FAIL 0/3: no SAFE and phase medians within 1 % of 0.9 x capacity, but 19-24 download-rate changes/min (limit 12) and reversal bursts from the estimator's probe cycle. Status unchanged; documented limitation.",
+      "posthoc_evidence": "../../docs/evidence/g6-stability/README.md"
     },
     {
       "id": "CS3-EV-05",

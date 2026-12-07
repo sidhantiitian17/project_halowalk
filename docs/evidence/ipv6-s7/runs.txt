@@ -1,0 +1,9 @@
+S7_C0_r1311 run_rc=0 guest_restore=CLEAN
+S7_C1_r1311 run_rc=0 guest_restore=CLEAN
+S7_C3_r1311 run_rc=0 guest_restore=CLEAN
+S7_C0_r1312 run_rc=0 guest_restore=CLEAN
+S7_C1_r1312 run_rc=0 guest_restore=CLEAN
+S7_C3_r1312 run_rc=0 guest_restore=CLEAN
+S7_C0_r1313 run_rc=0 guest_restore=CLEAN
+S7_C1_r1313 run_rc=0 guest_restore=CLEAN
+S7_C3_r1313 run_rc=0 guest_restore=CLEAN

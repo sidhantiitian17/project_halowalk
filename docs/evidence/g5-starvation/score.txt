@@ -1,0 +1,7 @@
+raw/G5S/C3/r1401  ipv4  setup=PASS a=PASS(min 3.146 Mbit/s) b=PASS c=PASS -> PASS
+raw/G5S/C3/r1402  ipv4  setup=PASS a=PASS(min 3.147 Mbit/s) b=PASS c=PASS -> PASS
+raw/G5S/C3/r1403  ipv4  setup=PASS a=PASS(min 4.191 Mbit/s) b=PASS c=PASS -> PASS
+raw/G5S/C3/r1404  ipv6  setup=PASS a=PASS(min 3.143 Mbit/s) b=PASS c=PASS -> PASS
+raw/G5S/C3/r1405  ipv6  setup=PASS a=PASS(min 4.192 Mbit/s) b=PASS c=PASS -> PASS
+raw/G5S/C3/r1406  ipv6  setup=PASS a=PASS(min 3.143 Mbit/s) b=PASS c=PASS -> PASS
+overall: 6/6 runs PASS

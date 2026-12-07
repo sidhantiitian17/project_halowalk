@@ -1,0 +1,4 @@
+raw/G4C/C3/r1401  a=PASS b=PASS c=PASS  latency=1.005 s  voice_pkts+=713  -> PASS
+raw/G4C/C3/r1402  a=PASS b=PASS c=PASS  latency=1.006 s  voice_pkts+=716  -> PASS
+raw/G4C/C3/r1403  a=PASS b=PASS c=PASS  latency=1.006 s  voice_pkts+=704  -> PASS
+overall: 3/3 runs PASS

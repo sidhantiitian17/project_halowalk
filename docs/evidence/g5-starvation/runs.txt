@@ -1,0 +1,6 @@
+G5S_C3_r1401 run_rc=0 guest_restore=CLEAN
+G5S_C3_r1402 run_rc=0 guest_restore=CLEAN
+G5S_C3_r1403 run_rc=0 guest_restore=CLEAN
+G5S_C3_r1404 run_rc=0 guest_restore=CLEAN
+G5S_C3_r1405 run_rc=0 guest_restore=CLEAN
+G5S_C3_r1406 run_rc=0 guest_restore=CLEAN

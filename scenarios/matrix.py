@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ARMS = ("C0", "C1", "C1L", "C2", "C2U", "C3", "C4")
-SCENARIO = re.compile(r"S[1-7]|S9|S1x32|S2X|S3B|S4N|S[45]V6|EST[0-9]+(?:\.[0-9]+)?|CPU|DATAGEN")
+SCENARIO = re.compile(r"S[1-7]|S9|S1x32|S2X|S3B|S4N|S[45]V6|EST[0-9]+(?:\.[0-9]+)?|CPU|DATAGEN|G4C|G5S|G6L")
 CONTROLLER_ONLY = {"S4", "S4N", "S4V6", "S5V6", "S6"}
 
 

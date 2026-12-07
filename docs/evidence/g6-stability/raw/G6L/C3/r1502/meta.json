@@ -1,0 +1,166 @@
+{
+ "scenario": "G6L",
+ "config": "C3",
+ "rep": 1502,
+ "seed": 1502201,
+ "kernel": "6.8.0-147-generic",
+ "emulated": true,
+ "delay_ms_each_way": 10,
+ "rig": {
+  "nat": true,
+  "xtraffic_mbit": 0.0,
+  "isp_jitter_ms": 0.0
+ },
+ "modem_buffer_bytes": 1500000,
+ "events": [
+  {
+   "name": "start",
+   "t": 1796647584.8149374,
+   "rel": 0.0
+  },
+  {
+   "name": "load_on",
+   "t": 1796647594.8166878,
+   "rel": 10.002
+  },
+  {
+   "index": 0,
+   "down": 50,
+   "up": 10.0,
+   "apply_start_t": 1796647594.8170106,
+   "name": "capacity_step",
+   "t": 1796647594.8170133,
+   "rel": 10.002
+  },
+  {
+   "index": 1,
+   "down": 20,
+   "up": 4.0,
+   "apply_start_t": 1796647714.8169918,
+   "name": "capacity_step",
+   "t": 1796647714.8302455,
+   "rel": 130.015
+  },
+  {
+   "index": 2,
+   "down": 35,
+   "up": 7.0,
+   "apply_start_t": 1796647834.8170269,
+   "name": "capacity_step",
+   "t": 1796647834.8322756,
+   "rel": 250.017
+  },
+  {
+   "index": 3,
+   "down": 10,
+   "up": 2.0,
+   "apply_start_t": 1796647954.817024,
+   "name": "capacity_step",
+   "t": 1796647954.8305373,
+   "rel": 370.016
+  },
+  {
+   "index": 4,
+   "down": 50,
+   "up": 10.0,
+   "apply_start_t": 1796648074.817013,
+   "name": "capacity_step",
+   "t": 1796648074.8294067,
+   "rel": 490.014
+  },
+  {
+   "index": 5,
+   "down": 30,
+   "up": 6.0,
+   "apply_start_t": 1796648194.8170078,
+   "name": "capacity_step",
+   "t": 1796648194.8305793,
+   "rel": 610.016
+  },
+  {
+   "index": 6,
+   "down": 15,
+   "up": 3.0,
+   "apply_start_t": 1796648314.8169975,
+   "name": "capacity_step",
+   "t": 1796648314.8305557,
+   "rel": 730.016
+  },
+  {
+   "index": 7,
+   "down": 50,
+   "up": 10.0,
+   "apply_start_t": 1796648434.8170507,
+   "name": "capacity_step",
+   "t": 1796648434.830694,
+   "rel": 850.016
+  },
+  {
+   "index": 8,
+   "down": 25,
+   "up": 5.0,
+   "apply_start_t": 1796648554.8170137,
+   "name": "capacity_step",
+   "t": 1796648554.831235,
+   "rel": 970.016
+  },
+  {
+   "index": 9,
+   "down": 50,
+   "up": 10.0,
+   "apply_start_t": 1796648674.8170075,
+   "name": "capacity_step",
+   "t": 1796648674.8311868,
+   "rel": 1090.016
+  },
+  {
+   "name": "end",
+   "t": 1796648798.590704,
+   "rel": 1213.776
+  }
+ ],
+ "down": 50,
+ "up": 10.0,
+ "plan_dl": 50,
+ "plan_ul": 10,
+ "min_dl": 50,
+ "min_ul": 10.0,
+ "g6l": {
+  "down_mbps": [
+   50,
+   20,
+   35,
+   10,
+   50,
+   30,
+   15,
+   50,
+   25,
+   50
+  ],
+  "up_ratio": 0.2,
+  "step_s": 120,
+  "load_s": 1200,
+  "plan_dl": 50,
+  "plan_ul": 10,
+  "steps_start_at": "load_on"
+ },
+ "s9": {
+  "hosts": {
+   "voice": "phone",
+   "call": "laptop",
+   "game": "gamer",
+   "tv1": "tv1",
+   "tv2": "tv2",
+   "update": "tv3",
+   "backup": "backup",
+   "download": "pc"
+  },
+  "pre_s": 10,
+  "load_s": 1200,
+  "update_bursts": 60,
+  "update_bytes_per_burst": 8388608,
+  "update_interval_s": 20,
+  "tv_segment_s": 2
+ }
+}

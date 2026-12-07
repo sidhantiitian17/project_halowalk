@@ -1,0 +1,3 @@
+job=[sh /opt/halo-venv/bin/python scenarios/run.py G6L C3 1501] rc=0
+job=[sh /opt/halo-venv/bin/python scenarios/run.py G6L C3 1502] rc=0
+job=[sh /opt/halo-venv/bin/python scenarios/run.py G6L C3 1503] rc=0

@@ -1,0 +1,1 @@
+{"t": 1796646207.5046017, "flows": [{"key": ["tcp", "10.0.0.10", 41443, "10.9.0.2", 443], "cls": "call", "p": 1.0, "abstain": false, "tin": "Voice", "stage": 9, "override": "call", "rate_dn": 2.6, "model": "heur", "bytes_up": 67834, "bytes_dn": 9193120}]}

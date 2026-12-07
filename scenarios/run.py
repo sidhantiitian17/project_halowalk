@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """M8 - experiment harness: RESET -> (baseline window) -> INDUCE -> COLLECT -> per-run evidence bundle.
 
-  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S3B S4 S4N S4V6 S5 S5V6 S6 S7 S9 EST<rate> DATAGEN CPU
+  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S3B S4 S4N S4V6 S5 S5V6 S6 S7 S9 G4C G5S G6L EST<rate> DATAGEN CPU
                                         config  : C0 FIFO | C1 static CAKE | C2 autorate-only
                                                   C3 HALO-Walk heuristic | C4 HALO-Walk ML
                                                   C1L oracle-low CAKE | C2U upstream cake-autorate
@@ -11,10 +11,10 @@ import argparse, json, math, os, random, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 if __package__:
-    from . import baselines
+    from . import baselines, g45
     from .s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 else:
-    import baselines
+    import baselines, g45
     from s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,7 +104,7 @@ def set_rate(d, u):
 CTL = [None]
 
 
-def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, meta=None, api_bind=GW4):
+def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, meta=None, api_bind=GW4, api_env=None):
     """bring up the system under test"""
     safe = safe or (0.4 * plan_dl, 0.4 * plan_ul)
     if cfg == "C0":
@@ -124,7 +124,7 @@ def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, me
         ns("gw", "%s -m halo.watchdog 2.0 %s %s" % (PY, safe[0], safe[1]), os.path.join(out, "watchdog.log"))
     ns("gw", "%s -m halo.api" % PY, os.path.join(out, "api.log"),
        env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000", "HALO_CTL_OUT": os.path.join(out, "ctl"),
-            "HALO_API_BIND": api_bind})
+            "HALO_API_BIND": api_bind, **(api_env or {})})
     for _ in range(120):                       # wait for the first heartbeat (model load is slow in the emulated VM)
         if CTL[0].poll() is not None:
             raise RuntimeError("controller exited during startup; see %s" % os.path.join(out, "ctl.log"))
@@ -209,10 +209,13 @@ def ovr_client_start(host="laptop"):
     return None
 
 
-def ovr_client_request(p, method, path, body=None, *, address=GW4):
+def ovr_client_request(p, method, path, body=None, *, address=GW4, token=None):
     """send one request through the running client; returns its reply dict (t_post, t_ret, status, body) or None"""
     try:
-        p.stdin.write(json.dumps({"method": method, "path": path, "body": body, "host": address}) + "\n")
+        q = {"method": method, "path": path, "body": body, "host": address}
+        if token:
+            q["token"] = token
+        p.stdin.write(json.dumps(q) + "\n")
         p.stdin.flush()
         r = json.loads(p.stdout.readline())
         return r if "t_post" in r else None
@@ -284,11 +287,11 @@ def s2x_profile():
     return down, low, up, low_up, upratio
 
 
-def household(out, meta, profile, mark):
+def household(out, meta, profile, mark, *, update_bursts=3, on_load=None):
     hosts = {"voice": "phone", "call": "laptop", "game": "gamer", "tv1": "tv1", "tv2": "tv2",
              "update": "tv3", "backup": "backup", "download": "pc"}
     pre, load = profile["pre_s"], profile["load_s"]
-    meta["s9"] = {"hosts": hosts, "pre_s": pre, "load_s": load, "update_bursts": 3,
+    meta["s9"] = {"hosts": hosts, "pre_s": pre, "load_s": load, "update_bursts": update_bursts,
                   "update_bytes_per_burst": 8 << 20, "update_interval_s": 20, "tv_segment_s": 2}
     seed = meta["seed"]
     p0 = len(procs)
@@ -298,9 +301,11 @@ def household(out, meta, profile, mark):
     game(hosts["game"], pre + load, f"{out}/game.csv", seed=seed + 2)
     time.sleep(pre)
     mark("load_on")
+    if on_load:
+        on_load()
     for name in ("tv1", "tv2"):
         tv(hosts[name], load, f"{out}/{name}.csv", name)
-    gen(hosts["update"], f"update_client --dst {W4} --dport 443 --dur {load} --bursts 3 "
+    gen(hosts["update"], f"update_client --dst {W4} --dport 443 --dur {load} --bursts {update_bursts} "
         f"--interval 20 --bytes {8 << 20} --out {out}/update.json")
     bulk(hosts["backup"], load, f"{out}/backup.json", n=1, port=5202, up=True)
     bulk(hosts["download"], load, f"{out}/download.json", n=1)
@@ -343,6 +348,223 @@ def s3b_household(out, meta, mark):
     mark("load_done")
 
 
+def _read_flows():
+    try:
+        return json.loads(Path("/run/halo/flows.json").read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def poll_flows(pred, timeout, interval=0.05):
+    """poll /run/halo/flows.json until pred(doc) returns a truthy value; returns (t_observed, doc, result) or None"""
+    end = time.time() + timeout
+    while time.time() < end:
+        doc = _read_flows()
+        if doc is not None:
+            r = pred(doc)
+            if r:
+                return time.time(), doc, r
+        time.sleep(interval)
+    return None
+
+
+def run_g4c(start_link, T0, mark, meta, out, address):
+    """G4C: 2.5 Mbit/s call-like TCP/443 stream, (a) the shipped controller does not identify it as a call once it has
+    carried > 8 MB, (b) flow override -> Voice, (c) expiry -> revert. Shipped defaults only: no diagnostic switch."""
+    g = meta["g4c"] = {"heur_size_acts": os.environ.get("HALO_HEUR_SIZE_ACTS", "default"), "wan": W4, "dport": 443,
+                       "sport": g45.G4C_SPORT, "rate_mbit": g45.G4C_RATE_MBIT, "ttl": g45.G4C_TTL_S, "complete": False}
+    start_link(20, 4)
+    T0[0] = time.time(); mark("start")
+    ovr = ovr_client_start("laptop")
+    meta["override_client"] = "netns_helper" if ovr else "legacy_spawn_fallback"
+    ns("laptop", "%s %s --dst %s --dport 443 --sport %d --rate %s --dur %s --out %s" % (
+        PY, os.path.join(ROOT, "scenarios", "g4c_stream.py"), W4, g45.G4C_SPORT, g45.G4C_RATE_MBIT, g45.G4C_DUR_S,
+        os.path.join(out, "stream.csv")), os.path.join(out, "stream.log"))
+    mark("stream_start")
+    stream = lambda doc: g45.find_stream(doc, W4)
+    # (a) record the live classification once the stream has carried more than 8 MB (the size rule's threshold)
+    hit = poll_flows(lambda d: (f := stream(d)) and max(f.get("bytes_up", 0), f.get("bytes_dn", 0)) > 8_000_000 and f,
+                     g45.G4C_CLASSIFY_TIMEOUT_S)
+    if not hit:
+        mark("misclassification_not_observed")
+        g["failure"] = "stream not seen above 8 MB within %.0f s" % g45.G4C_CLASSIFY_TIMEOUT_S
+        if _read_flows() is not None:
+            shutil.copy("/run/halo/flows.json", Path(out, "flows_last_seen.json"))
+        return
+    t_mis, doc, f = hit
+    Path(out, "flows_misclassified.json").write_text(json.dumps(doc))
+    mark("classified_before_override", timestamp=t_mis, cls=f["cls"], tin=f["tin"], flows_t=doc.get("t"))
+    key = f["key"]
+    g["flow"] = key
+    # (b) POST /v1/overrides for exactly that flow
+    body = {"flow": key, "cls": "call", "ttl": g45.G4C_TTL_S}
+    before = tins()
+    rr = ovr_client_request(ovr, "POST", "/v1/overrides", body, address=address) if ovr else None
+    if rr is None:                                  # helper unavailable: legacy spawn path, flagged in meta
+        t_post = time.time()
+        raw = api("POST", "/v1/overrides", body, address=address)
+        t_ret = time.time()
+        try:
+            rr = {"t_post": t_post, "t_ret": t_ret, "status": 200 if json.loads(raw).get("applied") else None, "body": raw}
+        except ValueError:
+            rr = {"t_post": t_post, "t_ret": t_ret, "status": None, "body": raw}
+    g["override"] = {"request": body, **rr}
+    meta["events"].append({"name": "override_post", "t": rr["t_post"], "rel": round(rr["t_post"] - T0[0], 3)})
+    meta["events"].append({"name": "override_returned", "t": rr["t_ret"], "rel": round(rr["t_ret"] - T0[0], 3),
+                           "http_status": rr["status"]})
+    try:
+        expires_at = float(json.loads(rr["body"])["expires_at"])
+    except (ValueError, KeyError, TypeError):
+        expires_at = rr["t_ret"] + g45.G4C_TTL_S
+    g["expires_at"] = expires_at
+    got = poll_flows(lambda d: (x := g45.find_flow(d, key)) and x["tin"] == "Voice" and x["override"] == "call"
+                     and d.get("t", 0) >= rr["t_post"] and x, g45.G4C_CORRECT_TIMEOUT_S)
+    if got:
+        t_cor, doc, x = got
+        Path(out, "flows_corrected.json").write_text(json.dumps(doc))
+        mark("corrected_voice", timestamp=t_cor, flows_t=doc.get("t"))
+        g["t_corrected"] = t_cor
+        time.sleep(2.0)                             # Voice-tin counter after two more seconds of the stream
+        now = tins()
+        g["voice_pkts_before_after"] = [before[3][0] if len(before) > 3 else None, now[3][0] if len(now) > 3 else None]
+    else:
+        mark("correction_not_observed")
+        g["failure"] = "flow not seen in Voice tin with override call within %.0f s" % g45.G4C_CORRECT_TIMEOUT_S
+        return
+    # (c) after the TTL the override is gone and the flow is back to the classifier decision
+    gone = poll_flows(lambda d: (x := g45.find_flow(d, key)) and x["override"] is None and x["tin"] != "Voice" and x,
+                      max(0.0, expires_at - time.time()) + g45.G4C_EXPIRE_MARGIN_S)
+    if gone:
+        t_exp, doc, x = gone
+        Path(out, "flows_expired.json").write_text(json.dumps(doc))
+        mark("expired_reverted", timestamp=t_exp, flows_t=doc.get("t"), tin=x["tin"], cls=x["cls"])
+        g["t_expired"] = t_exp
+    else:
+        mark("expiry_not_observed")
+        g["failure"] = "override not removed within %.0f s after expires_at" % g45.G4C_EXPIRE_MARGIN_S
+        return
+    g["complete"] = True
+    time.sleep(2.0)
+
+
+def run_g5s(start_link, T0, mark, meta, out, address, rep):
+    """G5S: two abusers hold the priority budget (device overrides, ttl 60) with saturating downloads; the victim runs
+    Bulk-tin downloads. Records victim goodput (bulk.json, iperf3 -J), rejections of a third grant and ttl 7201, and polls
+    the kernel map until every override has expired."""
+    v6 = g45.g5s_ipv6(rep)
+    wan, mapname = (W6, "dev6") if v6 else (W4, "dev4")
+    down, up = (float(x) for x in os.environ.get("G5S_LINK", "%s,%s" % g45.G5S_LINK).split(","))
+    ip = {h: g45.g5s_addr(h, v6) for h in g45.G5S_HOST_NO}
+    tok = g45.G5S_TOKENS
+    g = meta["g5s"] = {"family": "ipv6" if v6 else "ipv4", "rep": rep, "link": [down, up], "wan": wan, "api": address,
+                       "map": mapname, "ttl": g45.G5S_TTL_S, "devices": ip, "abusers": {"gamer": "abuser1", "tv1": "abuser2"},
+                       "principals": sorted(tok), "grants": [], "rejections": [], "polls_file": "override_map_polls.jsonl"}
+    api_env = {"HALO_API_TOKENS": ",".join("%s:%s" % (n, t) for n, t in tok.items()),
+               "HALO_API_ADMINS": ",".join(tok)}
+    start_link(down, up, api_env=api_env)
+    T0[0] = time.time(); mark("start")
+    ovr = ovr_client_start("laptop")
+    meta["override_client"] = "netns_helper" if ovr else "unavailable"
+    if not ovr:
+        g["failure"] = "override client helper unavailable"
+        return
+
+    def req(name, method, path, body, principal):
+        r = ovr_client_request(ovr, method, path, body, address=address, token=tok[principal]) or {}
+        return {"name": name, "method": method, "path": path, "request": body, "principal": principal,
+                "t_post": r.get("t_post"), "t_ret": r.get("t_ret"), "status": r.get("status"), "body": r.get("body")}
+
+    bulk("pc", g45.G5S_DUR_S, os.path.join(out, "bulk.json"), n=8, dst=wan, port=g45.G5S_PORTS["victim"])
+    mark("victim_start")
+    for host, principal in g["abusers"].items():
+        r = req("grant_" + host, "POST", "/v1/overrides", {"device": ip[host], "cls": "call", "ttl": g45.G5S_TTL_S}, principal)
+        try:
+            r["expires_at"] = float(json.loads(r["body"])["expires_at"])
+        except (ValueError, KeyError, TypeError):
+            r["expires_at"] = None
+        r["device_ip"] = ip[host]
+        g["grants"].append(r)
+        mark("override_granted", device=host, status=r["status"])
+    for host in g["abusers"]:
+        bulk(host, g45.G5S_DUR_S, os.path.join(out, "abuse_%s.json" % host), n=8, dst=wan, port=g45.G5S_PORTS[host])
+    mark("abusers_start")
+    polls = []
+
+    def poll():
+        text = sh("ip netns exec gw nft -j list map inet halo %s" % mapname)
+        polls.append({"t": time.time(), "map": mapname, "present": g45.map_elements(text)})
+
+    poll()
+    Path(out, "override_map_after_grant.json").write_text(sh("ip netns exec gw nft -j list map inet halo %s" % mapname))
+    time.sleep(max(0, g45.G5S_REJECT_AT_S - (time.time() - T0[0])))
+    third = ip["laptop"]
+    g["rejections"] = [
+        req("third_override", "POST", "/v1/overrides", {"device": third, "cls": "call", "ttl": 30}, "carol"),
+        req("third_lease", "POST", "/v1/intents", {"device": third, "cls": "call", "ttl": 30, "owner": "carol",
+                                                    "reason": "G5S third grant"}, "carol"),
+        req("ttl_too_big", "POST", "/v1/overrides", {"device": third, "cls": "call", "ttl": g45.G5S_TTL_TOO_BIG}, "carol")]
+    for r in g["rejections"]:
+        mark("rejection_probe", probe=r["name"], status=r["status"])
+    expiries = [x["expires_at"] for x in g["grants"] if x["expires_at"]]
+    stop = (max(expiries) if expiries else time.time() + g45.G5S_TTL_S) + g45.G5S_EXPIRY_MAX_S + 4
+    while time.time() < stop:
+        poll()
+        time.sleep(0.05)
+    with open(os.path.join(out, g["polls_file"]), "w") as f:
+        f.writelines(json.dumps(p) + "\n" for p in polls)
+    g["n_polls"] = len(polls)
+    mark("expiry_polling_done")
+    time.sleep(max(0, g45.G5S_DUR_S + 4 - (time.time() - T0[0])))       # generators finish and write their JSON
+
+
+G6L_DOWN_MBPS = (50, 20, 35, 10, 50, 30, 15, 50, 25, 50)   # one capacity per phase, upload = 0.2 x download
+G6L_STEP_S, G6L_UP_RATIO, G6L_PRE_S = 120, 0.2, 10
+
+
+def run_g6l(start_link, T0, mark, meta, out):
+    """G6L (post-hoc long-run stability): the S9 household mix for 10 x 120 s while the emulated access capacity
+    follows G6L_DOWN_MBPS; the controller keeps the S9 plan rate (50/10). Scored by experiments/g6-stability/score.py.
+
+    Household generators are sized to the whole load (rt/call/game/tv/iperf3 take --dur; the update client is given one
+    burst slot per 20 s). Limitation: the S9 mix is one TCP download (-P 1), one upload and 2 TV clients, so load per
+    phase is fixed while capacity varies (the TVs adapt their ladder)."""
+    import threading
+
+    profile = json.loads(S9_PLAN.read_text(encoding="utf-8"))["profile"]
+    load_s = G6L_STEP_S * len(G6L_DOWN_MBPS)
+    profile = {**profile, "pre_s": G6L_PRE_S, "load_s": load_s}
+    start_link(G6L_DOWN_MBPS[0], round(G6L_DOWN_MBPS[0] * G6L_UP_RATIO, 3),
+               plan=(profile["down_mbps"], profile["up_mbps"]))
+    meta["g6l"] = {"down_mbps": list(G6L_DOWN_MBPS), "up_ratio": G6L_UP_RATIO, "step_s": G6L_STEP_S, "load_s": load_s,
+                   "plan_dl": profile["down_mbps"], "plan_ul": profile["up_mbps"], "steps_start_at": "load_on"}
+    T0[0] = time.time(); mark("start")
+    failure = []
+
+    def steps():
+        try:
+            t_first = time.monotonic()
+            for i, down in enumerate(G6L_DOWN_MBPS):
+                time.sleep(max(0, t_first + i * G6L_STEP_S - time.monotonic()))
+                up = round(down * G6L_UP_RATIO, 3)
+                start_t = time.time()
+                if i:                                   # phase 0 equals the capacity the link was started with
+                    set_rate(down, up)
+                mark("capacity_step", index=i, down=down, up=up, apply_start_t=start_t)
+        except BaseException as error:                  # reported after the household returns
+            failure.append(error)
+
+    stepper = threading.Thread(target=steps, daemon=True)
+    household(out, meta, profile, mark, update_bursts=load_s // 20, on_load=stepper.start)
+    stepper.join(timeout=30)
+    if failure:
+        raise RuntimeError(f"G6L capacity stepper failed: {failure[0]!r}")
+    if stepper.is_alive() or sum(e["name"] == "capacity_step" for e in meta["events"]) != len(G6L_DOWN_MBPS):
+        raise RuntimeError("G6L capacity steps incomplete")
+    for f in ("watchdog_trip.json", "safe.json"):         # present only if the watchdog fenced or SAFE was entered
+        if os.path.exists("/run/halo/" + f):
+            shutil.copy("/run/halo/" + f, out)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario")
@@ -377,11 +599,13 @@ def main():
         raise SystemExit("S8 (post-hoc sudden call) runs with C3 only")
     if scn in ("S3B", "S9") and cfg not in ("C0", "C1", "C3"):
         raise SystemExit(f"{scn} supports C0, C1 and C3")
+    if scn in ("G4C", "G5S", "G6L") and cfg != "C3":
+        raise SystemExit(f"{scn} (post-hoc scenario) runs with C3 only")
     s2x = s2x_profile() if scn == "S2X" else None
     if not independent:
         ensure_sentinel()
     rig_env, rig_mode = rig_settings()
-    if scn == "S9":
+    if scn in ("S9", "G6L"):
         rig_env["RIG_EXTRA_LAN_HOSTS"] = "1"
     if args.out_dir:
         out = str(args.out_dir.resolve())
@@ -536,6 +760,8 @@ def main():
             start_link(profile["down_mbps"], profile["up_mbps"])
             T0[0] = time.time(); mark("start")
             household(out, meta, profile, mark)
+        elif scn == "G6L":
+            run_g6l(start_link, T0, mark, meta, out)
         elif lease_scenario:
             # intent lease + abusive boost + starvation stress + kernel-enforced expiry with the controller dead
             start_link(20, 4, watchdog=False)
@@ -616,6 +842,12 @@ def main():
                     body.update(source="laya", reason=LAYA_TEXT)
                 mark("intent_requested", resp=api("POST", "/v1/intents", body, address=address), arm=scn)
             time.sleep(max(0, CALL_START_S + CALL_DUR_S + 2 - (time.time() - T0[0])))
+        elif scn == "G4C":
+            run_g4c(start_link, T0, mark, meta, out, address)
+        elif scn == "G5S":
+            if g45.g5s_ipv6(rep):                      # API, control and traffic over IPv6 (mirrors S4V6/S5V6)
+                address = GW6
+            run_g5s(start_link, T0, mark, meta, out, address, rep)
         elif scn == "S6":
             start_link(20, 4)
             T0[0] = time.time(); mark("start")
