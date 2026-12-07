@@ -8,7 +8,7 @@ The original architecture SVG contains inline project diagram geometry and label
 all six for embedded or externally referenced assets and matched their content to the design
 and evidence sources. The raster attributions come from the figure generator and the image
 source ledger. The audit still rejects unregistered media, including a tracked SVG in the
-new regression test. [Image sources](docs/images/SOURCES.md)
+new regression test. [Image sources](../docs/images/SOURCES.md)
 
 Touched files are `scripts/license_audit.py` and `tests_halo/test_w14_evidence.py`.
 
@@ -36,7 +36,7 @@ entry in `INDEX.md`.
   principal's active lease. Device-wide Bulk demotion requires the caller's own lease or
   an admin principal. Only admins can submit global policy when multiple distinct
   principals are configured. Single-token operator access and the synchronous override
-  path are preserved. [Configuration and limits](docs/ARCHITECTURE_V2.md#override-and-policy-authorization)
+  path are preserved. [Configuration and limits](../docs/ARCHITECTURE_V2.md#override-and-policy-authorization)
 - Device mark replacement uses one atomic nftables batch. A failed registry write
   removes a new mark or restores the previous mark with its remaining TTL.
 
