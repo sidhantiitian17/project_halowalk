@@ -11,7 +11,10 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from halo import owner, policy
 from halo.dashboard_metrics import DashboardMetrics
-from halo.enforcer import LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open, lease_timeout, sh
+from halo.enforcer import (
+    LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
+    grant_lock, lease_timeout, override_timeout, sh,
+)
 
 app = FastAPI(title="HALO-Walk intent API", version="1.0")
 enf, lim = Enforcer(), policy.Limits()
@@ -34,7 +37,7 @@ def _grant_locked(fn):
     """Serialize admission, kernel updates and registry writes across leases and overrides."""
     @functools.wraps(fn)
     def run(*a, **kw):
-        with _GRANT_LOCK:
+        with _GRANT_LOCK, grant_lock(STATE_DIR):
             return fn(*a, **kw)
     return run
 
@@ -115,16 +118,53 @@ def _priority_budget(count):
     return policy.priority_budget(count, rates, per_grant, lim)
 
 
-def _foreign_override(active, mac, addrs, ips, principal):
-    if principal is None or principal in ADMINS:
+def _scope_address(key):
+    return key.split("|")[1] if "|" in key else key.lower()
+
+
+def _foreign_override(active, name, device_keys, principal):
+    if principal is None:
         return False
-    for key, record in active.items():
-        if record.get("owner") == principal:
-            continue
-        parts = key.split("|")
-        if key.lower() == mac or key in addrs or (len(parts) == 5 and parts[1] in ips):
-            return True
-    return False
+    device = name is None or "|" not in name
+    return any(
+        record.get("owner") != principal and (
+            key == name or ((device or "|" not in key) and _scope_address(key) in device_keys)
+        )
+        for key, record in active.items()
+    )
+
+
+def _retire_lease_overrides(lease, deadline=0, addrs=()):
+    """Remove grants that a revocation or a narrower renewal would invalidate."""
+    records = _read_registry(OVR, {})
+    retired = {key for key, record in records.items()
+               if record.get("lease_id") == lease["lease_id"] and record.get("owner") == lease["owner"]
+               and (record["until"] > deadline or _scope_address(key) not in addrs)}
+    if not retired:
+        return
+    lines = []
+    for key in sorted(retired):
+        if "|" in key:
+            proto, lip, lport, wip, wport = key.split("|")
+            lines.append(Enforcer.flow_destroy((proto, lip, int(lport), wip, int(wport))))
+        else:
+            lines.append(Enforcer.device_destroy(key))
+            lines.extend(enf.device_flow_destroys(key))
+    save(OVR, {key: record for key, record in records.items() if key not in retired})
+    try:
+        enf.nft_batch(lines)
+    except Exception:
+        save(OVR, records)
+        raise
+    poke_controller()
+
+
+def _save_changed_lease(leases, undo, cur, new=None, addrs=()):
+    try:
+        _retire_lease_overrides(cur, new["expires_at"] if new else 0, addrs)
+    except Exception as error:
+        return _lease_failure("override_cleanup_failed", error, undo)
+    return _save_leases(leases, undo)
 
 
 def _lease_reasons(req, leases, active_overrides, principal):
@@ -295,7 +335,7 @@ def add_intent(i: Intent, principal: str | None = Depends(auth)):
     taken = _leased_ips(others)
     if taken.intersection(ips):
         return JSONResponse({"admitted": False, "reasons": ["device_already_leased"]}, status_code=409)
-    if _foreign_override(overrides, mac, addrs, ips, principal):
+    if _foreign_override(overrides, None, {mac, *addrs, *_leased_ips([cur] if cur else [])}, principal):
         return JSONResponse({"admitted": False, "reasons": ["override_owned_by_another_principal"]}, status_code=409)
     try:
         if cur is None:
@@ -310,7 +350,11 @@ def add_intent(i: Intent, principal: str | None = Depends(auth)):
     granted_at = time.time()
     lease = {"lease_id": mac, "device": i.device, "ips": ips, "cls": i.cls, "owner": i.owner, "reason": i.reason,
              "granted_at": granted_at, "expires_at": granted_at + i.ttl}
-    return _save_leases(others + [lease], undo) or {"admitted": True, "enforcing": gate_open(), **lease}
+    if replacing and principal is not None:
+        error = _save_changed_lease(others + [lease], undo, cur, lease, addrs)
+    else:
+        error = _save_leases(others + [lease], undo)
+    return error or {"admitted": True, "enforcing": gate_open(), **lease}
 
 
 @app.put("/v1/intents/{lease_id}")
@@ -339,7 +383,7 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
     taken = _leased_ips(others)
     if taken.intersection(ips):
         return JSONResponse({"admitted": False, "reasons": ["device_already_leased"]}, status_code=409)
-    if _foreign_override(overrides, mac, addrs, ips, principal):
+    if _foreign_override(overrides, None, {mac, *addrs, *cur["ips"]}, principal):
         return JSONResponse({"admitted": False, "reasons": ["override_owned_by_another_principal"]}, status_code=409)
     old_ips = sorted(_leased_ips([cur]) - taken)
     try:
@@ -349,7 +393,11 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
     granted_at = time.time()
     lease = {**cur, "ips": ips, "granted_at": granted_at, "expires_at": granted_at + r.ttl}
     undo = lambda: _restore_lease(cur, old_ips, ips)
-    return _save_leases(others + [lease], undo) or {"admitted": True, "enforcing": gate_open(), **lease}
+    if principal is not None:
+        error = _save_changed_lease(others + [lease], undo, cur, lease, addrs)
+    else:
+        error = _save_leases(others + [lease], undo)
+    return error or {"admitted": True, "enforcing": gate_open(), **lease}
 
 
 @app.get("/v1/intents", dependencies=[Depends(auth)])
@@ -370,14 +418,16 @@ def del_intent(lease_id: str, principal: str | None = Depends(auth)):
     _require_owner(cur["owner"], principal)
     others = [l for l in leases if l["lease_id"] != lease_id]
     if cur["expires_at"] <= now:
-        return _save_leases(others, None) or {"revoked": lease_id}
+        error = _save_changed_lease(others, None, cur) if PRINCIPALS else _save_leases(others, None)
+        return error or {"revoked": lease_id}
     ips = sorted(_leased_ips([cur]) - _leased_ips(l for l in others if l["expires_at"] > now))
     undo = lambda: _restore_lease(cur, ips, ips)
     try:
         enf.del_lease(lease_id, ips)
     except Exception as error:
         return _lease_failure("enforcement_failed", error, undo)
-    return _save_leases(others, undo) or {"revoked": lease_id}
+    error = _save_changed_lease(others, undo, cur) if PRINCIPALS else _save_leases(others, undo)
+    return error or {"revoked": lease_id}
 
 
 def poke_controller():
@@ -404,19 +454,26 @@ def _override_addr(value):
     return addr
 
 
-def _override_owner(principal, ip, leases, demoting):
-    if principal is None or principal in ADMINS:
-        return
+def _override_authority(principal, ip, leases):
+    if principal is None:
+        return None, set()
     try:
-        mac, _ = device_addrs(ip, check=True) if leases else (None, [])
+        mac, addrs = device_addrs(ip, check=True) if leases or principal in ADMINS else (None, [])
     except (RuntimeError, OSError):
         raise HTTPException(503, "device_ownership_unavailable")
     matching = [lease for lease in leases if lease["lease_id"] == mac or
                 ip in _leased_ips([lease]) or ip == str(ipaddress.ip_address(lease["device"]))]
+    device_keys = {ip, mac, *addrs}
+    for lease in matching:
+        device_keys.update((lease["lease_id"], str(ipaddress.ip_address(lease["device"]))))
+        device_keys.update(_leased_ips([lease]))
+    if principal in ADMINS:
+        return None, device_keys
     if any(lease["owner"] != principal for lease in matching):
         raise HTTPException(409, "device_already_leased")
-    if demoting and not matching:
+    if not matching:
         raise HTTPException(403, "admin_required")
+    return min(matching, key=lambda lease: lease["expires_at"]), device_keys
 
 
 @app.post("/v1/overrides")
@@ -463,12 +520,12 @@ def override(o: Override, bg: BackgroundTasks, principal: str | None = Depends(a
         raise HTTPException(422, "device or flow required")
 
     leases = [lease for lease in _lease_registry() if lease["expires_at"] > t_rx]
-    _override_owner(principal, ip, leases, o.cls == "bulk")
+    lease, device_keys = _override_authority(principal, ip, leases)
     active = _active_overrides(t_rx)
+    if _foreign_override(active, name, device_keys, principal):
+        raise HTTPException(409, "override_owned_by_another_principal")
     previous = active.pop(name, None)
     renewing = previous is not None and previous.get("owner") == principal
-    if previous is not None and not renewing and principal is not None and principal not in ADMINS:
-        raise HTTPException(409, "override_owned_by_another_principal")
     if renewing and time.monotonic() - _override_renewals.get(principal, float("-inf")) < lim.min_action_gap:
         raise HTTPException(429, "override_renewal_rate_limit")
 
@@ -482,20 +539,26 @@ def override(o: Override, bg: BackgroundTasks, principal: str | None = Depends(a
             reasons = _priority_budget(len(grants) + 1)
         if reasons:
             return JSONResponse({"applied": False, "reasons": reasons}, status_code=409)
+    deadline = min(t_rx + o.ttl, lease["expires_at"]) if lease else None
+    timeout = override_timeout(deadline) if lease else o.ttl
+    if timeout is None:
+        raise HTTPException(403, "lease_expired")
     try:
-        apply(tin, o.ttl)
+        apply(tin, timeout)
     except Exception:
         raise HTTPException(503, "override_enforcement_failed")
 
     t_applied = time.time()
-    until = t_applied + o.ttl
+    until = deadline if lease else t_applied + o.ttl
     active[name] = {"cls": o.cls, "until": until, "owner": principal}
+    if lease:
+        active[name]["lease_id"] = lease["lease_id"]
     try:
         save(OVR, active)
     except Exception:
         try:
-            remaining = int(previous["until"] - time.time()) if previous else 0
-            if remaining > 0:
+            remaining = override_timeout(previous["until"]) if previous else None
+            if remaining is not None:
                 apply(policy.TIN[previous["cls"]], remaining)
             else:
                 enf.nft_batch([destroy])
@@ -516,7 +579,7 @@ def flows():
 
 @app.post("/v1/policy", status_code=202)
 def push_policy(p: Policy, principal: str | None = Depends(auth)):
-    if len(set(PRINCIPALS.values())) > 1 and principal not in ADMINS:
+    if PRINCIPALS and principal not in ADMINS:
         raise HTTPException(403, "admin_required")
     req = {k: v for k, v in p.model_dump().items() if v is not None}
     v = policy.shield_policy(req, lim)

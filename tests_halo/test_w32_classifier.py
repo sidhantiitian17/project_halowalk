@@ -62,3 +62,14 @@ def test_transfer_ignores_request_size_and_ages_out_of_rolling_history():
     assert len(f["bins"]) == 8  # historical first-bin collection is preserved
     assert len(f["transfer_windows"]) == classifier.TRANSFER_WINDOWS
     assert classifier.transfer_shape("tcp", packets(-1), f["transfer_windows"])[2]
+
+
+def test_replay_checksum_tracks_link_metadata():
+    from experiments.w32.eval_classifier import replay_hash
+
+    corpus = "a" * 64
+    links = {"r01": [20, 4], "r02": [50, 10]}
+    checksum = replay_hash(corpus, links)
+    assert checksum == replay_hash(corpus, dict(reversed(list(links.items()))))
+    assert checksum != replay_hash(corpus, {**links, "r01": [20, 5]})
+    assert checksum != replay_hash("b" * 64, links)

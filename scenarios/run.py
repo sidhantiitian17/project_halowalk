@@ -142,9 +142,10 @@ def call(host, dur, out, dst=W4, dport=3478, sid="call", seed=1):
                "--dur %s --cls call --sid %s --seed %d --out %s" % (dst, dport, dur, sid, seed, out))
 
 
-def game(host, dur, out, dst=W4, dport=27015, sid="game", seed=2):
+def game(host, dur, out, dst=W4, dport=27015, sid="game", seed=2, *, timed=False):
     return gen(host, "rt_client --dst %s --dport %d --pps_up 60 --size_up 90 --pps_down 60 --size_down 140 "
-               "--dur %s --cls gaming --sid %s --seed %d --out %s" % (dst, dport, dur, sid, seed, out))
+               "--dur %s --cls gaming --sid %s --seed %d --out %s%s" %
+               (dst, dport, dur, sid, seed, out, " --workload-timing" if timed else ""))
 
 
 def bulk(host, dur, out, n=8, dst=W4, port=5201, up=False):
@@ -167,10 +168,12 @@ def finish_w19_s6(out, call_proc, bulk_proc):
             raise RuntimeError(f"W19 S6 generator output missing or empty: {artifact}")
 
 
-def tv(host, dur, out, sid, ladder="1.5 3 5 8", dst=W4, *, buffer_s=None, seg=2):
+def tv(host, dur, out, sid, ladder="1.5 3 5 8", dst=W4, *, buffer_s=None, seg=2, timed=False):
     args = "tv_client --dst %s --dport 443 --dur %s --sid %s --ladder %s --out %s" % (dst, dur, sid, ladder, out)
     if buffer_s is not None:
         args += f" --buffer-s {buffer_s} --seg {seg}"
+    if timed:
+        args += " --workload-timing"
     return gen(host, args)
 
 
@@ -318,14 +321,15 @@ def s3b_household(out, meta, mark):
     meta["post_hoc"] = True
     meta["s3b"] = {"pre_s": pre, "load_s": load, "tv_ids": tvs, "bulk_ids": list(downloads),
                    "ladder_mbps": ladder, "segment_s": seg, "buffer_s": buffer_s}
-    clients = {"game": game("gamer", pre + load + 2, f"{out}/game.csv", seed=meta["seed"])}
+    clients = {"game": game("gamer", pre + load + 2, f"{out}/game.csv", seed=meta["seed"], timed=True)}
     time.sleep(pre)
     mark("load_on")
     for host in tvs:
         clients[host] = tv(host, load, f"{out}/{host}.csv", host,
-                           ladder=" ".join(map(str, ladder)), buffer_s=buffer_s, seg=seg)
+                           ladder=" ".join(map(str, ladder)), buffer_s=buffer_s, seg=seg, timed=True)
     for name, (host, port) in downloads.items():
-        clients[name] = bulk(host, load, f"{out}/{name}.json", n=1, port=port)
+        clients[name] = gen(host, f"timed_iperf {out}/{name}.json -c {W4} -p {port} -R -P 1 -t {load} -i 1 -J",
+                            f"{out}/{name}.log")
     deadline = time.monotonic() + load + 30
     for name, client in clients.items():
         try:

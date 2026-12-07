@@ -11,6 +11,7 @@ from statistics import fmean
 
 STARVATION_MBPS = 0.1
 PROGRESS_INTERVALS = 3  # three consecutive nominal one-second iperf receiver reports
+MIN_OVERLAP_S = 45  # require at least 75% of the nominal 60-second load
 
 
 def read_json(path):
@@ -37,12 +38,22 @@ def percentile(samples, p):
     return samples[i] + (pos - i) * (samples[math.ceil(pos)] - samples[i])
 
 
-def score_tv(path, duration):
+def workload(data):
+    timing = data["workload"]
+    start, end = nonnegative(timing["start_t"]), nonnegative(timing["end_t"])
+    if end <= start:
+        raise ValueError("invalid workload start/end timestamps")
+    return start, end
+
+
+def score_tv(path, duration, window=None, progress=None):
     rows = read_csv(path)
     if not rows:
         raise ValueError(f"{path.name} has no buffered segment records")
     rungs, total_bytes, stalls = [], 0, []
-    prev_end, startup = 0.0, None
+    lo, hi = window if window is not None else (0, duration)
+    span = hi - lo
+    prev_end, startup, started = 0.0, None, False
     for i, row in enumerate(rows):
         start, end, rung, count, stall = (
             nonnegative(row[field]) for field in ("start_s", "end_s", "rung_mbps", "bytes", "stall_s")
@@ -53,35 +64,50 @@ def score_tv(path, duration):
                 or (complete == "0" and i != len(rows) - 1)):
             raise ValueError(f"{path.name} has an invalid segment record")
         total_bytes += count
-        if stall > 1e-6:
-            stalls.append(stall)
+        overlap_stall = min(hi, end) - max(lo, end - stall)
+        if overlap_stall > 1e-6:
+            stalls.append(overlap_stall)
         if complete == "1":
-            rungs.append(rung)
-            if startup is None:
+            if lo <= end < hi:
+                rungs.append(rung)
+            if not started and lo <= end < hi:
                 startup = end
+            started = True
         prev_end = end
-    progress = read_json(path.with_suffix(".csv.json"))
+    if progress is None:
+        progress = read_json(path.with_suffix(".csv.json"))
     window_s = nonnegative(progress["window_s"])
     counts = [nonnegative(value) for value in progress["received_bytes"]]
-    if (not window_s or len(counts) != math.ceil(duration / window_s)
+    if (not window_s or not counts or not (len(counts) - 1) * window_s - 0.001 < duration <= len(counts) * window_s + 0.001
             or sum(counts) != total_bytes):
         raise ValueError(f"{path.name} has inconsistent service windows")
-    full_windows = counts[:int(duration / window_s)] if duration >= window_s else counts
-    return {"goodput_mbps": total_bytes * 8e-6 / duration,
-            "min_window_goodput_mbps": min(full_windows) * 8e-6 / min(window_s, duration),
+    if window is not None:
+        receives = [(nonnegative(t), nonnegative(size)) for t, size in progress["receives"]]
+        if sum(size for _, size in receives) != total_bytes or any(t > duration + 0.001 for t, _ in receives):
+            raise ValueError(f"{path.name} has inconsistent receive timestamps")
+        counts = [0] * math.ceil(span / window_s)
+        for t, size in receives:
+            if lo <= t < hi:
+                counts[int((t - lo) / window_s)] += size
+        total_bytes = sum(counts)
+    full_windows = counts[:int(span / window_s)] if span >= window_s else counts
+    return {"goodput_mbps": total_bytes * 8e-6 / span,
+            "min_window_goodput_mbps": min(full_windows) * 8e-6 / min(window_s, span),
             "mean_bitrate_mbps": fmean(rungs) if rungs else None, "completed_segments": len(rungs),
             "startup_s": startup, "stall_count": len(stalls), "stall_s": sum(stalls)}
 
 
-def score_bulk(path, duration):
+def bulk_log(path):
     data = read_json(path)
     if data.get("error"):
         raise ValueError(f"{path.name} failed: {data['error']}")
     test = data["start"]["test_start"]
     if (test["protocol"] != "TCP" or test["reverse"] != 1 or test["num_streams"] != 1):
         raise ValueError(f"{path.name} must record one reverse TCP transfer")
-    # Client intervals in reverse mode are receiver measurements. Drop the
-    # fractional tail from the progress scan but include it in overall goodput.
+    return data
+
+
+def score_bulk(path, data, window, duration):
     intervals = []
     last_end = 0.0
     for row in data["intervals"]:
@@ -91,8 +117,14 @@ def score_bulk(path, duration):
             raise ValueError(f"{path.name} has invalid receiver intervals")
         last_end = end
         intervals.append((start, end, count))
-    if last_end < duration - 1:
-        raise ValueError(f"{path.name} did not cover the load period")
+    if abs(last_end - duration) > 0.05:
+        raise ValueError(f"{path.name} receiver intervals disagree with workload timing")
+    lo, hi = window
+    # Prorate the two boundary intervals for goodput; scan only whole
+    # receiver intervals for starvation.
+    byte_count = sum(count * max(0, min(end, hi) - max(start, lo)) / (end - start)
+                     for start, end, count in intervals)
+    intervals = [(start, end, count) for start, end, count in intervals if start >= lo and end <= hi]
     progress = []
     for i in range(len(intervals) - PROGRESS_INTERVALS + 1):
         group = intervals[i:i + PROGRESS_INTERVALS]
@@ -105,7 +137,7 @@ def score_bulk(path, duration):
     if not progress:
         raise ValueError(f"{path.name} has no three-interval progress window")
     min_rate, bytes_at_min = min(progress)
-    rate = nonnegative(data["end"]["sum_received"]["bits_per_second"]) / 1e6
+    rate = byte_count * 8e-6 / (hi - lo)
     return {"goodput_mbps": rate, "min_progress_mbps": min_rate,
             "bytes_at_min_progress": int(bytes_at_min), "starved": min_rate < STARVATION_MBPS}
 
@@ -117,24 +149,36 @@ def score(run):
     if meta["config"] not in ("C0", "C1", "C3"):
         raise ValueError(f"{run} has an unsupported S3B arm")
     profile = meta["s3b"]
-    events = {event["name"]: event["t"] for event in meta["events"]}
-    load = nonnegative(profile["load_s"])
-    start = nonnegative(events["load_on"])
-    if not load or events["end"] < events["load_done"] or events["load_done"] < start + load:
-        raise ValueError(f"{run} has an incomplete load interval")
+    if not any(event["name"] == "end" for event in meta["events"]):
+        raise ValueError(f"{run} is incomplete")
     tv_ids, bulk_ids = profile["tv_ids"], profile["bulk_ids"]
     if (not 2 <= len(set(tv_ids)) == len(tv_ids) <= 3 or not 1 <= len(set(bulk_ids)) == len(bulk_ids) <= 2
+            or len({"game", *tv_ids, *bulk_ids}) != 1 + len(tv_ids) + len(bulk_ids)
             or any(not name.isascii() or not name.isalnum() for name in (*tv_ids, *bulk_ids))):
         raise ValueError(f"{run} has invalid flow IDs")
+    game_times = workload(read_json(run / "game.csv.json"))
+    tv_logs = {name: read_json(run / f"{name}.csv.json") for name in tv_ids}
+    bulk_logs = {name: bulk_log(run / f"{name}.json") for name in bulk_ids}
+    windows = [game_times, *map(workload, tv_logs.values()), *map(workload, bulk_logs.values())]
+    lo = max(start for start, _ in windows)
+    hi = min(end for _, end in windows)
+    if hi - lo < MIN_OVERLAP_S:
+        raise ValueError(f"{run} has {max(0, hi - lo):.3f} s overlap; requires at least {MIN_OVERLAP_S} s")
     samples = sorted(nonnegative(row["owd_ms"]) for row in read_csv(run / "game.csv")
-                     if start <= nonnegative(row["t"]) < start + load)
-    tvs = {name: score_tv(run / f"{name}.csv", load) for name in tv_ids}
-    bulk = {name: score_bulk(run / f"{name}.json", load) for name in bulk_ids}
+                     if lo <= nonnegative(row["t"]) < hi)
+    tvs, bulk = {}, {}
+    for name, data in tv_logs.items():
+        began, ended = workload(data)
+        tvs[name] = score_tv(run / f"{name}.csv", ended - began, (lo - began, hi - began), data)
+    for name, data in bulk_logs.items():
+        began, ended = workload(data)
+        bulk[name] = score_bulk(run / f"{name}.json", data, (lo - began, hi - began), ended - began)
     tv_rates = [tv["goodput_mbps"] for tv in tvs.values()]
     sum_squares = sum(rate * rate for rate in tv_rates)
     bitrates = [tv["mean_bitrate_mbps"] for tv in tvs.values() if tv["mean_bitrate_mbps"] is not None]
     return {
         "label": "post-hoc", "scenario": "S3B", "arm": meta["config"], "rep": meta["rep"],
+        "overlap_start_t": lo, "overlap_end_t": hi, "overlap_duration_s": hi - lo,
         "game_down_owd_p95_ms": percentile(samples, 0.95),
         "game_down_owd_p99_ms": percentile(samples, 0.99),
         "game_down_received": len(samples),

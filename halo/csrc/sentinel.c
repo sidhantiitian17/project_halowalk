@@ -187,17 +187,18 @@ void *sentinel_thread(void *arg) {
                         if (c->cmsg_level == SOL_SOCKET && c->cmsg_type == SO_TIMESTAMPNS) {
                             struct timespec kt; memcpy(&kt, CMSG_DATA(c), sizeof kt); tr = kt.tv_sec + kt.tv_nsec * 1e-9;
                         }
-                    if (n < 24) continue;
+                    if (n != 24) continue;
                     uint32_t m, sq; uint64_t b1, b2; double ts, tref;
                     memcpy(&m, d, 4); memcpy(&sq, d + 4, 4); memcpy(&b1, d + 8, 8); memcpy(&b2, d + 16, 8);
                     m = be32toh(m); sq = be32toh(sq); b1 = be64toh(b1); b2 = be64toh(b2); memcpy(&ts, &b1, 8); memcpy(&tref, &b2, 8);
                     if (m != MAGIC) continue;
                     int k = -1;
                     for (int j = 0; j < MAXPEND; j++) if (pend[j].used && pend[j].seq == sq) { k = j; break; }
-                    if (k < 0) continue;
-                    pend[k].used = 0;
+                    if (k < 0 || pend[k].ri != i || pend[k].ts != ts) continue;
                     int ri = i;
                     double up = (tref - ts) * 1e3, dn = (tr - tref) * 1e3;
+                    if (!isfinite(up) || !isfinite(dn) || !isfinite((tr - ts) * 1e3)) continue;
+                    pend[k].used = 0;
                     push(EV_PROBE, tr, up, dn, ri);
                     if (fast) continue;                              /* Python's estimators judge the samples in FAST mode */
                     double du, dd;

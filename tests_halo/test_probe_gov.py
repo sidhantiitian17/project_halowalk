@@ -187,10 +187,16 @@ def test_prober_skips_malformed_replies_without_consuming_pending_probe(monkeypa
         (reply[:-1], []),
         (reply + b"\x00", []),
         (reply, [(socket.SOL_SOCKET, 35, b"")]),
+        (struct.pack("!IIdd", 0, 7, now, now), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now - 1, now), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now, float("nan")), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now, float("inf")), []),
+        (struct.pack("!IIdd", 0x48414C4F, 7, now, 1e308), []),
+        (reply, []),
         (reply, []),
     ])
     c = object.__new__(controller.Ctl)
-    c.a = SimpleNamespace(reflectors=["127.0.0.1"])
+    c.a = SimpleNamespace(reflectors=["127.0.0.1", "127.0.0.2"])
     estimator = SimpleNamespace(p=SimpleNamespace(thresh_ms=1), last_delta=0)
     c.est = {"ul": estimator, "dl": estimator}
     c.gov = Mock()
@@ -198,7 +204,7 @@ def test_prober_skips_malformed_replies_without_consuming_pending_probe(monkeypa
     c._pwake = (object(),)
     c._burst = c.stop = False
     c.pending = {7: (now, 0)}
-    sock = Mock()
+    sock, wrong_sock = Mock(), Mock()
 
     def recvmsg(*_):
         assert 7 in c.pending
@@ -211,9 +217,12 @@ def test_prober_skips_malformed_replies_without_consuming_pending_probe(monkeypa
 
     c._probe_reply = Mock(side_effect=record_reply)
     sock.recvmsg.side_effect = recvmsg
+    wrong_sock.recvmsg.side_effect = recvmsg
+    allocated = iter((sock, wrong_sock))
+    ready = iter([sock] * 8 + [wrong_sock, sock])
     monkeypatch.setattr(controller, "socket", SimpleNamespace(
-        socket=lambda *_: sock, AF_INET=socket.AF_INET, SOCK_DGRAM=socket.SOCK_DGRAM, SOL_SOCKET=socket.SOL_SOCKET))
-    monkeypatch.setattr(controller, "select", SimpleNamespace(select=lambda *_: ([sock], [], [])))
+        socket=lambda *_: next(allocated), AF_INET=socket.AF_INET, SOCK_DGRAM=socket.SOCK_DGRAM, SOL_SOCKET=socket.SOL_SOCKET))
+    monkeypatch.setattr(controller, "select", SimpleNamespace(select=lambda *_: ([next(ready)], [], [])))
     monkeypatch.setattr(controller, "time", SimpleNamespace(time=lambda: now))
     monkeypatch.setattr(controller, "rate_loop_thread", lambda: None)
     monkeypatch.setattr(controller, "name_thread", lambda _: None)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Post-hoc replay of the historical heuristic and the C3 controller on DATAGEN."""
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -98,6 +99,12 @@ def score(flows, decisions):
     return metrics
 
 
+def replay_hash(data_sha256, links):
+    """Hash the historical corpus digest and the per-batch link rates used by replay."""
+    inputs = json.dumps({"data_sha256": data_sha256, "links_mbps": links}, sort_keys=True, allow_nan=False)
+    return hashlib.sha256(inputs.encode()).hexdigest()
+
+
 def evaluate(corpus, state_dir):
     flows, batches, skipped = historical.load(corpus, include_debug=False)
     flows = [flow for flow in flows if len(flow["bins"]) >= 2]  # published h=2 population
@@ -125,9 +132,11 @@ def evaluate(corpus, state_dir):
         all_offline.extend(zip(held_out, a))
         all_runtime.extend(zip(held_out, b))
         folds.append({"test_batches": sorted(test_groups), "offline": score(held_out, a), "c3": score(held_out, b)})
+    data_sha256 = historical.data_hash(corpus, links)
     return {
         "label": "post-hoc",
-        "data_sha256": historical.data_hash(corpus, links),
+        "data_sha256": data_sha256,
+        "replay_sha256": replay_hash(data_sha256, links),
         "input": "results/raw/DATAGEN/C2",
         "request_mask": "historical mask_request (first short upstream TCP payload sample)",
         "skipped": skipped,
