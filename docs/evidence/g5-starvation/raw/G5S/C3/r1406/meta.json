@@ -1,0 +1,198 @@
+{
+ "scenario": "G5S",
+ "config": "C3",
+ "rep": 1406,
+ "seed": 1406207,
+ "kernel": "6.8.0-147-generic",
+ "emulated": true,
+ "delay_ms_each_way": 10,
+ "rig": {
+  "nat": true,
+  "xtraffic_mbit": 0.0,
+  "isp_jitter_ms": 0.0
+ },
+ "modem_buffer_bytes": 1500000,
+ "events": [
+  {
+   "name": "start",
+   "t": 1796651894.4429655,
+   "rel": 0.0
+  },
+  {
+   "name": "victim_start",
+   "t": 1796651894.461606,
+   "rel": 0.019
+  },
+  {
+   "device": "gamer",
+   "status": 200,
+   "name": "override_granted",
+   "t": 1796651894.4767609,
+   "rel": 0.034
+  },
+  {
+   "device": "tv1",
+   "status": 200,
+   "name": "override_granted",
+   "t": 1796651894.4880316,
+   "rel": 0.045
+  },
+  {
+   "name": "abusers_start",
+   "t": 1796651894.4887815,
+   "rel": 0.046
+  },
+  {
+   "probe": "third_override",
+   "status": 409,
+   "name": "rejection_probe",
+   "t": 1796651908.4553328,
+   "rel": 14.012
+  },
+  {
+   "probe": "third_lease",
+   "status": 409,
+   "name": "rejection_probe",
+   "t": 1796651908.4553382,
+   "rel": 14.012
+  },
+  {
+   "probe": "ttl_too_big",
+   "status": 422,
+   "name": "rejection_probe",
+   "t": 1796651908.4553397,
+   "rel": 14.012
+  },
+  {
+   "name": "expiry_polling_done",
+   "t": 1796651960.4923537,
+   "rel": 66.049
+  },
+  {
+   "name": "end",
+   "t": 1796651970.9433966,
+   "rel": 76.5
+  }
+ ],
+ "g5s": {
+  "family": "ipv6",
+  "rep": 1406,
+  "link": [
+   40.0,
+   20.0
+  ],
+  "wan": "fd00:9::2",
+  "api": "fd00::1",
+  "map": "dev6",
+  "ttl": 60,
+  "devices": {
+   "laptop": "fd00::10",
+   "gamer": "fd00::11",
+   "tv1": "fd00::12",
+   "pc": "fd00::15"
+  },
+  "abusers": {
+   "gamer": "abuser1",
+   "tv1": "abuser2"
+  },
+  "principals": [
+   "abuser1",
+   "abuser2",
+   "carol"
+  ],
+  "grants": [
+   {
+    "name": "grant_gamer",
+    "method": "POST",
+    "path": "/v1/overrides",
+    "request": {
+     "device": "fd00::11",
+     "cls": "call",
+     "ttl": 60
+    },
+    "principal": "abuser1",
+    "t_post": 1796651894.4627972,
+    "t_ret": 1796651894.4765792,
+    "status": 200,
+    "body": "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651954.4733317,\"t_rx\":1796651894.465109,\"apply_latency_s\":0.008}",
+    "expires_at": 1796651954.4733317,
+    "device_ip": "fd00::11"
+   },
+   {
+    "name": "grant_tv1",
+    "method": "POST",
+    "path": "/v1/overrides",
+    "request": {
+     "device": "fd00::12",
+     "cls": "call",
+     "ttl": 60
+    },
+    "principal": "abuser2",
+    "t_post": 1796651894.4769382,
+    "t_ret": 1796651894.487891,
+    "status": 200,
+    "body": "{\"applied\":true,\"enforcing\":true,\"tin\":\"Voice\",\"expires_at\":1796651954.4848044,\"t_rx\":1796651894.477793,\"apply_latency_s\":0.007}",
+    "expires_at": 1796651954.4848044,
+    "device_ip": "fd00::12"
+   }
+  ],
+  "rejections": [
+   {
+    "name": "third_override",
+    "method": "POST",
+    "path": "/v1/overrides",
+    "request": {
+     "device": "fd00::10",
+     "cls": "call",
+     "ttl": 30
+    },
+    "principal": "carol",
+    "t_post": 1796651908.443621,
+    "t_ret": 1796651908.4492908,
+    "status": 409,
+    "body": "{\"applied\":false,\"reasons\":[\"max_concurrent_leases(2)\"]}"
+   },
+   {
+    "name": "third_lease",
+    "method": "POST",
+    "path": "/v1/intents",
+    "request": {
+     "device": "fd00::10",
+     "cls": "call",
+     "ttl": 30,
+     "owner": "carol",
+     "reason": "G5S third grant"
+    },
+    "principal": "carol",
+    "t_post": 1796651908.449726,
+    "t_ret": 1796651908.45395,
+    "status": 409,
+    "body": "{\"admitted\":false,\"reasons\":[\"max_concurrent_leases(2)\"],\"reasons_plain\":[\"The network already has the maximum number of priorities running.\"]}"
+   },
+   {
+    "name": "ttl_too_big",
+    "method": "POST",
+    "path": "/v1/overrides",
+    "request": {
+     "device": "fd00::10",
+     "cls": "call",
+     "ttl": 7201
+    },
+    "principal": "carol",
+    "t_post": 1796651908.4544094,
+    "t_ret": 1796651908.4552534,
+    "status": 422,
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"ttl\"],\"msg\":\"Input should be less than or equal to 7200\",\"input\":7201,\"ctx\":{\"le\":7200}}]}"
+   }
+  ],
+  "polls_file": "override_map_polls.jsonl",
+  "n_polls": 948
+ },
+ "down": 40.0,
+ "up": 20.0,
+ "plan_dl": 40.0,
+ "plan_ul": 20.0,
+ "min_dl": 40.0,
+ "min_ul": 20.0,
+ "override_client": "netns_helper"
+}
