@@ -12,7 +12,7 @@ All namespaces of the rig share one kernel clock, so one-way delay (OWD) is exac
   bulk_client         long TCP download or upload (ISO / update / backup)
   update_client       finite TCP download bursts on fresh connections
 """
-import argparse, json, os, random, select, socket, struct, sys, threading, time
+import argparse, csv, json, math, os, random, select, socket, struct, sys, threading, time
 
 HDR = struct.Struct("!IId")           # magic, seq, send_ts
 MAGIC, HELLO = 0x48414C4F, 0x48454C4F
@@ -301,7 +301,7 @@ def tcp_connect(dst, dport, sport=0, timeout=None):
     return s
 
 
-def fetch(s, n, deadline=None):
+def fetch(s, n, deadline=None, on_bytes=None):
     s.sendall(b"GET %d\n" % n)
     got = 0
     while got < n:
@@ -314,10 +314,14 @@ def fetch(s, n, deadline=None):
         if not d:
             raise OSError("closed")
         got += len(d)
+        if on_bytes is not None:
+            on_bytes(len(d))
 
 
 def tv_client(a):
     """DASH-like: one segment of `seg` seconds every `seg` seconds, rung chosen from last throughput."""
+    if a.buffer_s is not None:
+        return buffered_tv(a)
     s = tcp_connect(a.dst, a.dport, a.sport)
     label("tcp", s, a.dst, a.dport, "streaming", {"sid": a.sid})
     ladder = sorted(a.ladder)
@@ -341,6 +345,67 @@ def tv_client(a):
         f.write("t,rung_mbps,bytes,dl_s,stall\n")
         for r in rows:
             f.write("%.3f,%.1f,%d,%.3f,%d\n" % r)
+
+
+def buffered_tv(a):
+    """Fill a bounded playback buffer and record completed segments and rebuffer time."""
+    if (not all(math.isfinite(v) and v > 0 for v in (a.dur, a.seg, a.buffer_s, *a.ladder))
+            or a.buffer_s < a.seg):
+        raise ValueError("positive duration and rungs required, with a buffer of at least one segment")
+    ladder = sorted(a.ladder)
+    rung = ladder[0]
+    buffer_s = 0.0
+    playing = False
+    estimate = None
+    window_s = 5
+    progress = [0] * math.ceil(a.dur / window_s)
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    with tcp_connect(a.dst, a.dport, a.sport, timeout=5.0) as s, open(a.out, "w", newline="") as f:
+        label("tcp", s, a.dst, a.dport, "streaming", {"sid": a.sid})
+        rows = csv.writer(f)
+        rows.writerow(("start_s", "end_s", "rung_mbps", "bytes", "complete", "stall_s", "buffer_s"))
+        t0 = last_end = time.monotonic()
+        deadline = t0 + a.dur
+        got = 0
+
+        def count(size):
+            nonlocal got
+            got += size
+            window = int((time.monotonic() - t0) / window_s)
+            progress[min(window, len(progress) - 1)] += size
+
+        while True:
+            wait = min(max(0.0, buffer_s + a.seg - a.buffer_s), deadline - time.monotonic())
+            if wait > 0:
+                time.sleep(wait)
+            started = time.monotonic()
+            if started >= deadline:
+                break
+            got = 0
+            wanted = int(rung * 1e6 / 8 * a.seg)
+            s.settimeout(deadline - started)
+            try:
+                fetch(s, wanted, deadline=deadline, on_bytes=count)
+            except TimeoutError:
+                # The last partial segment counts towards goodput, with no playback credit.
+                pass
+            ended = min(deadline, time.monotonic())
+            complete = got == wanted
+            stall = max(0.0, ended - last_end - buffer_s) if playing else 0.0
+            buffer_s = max(0.0, buffer_s - (ended - last_end))
+            if complete:
+                buffer_s += a.seg
+                playing = True
+            rows.writerow((started - t0, ended - t0, rung, got, int(complete), stall, buffer_s))
+            if not complete:
+                break
+            sample = got * 8e-6 / max(0.001, ended - started)
+            estimate = sample if estimate is None else 0.5 * (estimate + sample)
+            budget = (0.65 if buffer_s <= a.seg else 0.8) * estimate
+            rung = max((rate for rate in ladder if rate <= budget), default=ladder[0])
+            last_end = ended
+    with open(a.out + ".json", "w") as f:
+        json.dump({"window_s": window_s, "received_bytes": progress}, f)
 
 
 def web_client(a):
@@ -437,6 +502,7 @@ def main():
                     ("sid", str, "tv"), ("out", str, "/tmp/tv.csv")):
         q.add_argument("--" + k, type=t, default=d)
     q.add_argument("--ladder", type=float, nargs="+", default=[1.5, 3.0, 5.0])
+    q.add_argument("--buffer-s", type=float, help="enable buffered playback with this limit in seconds")
     q = sub.add_parser("web_client")
     for k, t, d in (("dst", str, None), ("dport", int, 443), ("dur", float, 20), ("sid", str, "web"), ("seed", int, 1)):
         q.add_argument("--" + k, type=t, default=d)

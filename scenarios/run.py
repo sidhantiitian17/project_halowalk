@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """M8 - experiment harness: RESET -> (baseline window) -> INDUCE -> COLLECT -> per-run evidence bundle.
 
-  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S4 S4N S4V6 S5 S5V6 S6 S7 S9 EST<rate> DATAGEN CPU
+  run.py <scenario> <config> <rep>      scenario: S1 S1x32 S2 S2X S3 S3B S4 S4N S4V6 S5 S5V6 S6 S7 S9 EST<rate> DATAGEN CPU
                                         config  : C0 FIFO | C1 static CAKE | C2 autorate-only
                                                   C3 HALO-Walk heuristic | C4 HALO-Walk ML
                                                   C1L oracle-low CAKE | C2U upstream cake-autorate
@@ -167,8 +167,11 @@ def finish_w19_s6(out, call_proc, bulk_proc):
             raise RuntimeError(f"W19 S6 generator output missing or empty: {artifact}")
 
 
-def tv(host, dur, out, sid, ladder="1.5 3 5 8", dst=W4):
-    return gen(host, "tv_client --dst %s --dport 443 --dur %s --sid %s --ladder %s --out %s" % (dst, dur, sid, ladder, out))
+def tv(host, dur, out, sid, ladder="1.5 3 5 8", dst=W4, *, buffer_s=None, seg=2):
+    args = "tv_client --dst %s --dport 443 --dur %s --sid %s --ladder %s --out %s" % (dst, dur, sid, ladder, out)
+    if buffer_s is not None:
+        args += f" --buffer-s {buffer_s} --seg {seg}"
+    return gen(host, args)
 
 
 def api(method, path, body=None, host="laptop", *, address=GW4):
@@ -306,6 +309,34 @@ def household(out, meta, profile, mark):
             raise RuntimeError(f"S9 generator exited with status {rc}; see {out}/genlog and transfer logs")
 
 
+def s3b_household(out, meta, mark):
+    """Three buffered video clients and two saturating downloads share the game link."""
+    pre, load = 6, 60
+    tvs = ("tv1", "tv2", "tv3")
+    downloads = {"bulk1": ("pc", 5201), "bulk2": ("laptop", 5202)}
+    ladder, seg, buffer_s = (1.5, 3, 5, 8), 2, 8
+    meta["post_hoc"] = True
+    meta["s3b"] = {"pre_s": pre, "load_s": load, "tv_ids": tvs, "bulk_ids": list(downloads),
+                   "ladder_mbps": ladder, "segment_s": seg, "buffer_s": buffer_s}
+    clients = {"game": game("gamer", pre + load + 2, f"{out}/game.csv", seed=meta["seed"])}
+    time.sleep(pre)
+    mark("load_on")
+    for host in tvs:
+        clients[host] = tv(host, load, f"{out}/{host}.csv", host,
+                           ladder=" ".join(map(str, ladder)), buffer_s=buffer_s, seg=seg)
+    for name, (host, port) in downloads.items():
+        clients[name] = bulk(host, load, f"{out}/{name}.json", n=1, port=port)
+    deadline = time.monotonic() + load + 30
+    for name, client in clients.items():
+        try:
+            rc = client.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(f"S3B {name} timed out; see {out}") from error
+        if rc != 0:
+            raise RuntimeError(f"S3B {name} exited with status {rc}; see {out}")
+    mark("load_done")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario")
@@ -336,8 +367,8 @@ def main():
     independent = cfg in ("C1L", "C2U")
     if cfg in ("C0", "C1", "C1L", "C2U") and (lease_scenario or scn in ("S5V6", "S6", "DATAGEN")):
         raise SystemExit(f"{scn} requires a HALO controller and does not support {cfg}")
-    if scn == "S9" and cfg not in ("C0", "C1", "C3"):
-        raise SystemExit("S9 supports C0, C1 and C3")
+    if scn in ("S3B", "S9") and cfg not in ("C0", "C1", "C3"):
+        raise SystemExit(f"{scn} supports C0, C1 and C3")
     s2x = s2x_profile() if scn == "S2X" else None
     if not independent:
         ensure_sentinel()
@@ -488,6 +519,10 @@ def main():
             for i, h in enumerate(("tv1", "tv2", "tv3")):
                 tv(h, 34, os.path.join(out, "%s.csv" % h), h)
             time.sleep(35)
+        elif scn == "S3B":
+            start_link(20, 4)
+            T0[0] = time.time(); mark("start")
+            s3b_household(out, meta, mark)
         elif scn == "S9":
             profile = json.loads(S9_PLAN.read_text(encoding="utf-8"))["profile"]
             start_link(profile["down_mbps"], profile["up_mbps"])

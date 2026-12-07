@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ARMS = ("C0", "C1", "C1L", "C2", "C2U", "C3", "C4")
-SCENARIO = re.compile(r"S[1-7]|S9|S1x32|S2X|S4N|S[45]V6|EST[0-9]+(?:\.[0-9]+)?|CPU|DATAGEN")
+SCENARIO = re.compile(r"S[1-7]|S9|S1x32|S2X|S3B|S4N|S[45]V6|EST[0-9]+(?:\.[0-9]+)?|CPU|DATAGEN")
 CONTROLLER_ONLY = {"S4", "S4N", "S4V6", "S5V6", "S6"}
 
 
@@ -29,8 +29,8 @@ def load_plan(path):
             raise ValueError(f"{scenario} needs a list of distinct known arms")
         if scenario in CONTROLLER_ONLY and set(arms) - {"C2", "C3", "C4"}:
             raise ValueError(f"{scenario} requires a HALO controller (C2, C3 or C4)")
-        if scenario == "S9" and set(arms) - {"C0", "C1", "C3"}:
-            raise ValueError("S9 supports C0, C1 and C3")
+        if scenario in ("S3B", "S9") and set(arms) - {"C0", "C1", "C3"}:
+            raise ValueError(f"{scenario} supports C0, C1 and C3")
         if scenario == "DATAGEN" and set(arms) & {"C1L", "C2U"}:
             raise ValueError("DATAGEN does not support C1L or C2U")
     reps = plan.get("reps")
