@@ -1,0 +1,39 @@
+{
+ "scenario": "S7",
+ "config": "C0",
+ "rep": 1312,
+ "seed": 1312138,
+ "kernel": "6.8.0-147-generic",
+ "emulated": true,
+ "delay_ms_each_way": 10,
+ "rig": {
+  "nat": true,
+  "xtraffic_mbit": 0.0,
+  "isp_jitter_ms": 0.0
+ },
+ "modem_buffer_bytes": 1500000,
+ "events": [
+  {
+   "name": "start",
+   "t": 1796644794.689634,
+   "rel": 0.0
+  },
+  {
+   "flows": 8,
+   "name": "load_on",
+   "t": 1796644800.690399,
+   "rel": 6.001
+  },
+  {
+   "name": "end",
+   "t": 1796644827.191238,
+   "rel": 32.502
+  }
+ ],
+ "down": 20,
+ "up": 4,
+ "plan_dl": 20,
+ "plan_ul": 4,
+ "min_dl": 20,
+ "min_ul": 4
+}
