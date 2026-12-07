@@ -1,14 +1,17 @@
 """Adapter over Laya (https://github.com/NandhaKishorM/laya, PyPI 'laya', Apache-2.0).
 
-UNVERIFIED: written against the laya 0.5.12 README (laya.Agent().predict(text, questions) returns
-out["answers"][q] with "choice", "probabilities" and "abstain"). It has not been run in this repository: laya pulls
-torch and model weights, and no install was made. Tests use a stub with the README's output shape. Duration is NOT
-asked of the model; it always comes from the deterministic parser.
+VERIFIED (POST-HOC, 2026-12-07, one install): laya 0.5.12 from the pinned client requirements in a throwaway venv, model
+"convaiinnovations/laya-multilingual" (pinned revision e4e9ddf2... in laya.PINNED_REVISIONS) loaded with
+laya.Agent(model_id) and laya.Agent.predict(text, questions) called on all 227 benchmark utterances without error.
+Verified output shape: out["answers"][q]["choice"] and ["probabilities"] (dict option -> p). The "abstain" key was not
+observed in this run; the adapter reads it with .get, so its absence means "not abstained". No adapter code change was
+needed. Verified means the call shape works on this host (CPU); it says nothing about accuracy (see
+data/nl_bench_laya.json). Duration is NOT asked of the model; it always comes from the deterministic parser.
 """
 from .duration import parse_duration
 from .interface import ParsedIntent
 
-VERIFIED = False
+VERIFIED = True
 ACTION_CRITERIA = {
     "boost": "the user wants a call or game to get network priority or run smoother",
     "stop": "the user wants to stop or cancel a priority that is running",

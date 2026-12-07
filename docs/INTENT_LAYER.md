@@ -268,6 +268,26 @@ multilingual model could help with, and whether it does is not shown here. Exact
 installed in a throwaway client venv: `pip install -r client/requirements-laya-client.txt` then
 `python3 -m client.laya_intent.bench --parser laya --out /tmp/laya_demo.json`.
 
+Extended NL benchmark (POST-HOC, 227 labelled utterances: the 39 above plus 188 written before any parser run on them;
+categories english 52, hindi 26, hinglish 31, misspelling 22, ambiguous 28, adversarial 28, non_request 40; 86 rows
+have gold action none; not independent of the implementer; the rule parser was not tuned after the run). The extension
+was committed before the run. Commands: `python3 -m client.laya_intent.bench --parser rules --out client/laya_intent/data/nl_bench_rules.json`
+and the same with `--parser laya` in a throwaway venv with `laya==0.5.12` (CPU, weights in a temp cache, nothing committed).
+Latency is parser.parse wall time per utterance on the benchmark host (rules in-process; Laya on CPU, includes no model load).
+
+| Parser | action | exact | duration | applied on non-requests (confident) | silently wrong | wrong device (of acted) | wrong duration (of acted) | correct abstain (non-requests) | latency median / p95 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rules.py | 0.749 | 0.714 | 0.872 | 8 | 16 | 1 / 119 | 0 / 119 | 58/86 (0.674) | 0.057 / 0.073 |
+| Laya 0.5.12 (laya-multilingual) | 0.405 | 0.304 | 0.851 | 1 | 21 | 39 / 122 | 6 / 122 | 38/86 (0.442) | 211.9 / 235.3 |
+
+Reading: on these labels the Laya adapter, as written (zero-shot typed questions, no calibration, no tuning), is
+less accurate than the rule baseline overall and in every category except misspelling (action 8/22 against 5/22); it applies
+fewer non-requests without a confirm (1 against 8); it sends most inputs to the confirm path (135 against 34). Its latency is about 0.2 s per utterance on
+this CPU host. The client runs off the gateway, so no gateway process is added by design; no gateway CPU was measured
+for it. The rule parser's 8 confident applies on non-requests (for example "the internet is slow", "turn off the
+firewall") are still bounded by the gateway: the intent API only admits calls and gaming, with TTL, quota and shield
+checks. Adapter status: `VERIFIED = True` records only that the real laya 0.5.12 call shape matches the adapter.
+
 S8 sudden call: wired and dry-run only (`python3 scenarios/s8.py --dry-run --reps 1201 1202 1203`, 12 jobs valid).
 Not run. To run it after approval:
 
