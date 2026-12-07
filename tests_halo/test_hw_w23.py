@@ -3,6 +3,7 @@ from copy import deepcopy
 import ctypes
 import ipaddress
 import json
+import os
 import socket
 import struct
 import subprocess
@@ -184,7 +185,8 @@ def test_usb_aborts_before_load_and_restores(monkeypatch, tmp_path, abort):
 
 
 def test_hybrid_filter_installed_before_dnat_forwarding_and_probes():
-    result = subprocess.run(["hw/run_venue_hybrid.sh", "--dry-run"], capture_output=True, text=True, check=True)
+    result = subprocess.run(["hw/run_venue_hybrid.sh", "--dry-run"], capture_output=True, text=True, check=True,
+                            env={**os.environ, "HALO_PHONE_IP": w23.VENUE_CLIENT})
     output = result.stdout
     forward = output.index("type filter hook forward priority -10")
     dnat = output.index("ip daddr 192.168.1.115 tcp dport 5201 counter dnat ip to 198.18.170.2")
