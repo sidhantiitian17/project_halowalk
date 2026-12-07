@@ -8,7 +8,7 @@ the rig). Timing: 20/4 Mbit/s link, 8-flow bulk download from 0 s, a 30 s call o
   python3 scenarios/s8.py --dry-run --reps 1201 1202 1203      validate and print the job plan
   python3 scenarios/s8.py --reps 1201 1202 1203 > s8.jobs      write the vmlab job file
 
-Run (not part of this change): /home/prashast-sidhant/halowalk/.orchestra/vmlab/vmlab.sh RUN_ID SOURCE_DIR s8.jobs
+Run (not part of this change): ~/halowalk/.orchestra/vmlab/vmlab.sh RUN_ID SOURCE_DIR s8.jobs
 """
 import argparse, random, re, sys
 

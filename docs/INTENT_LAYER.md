@@ -273,7 +273,7 @@ Not run. To run it after approval:
 
 ```
 python3 scenarios/s8.py --reps 1201 1202 1203 > /tmp/s8.jobs
-/home/prashast-sidhant/halowalk/.orchestra/vmlab/vmlab.sh s8-posthoc-1 /home/prashast-sidhant/halowalk-submission /tmp/s8.jobs
+~/halowalk/.orchestra/vmlab/vmlab.sh s8-posthoc-1 <repo> /tmp/s8.jobs
 ```
 
 Job lines look like `S8A C3 1201` (arms `S8N`, `S8A`, `S8U`, `S8L`). A post-hoc scorer for call delay and loss in the
