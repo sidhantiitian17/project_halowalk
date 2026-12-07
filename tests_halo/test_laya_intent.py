@@ -139,7 +139,7 @@ def test_non_request_changes_nothing():
 # ------------------------------------------------------------------ the same API calls for every action
 def leased(remaining=600):
     d = json.loads(json.dumps(DEVICES))
-    d["devices"][0]["lease"] = {"cls": "call", "owner": "user", "expires_at": d["t"] + remaining, "source": "laya"}
+    d["devices"][0]["lease"] = {"cls": "call", "owner": "someone-else", "expires_at": d["t"] + remaining, "source": "laya"}
     return d
 
 
@@ -150,7 +150,7 @@ def test_stop_extend_deprioritize_use_the_gateway_api():
     gw = FakeGw(leased())
     app(gw, Fixed(action="extend", duration_s=600, confidence=0.9)).handle("more")
     assert gw.calls[0] == ("PATCH", "/v1/intents/02:00:00:00:00:02",
-                           {"owner": "user", "delta_s": 600, "source": "laya", "reason": "more"})
+                           {"owner": "user", "delta_s": 600, "source": "laya", "reason": "more"})   # our own owner, never the lease's
     gw = FakeGw()
     gw.replies["POST"] = (200, {})
     app(gw, Fixed(action="deprioritize", target="Kids tablet", confidence=0.9)).handle("slow")
@@ -247,3 +247,22 @@ def test_client_pin_and_no_weights_in_the_repo():
     root = pathlib.Path(__file__).resolve().parents[1]
     assert (root / "client" / "requirements-laya-client.txt").read_text().count("laya==0.5.12") == 1
     assert not [p for p in (root / "client").rglob("*") if p.suffix in (".safetensors", ".bin", ".pt", ".gguf")]
+
+
+def test_client_never_impersonates_the_lease_owner_and_shows_the_refusal():
+    now = [0.0]
+    for action in ("extend", "stop"):
+        gw = FakeGw(leased())
+        out = app(gw, Fixed(action=action, duration_s=300, confidence=0.9), clock=lambda: now[0]).handle("t")
+        out.undo()
+        assert all(c[2] is None or c[2].get("owner", "user") == "user" for c in gw.calls), gw.calls
+        assert not any("someone-else" in json.dumps(c) for c in gw.calls)
+    gw = FakeGw(leased())
+    gw.replies["PATCH"] = (403, {"detail": "not_lease_owner"})
+    out = app(gw, Fixed(action="extend", confidence=0.9)).handle("t")
+    assert out.status == "refused" and "belongs to someone else" in out.message
+    assert [c[0] for c in gw.calls] == ["PATCH"]                         # no retry with another owner
+    gw = FakeGw(leased())
+    gw.replies["PATCH"] = (409, {"admitted": False, "reasons": ["not_lease_owner"], "reasons_plain": ["This priority belongs to someone else."]})
+    out = app(gw, Fixed(action="extend", confidence=0.9), confirm=lambda q: True).handle("t")
+    assert out.status == "refused" and len(gw.calls) == 1

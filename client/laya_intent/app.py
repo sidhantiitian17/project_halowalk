@@ -12,6 +12,10 @@ DEFAULT_BOOST_S = 1800
 DEFAULT_EXTEND_S = 900
 DEFAULT_SLOW_S = 1800
 FALLBACK_PLAIN = "The gateway's safety rules refused this."
+DETAIL_PLAIN = {"not_lease_owner": "This priority belongs to someone else, so you cannot change it.",
+                "admin_required": "Only an administrator can do this.",
+                "device_already_leased": "Someone else already has a priority on this device.",
+                "auto_source_requires_auto_principal": "Only the automatic detector may use that."}
 
 
 @dataclass
@@ -52,7 +56,8 @@ class IntentApp:
         return (d["ipv4"] or d["ipv6"] or [None])[0]
 
     def _refusal(self, status, body):
-        plain = body.get("reasons_plain") or [FALLBACK_PLAIN]
+        detail = body.get("detail") if isinstance(body, dict) else None
+        plain = body.get("reasons_plain") or ([DETAIL_PLAIN.get(detail, FALLBACK_PLAIN)] if status in (401, 403) or detail else [FALLBACK_PLAIN])
         return Outcome("refused", "Not done: " + " ".join(plain))
 
     def _log(self, text, parsed, outcome):
@@ -124,7 +129,7 @@ class IntentApp:
             s, b = gw.request("DELETE", f"/v1/intents/{mac}?source=laya")
             if s != 200:
                 return self._refusal(s, b)
-            back = {"device": addr, "cls": lease["cls"], "ttl": left, "owner": lease["owner"], "source": "laya",
+            back = {"device": addr, "cls": lease["cls"], "ttl": left, "owner": self.owner, "source": "laya",
                     "reason": "undo: " + reason}
             return self._done(f"Priority on {name} stopped.",
                               self._guarded(lambda: self._say(gw.request("POST", "/v1/intents", back), "Priority restored.")))
@@ -132,13 +137,13 @@ class IntentApp:
             if not lease:
                 return Outcome("nothing", f"There is no priority running on {name} to extend.")
             before = max(1, int(lease["expires_at"] - now_server))
-            s, b = gw.request("PATCH", f"/v1/intents/{mac}", {"owner": lease["owner"], "delta_s": p.duration_s or DEFAULT_EXTEND_S,
+            s, b = gw.request("PATCH", f"/v1/intents/{mac}", {"owner": self.owner, "delta_s": p.duration_s or DEFAULT_EXTEND_S,
                                                              "source": "laya", "reason": reason})
             if s != 200:
                 return self._refusal(s, b)
             return self._done(f"Priority on {name} extended by {fmt(p.duration_s or DEFAULT_EXTEND_S)}.",
                               self._guarded(lambda: self._say(gw.request("PATCH", f"/v1/intents/{mac}", {
-                                  "owner": lease["owner"], "remaining_s": before, "source": "laya", "reason": "undo"}), "Time restored.")))
+                                  "owner": self.owner, "remaining_s": before, "source": "laya", "reason": "undo"}), "Time restored.")))
         ttl = p.duration_s or DEFAULT_SLOW_S                                   # deprioritize: the operator correction path
         s, b = gw.request("POST", "/v1/overrides", {"device": addr, "cls": "bulk", "ttl": ttl, "source": "laya", "reason": reason})
         if s != 200:

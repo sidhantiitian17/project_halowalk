@@ -398,3 +398,20 @@ def test_renew_and_patch_cannot_change_the_stored_source(named):
     env.client.post("/v1/intents", headers=named.auto, json={"device": "10.0.0.2", "owner": "auto", "ttl": 600, "source": "auto"})
     env.client.put(f"/v1/intents/{MAC2}", headers=named.auto, json={"owner": "auto", "ttl": 600, "source": "ui"})
     assert json.loads(Path(api.LEASES).read_text())[0]["source"] == "auto"
+
+
+def test_ownership_comes_from_the_authenticated_principal_not_the_body(named):
+    env = named.env
+    assert env.client.post("/v1/intents", headers=named.alice, json={"device": "10.0.0.2", "owner": "alice", "ttl": 600, "source": "ui"}).status_code == 201
+    bob = {"Authorization": "Bearer tok-bob"}
+    api.PRINCIPALS["tok-bob"] = "bob"
+    before = len(nft_batches(env))
+    # a body that names the real owner does not let another principal act for them
+    assert env.client.put(f"/v1/intents/{MAC2}", headers=bob, json={"owner": "alice", "ttl": 60}).status_code == 403
+    assert env.client.patch(f"/v1/intents/{MAC2}", headers=bob, json={"owner": "alice", "delta_s": 60}).status_code == 403
+    assert env.client.post("/v1/intents", headers=bob, json={"device": "10.0.0.2", "owner": "alice"}).status_code == 403
+    assert env.client.delete(f"/v1/intents/{MAC2}", headers=bob).status_code == 403
+    # and the owner's own token with another name in the body is refused too
+    assert env.client.patch(f"/v1/intents/{MAC2}", headers=named.alice, json={"owner": "bob", "delta_s": 60}).status_code == 403
+    assert len(nft_batches(env)) == before
+    assert json.loads(Path(api.LEASES).read_text())[0]["owner"] == "alice"
