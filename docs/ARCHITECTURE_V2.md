@@ -204,6 +204,8 @@ meter rates as the reservation size. The total must fit within 25% of the curren
 rate in each direction. This is an admission check. CAKE schedules traffic in each tin and
 the existing nftables meters apply to lease boosts. [API implementation](../halo/api.py)
 
+The intent sources, suppression, atomic adjust and auto-intent service are specified in [INTENT_LAYER.md](INTENT_LAYER.md).
+
 ## Controller kill, watchdog and verified SAFE
 
 ```mermaid

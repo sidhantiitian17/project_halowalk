@@ -260,3 +260,11 @@ The first audit grouped BG-04.1 and BG-04.2 under an overall partial verdict whi
 | CS3-EV-05 | FAILED | PARTIAL | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. The matrix measures guest CPU and the demo documents replay. Physical CPU and independent replication remain open. |
 | CS3-EV-05.1 | FAILED | PARTIAL | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. M12 reports the guest CPU difference against C1. Physical CPE overhead and the C4 confirmatory result are unavailable. |
 | CS3-EV-05.3 | IMPLEMENTED | DOCUMENTED | W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts. The report includes endpoints, uncertainty, verdicts, missing runs and requirement-level provenance. |
+
+## Intent layer addendum (branch feature/intent-layer)
+
+CS3-CH-02.*, CS3-DL-05, CS3-CN-05.2, CS3-CN-10.* and CS3-CH-05.* gained implementation evidence: the Devices panel,
+the single `/v1/intents` path with `source` and `reason`, auto-intent, and the Laya front end with a rule baseline.
+The evidence is unit tests on the fake kernel (`tests_halo/test_intent_layer_api.py`, `test_autointent.py`,
+`test_laya_intent.py`) plus a post-hoc rule-parser demo. No status above changes: the S8 sudden-call arms and any
+live run are pending, and the Laya parser has not been executed. Details: [docs/INTENT_LAYER.md](../../docs/INTENT_LAYER.md).

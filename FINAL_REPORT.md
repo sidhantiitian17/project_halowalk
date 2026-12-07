@@ -183,6 +183,8 @@ The line-by-line mapping (requirement → how HALO solves it → tests → runs 
 - **Hardware:** this laptop's Realtek RTL8852AE (rtw89) cannot run Wi-Fi client and hotspot at once on Linux, which is why the USB-tether topology was used. There is no Ethernet or ISP-router test, and embedded CPE CPU and production qualification remain open.
 - The physical run proves enforcement, not QoS benefit. The hybrid stage verdict is INCOMPLETE because of a harness defect.
 
+- **Intent layer (branch `feature/intent-layer`):** Devices panel, auto-intent and the Laya client have unit-test evidence only (fake kernel). Post-hoc demo, not a result: the rule parser got the action right on 30/39 hand-written utterances and the Laya parser was not run. The S8 sudden-call scenario is wired and dry-run only. See [`docs/INTENT_LAYER.md`](docs/INTENT_LAYER.md).
+
 Full list: [`docs/limitations/LIMITATIONS.md`](docs/limitations/LIMITATIONS.md).
 
 ---
