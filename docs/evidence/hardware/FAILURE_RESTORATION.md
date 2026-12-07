@@ -24,6 +24,13 @@ was a harness ordering defect, not host residue: the outer snapshot verified cle
 Regression test: `tests_halo/test_hw.py::test_hw_inner_sibling_checkpoint_does_not_roll_back_outer_ownership`. It
 failed before the fix and passes after it.
 
-**Re-run status: BLOCKED.** A new hybrid campaign (3 arms × 3 reps) was not run on 2026-12-07. Non-interactive `sudo`
-needs a password, the venue and handset variables (`HALO_VENUE_SSID`, `HALO_PHONE_USER`) were not set, and no
-handset was reachable. Campaign `20261206T082959.527331Z` keeps its INCOMPLETE stage verdict unchanged.
+**Re-run (POST-HOC, 2026-12-07, branch `polish/final`).** Hybrid (physical phone over venue Wi-Fi, emulated WAN),
+3 arms × 3 reps, same harness settings as `20261206T082959.527331Z`. Phone and gateway addresses come from DHCP, so the
+harness now reads them from `HALO_PHONE_IP` and the live interface, and the scorer anchors trial identity to the stage's
+own `phone-return-route.json`. Archived campaigns rescore byte-identically.
+- `20261207T112413.560789Z`: aborted in preflight. A USB tether held the default route, not `wlo1`. Host restored and verified.
+- `20261207T112925.103356Z`: aborted in preflight. The operator's `.env` named the wrong SSID. Host restored and verified.
+- `20261207T112945.008092Z`: **9/9 trials verified, every trial checkpoint, `network-host` and the stage `host` restored
+  and verified, campaign COMPLETE.** The harness's own scorer at run time still used the fixed placeholder addresses and
+  reported identity mismatches ([as written](20261207T112945.008092Z/W23_RESULTS_harness_scorer.md)). The rescored report with the corrected
+  scorer is [W23_RESULTS.md](20261207T112945.008092Z/W23_RESULTS.md).

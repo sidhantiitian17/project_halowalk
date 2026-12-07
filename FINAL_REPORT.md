@@ -157,6 +157,8 @@ Paired seed blocks and exact signed-rank tests, with Walsh bounds and Bonferroni
 39.6 / 47.8 / 792.8 ms. (The stage verdict is INCOMPLETE because of a test-harness cleanup ordering defect; the host was
 verified clean.)
 
+**Post-hoc re-run (2026-12-07, after the harness fix, campaign `20261207T112945.008092Z`): 9/9 trials verified, stage verified, campaign COMPLETE.** Median download p95 was **70.88 ms HALO**, 842.67 static and 847.38 off (goodput 9.34 / 9.87 / 10.68 Mbit/s); upload p95 was 30.87 / 32.19 / 810.80 ms. [Re-run report](docs/evidence/hardware/20261207T112945.008092Z/W23_RESULTS.md) · [fix and aborted attempts](docs/evidence/hardware/FAILURE_RESTORATION.md)
+
 ![Hybrid](docs/images/w23-hybrid.png)
 
 ### 6.4 Physical: real phone Wi-Fi → laptop gateway (HALO) → USB tether → real cellular ISP
@@ -270,7 +272,7 @@ The line-by-line mapping (requirement → how HALO solves it → tests → runs 
 - The ML classifier is better offline but showed **no live gain**, so the heuristic ships.
 - **Overrides and `/v1/policy` (post-submission W31 code):** with named principals (`HALO_API_TOKENS`), only admins may change policy, a non-admin needs an active lease on the target device to override it, foreign overrides on the same device are rejected, and override TTL is bounded to 1–7200 s and capped at the authorizing lease's deadline. With only the shared `HALO_API_TOKEN` the bearer keeps operator access and owner names are labels. The frozen `v4-submission` prototype lacked these checks. Broader starvation prevention stays PARTIAL ([authorization](docs/ARCHITECTURE_V2.md#override-and-policy-authorization), [limitations](docs/limitations/LIMITATIONS.md#starvation-and-device-overrides)).
 - **Hardware:** this laptop's Realtek RTL8852AE (rtw89) cannot run Wi-Fi client and hotspot at once on Linux, which is why the USB-tether topology was used. There is no Ethernet or ISP-router test, and embedded CPE CPU and production qualification remain open.
-- The physical run proves enforcement, not QoS benefit. The hybrid stage verdict is INCOMPLETE because of a harness defect.
+- The physical run proves enforcement, not QoS benefit. The submitted hybrid stage verdict is INCOMPLETE because of a harness defect; after the fix, a post-hoc hybrid re-run (2026-12-07) is COMPLETE with 9/9 trials and reproduced the benefit (download p95 70.88 ms HALO vs 842.67 ms static).
 
 - **Intent layer (post-hoc):** S8 sudden call ran in KVM, N = 6 per arm: the intent layer gave no practically meaningful latency benefit over C3 alone (≤ 0.1 ms) and no throughput cost ([S8 results](experiments/s8-posthoc/RESULTS.md)). On 227 labelled utterances (not independent) the rule parser beat Laya 0.5.12 on action accuracy (0.749 vs 0.405) ([benchmark data](client/laya_intent/data)). Laya is an optional multilingual front end, not a QoS improvement. See [`docs/INTENT_LAYER.md`](docs/INTENT_LAYER.md).
 

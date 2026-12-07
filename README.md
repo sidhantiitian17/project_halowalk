@@ -342,7 +342,7 @@ sudo env HALO_PYTHON="$PWD/.venv/bin/python" HALO_VENUE_SSID="$HALO_VENUE_SSID" 
 - The gateway shapes downloads after the access queue. TCP bursts can refill that queue during a reopen or simultaneous starts.
 - Classifier accuracy depends on the traffic corpus. The online gate retained the heuristic. Physical performance across access technologies, embedded CPU cost and production CPE qualification remain open.
 - CAKE isolation and metered leases support measured bulk progress under tested workloads. Overrides have a bounded TTL and share admission quotas with leases. The wider starvation claim remains partial. [Override and policy authorization](docs/ARCHITECTURE_V2.md#override-and-policy-authorization)
-- The final hybrid trials verified their paths, with the overall stage incomplete pending the inner restoration checkpoint. [Full limitations](docs/limitations/LIMITATIONS.md) · [Rejected candidates and failure records](experiments/README.md)
+- The submitted hybrid campaign verified 9/9 trials with its stage INCOMPLETE (inner restoration checkpoint defect). A post-hoc re-run after the fix verified 9/9 trials and the stage (COMPLETE). [Re-run](docs/evidence/hardware/20261207T112945.008092Z/W23_RESULTS.md) [Full limitations](docs/limitations/LIMITATIONS.md) · [Rejected candidates and failure records](experiments/README.md)
 
 ## Repository map
 

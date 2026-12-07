@@ -13,6 +13,8 @@ generated `docs/evidence/EVIDENCE.md`, per-campaign `W23_RESULTS.md`) are dated 
 | docs/INTENT_LAYER.md §11 table | "Laya: not run (package not installed; no weights downloaded)" | "not run on this 39-utterance demo; see the 227-utterance benchmark below" | same section, extended benchmark table |
 | docs/INTENT_LAYER.md §11 | "S8 sudden call: wired and dry-run only … Not run." | ran post-hoc, N = 6/arm, link to results | [S8 RESULTS](../experiments/s8-posthoc/RESULTS.md) |
 | docs/INTENT_LAYER.md §11 | "A post-hoc scorer … is still to be written" | scorer is `analysis/s8_posthoc.py` | file exists in repo |
+| INDEX.md, LIMITATIONS.md, README.md (detailed limitations), FINAL_REPORT.md §6.3 and §9 | hybrid stage INCOMPLETE (only) | INCOMPLETE kept for the submitted campaign; added post-hoc re-run 9/9, stage verified, COMPLETE, download p95 70.88 / 842.67 / 847.38 ms | [20261207T112945.008092Z](evidence/hardware/20261207T112945.008092Z/W23_RESULTS.md) |
+| FINAL_REPORT.md §6A (new block) | none | total-CPU increment HALO over static CAKE: +1.0 (S1) / +3.9 (S9) % of a core | [cpu-total](evidence/cpu-total/README.md) |
 
 Claims checked and left as they are (already dated or still true): "INCOMPLETE" hybrid verdict (still true for campaign
 `20261206T082959.527331Z`; see T3), 740 passed (labelled revision `adaa3f1`), 875 passed (labelled "S8 wiring state"),
