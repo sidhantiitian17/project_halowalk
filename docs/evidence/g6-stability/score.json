@@ -1,0 +1,486 @@
+[
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1501",
+  "errors": [],
+  "a": {
+   "safe_state_events": 0,
+   "whys": [],
+   "watchdog_trip": false,
+   "pass": true
+  },
+  "b": {
+   "reversals": 103,
+   "bad_windows": [
+    [
+     1796646634.291,
+     1796646644.246
+    ],
+    [
+     1796646634.796,
+     1796646644.751
+    ],
+    [
+     1796646735.755,
+     1796646744.306
+    ],
+    [
+     1796646736.059,
+     1796646744.909
+    ],
+    [
+     1796647094.253,
+     1796647096.064
+    ],
+    [
+     1796647094.756,
+     1796647096.569
+    ],
+    [
+     1796647096.064,
+     1796647104.318
+    ],
+    [
+     1796647096.569,
+     1796647104.82
+    ]
+   ],
+   "pass": false
+  },
+  "c": {
+   "phases": [
+    {
+     "phase": 0,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796646405.4202886,
+     "steady_to": 1796646495.4317331,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 1,
+     "capacity_down": 20,
+     "target": 18.0,
+     "steady_from": 1796646525.4317331,
+     "steady_to": 1796646615.4325647,
+     "median": 17.957,
+     "changes_per_min": 22.666,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 2,
+     "capacity_down": 35,
+     "target": 31.5,
+     "steady_from": 1796646645.4325647,
+     "steady_to": 1796646735.4321024,
+     "median": 31.398,
+     "changes_per_min": 18.667,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 3,
+     "capacity_down": 10,
+     "target": 9.0,
+     "steady_from": 1796646765.4321024,
+     "steady_to": 1796646855.4324572,
+     "median": 8.914,
+     "changes_per_min": 20.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 4,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796646885.4324572,
+     "steady_to": 1796646975.4340417,
+     "median": 47.5,
+     "changes_per_min": 0.667,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 5,
+     "capacity_down": 30,
+     "target": 27.0,
+     "steady_from": 1796647005.4340417,
+     "steady_to": 1796647095.4336672,
+     "median": 26.966,
+     "changes_per_min": 22.667,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 6,
+     "capacity_down": 15,
+     "target": 13.5,
+     "steady_from": 1796647125.4336672,
+     "steady_to": 1796647215.4336958,
+     "median": 13.47,
+     "changes_per_min": 21.333,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 7,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796647245.4336958,
+     "steady_to": 1796647335.4339082,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 8,
+     "capacity_down": 25,
+     "target": 22.5,
+     "steady_from": 1796647365.4339082,
+     "steady_to": 1796647455.4330642,
+     "median": 22.452,
+     "changes_per_min": 24.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 9,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796647485.4330642,
+     "steady_to": 1796647575.4330642,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    }
+   ],
+   "pass": false
+  },
+  "overall": "FAIL"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1502",
+  "errors": [],
+  "a": {
+   "safe_state_events": 0,
+   "whys": [],
+   "watchdog_trip": false,
+   "pass": true
+  },
+  "b": {
+   "reversals": 103,
+   "bad_windows": [
+    [
+     1796647851.619,
+     1796647859.867
+    ],
+    [
+     1796647852.121,
+     1796647860.369
+    ],
+    [
+     1796647955.513,
+     1796647964.569
+    ],
+    [
+     1796647965.175,
+     1796647973.527
+    ],
+    [
+     1796647973.022,
+     1796647981.979
+    ],
+    [
+     1796647973.527,
+     1796647982.484
+    ],
+    [
+     1796647981.979,
+     1796647990.23
+    ],
+    [
+     1796647982.484,
+     1796647990.836
+    ],
+    [
+     1796648315.494,
+     1796648323.949
+    ],
+    [
+     1796648315.997,
+     1796648324.251
+    ]
+   ],
+   "pass": false
+  },
+  "c": {
+   "phases": [
+    {
+     "phase": 0,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796647624.8170133,
+     "steady_to": 1796647714.8302455,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 1,
+     "capacity_down": 20,
+     "target": 18.0,
+     "steady_from": 1796647744.8302455,
+     "steady_to": 1796647834.8322756,
+     "median": 17.945,
+     "changes_per_min": 22.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 2,
+     "capacity_down": 35,
+     "target": 31.5,
+     "steady_from": 1796647864.8322756,
+     "steady_to": 1796647954.8305373,
+     "median": 31.446,
+     "changes_per_min": 22.667,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 3,
+     "capacity_down": 10,
+     "target": 9.0,
+     "steady_from": 1796647984.8305373,
+     "steady_to": 1796648074.8294067,
+     "median": 8.953,
+     "changes_per_min": 19.334,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 4,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796648104.8294067,
+     "steady_to": 1796648194.8305793,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 5,
+     "capacity_down": 30,
+     "target": 27.0,
+     "steady_from": 1796648224.8305793,
+     "steady_to": 1796648314.8305557,
+     "median": 26.963,
+     "changes_per_min": 22.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 6,
+     "capacity_down": 15,
+     "target": 13.5,
+     "steady_from": 1796648344.8305557,
+     "steady_to": 1796648434.830694,
+     "median": 13.473,
+     "changes_per_min": 23.333,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 7,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796648464.830694,
+     "steady_to": 1796648554.831235,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 8,
+     "capacity_down": 25,
+     "target": 22.5,
+     "steady_from": 1796648584.831235,
+     "steady_to": 1796648674.8311868,
+     "median": 22.471,
+     "changes_per_min": 22.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 9,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796648704.8311868,
+     "steady_to": 1796648794.8311868,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    }
+   ],
+   "pass": false
+  },
+  "overall": "FAIL"
+ },
+ {
+  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1503",
+  "errors": [],
+  "a": {
+   "safe_state_events": 0,
+   "whys": [],
+   "watchdog_trip": false,
+   "pass": true
+  },
+  "b": {
+   "reversals": 101,
+   "bad_windows": [
+    [
+     1796649071.064,
+     1796649079.314
+    ],
+    [
+     1796649071.569,
+     1796649079.817
+    ],
+    [
+     1796649414.776,
+     1796649423.028
+    ],
+    [
+     1796649415.281,
+     1796649423.533
+    ]
+   ],
+   "pass": false
+  },
+  "c": {
+   "phases": [
+    {
+     "phase": 0,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796648844.2073355,
+     "steady_to": 1796648934.2205696,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 1,
+     "capacity_down": 20,
+     "target": 18.0,
+     "steady_from": 1796648964.2205696,
+     "steady_to": 1796649054.2213953,
+     "median": 17.788,
+     "changes_per_min": 24.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 2,
+     "capacity_down": 35,
+     "target": 31.5,
+     "steady_from": 1796649084.2213953,
+     "steady_to": 1796649174.2202883,
+     "median": 31.329,
+     "changes_per_min": 22.0,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 3,
+     "capacity_down": 10,
+     "target": 9.0,
+     "steady_from": 1796649204.2202883,
+     "steady_to": 1796649294.220579,
+     "median": 8.966,
+     "changes_per_min": 19.333,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 4,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796649324.220579,
+     "steady_to": 1796649414.2209234,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 5,
+     "capacity_down": 30,
+     "target": 27.0,
+     "steady_from": 1796649444.2209234,
+     "steady_to": 1796649534.220367,
+     "median": 26.797,
+     "changes_per_min": 21.333,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 6,
+     "capacity_down": 15,
+     "target": 13.5,
+     "steady_from": 1796649564.220367,
+     "steady_to": 1796649654.2252924,
+     "median": 13.462,
+     "changes_per_min": 22.665,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 7,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796649684.2252924,
+     "steady_to": 1796649774.2212327,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    },
+    {
+     "phase": 8,
+     "capacity_down": 25,
+     "target": 22.5,
+     "steady_from": 1796649804.2212327,
+     "steady_to": 1796649894.220437,
+     "median": 22.46,
+     "changes_per_min": 23.334,
+     "median_ok": true,
+     "rate_ok": false
+    },
+    {
+     "phase": 9,
+     "capacity_down": 50,
+     "target": 45.0,
+     "steady_from": 1796649924.220437,
+     "steady_to": 1796650014.220437,
+     "median": 47.5,
+     "changes_per_min": 0.0,
+     "median_ok": true,
+     "rate_ok": true
+    }
+   ],
+   "pass": false
+  },
+  "overall": "FAIL"
+ }
+]
