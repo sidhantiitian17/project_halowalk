@@ -2,7 +2,9 @@
 
 The original module specification describes the v1 implementation. The appended test topologies describe the later hardware validation. Use the v2 architecture for the submitted controller and API. [HALO-Walk v2 architecture](../ARCHITECTURE_V2.md)
 
-![Architecture Diagram](architecture.png)
+*Historical v1 diagram (superseded; it shows iptables and SLoPS, which v2 replaced). The current diagram is in [ARCHITECTURE_V2](../ARCHITECTURE_V2.md).*
+
+![Historical v1 architecture diagram](architecture.png)
 
 This document provides the formal architectural specification for the Adaptive QoS Engine, fulfilling the `ps3.md` requirement that:
 > *"The solution should be decomposed into independently testable modules. Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module."*

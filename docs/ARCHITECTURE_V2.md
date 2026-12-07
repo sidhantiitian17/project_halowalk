@@ -4,27 +4,31 @@
 
 ```mermaid
 flowchart LR
-    subgraph Devices[LAN devices]
+    subgraph Devices[Device: LAN clients]
         Hosts["laptop, gamer, tv1–tv3, pc"]
-        Browser["Browser on a LAN client"]
+    end
+    subgraph UI[User interface]
+        Browser["Browser on a LAN client · /ui dashboard"]
     end
     Switch["sw namespace · br0 bridge"]
-    subgraph Edge[Gateway namespace gw]
+    subgraph Edge[Edge: gateway namespace gw]
         LAN["lan0 egress · download CAKE"]
         Forward["Forwarding · inet halo gate and marks"]
         WAN["wan0 egress · upload CAKE"]
-        Control["Controller · estimator, classifier, policy and enforcer"]
+        Control["Controller · estimator and classifier (edge analytics), policy and enforcer"]
         Watchdog["Watchdog · SAFE verification"]
         API["FastAPI · /ui, /v1/metrics, /v1/intents"]
-        Runtime[("/run/halo and controller output")]
     end
-    subgraph Network[Access network and WAN namespaces]
+    subgraph Network[Network: access link and WAN namespaces]
         Modem["modem · HTB and byte FIFO"]
         ISP["isp · netem propagation delay"]
         WANHosts["wan · traffic endpoints and UDP reflectors"]
     end
-    subgraph Results[Experiment evidence and analytics]
+    subgraph Data[Data: runtime state and evidence store]
+        Runtime[("/run/halo and controller output")]
         Raw[("results/raw")]
+    end
+    subgraph Analytics[Analytics: offline scoring and statistics]
         Scoring["analyze.py and score_packet.py"]
     end
 
@@ -54,6 +58,21 @@ flowchart LR
     Modem -->|queue samples| Raw
     Raw --> Scoring
 ```
+
+Legend: **Device** = LAN clients; **Edge** = gateway namespace (controller, watchdog, API, CAKE and nftables);
+**Network** = modem queue, ISP delay and WAN endpoints; **Data** = runtime state and the evidence store;
+**Analytics** = the estimator and classifier at the edge plus offline scoring; **User interface** = the `/ui`
+dashboard in a LAN browser, served by the edge API.
+
+**Open interfaces used:** Linux `tc` CAKE, nftables (maps, meters, conntrack marks), NFLOG, conntrack netlink,
+an HTTP/JSON API and the Prometheus text exposition format.
+
+**Why HALO does not rely on static priority rules.** Fixed port, DSCP or device priority cannot know which activity
+matters right now: the same laptop runs a work call and a game, calls fall back to TCP/443, and a device can carry
+bulk and interactive flows at once. HALO therefore combines per-flow classification with confidence and abstention
+(uncertain traffic goes to Best Effort), user-requested time-bounded leases and corrections (overrides), and a
+capacity-following shaper. Evidence: static CAKE versus HALO under capacity change (S2X, hybrid), override
+correction (S5) and the sudden-call intent scenario (S8); see the [final report](../FINAL_REPORT.md).
 
 `rig/rig_up.sh` connects the LAN device namespaces through `sw` to `gw`. It applies HTB and byte FIFO at
 the modem bottleneck, with `m-gw` egress for download and `m-isp` egress for upload. The `isp` namespace
