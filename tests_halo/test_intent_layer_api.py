@@ -268,9 +268,9 @@ def test_auto_hourly_ceiling(env, monkeypatch):
     env.clock.t += 300
     r = env.client.put(f"/v1/intents/{MAC2}", headers=AUTH, json={"owner": "auto", "ttl": 600})   # +300 more: 1200 > 900
     assert r.status_code == 409 and r.json()["reasons"][0].startswith("auto_hourly_ceiling")
-    # the ceiling applies to the auto source only
-    assert env.client.put(f"/v1/intents/{MAC2}", headers=AUTH,
-                          json={"owner": "auto", "ttl": 600, "source": "ui"}).status_code == 200
+    # a renewal cannot dodge the ceiling by declaring another source: the lease is auto
+    r = env.client.put(f"/v1/intents/{MAC2}", headers=AUTH, json={"owner": "auto", "ttl": 600, "source": "ui"})
+    assert r.status_code == 409 and r.json()["reasons"][0].startswith("auto_hourly_ceiling")
 
 
 def test_auto_ceiling_window_rolls(env, monkeypatch):
@@ -349,3 +349,52 @@ def test_auto_lease_can_be_cancelled_by_a_named_user_but_not_a_users_lease_by_an
     r = env.client.post("/v1/intents", headers=h("tok-alice"), json={"device": "10.0.0.2", "owner": "alice", "source": "ui"})
     assert r.status_code == 201
     assert env.client.delete(f"/v1/intents/{MAC2}", params={"source": "ui"}, headers=h("tok-bob")).status_code == 403
+
+
+# ------------------------------------------------------------------ auto limits follow the principal, not the declared source
+@pytest.fixture
+def named(env, monkeypatch):
+    monkeypatch.setattr(api, "PRINCIPALS", {"tok-auto": "auto", "tok-alice": "alice"})
+    monkeypatch.setattr(api, "AUTO_PRINCIPALS", {"auto"})
+    h = lambda t: {"Authorization": "Bearer " + t}
+    return SimpleNamespace(env=env, auto=h("tok-auto"), alice=h("tok-alice"))
+
+
+def test_auto_principal_declaring_ui_still_gets_auto_limits_and_is_recorded_as_auto(named, monkeypatch):
+    env = named.env
+    monkeypatch.setattr(api, "AUTO_CEILING_S", 500)
+    r = env.client.post("/v1/intents", headers=named.auto, json={"device": "10.0.0.2", "owner": "auto", "ttl": 600, "source": "ui"})
+    assert r.status_code == 409 and r.json()["reasons"][0].startswith("auto_hourly_ceiling")
+    r = env.client.post("/v1/intents", headers=named.auto, json={"device": "10.0.0.2", "owner": "auto", "ttl": 400, "source": "ui"})
+    assert r.status_code == 201 and r.json()["source"] == "auto"
+    env.client.delete(f"/v1/intents/{MAC2}", params={"source": "ui"}, headers=named.alice)
+    r = env.client.post("/v1/intents", headers=named.auto, json={"device": "10.0.0.2", "owner": "auto", "ttl": 60, "source": "laya"})
+    assert r.status_code == 409 and r.json()["reasons"][0].startswith("auto_suppressed_by_user")
+
+
+def test_non_auto_principal_cannot_claim_source_auto(named):
+    env = named.env
+    for call in (lambda: env.client.post("/v1/intents", headers=named.alice, json={"device": "10.0.0.2", "owner": "alice", "source": "auto"}),
+                 lambda: env.client.put(f"/v1/intents/{MAC2}", headers=named.alice, json={"owner": "alice", "ttl": 60, "source": "auto"}),
+                 lambda: env.client.patch(f"/v1/intents/{MAC2}", headers=named.alice, json={"owner": "alice", "delta_s": 1, "source": "auto"})):
+        r = call()
+        assert r.status_code == 403 and r.json()["detail"] == "auto_source_requires_auto_principal"
+    assert not env.kernel.matching(r"^nft")
+
+
+def test_renew_and_patch_cannot_change_the_stored_source(named):
+    env = named.env
+    r = env.client.post("/v1/intents", headers=named.alice, json={"device": "10.0.0.2", "owner": "alice", "ttl": 600, "source": "ui"})
+    assert r.status_code == 201
+    env.client.put(f"/v1/intents/{MAC2}", headers=named.alice, json={"owner": "alice", "ttl": 600, "source": "laya"})
+    env.client.patch(f"/v1/intents/{MAC2}", headers=named.alice, json={"owner": "alice", "delta_s": 60, "source": "api"})
+    lease = json.loads(Path(api.LEASES).read_text())[0]
+    assert lease["source"] == "ui"
+    acts = [(e["event"], e["source"]) for e in events(env)]
+    assert ("renew", "laya") in acts and ("adjust", "api") in acts            # the actor is still logged
+    # and an auto lease stays auto (and keeps its limits) whatever a renewal declares
+    env.client.delete(f"/v1/intents/{MAC2}", params={"source": "ui"}, headers=named.alice)
+    env.clock.t += 4000
+    env.client.post("/v1/intents", headers=named.auto, json={"device": "10.0.0.2", "owner": "auto", "ttl": 600, "source": "auto"})
+    env.client.put(f"/v1/intents/{MAC2}", headers=named.auto, json={"owner": "auto", "ttl": 600, "source": "ui"})
+    assert json.loads(Path(api.LEASES).read_text())[0]["source"] == "auto"

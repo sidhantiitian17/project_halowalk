@@ -47,6 +47,7 @@ DATA = os.environ.get("HALO_DATA_DIR") or os.path.join(os.path.dirname(os.path.d
 CTL_OUT = os.environ.get("HALO_CTL_OUT", "/tmp/halo_ctl")
 AUTO_COOLDOWN_S = float(os.environ.get("HALO_AUTO_COOLDOWN_S", "1800"))      # user stop/cancel pauses auto leases on that device
 AUTO_CEILING_S = float(os.environ.get("HALO_AUTO_CEILING_S", "1800"))        # auto-lease seconds per device per rolling hour
+AUTO_PRINCIPALS = set(os.environ.get("HALO_AUTO_PRINCIPALS", "auto").split(",")) - {""}   # named principals that are the detector
 MAC_RE = re.compile(r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$")
 dashboard_metrics = DashboardMetrics(STATE_DIR, CTL_OUT, enf)
 _UI = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
@@ -387,6 +388,17 @@ def _ledger_add(mac, start, end, now):
     save(_state_file("auto_ledger.json"), {k: v for k, v in ledger.items() if v})
 
 
+def _is_auto(principal, declared):
+    """Auto limits follow the authenticated principal. With only the shared bearer there is no identity to check,
+    so the declared source is all there is (documented limitation)."""
+    return principal in AUTO_PRINCIPALS if PRINCIPALS else declared == "auto"
+
+
+def _check_source(principal, declared):
+    if PRINCIPALS and declared == "auto" and principal not in AUTO_PRINCIPALS:
+        raise HTTPException(403, "auto_source_requires_auto_principal")
+
+
 def _bad_ttl():
     return JSONResponse({"admitted": False, "reasons": ["ttl_invalid(1..%d)" % lim.max_lease_ttl]}, status_code=422)
 
@@ -421,6 +433,9 @@ def _clip(text):
 
 
 def _add_intent(i, principal, ctx):
+    auto = _is_auto(principal, i.source)
+    if auto:
+        i = i.model_copy(update={"source": "auto"})          # the detector's requests are always recorded and limited as auto
     ctx.update(source=i.source, device=i.device, cls=i.cls, owner=i.owner, reason=i.reason, ttl=i.ttl)
     if i.source != "api" and not 1 <= i.ttl <= lim.max_lease_ttl:
         return _bad_ttl()
@@ -436,7 +451,7 @@ def _add_intent(i, principal, ctx):
     others = [l for l in active if l["lease_id"] != mac] if replacing else active
     overrides = _active_overrides(now)
     reasons = _lease_reasons(i.model_dump(), others, overrides, principal)
-    if i.source == "auto":
+    if auto:
         reasons = reasons + _auto_reasons(mac, i.ttl, now)
     if reasons:
         return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
@@ -465,7 +480,7 @@ def _add_intent(i, principal, ctx):
         error = _save_changed_lease(others + [lease], undo, cur, lease, addrs)
     else:
         error = _save_leases(others + [lease], undo)
-    if error is None and i.source == "auto":
+    if error is None and auto:
         try:
             _ledger_add(mac, granted_at, lease["expires_at"], granted_at)
         except Exception:
@@ -478,6 +493,7 @@ def _add_intent(i, principal, ctx):
 def add_intent(i: Intent, principal: str | None = Depends(auth)):
     """Grant a lease and report the requested deadline, granted_at + ttl."""
     _require_owner(i.owner, principal)
+    _check_source(principal, i.source)
     ctx = {}
     result = _add_intent(i, principal, ctx)
     return _logged(result, ctx, ctx.get("event", "admit"))
@@ -489,8 +505,11 @@ def _renew(lease_id, owner, ttl, principal, ctx, *, source=None, reason=None, st
     cur = next((l for l in active if l["lease_id"] == lease_id), None)
     if cur is None:
         return JSONResponse({"admitted": False, "reasons": ["lease_not_found"]}, status_code=404)
+    stored = cur.get("source", "api")                      # the origin of a lease never changes
+    auto = stored == "auto" or _is_auto(principal, source)
     ctx.update(mac=lease_id, device=cur["device"], cls=cur["cls"], owner=owner, ttl=ttl,
-               source=source or cur.get("source", "api"), reason=reason if reason is not None else cur.get("reason"))
+               source="auto" if auto else (source or stored),
+               reason=reason if reason is not None else cur.get("reason"))
     _require_owner(cur["owner"], principal)
     if cur["owner"] != owner:
         return JSONResponse({"admitted": False, "reasons": ["not_lease_owner"]}, status_code=409)
@@ -500,7 +519,7 @@ def _renew(lease_id, owner, ttl, principal, ctx, *, source=None, reason=None, st
     req = {"device": cur["device"], "cls": cur["cls"], "ttl": ttl, "owner": owner}
     overrides = _active_overrides(now)
     reasons = _lease_reasons(req, others, overrides, principal)
-    if ctx["source"] == "auto":
+    if auto:
         reasons = reasons + _auto_reasons(lease_id, ttl, now)
     if reasons:
         return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
@@ -519,14 +538,14 @@ def _renew(lease_id, owner, ttl, principal, ctx, *, source=None, reason=None, st
     except Exception as error:
         return _lease_failure("enforcement_failed", error)
     granted_at = time.time()
-    lease = {**cur, "ips": ips, "granted_at": granted_at, "expires_at": granted_at + ttl, "source": ctx["source"],
+    lease = {**cur, "ips": ips, "granted_at": granted_at, "expires_at": granted_at + ttl, "source": stored,
              "reason": _clip(ctx["reason"])}
     undo = lambda: _restore_lease(cur, old_ips, ips)
     if principal is not None:
         error = _save_changed_lease(others + [lease], undo, cur, lease, addrs)
     else:
         error = _save_leases(others + [lease], undo)
-    if error is None and ctx["source"] == "auto":
+    if error is None and auto:
         try:
             _ledger_add(lease_id, granted_at, lease["expires_at"], granted_at)
         except Exception:
@@ -539,6 +558,7 @@ def _renew(lease_id, owner, ttl, principal, ctx, *, source=None, reason=None, st
 def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(auth)):
     """Renew a lease and report the requested deadline, granted_at + ttl."""
     _require_owner(r.owner, principal)
+    _check_source(principal, r.source)
     ctx = {}
     result = _renew(lease_id, r.owner, r.ttl, principal, ctx, source=r.source, reason=r.reason)
     return _logged(result, ctx, "renew")
@@ -549,6 +569,7 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
 def adjust_intent(lease_id: str, a: IntentAdjust, principal: str | None = Depends(auth)):
     """Change the time left on a lease (delta_s or remaining_s) in one atomic kernel transaction."""
     _require_owner(a.owner, principal)
+    _check_source(principal, a.source)
     if (a.delta_s is None) == (a.remaining_s is None):
         return JSONResponse({"admitted": False, "reasons": ["ttl_invalid: give exactly one of delta_s, remaining_s"]},
                             status_code=422)
