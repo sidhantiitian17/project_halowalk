@@ -24,13 +24,14 @@ HALO-Walk addresses the Case Study 3 home gateway problem. A shared bottleneck n
 | Hybrid Wi-Fi and emulated WAN | 9/9 verified trials in the final cohort. Median download UDP-echo RTT p95 was 81.22 ms HALO, 840.23 static and 862.42 off. The inner restoration checkpoint left the stage **INCOMPLETE**. [Hybrid report](docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md) |
 | Physical IPv4 | 9/9 verified trials on a phone, gateway and cellular USB tether. Path counters and CAKE tin deltas establish traversal and enforcement. The campaign made no physical QoS benefit claim. [Physical report](docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md) |
 
-Hardware coverage, workload representativeness, CPU overhead and starvation guarantees remain scoped. Authenticated overrides lack a lease quota and application-level TTL ceiling. Downstream shaping cannot directly drain a queue ahead of the gateway. [Limitations](docs/limitations/LIMITATIONS.md) · [Campaign and rejected candidates](experiments/README.md)
+Hardware coverage, workload representativeness, CPU overhead and starvation guarantees remain scoped. Downstream shaping cannot directly drain a queue ahead of the gateway. [Limitations](docs/limitations/LIMITATIONS.md) · [Campaign and rejected candidates](experiments/README.md)
 
 ## Run, inspect and verify
 
 | Deliverable | Entry point |
 | --- | --- |
 | Build, rig and guest demo | [Quick start](README.md) · [Setup and hardware recipes](docs/setup/SETUP.md) · [Troubleshooting](docs/setup/troubleshooting.md) · [Demo script](scripts/demo.sh) |
+| Submission ZIP and SHA-256 checksum | [Build from a clean checkout](docs/setup/SETUP.md#build-the-submission-zip) · [Archive script](scripts/make_submission_zip.sh) |
 | Interfaces and visuals | [Live dashboard](halo/dashboard.html) · [API](halo/api.py) · [Simulator source](visualizer/) · [Offline slides and notes](docs/presentation/index.html) |
 | Documentation figures and traceability | [Results figures](README.md#results-by-evidence-class) · [Image sources](docs/images/SOURCES.md) · [Mapping generator](scripts/make_requirement_mapping.py) · [Figure generator](scripts/make_readme_figures.py) |
 | Evidence ledger and replay | [Report](docs/evidence/EVIDENCE.md) · [Machine-readable evidence](docs/evidence/evidence.json) · [Replay](docs/setup/REPLAY.md) · [Archive checksum](docs/evidence/ARCHIVE.sha256) · [Output digests](docs/evidence/DIGESTS.sha256) |

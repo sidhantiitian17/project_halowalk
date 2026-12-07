@@ -441,7 +441,7 @@ class Enforcer:
         except RuntimeError:
             # Controller replacements are atomic and hold the tin lock. A failed
             # batch is retried by the next classification, without per-flow calls.
-            if lines[0].startswith("destroy element inet halo flow"):
+            if lines[0].startswith(("destroy element inet halo flow", "destroy element inet halo dev")):
                 raise
             for l in lines:
                 nft_run(l + "\n", check=False)
@@ -506,10 +506,15 @@ class Enforcer:
                 out.append({"mac": e.get("val"), "expires_s": e.get("expires")})
         return out
 
+    @staticmethod
+    def device_destroy(ip):
+        m = "dev6" if ":" in ip else "dev4"
+        return "destroy element inet halo %s { %s }" % (m, ip)
+
     def override_device(self, ip, tin, ttl):
         m = "dev6" if ":" in ip else "dev4"
         # one atomic transaction (destroy = delete-if-present, nft >= 1.0.8 / Linux >= 6.3)
-        self.nft_batch(["destroy element inet halo %s { %s }" % (m, ip),
+        self.nft_batch([self.device_destroy(ip),
                         "add element inet halo %s { %s timeout %ds : 0x%x }" % (m, ip, ttl, tin)])
 
     # ---- checkpoint / rollback (Koo-Toueg: permanent = LKG, tentative = candidate) --------

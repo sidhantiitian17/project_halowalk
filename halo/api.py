@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """M4 - Intent / Override / Policy API (FastAPI). Runs in the gateway, bound to the LAN address only.
 Auth uses bearer tokens from the environment. HALO_API_TOKENS (name:token,...) binds
-lease owners to authenticated principals. With HALO_API_TOKEN alone, owner is a label."""
-import functools, ipaddress, json, os, re, signal, sys, threading, time
+lease owners to authenticated principals. HALO_API_ADMINS lists privileged principal
+names. With HALO_API_TOKEN alone, owner is a label."""
+import functools, ipaddress, json, os, re, signal, socket, sys, threading, time
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
@@ -10,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from halo import owner, policy
 from halo.dashboard_metrics import DashboardMetrics
-from halo.enforcer import LAN, STATE_DIR, WAN, Enforcer, check_safe, gate_open, lease_timeout, sh
+from halo.enforcer import LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open, lease_timeout, sh
 
 app = FastAPI(title="HALO-Walk intent API", version="1.0")
 enf, lim = Enforcer(), policy.Limits()
@@ -21,19 +22,23 @@ for binding in filter(None, os.environ.get("HALO_API_TOKENS", "").split(",")):
     if not sep or not name or not token or token in PRINCIPALS:
         raise ValueError("invalid HALO_API_TOKENS binding")
     PRINCIPALS[token] = name
+ADMINS = set(os.environ.get("HALO_API_ADMINS", "").split(",")) - {""}
 
 LEASES = os.path.join(STATE_DIR, "leases.json")
-_LEASE_LOCK = threading.Lock()
+OVR = os.path.join(STATE_DIR, "overrides.json")
+_GRANT_LOCK = threading.Lock()
+_override_renewals = {}
 
 
-def _lease_locked(fn):
-    """one lease change at a time: check, kernel update and registry write must not interleave (sync routes run in a pool)"""
+def _grant_locked(fn):
+    """Serialize admission, kernel updates and registry writes across leases and overrides."""
     @functools.wraps(fn)
     def run(*a, **kw):
-        with _LEASE_LOCK:
+        with _GRANT_LOCK:
             return fn(*a, **kw)
     return run
-OVR = os.path.join(STATE_DIR, "overrides.json")
+
+
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 dashboard_metrics = DashboardMetrics(STATE_DIR, os.environ.get("HALO_CTL_OUT", "/tmp/halo_ctl"), enf)
 _UI = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
@@ -62,14 +67,14 @@ def save(p, o):
     os.replace(p + ".tmp", p)
 
 
-def device_addrs(ip):
+def device_addrs(ip, *, check=False):
     """MAC of the device and every IPv4/IPv6 address the gateway has learnt for that MAC (privacy addresses too)"""
     try:
         target = ipaddress.ip_address(ip)
     except ValueError:
         return None, []
     neighbors = {}
-    for line in sh("ip neigh show dev %s" % LAN, check=False).splitlines():
+    for line in sh("ip neigh show dev %s" % LAN, check=check).splitlines():
         fields = line.split()
         if not fields or "lladdr" not in fields:
             continue
@@ -84,13 +89,43 @@ def device_addrs(ip):
                  if owner == mac and not (addr.version == 6 and addr.is_link_local)]
 
 
-def _lease_registry():
-    # An unreadable registry cannot establish ownership of any address.
+def _read_registry(path, empty):
+    # An unreadable registry cannot establish ownership or available quota.
     try:
-        with open(LEASES) as f:
+        with open(path) as f:
             return json.load(f)
     except FileNotFoundError:
-        return []
+        return empty
+
+
+def _lease_registry():
+    return _read_registry(LEASES, [])
+
+
+def _active_overrides(now):
+    return {key: record for key, record in _read_registry(OVR, {}).items() if record["until"] > now}
+
+
+def _priority_overrides(active):
+    return [o for o in active.values() if o["cls"] in policy.PRIORITY_OVERRIDES]
+
+
+def _priority_budget(count):
+    rates = {"dl": enf.read_rate(LAN), "ul": enf.read_rate(WAN)}
+    per_grant = {"dl": LEASE_UDP_DL * 8 / 1000, "ul": LEASE_UDP_UL * 8 / 1000}
+    return policy.priority_budget(count, rates, per_grant, lim)
+
+
+def _lease_reasons(req, leases, now, principal):
+    overrides = _priority_overrides(_active_overrides(now))
+    if principal is None:
+        # Any override by the shared bearer counts against this caller's lease owner label.
+        overrides = [{**o, "owner": req["owner"]} for o in overrides]
+    active = leases + overrides
+    reasons = policy.shield_lease(req, active, lim).reasons
+    if not reasons and principal is not None and overrides:
+        reasons = _priority_budget(len(active) + 1)
+    return reasons
 
 
 def _require_owner(owner, principal):
@@ -165,7 +200,7 @@ class Override(BaseModel):
     device: str | None = None
     flow: list | None = Field(None, description="[proto, lan_ip, lan_port, wan_ip, wan_port]")
     cls: str
-    ttl: int = 600
+    ttl: int = Field(600, ge=1, le=lim.max_lease_ttl)
 
 
 class Policy(BaseModel):
@@ -222,7 +257,7 @@ def health():
 
 
 @app.post("/v1/intents", status_code=201)
-@_lease_locked
+@_grant_locked
 def add_intent(i: Intent, principal: str | None = Depends(auth)):
     """Grant a lease and report the requested deadline, granted_at + ttl."""
     _require_owner(i.owner, principal)
@@ -234,9 +269,9 @@ def add_intent(i: Intent, principal: str | None = Depends(auth)):
     cur = next((l for l in active if l["lease_id"] == mac), None)
     replacing = cur is not None and cur["owner"] == i.owner
     others = [l for l in active if l["lease_id"] != mac] if replacing else active
-    v = policy.shield_lease(i.model_dump(), others, lim)
-    if not v.ok:
-        return JSONResponse({"admitted": False, "reasons": v.reasons}, status_code=409)
+    reasons = _lease_reasons(i.model_dump(), others, now, principal)
+    if reasons:
+        return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
     if cur is not None and not replacing:
         return JSONResponse({"admitted": False, "reasons": ["device_already_leased"]}, status_code=409)
     taken = _leased_ips(others)
@@ -259,7 +294,7 @@ def add_intent(i: Intent, principal: str | None = Depends(auth)):
 
 
 @app.put("/v1/intents/{lease_id}")
-@_lease_locked
+@_grant_locked
 def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(auth)):
     """Renew a lease and report the requested deadline, granted_at + ttl."""
     _require_owner(r.owner, principal)
@@ -272,9 +307,10 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
     if cur["owner"] != r.owner:
         return JSONResponse({"admitted": False, "reasons": ["not_lease_owner"]}, status_code=409)
     others = [l for l in active if l["lease_id"] != lease_id]
-    v = policy.shield_lease({"device": cur["device"], "cls": cur["cls"], "ttl": r.ttl, "owner": r.owner}, others, lim)
-    if not v.ok:
-        return JSONResponse({"admitted": False, "reasons": v.reasons}, status_code=409)
+    req = {"device": cur["device"], "cls": cur["cls"], "ttl": r.ttl, "owner": r.owner}
+    reasons = _lease_reasons(req, others, now, principal)
+    if reasons:
+        return JSONResponse({"admitted": False, "reasons": reasons}, status_code=409)
     mac, ips = device_addrs(cur["device"])              # privacy addresses rotate: renew what the device has now
     if mac != lease_id:
         return JSONResponse({"admitted": False, "reasons": ["device_not_found_on_lan"]}, status_code=404)
@@ -293,13 +329,13 @@ def renew_intent(lease_id: str, r: IntentRenew, principal: str | None = Depends(
 
 
 @app.get("/v1/intents", dependencies=[Depends(auth)])
-@_lease_locked
+@_grant_locked
 def list_intents():
     return {"kernel": enf.leases(), "registry": [l for l in _lease_registry() if l["expires_at"] > time.time()]}
 
 
 @app.delete("/v1/intents/{lease_id}")
-@_lease_locked
+@_grant_locked
 def del_intent(lease_id: str, principal: str | None = Depends(auth)):
     leases = _lease_registry()
     now = time.time()
@@ -344,15 +380,29 @@ def _override_addr(value):
     return addr
 
 
-@app.post("/v1/overrides", dependencies=[Depends(auth)])
-def override(o: Override, bg: BackgroundTasks):
-    """correction of a misclassification: the nft mark is written SYNCHRONOUSLY in the request (one in-process
-    libnftables transaction, no exec) and the call returns; the registry write, the controller wake-up (SIGUSR1) and the
-    training label happen after the data plane is already correct. Expiry is the kernel's (element timeout) + TTL."""
+def _override_owner(principal, ip, leases, bulk_device):
+    if principal is None or principal in ADMINS:
+        return
+    try:
+        mac, _ = device_addrs(ip, check=True) if leases else (None, [])
+    except (RuntimeError, OSError):
+        raise HTTPException(503, "device_ownership_unavailable")
+    matching = [lease for lease in leases if lease["lease_id"] == mac or
+                ip in _leased_ips([lease]) or ip == str(ipaddress.ip_address(lease["device"]))]
+    if any(lease["owner"] != principal for lease in matching):
+        raise HTTPException(409, "device_already_leased")
+    if bulk_device and not matching:
+        raise HTTPException(403, "admin_required")
+
+
+@app.post("/v1/overrides")
+@_grant_locked
+def override(o: Override, bg: BackgroundTasks, principal: str | None = Depends(auth)):
+    """Apply a bounded correction in nftables before publishing it to the controller."""
     if o.cls not in policy.TIN:
         raise HTTPException(422, "cls must be one of %s" % list(policy.TIN))
     t_rx = time.time()
-    tin, until = policy.TIN[o.cls], t_rx + o.ttl
+    tin = policy.TIN[o.cls]
     if o.flow:
         try:
             proto, lip, lport, wip, wport = o.flow
@@ -361,24 +411,75 @@ def override(o: Override, bg: BackgroundTasks):
             if (not isinstance(proto, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", proto)
                     or lip.version != wip.version or not (0 <= lport <= 65535 and 0 <= wport <= 65535)):
                 raise ValueError("invalid flow tuple")
-        except (TypeError, ValueError, OverflowError):
+            if principal is not None:
+                # nftables accepts protocol numbers and aliases for the same key.
+                number = int(proto) if proto.isdecimal() else socket.getprotobyname(proto.lower())
+                if not 0 <= number <= 255:
+                    raise ValueError("invalid protocol")
+                proto = {6: "tcp", 17: "udp"}.get(number, str(number))
+        except (TypeError, ValueError, OverflowError, OSError):
             raise HTTPException(422, "invalid flow tuple")
         key = (proto, str(lip), lport, str(wip), wport)
-        # replace-in-place in ONE atomic transaction (destroy = delete-if-present)
-        enf.nft_batch([Enforcer.flow_destroy(key), Enforcer.flow_element(key, tin, o.ttl)])
+        ip = str(lip)
         name = "|".join(map(str, key))
+        destroy = Enforcer.flow_destroy(key)
+
+        def apply(mark, ttl):
+            enf.nft_batch([destroy, Enforcer.flow_element(key, mark, ttl)])
     elif o.device:
         try:
-            name = str(_override_addr(o.device))
+            ip = name = str(_override_addr(o.device))
         except ValueError:
             raise HTTPException(422, "invalid device address")
-        enf.override_device(name, tin, o.ttl)
+        destroy = Enforcer.device_destroy(ip)
+
+        def apply(mark, ttl):
+            enf.override_device(ip, mark, ttl)
     else:
         raise HTTPException(422, "device or flow required")
+
+    leases = [lease for lease in _lease_registry() if lease["expires_at"] > t_rx]
+    _override_owner(principal, ip, leases, not o.flow and o.cls == "bulk")
+    active = _active_overrides(t_rx)
+    previous = active.pop(name, None)
+    renewing = previous is not None and previous.get("owner") == principal
+    if previous is not None and not renewing and principal is not None and principal not in ADMINS:
+        raise HTTPException(409, "override_owned_by_another_principal")
+    if renewing and time.monotonic() - _override_renewals.get(principal, float("-inf")) < lim.min_action_gap:
+        raise HTTPException(429, "override_renewal_rate_limit")
+
+    if o.cls in policy.PRIORITY_OVERRIDES:
+        # Legacy lease labels all share the same bearer for override admission.
+        if principal is None:
+            leases = [{**lease, "owner": None} for lease in leases]
+        grants = leases + _priority_overrides(active)
+        reasons = policy.shield_priority({"owner": principal, "ttl": o.ttl}, grants, lim).reasons
+        if not reasons and principal is not None:
+            reasons = _priority_budget(len(grants) + 1)
+        if reasons:
+            return JSONResponse({"applied": False, "reasons": reasons}, status_code=409)
+    try:
+        apply(tin, o.ttl)
+    except Exception:
+        raise HTTPException(503, "override_enforcement_failed")
+
     t_applied = time.time()
-    ov = load(OVR, {})
-    ov[name] = {"cls": o.cls, "until": until}
-    save(OVR, ov)
+    until = t_applied + o.ttl
+    active[name] = {"cls": o.cls, "until": until, "owner": principal}
+    try:
+        save(OVR, active)
+    except Exception:
+        try:
+            remaining = int(previous["until"] - time.time()) if previous else 0
+            if remaining > 0:
+                apply(policy.TIN[previous["cls"]], remaining)
+            else:
+                enf.nft_batch([destroy])
+        except Exception:
+            raise HTTPException(503, "override_registry_write_failed_and_rollback_failed")
+        raise HTTPException(503, "override_registry_write_failed")
+    if renewing:
+        _override_renewals[principal] = time.monotonic()
     poke_controller()
     bg.add_task(write_label, o)
     return {"applied": True, "enforcing": gate_open(), "tin": policy.TIN_NAME[tin], "expires_at": until, "t_rx": t_rx, "apply_latency_s": round(t_applied - t_rx, 3)}
@@ -389,8 +490,10 @@ def flows():
     return load(os.path.join(STATE_DIR, "flows.json"), {"flows": []})
 
 
-@app.post("/v1/policy", status_code=202, dependencies=[Depends(auth)])
-def push_policy(p: Policy):
+@app.post("/v1/policy", status_code=202)
+def push_policy(p: Policy, principal: str | None = Depends(auth)):
+    if len(set(PRINCIPALS.values())) > 1 and principal not in ADMINS:
+        raise HTTPException(403, "admin_required")
     req = {k: v for k, v in p.model_dump().items() if v is not None}
     v = policy.shield_policy(req, lim)
     if not v.ok:

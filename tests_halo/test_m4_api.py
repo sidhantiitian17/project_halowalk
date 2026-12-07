@@ -4,6 +4,7 @@ All nft/tc/ip calls go to the FakeKernel (conftest); state files go to a per-tes
 override training labels go to a tmp DATA dir (never into the repo).
 """
 import json, os
+from types import SimpleNamespace
 
 import pytest
 
@@ -152,7 +153,152 @@ def test_override_validation(client, fake_sh, body):
     assert not fake_sh.matching(r"^nft")
 
 
+@pytest.fixture
+def scoped_client(client, fake_sh, monkeypatch):
+    names = ("alice", "bob", "charlie", "operator")
+    monkeypatch.setattr(api, "PRINCIPALS", {f"test-{name}": name for name in names})
+    monkeypatch.setattr(api, "ADMINS", {"operator"})
+    monkeypatch.setattr(api, "_override_renewals", {})
+    fake_sh.responses[r"^ip neigh show dev lan0"] = (
+        NEIGH + "fd00::22 lladdr 02:00:00:00:00:02 STALE\n"
+    )
+    return client
+
+
+def _headers(principal):
+    return {"Authorization": f"Bearer test-{principal}"}
+
+
+def _override(client, principal, **request):
+    return client.post("/v1/overrides", headers=_headers(principal), json=request)
+
+
+def _intent(client, principal, device):
+    return client.post("/v1/intents", headers=_headers(principal), json={"device": device, "owner": principal})
+
+
+@pytest.mark.parametrize("ttl", [-1, 0, api.lim.max_lease_ttl + 1])
+def test_override_ttl_out_of_bounds(client, fake_sh, ttl):
+    result = client.post("/v1/overrides", headers=AUTH, json={"device": "10.0.0.2", "cls": "call", "ttl": ttl})
+    assert result.status_code == 422
+    assert not fake_sh.matching(r"^nft")
+
+
+def test_override_renewal_resets_deadline_and_shares_rate_limit(scoped_client, monkeypatch):
+    clock = SimpleNamespace(wall=1000.0, mono=100.0)
+    monkeypatch.setattr(api, "time", SimpleNamespace(time=lambda: clock.wall, monotonic=lambda: clock.mono))
+    ttl = api.lim.max_lease_ttl
+    req = {"device": "10.0.0.2", "cls": "call", "ttl": ttl}
+    assert _override(scoped_client, "alice", **{**req, "ttl": 1}).json()["expires_at"] == clock.wall + 1
+    flow = {"flow": ["udp", "10.0.0.2", 5000, "198.51.100.1", 443], "cls": "other", "ttl": 10}
+    assert _override(scoped_client, "alice", **flow).status_code == 200
+    clock.wall += 0.25
+    clock.mono += 0.25
+    renewed = _override(scoped_client, "alice", **req)
+    assert renewed.status_code == 200
+    assert renewed.json()["expires_at"] == clock.wall + ttl
+    assert _override(scoped_client, "alice", **flow).status_code == 429
+    assert _override(scoped_client, "alice", **req).status_code == 429
+    other = {"device": "10.0.0.3", "cls": "other", "ttl": 10}
+    assert _override(scoped_client, "bob", **other).status_code == 200
+    assert _override(scoped_client, "bob", **other).status_code == 200
+    clock.wall += api.lim.min_action_gap
+    clock.mono += api.lim.min_action_gap
+    assert _override(scoped_client, "alice", **flow).status_code == 200
+
+
+def test_priority_quota_and_concurrency_shared_in_both_directions(scoped_client, fake_sh):
+    assert _intent(scoped_client, "alice", "10.0.0.2").status_code == 201
+    request = {"device": "10.0.0.3", "cls": "call"}
+    result = _override(scoped_client, "alice", **request)
+    assert result.status_code == 409 and "owner_quota" in result.json()["reasons"]
+    assert _override(scoped_client, "bob", **request).status_code == 200
+
+    flow = {"flow": ["udp", "10.0.0.3", 5000, "198.51.100.1", 443], "cls": "streaming"}
+    result = _override(scoped_client, "charlie", **flow)
+    assert result.status_code == 409 and "max_concurrent_leases(2)" in result.json()["reasons"]
+    result = _intent(scoped_client, "charlie", "10.0.0.3")
+    assert result.status_code == 409 and "max_concurrent_leases(2)" in result.json()["reasons"]
+    assert scoped_client.delete("/v1/intents/02:00:00:00:00:02", headers=_headers("alice")).status_code == 200
+    result = _intent(scoped_client, "bob", "10.0.0.2")
+    assert result.status_code == 409 and "owner_quota" in result.json()["reasons"]
+    assert _intent(scoped_client, "charlie", "10.0.0.2").status_code == 201
+
+
+@pytest.mark.parametrize("direction,interface,boundary", [("ul", "wan0", 16), ("dl", "lan0", 32)])
+def test_named_override_cannot_reserve_above_directional_budget(scoped_client, fake_sh, direction, interface, boundary):
+    assert _intent(scoped_client, "alice", "10.0.0.2").status_code == 201
+    fake_sh.qdisc[interface]["mbit"] = boundary - 0.1
+    fake_sh.calls.clear()
+    request = {"device": "10.0.0.3", "cls": "gaming"}
+    result = _override(scoped_client, "bob", **request)
+    assert result.status_code == 409 and result.json()["reasons"] == [f"priority_budget_{direction}"]
+    assert not fake_sh.matching(r"^nft")
+    fake_sh.qdisc[interface]["mbit"] = boundary
+    assert _override(scoped_client, "bob", **request).status_code == 200
+
+
+@pytest.mark.parametrize("target", [
+    {"device": "10.0.0.2"},
+    {"device": "fd00:0::22"},
+    {"flow": ["udp", "fd00:0::2", 5000, "2001:db8::1", 443]},
+])
+def test_override_rejects_foreign_lease_including_address_aliases(scoped_client, fake_sh, target):
+    assert _intent(scoped_client, "alice", "10.0.0.2").status_code == 201
+    fake_sh.calls.clear()
+    result = _override(scoped_client, "bob", **target, cls="bulk")
+    assert result.status_code == 409 and result.json()["detail"] == "device_already_leased"
+    assert not fake_sh.matching(r"^nft")
+    assert _override(scoped_client, "alice", **target, cls="bulk").status_code == 200
+    assert _override(scoped_client, "operator", **target, cls="bulk").status_code == 200
+
+
+def test_named_bulk_device_override_needs_ownership_or_admin(scoped_client, fake_sh):
+    request = {"device": "10.0.0.3", "cls": "bulk"}
+    assert _override(scoped_client, "alice", **request).status_code == 403
+    assert not fake_sh.matching(r"^nft")
+    assert _override(scoped_client, "operator", **request).status_code == 200
+
+
+def test_named_override_requires_neighbour_lookup_when_leases_exist(scoped_client, fake_sh):
+    assert _intent(scoped_client, "alice", "10.0.0.2").status_code == 201
+    fake_sh.calls.clear()
+    fake_sh.fail = r"^ip neigh show"
+    result = _override(scoped_client, "bob", device="fd00::22", cls="other")
+    assert result.status_code == 503 and result.json()["detail"] == "device_ownership_unavailable"
+    assert not fake_sh.matching(r"^nft")
+
+
+def test_named_flow_override_preserves_owner_across_protocol_aliases(scoped_client):
+    key = ["udp", "10.0.0.3", 5000, "198.51.100.1", 443]
+    assert _override(scoped_client, "alice", flow=key, cls="other").status_code == 200
+    replacement = ["17", *key[1:]]
+    assert _override(scoped_client, "bob", flow=replacement, cls="other").status_code == 409
+
+
+def test_override_registry_failure_rolls_back_new_mark(scoped_client, monkeypatch, fake_sh):
+    def fail_save(*_):
+        raise OSError("simulated disk failure")
+
+    monkeypatch.setattr(api, "save", fail_save)
+    result = _override(scoped_client, "alice", device="10.0.0.2", cls="call")
+    assert result.status_code == 503
+    assert result.json()["detail"] == "override_registry_write_failed"
+    assert fake_sh.inputs()[-1] == "destroy element inet halo dev4 { 10.0.0.2 }\n"
+    assert not os.path.exists(api.OVR)
+
+
 # --------------------------------------------------------------------------- policy push / state / metrics
+def test_only_admin_can_push_policy_with_multiple_principals(scoped_client, state_dir):
+    path = os.path.join(state_dir, "txn_request.json")
+    request = {"rate_dl": 50.0}
+    assert scoped_client.post("/v1/policy", headers=_headers("alice"), json=request).status_code == 403
+    assert not os.path.exists(path)
+    assert scoped_client.post("/v1/policy", headers=_headers("operator"), json=request).status_code == 202
+    with open(path) as f:
+        assert json.load(f) == request
+
+
 def test_policy_valid_queues_transaction(client, state_dir):
     r = client.post("/v1/policy", headers=AUTH, json={"rate_dl": 50.0, "promote_p": 0.95})
     assert r.status_code == 202
