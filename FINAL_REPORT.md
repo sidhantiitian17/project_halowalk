@@ -19,6 +19,21 @@ interactive traffic using broad, privacy-preserving classification and short use
 change is **verified then committed**, with automatic rollback and a watchdog **SAFE state**. It uses no payload decryption:
 only headers, sizes, timing and kernel counters.
 
+**Headline results.**
+1. **When capacity is not what the plan says, HALO keeps calls usable and static CAKE does not.**
+   - *Hybrid, real phone on real Wi-Fi:* median download UDP-echo RTT p95 was **840 ms with static CAKE at the plan rate
+     and 81 ms with HALO** (862 ms unshaped; 3 reps per arm). Static CAKE was set at the 20 Mbit/s plan rate, but the
+     real path delivered only about 10 Mbit/s (unshaped goodput 9.77–10.49 Mbit/s). CAKE was therefore never the
+     bottleneck, and the queue built up upstream, outside its control. HALO estimates the real capacity and shapes just
+     below it. ([campaign](docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md))
+   - *Emulation, S2X capacity drop 100→20 Mbit/s:* low-phase added call p99 was **599.46 ms** with static CAKE,
+     **132.53 ms** with cake-autorate and **101.31 ms** with HALO (N = 12, registered). This cost bulk goodput: 51.6
+     vs 66.2 (static) and 60.5 (cake-autorate) Mbit/s. ([S2X](docs/evidence/EVIDENCE.md#s2x))
+2. **On a stable link, HALO equals static CAKE and is 550× better than FIFO:** S1 added call p99 was **1.09 ms**
+   (HALO), 1.16 ms (static CAKE) and **599.57 ms** (FIFO). ([S1](docs/evidence/EVIDENCE.md#s1))
+3. **Safe and cheap:** rollback was detected in about 1.5 s, SAFE was reached in 0.04–0.05 s, and the registered
+   controller CPU was 0.3748 % of one core.
+
 ---
 
 ## 2. Problem statement (what had to be solved)
@@ -253,10 +268,12 @@ Full list: [`docs/limitations/LIMITATIONS.md`](docs/limitations/LIMITATIONS.md).
 
 ## 10. Conclusion
 
-**HALO-Walk (C3) is the best solution we tested for Case Study 3.** By moving the bottleneck queue into the gateway and
-scheduling it with CAKE at a continuously estimated rate, it cuts the delay that bulk traffic imposes on calls from
-**~600 ms to ~1 ms** in pre-registered emulation, and from **~840–860 ms to ~81 ms** with a real phone over real Wi-Fi. It
-does this with **no payload inspection**, under **0.4 % CPU**, with user intents that expire in the kernel, and with every
+**HALO-Walk (C3) is the best solution we tested for Case Study 3.** Its value shows when real capacity differs from the
+plan rate. With a real phone on real Wi-Fi, static CAKE at the plan rate left download echo p95 at **840 ms**, and
+HALO brought it to **81 ms**. In the registered 100→20 Mbit/s drop, low-phase call p99 was **101 ms**, against 599 ms for
+static CAKE and 133 ms for cake-autorate. On a stable link it matches static CAKE (**1.09 vs 1.16 ms**) and is about
+550× better than FIFO (599.57 ms). It does this with **no payload inspection**, at **0.3748 % of a core** for the
+controller (registered; 0.45 % post-hoc on the hardened code), with user intents that expire in the kernel, and with every
 policy change verified, reversible and backed by a watchdog SAFE state (rollback detected in about 1.5 s; SAFE reached in
 about 0.05 s). It was proven to enforce on real physical hardware and checked by two independent audits.
 Its main open gap is sub-2 s adaptation on deep capacity drops at low rates (50→10 Mbit/s).

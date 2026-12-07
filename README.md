@@ -4,7 +4,10 @@
 
 HALO-Walk is an intent-aware Linux gateway prototype for mixed home broadband traffic. It observes traffic and link conditions, adapts Linux CAKE shapers, and uses nftables to apply per-flow decisions and temporary device priority. Explicit policy changes go through a health check before the controller promotes a recovery checkpoint. [V2 architecture](docs/ARCHITECTURE_V2.md)
 
-The preregistered KVM matrix scored **228/228 planned runs**. In S1, the median added call p99 was **599.57 ms** with FIFO, **1.16 ms** with static CAKE and **1.09 ms** with HALO. HALO and static CAKE were equivalent on that endpoint within the registered band. A separate physical IPv4 campaign established traversal and enforcement on the tested cellular-tether topology. [Registered S1 results](docs/evidence/EVIDENCE.md#s1) · [Physical trial report](docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md)
+**Headline results.**
+1. **Capacity changes:** with a real phone on real Wi-Fi, download UDP-echo p95 was **840 ms with static CAKE at the plan rate and 81 ms with HALO**. Static CAKE was set at the 20 Mbit/s plan, but the path delivered only about 10 Mbit/s, so the queue formed upstream, outside CAKE. In the registered 100→20 Mbit/s drop (KVM emulation), low-phase call p99 was **101 ms with HALO**, 599 ms with static CAKE and 133 ms with cake-autorate, at a bulk-goodput cost. [Hybrid campaign](docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md) · [S2X](docs/evidence/EVIDENCE.md#s2x)
+2. **Stable link:** HALO equals static CAKE (**1.09 vs 1.16 ms** added call p99) and is about 550× better than FIFO (**599.57 ms**). [S1](docs/evidence/EVIDENCE.md#s1)
+3. **Safe and cheap:** rollback was detected in about 1.5 s, SAFE was reached in 0.04–0.05 s, and controller CPU was 0.3748 % of a core. [Final report](FINAL_REPORT.md)
 
 ## Contents
 
