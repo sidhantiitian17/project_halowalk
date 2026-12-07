@@ -381,13 +381,13 @@ def test_venue_addresses_follow_environment_not_constants(monkeypatch):
     from types import SimpleNamespace
     from hw import run_w23 as mod
     live = SimpleNamespace(dry=False)
-    iface = ip.IPv4Interface("192.168.1.117/24")
-    monkeypatch.setenv("HALO_PHONE_IP", "192.168.1.108")
-    assert mod.venue_addresses(live, iface) == ("192.168.1.108", "192.168.1.117")
+    iface = ip.IPv4Interface("192.0.2.117/24")
+    monkeypatch.setenv("HALO_PHONE_IP", "192.0.2.108")
+    assert mod.venue_addresses(live, iface) == ("192.0.2.108", "192.0.2.117")
     monkeypatch.setenv("HALO_PHONE_IP", "10.0.0.5")
     with pytest.raises(RuntimeError, match="venue Wi-Fi subnet"):
         mod.venue_addresses(live, iface)
-    monkeypatch.setenv("HALO_PHONE_IP", "192.168.1.117")
+    monkeypatch.setenv("HALO_PHONE_IP", "192.0.2.117")
     with pytest.raises(RuntimeError, match="another address"):
         mod.venue_addresses(live, iface)
     monkeypatch.delenv("HALO_PHONE_IP")
@@ -397,9 +397,9 @@ def test_venue_addresses_follow_environment_not_constants(monkeypatch):
 
 
 @pytest.mark.parametrize("record_phone, trial_phone, ok", [
-    ("192.168.1.108", "192.168.1.108", True),    # DHCP address recorded by the stage itself
-    ("192.168.1.108", "192.168.1.109", False),   # trial disagrees with the stage record
-    (None, "192.168.1.108", False),               # no stage record: fixed placeholder check applies
+    ("192.0.2.108", "192.0.2.108", True),    # DHCP address recorded by the stage itself
+    ("192.0.2.108", "192.0.2.109", False),   # trial disagrees with the stage record
+    (None, "192.0.2.108", False),               # no stage record: fixed placeholder check applies
 ])
 def test_hw_w23_hybrid_identity_follows_stage_route_record(monkeypatch, tmp_path, record_phone, trial_phone, ok):
     stage = tmp_path / "hybrid"
@@ -407,7 +407,7 @@ def test_hw_w23_hybrid_identity_follows_stage_route_record(monkeypatch, tmp_path
         stage.mkdir()
         write_json(stage / "phone-return-route.json", [{"dst": record_phone, "dev": WIFI_STA}])
     meta = {"class": w23.CLASSES["hybrid"], "arm": "off", "rep": 1, "lan": WIFI_STA, "wan": VETH,
-            "client": trial_phone, "server": "192.168.1.117", "path_server": w23.SERVERS[0], "step": True}
+            "client": trial_phone, "server": "192.0.2.117", "path_server": w23.SERVERS[0], "step": True}
     monkeypatch.setattr(score_hw, "verify_step", lambda *_: None)
     monkeypatch.setattr(score_hw, "phone_rows", lambda *_, **__: [("off", "download", "RTT", 1, 2, 3, 0, 5, 9)])
     off = stage / "off" / "r01"
