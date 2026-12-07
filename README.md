@@ -1,29 +1,86 @@
 # HALO-Walk
 
-> **Start here:** [Final research report and conclusion](FINAL_REPORT.md): the crux, final architecture, best solution, results and limitations in one document.
+**An adaptive QoS engine for a home broadband gateway (Tata Elxsi Case Study 3).**
 
-HALO-Walk is an intent-aware Linux gateway prototype for mixed home broadband traffic. It observes traffic and link conditions, adapts Linux CAKE shapers, and uses nftables to apply per-flow decisions and temporary device priority. Explicit policy changes go through a health check before the controller promotes a recovery checkpoint. [V2 architecture](docs/ARCHITECTURE_V2.md)
+## The problem
 
-**Headline results.**
-1. **Capacity changes:** with a real phone on real Wi-Fi, download UDP-echo p95 was **840 ms with static CAKE at the plan rate and 81 ms with HALO**. Static CAKE was set at the 20 Mbit/s plan, but the path delivered only about 10 Mbit/s, so the queue formed upstream, outside CAKE. In the registered 100→20 Mbit/s drop (KVM emulation), low-phase call p99 was **101 ms with HALO**, 599 ms with static CAKE and 133 ms with cake-autorate, at a bulk-goodput cost. [Hybrid campaign](docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md) · [S2X](docs/evidence/EVIDENCE.md#s2x)
-2. **Stable link:** HALO equals static CAKE (**1.09 vs 1.16 ms** added call p99) and is about 550× better than FIFO (**599.57 ms**). [S1](docs/evidence/EVIDENCE.md#s1)
-3. **Safe and cheap:** rollback was detected in about 1.5 s, SAFE was reached in 0.04–0.05 s, and controller CPU was 0.3748 % of a core. [Final report](FINAL_REPORT.md)
+A home connection is shared by calls, games, video, downloads, updates and backups, and its real capacity changes over time.
+When a big transfer fills the queue at the modem, every packet waits behind it, so calls and games stutter on a "fast" link (bufferbloat).
+Static traffic shaping helps only if you know the real capacity, and in a real home you often don't.
+
+## The idea: own the queue
+
+HALO runs on the gateway. It shapes traffic just below the link's **currently estimated** capacity, so the queue forms
+inside the gateway, where Linux CAKE schedules it fairly by traffic class and by device. It keeps that rate correct as
+capacity changes, keeps calls and games in the fast lane using only packet headers, sizes and timing (no payload
+decryption), and makes every policy change reversible, with automatic rollback and a watchdog safe state.
+
+## Three headline results
+
+1. **When the real capacity is below the plan rate, HALO keeps calls usable and static shaping does not.** With a real
+   phone on real Wi-Fi under a download, echo latency p95 was **840 ms with static CAKE at the 20 Mbit/s plan rate and
+   81 ms with HALO**. The path really delivered only about 10 Mbit/s, so static CAKE never became the bottleneck. In a
+   pre-registered emulated drop from 100 to 20 Mbit/s, call latency p99 in the low phase was **101 ms with HALO**,
+   599 ms with static CAKE and 133 ms with cake-autorate. HALO gave up some bulk throughput in exchange.
+2. **On a stable link, HALO is as good as static CAKE and about 550× better than no QoS:** added call latency p99 was
+   **1.09 ms** (HALO), 1.16 ms (static CAKE) and **599.57 ms** (plain FIFO).
+3. **Safe and light:** a bad change was detected and rolled back in about 1.5 s, the safe state was reached in about
+   0.05 s, and the controller used **0.37 % of one CPU core**.
+
+![Real phone over real Wi-Fi: echo tail latency and goodput with no shaping, static CAKE and HALO](docs/images/readme-v4-hybrid.svg)
+
+## Run the demo
+
+On Linux, from the repository root:
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-halo.txt httpx2
+make
+.venv/bin/python -m pytest tests_halo -q     # unit tests, no root needed
+scripts/demo.sh --dry-run                    # print the demo plan
+sudo scripts/demo.sh --stages S1             # live demo: run it only inside a disposable Linux VM
+```
+
+The live demo changes kernel networking, so run it only in a throwaway VM ([setup guide](docs/setup/SETUP.md)). The
+dashboard is served at `/ui` by the gateway API.
+
+## Limitations
+
+- **Fast adaptation on deep drops at low rates is not solved:** at 50→10 Mbit/s the pre-registered 2 s adaptation test
+  failed (median 2.4 s). Later runs passed 5 of 6.
+- **Downloads are shaped after the access link**, so bursts can briefly refill the modem queue when shaping reopens.
+- **Real hardware:** a real phone on real Wi-Fi with an emulated WAN showed the benefit above. A real cellular ISP run
+  proved that HALO enforces on real traffic, but made no benefit claim. There has been no test on a real ISP router or
+  embedded home-gateway hardware.
+- **The ML classifier** did better offline but gave no live gain, so the simple heuristic ships. The optional
+  natural-language front end is a convenience and does not improve QoS.
+
+## Learn more
+
+- [**Final report**](FINAL_REPORT.md): architecture, algorithms, all results by evidence class, and honest limitations.
+- [**Index**](INDEX.md): where every piece of evidence lives.
+- [Full limitations](docs/limitations/LIMITATIONS.md) · [Requirement mapping](docs/REQUIREMENTS_MAPPING.md) ·
+  [Evidence report](docs/evidence/EVIDENCE.md)
+
+---
+
+# Technical detail
+
+The sections below give the engineering record, including internal work-item references and run identifiers.
 
 ## Contents
 
-- [Problem](#problem)
 - [Architecture and control loop](#architecture-and-control-loop)
 - [Results by evidence class](#results-by-evidence-class)
 - [Requirement mapping](#requirement-mapping)
 - [Quick start](#quick-start)
 - [Testing and replay](#testing-and-replay)
-- [Limitations](#limitations)
+- [Detailed limitations](#detailed-limitations)
 - [Repository map](#repository-map)
 - [Provenance](#provenance)
 
-## Problem
-
-Case Study 3 asks a residential gateway to share a variable-capacity connection among calls, gaming, voice, adaptive video, downloads, software updates and cloud backup. Delay-sensitive traffic needs protection from a growing access queue, adaptive video needs sustained goodput, and transfers need to continue making progress. HALO combines a directional shaper with conservative classification and bounded policy changes. The household workload and illustrative cases define the evaluation scenarios. [Official brief citation](research/sources/README.md) · [Household workload](docs/evidence/EVIDENCE.md#day-01-household-workload)
+HALO-Walk is an intent-aware Linux gateway prototype. It observes traffic and link conditions, adapts Linux CAKE shapers, and uses nftables to apply per-flow decisions and temporary device priority. Explicit policy changes go through a health check before the controller promotes a recovery checkpoint. [V2 architecture](docs/ARCHITECTURE_V2.md) · [Official brief citation](research/sources/README.md) · [Household workload](docs/evidence/EVIDENCE.md#day-01-household-workload)
 
 ## Architecture and control loop
 
@@ -280,7 +337,7 @@ hw/run_usb_physical.sh --dry-run
 sudo env HALO_PYTHON="$PWD/.venv/bin/python" HALO_VENUE_SSID="$HALO_VENUE_SSID" HALO_PHONE_USER="$HALO_PHONE_USER" hw/run_usb_physical.sh
 ```
 
-## Limitations
+## Detailed limitations
 
 - The gateway shapes downloads after the access queue. TCP bursts can refill that queue during a reopen or simultaneous starts.
 - Classifier accuracy depends on the traffic corpus. The online gate retained the heuristic. Physical performance across access technologies, embedded CPU cost and production CPE qualification remain open.
