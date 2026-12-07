@@ -1,0 +1,1145 @@
+{
+  "label": "post-hoc",
+  "data_sha256": "61b077621e6fab4810f3f22fb03bd8b339d6d2d90b42597a660b83054c456665",
+  "input": "results/raw/DATAGEN/C2",
+  "request_mask": "historical mask_request (first short upstream TCP payload sample)",
+  "skipped": [],
+  "folds": [
+    {
+      "test_batches": [
+        "r08",
+        "r11",
+        "r19",
+        "r20",
+        "r21"
+      ],
+      "offline": {
+        "macro_f1": 0.4680601878962243,
+        "accuracy": 0.6870229007633588,
+        "n": 131,
+        "per_class": {
+          "call": {
+            "precision": 1.0,
+            "recall": 0.55,
+            "f1": 0.7096774193548387,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714285714285714,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857,
+            "support": 6
+          },
+          "other": {
+            "precision": 0.6306306306306306,
+            "recall": 1.0,
+            "f1": 0.7734806629834254,
+            "support": 70
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              11,
+              0,
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              8,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              70
+            ]
+          ]
+        },
+        "abstentions": 111,
+        "abstention_rate": 0.8473282442748091,
+        "voice": {
+          "n_non_interactive": 91,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 19
+        }
+      },
+      "c3": {
+        "macro_f1": 0.47729575389149853,
+        "accuracy": 0.7251908396946565,
+        "n": 131,
+        "per_class": {
+          "call": {
+            "precision": 0.5925925925925926,
+            "recall": 0.8,
+            "f1": 0.6808510638297872,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714285714285714,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857,
+            "support": 6
+          },
+          "other": {
+            "precision": 0.7368421052631579,
+            "recall": 1.0,
+            "f1": 0.8484848484848485,
+            "support": 70
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              16,
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              11,
+              8,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              70
+            ]
+          ]
+        },
+        "abstentions": 95,
+        "abstention_rate": 0.7251908396946565,
+        "voice": {
+          "n_non_interactive": 91,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 36
+        }
+      }
+    },
+    {
+      "test_batches": [
+        "r10",
+        "r13",
+        "r14",
+        "r17",
+        "r23"
+      ],
+      "offline": {
+        "macro_f1": 0.46867081750285317,
+        "accuracy": 0.6456692913385826,
+        "n": 127,
+        "per_class": {
+          "call": {
+            "precision": 1.0,
+            "recall": 0.55,
+            "f1": 0.7096774193548387,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.45,
+            "f1": 0.6206896551724138,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857,
+            "support": 12
+          },
+          "other": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "support": 60
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              11,
+              0,
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              11
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              60
+            ]
+          ]
+        },
+        "abstentions": 105,
+        "abstention_rate": 0.8267716535433071,
+        "voice": {
+          "n_non_interactive": 87,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 20
+        }
+      },
+      "c3": {
+        "macro_f1": 0.49133229663944433,
+        "accuracy": 0.6929133858267716,
+        "n": 127,
+        "per_class": {
+          "call": {
+            "precision": 0.68,
+            "recall": 0.85,
+            "f1": 0.7555555555555555,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.45,
+            "f1": 0.6206896551724138,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857,
+            "support": 12
+          },
+          "other": {
+            "precision": 0.6593406593406593,
+            "recall": 1.0,
+            "f1": 0.7947019867549668,
+            "support": 60
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              17,
+              0,
+              0,
+              0,
+              3
+            ],
+            [
+              8,
+              9,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              60
+            ]
+          ]
+        },
+        "abstentions": 91,
+        "abstention_rate": 0.7165354330708661,
+        "voice": {
+          "n_non_interactive": 87,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 33
+        }
+      }
+    },
+    {
+      "test_batches": [
+        "r01",
+        "r04",
+        "r07",
+        "r09"
+      ],
+      "offline": {
+        "macro_f1": 0.5403899240855763,
+        "accuracy": 0.7222222222222222,
+        "n": 108,
+        "per_class": {
+          "call": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571,
+            "support": 16
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.4375,
+            "f1": 0.6086956521739131,
+            "support": 16
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 12
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.2857142857142857,
+            "f1": 0.4444444444444444,
+            "support": 7
+          },
+          "other": {
+            "precision": 0.6551724137931034,
+            "recall": 1.0,
+            "f1": 0.7916666666666666,
+            "support": 57
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              12,
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              7,
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              57
+            ]
+          ]
+        },
+        "abstentions": 87,
+        "abstention_rate": 0.8055555555555556,
+        "voice": {
+          "n_non_interactive": 76,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 19
+        }
+      },
+      "c3": {
+        "macro_f1": 0.5004737897661411,
+        "accuracy": 0.7314814814814815,
+        "n": 108,
+        "per_class": {
+          "call": {
+            "precision": 0.7777777777777778,
+            "recall": 0.875,
+            "f1": 0.8235294117647058,
+            "support": 16
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.4375,
+            "f1": 0.6086956521739131,
+            "support": 16
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 12
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.14285714285714285,
+            "f1": 0.25,
+            "support": 7
+          },
+          "other": {
+            "precision": 0.6951219512195121,
+            "recall": 1.0,
+            "f1": 0.8201438848920863,
+            "support": 57
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              14,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              4,
+              7,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              57
+            ]
+          ]
+        },
+        "abstentions": 82,
+        "abstention_rate": 0.7592592592592593,
+        "voice": {
+          "n_non_interactive": 76,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 25
+        }
+      }
+    },
+    {
+      "test_batches": [
+        "r02",
+        "r03",
+        "r06",
+        "r12",
+        "r24"
+      ],
+      "offline": {
+        "macro_f1": 0.4393097643097644,
+        "accuracy": 0.6641221374045801,
+        "n": 131,
+        "per_class": {
+          "call": {
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.35,
+            "f1": 0.5185185185185185,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 0.3333333333333333,
+            "recall": 0.1111111111111111,
+            "f1": 0.16666666666666666,
+            "support": 9
+          },
+          "other": {
+            "precision": 0.6146788990825688,
+            "recall": 1.0,
+            "f1": 0.7613636363636364,
+            "support": 67
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              12,
+              0,
+              0,
+              0,
+              8
+            ],
+            [
+              0,
+              7,
+              0,
+              0,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              67
+            ]
+          ]
+        },
+        "abstentions": 109,
+        "abstention_rate": 0.8320610687022901,
+        "voice": {
+          "n_non_interactive": 91,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 19
+        }
+      },
+      "c3": {
+        "macro_f1": 0.46746913580246907,
+        "accuracy": 0.7175572519083969,
+        "n": 131,
+        "per_class": {
+          "call": {
+            "precision": 0.6785714285714286,
+            "recall": 0.95,
+            "f1": 0.7916666666666666,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.35,
+            "f1": 0.5185185185185185,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.1111111111111111,
+            "f1": 0.2,
+            "support": 9
+          },
+          "other": {
+            "precision": 0.7052631578947368,
+            "recall": 1.0,
+            "f1": 0.8271604938271605,
+            "support": 67
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              19,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              9,
+              7,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              67
+            ]
+          ]
+        },
+        "abstentions": 95,
+        "abstention_rate": 0.7251908396946565,
+        "voice": {
+          "n_non_interactive": 91,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 35
+        }
+      }
+    },
+    {
+      "test_batches": [
+        "r05",
+        "r15",
+        "r16",
+        "r18",
+        "r22"
+      ],
+      "offline": {
+        "macro_f1": 0.4748571428571428,
+        "accuracy": 0.6412213740458015,
+        "n": 131,
+        "per_class": {
+          "call": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714285714285714,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714285714285714,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5,
+            "support": 12
+          },
+          "other": {
+            "precision": 0.5765765765765766,
+            "recall": 1.0,
+            "f1": 0.7314285714285714,
+            "support": 64
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              8,
+              0,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              8,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              64
+            ]
+          ]
+        },
+        "abstentions": 111,
+        "abstention_rate": 0.8473282442748091,
+        "voice": {
+          "n_non_interactive": 91,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 16
+        }
+      },
+      "c3": {
+        "macro_f1": 0.49142857142857144,
+        "accuracy": 0.7022900763358778,
+        "n": 131,
+        "per_class": {
+          "call": {
+            "precision": 0.72,
+            "recall": 0.9,
+            "f1": 0.8,
+            "support": 20
+          },
+          "gaming": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714285714285714,
+            "support": 20
+          },
+          "streaming": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 15
+          },
+          "bulk": {
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857,
+            "support": 12
+          },
+          "other": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 64
+          }
+        },
+        "confusion": {
+          "labels": [
+            "call",
+            "gaming",
+            "streaming",
+            "bulk",
+            "other"
+          ],
+          "rows_true_cols_pred": [
+            [
+              18,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              8,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              64
+            ]
+          ]
+        },
+        "abstentions": 96,
+        "abstention_rate": 0.732824427480916,
+        "voice": {
+          "n_non_interactive": 91,
+          "wrongful_requested": 0,
+          "wrongful_marked": 0,
+          "interactive_marked": 33
+        }
+      }
+    }
+  ],
+  "offline": {
+    "macro_f1": 0.4797695864711322,
+    "accuracy": 0.6703821656050956,
+    "n": 628,
+    "per_class": {
+      "call": {
+        "precision": 1.0,
+        "recall": 0.5625,
+        "f1": 0.72,
+        "support": 96
+      },
+      "gaming": {
+        "precision": 1.0,
+        "recall": 0.40625,
+        "f1": 0.5777777777777777,
+        "support": 96
+      },
+      "streaming": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 72
+      },
+      "bulk": {
+        "precision": 0.8333333333333334,
+        "recall": 0.21739130434782608,
+        "f1": 0.3448275862068966,
+        "support": 46
+      },
+      "other": {
+        "precision": 0.6080305927342257,
+        "recall": 1.0,
+        "f1": 0.7562425683709869,
+        "support": 318
+      }
+    },
+    "confusion": {
+      "labels": [
+        "call",
+        "gaming",
+        "streaming",
+        "bulk",
+        "other"
+      ],
+      "rows_true_cols_pred": [
+        [
+          54,
+          0,
+          0,
+          0,
+          42
+        ],
+        [
+          0,
+          39,
+          0,
+          0,
+          57
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          70
+        ],
+        [
+          0,
+          0,
+          0,
+          10,
+          36
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          318
+        ]
+      ]
+    },
+    "abstentions": 523,
+    "abstention_rate": 0.8328025477707006,
+    "voice": {
+      "n_non_interactive": 436,
+      "wrongful_requested": 0,
+      "wrongful_marked": 0,
+      "interactive_marked": 93
+    }
+  },
+  "c3": {
+    "macro_f1": 0.4855169654756111,
+    "accuracy": 0.7133757961783439,
+    "n": 628,
+    "per_class": {
+      "call": {
+        "precision": 0.6829268292682927,
+        "recall": 0.875,
+        "f1": 0.7671232876712328,
+        "support": 96
+      },
+      "gaming": {
+        "precision": 1.0,
+        "recall": 0.40625,
+        "f1": 0.5777777777777777,
+        "support": 96
+      },
+      "streaming": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 72
+      },
+      "bulk": {
+        "precision": 1.0,
+        "recall": 0.15217391304347827,
+        "f1": 0.2641509433962264,
+        "support": 46
+      },
+      "other": {
+        "precision": 0.6928104575163399,
+        "recall": 1.0,
+        "f1": 0.8185328185328186,
+        "support": 318
+      }
+    },
+    "confusion": {
+      "labels": [
+        "call",
+        "gaming",
+        "streaming",
+        "bulk",
+        "other"
+      ],
+      "rows_true_cols_pred": [
+        [
+          84,
+          0,
+          0,
+          0,
+          12
+        ],
+        [
+          39,
+          39,
+          0,
+          0,
+          18
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          72
+        ],
+        [
+          0,
+          0,
+          0,
+          7,
+          39
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          318
+        ]
+      ]
+    },
+    "abstentions": 459,
+    "abstention_rate": 0.7308917197452229,
+    "voice": {
+      "n_non_interactive": 436,
+      "wrongful_requested": 0,
+      "wrongful_marked": 0,
+      "interactive_marked": 162
+    }
+  }
+}

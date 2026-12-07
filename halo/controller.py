@@ -12,7 +12,10 @@ from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from halo import owner, policy, verifier
-from halo.classifier import BULK_PORTS, CALL_PORTS, GAME_PORTS, HORIZONS, N1, Model, heuristic, realtime_step
+from halo.classifier import (
+    BULK_PORTS, CALL_PORTS, GAME_PORTS, HORIZONS, N1, TRANSFER_WINDOWS,
+    Model, heuristic, realtime_step, transfer_shape,
+)
 from halo import enforcer as _enf_mod
 from halo.enforcer import LAN, MON, STATE_DIR, WAN, Enforcer, safe_state, sh
 from halo.estimator import DirEstimator, EstParams
@@ -528,6 +531,19 @@ class Ctl:
                 del f["pkts"][2 * N1:]
 
     # ---------------------------------------------------------------- conntrack accounting (M1)
+    def record_window(self, f, d, now):
+        if len(f["bins"]) < 8:
+            f["bins"].append(d)
+        if f.get("proto") == "tcp" and self.a.classifier == "heur":
+            if "transfer_windows" not in f:
+                f["transfer_windows"] = deque(maxlen=TRANSFER_WINDOWS)
+            f["transfer_windows"].append(d)
+        f["win"] = d
+        f["win_n"] = f.get("win_n", 0) + 1
+        f["rate"] = (d[1] * 8 / d[0] / 1e6, d[2] * 8 / d[0] / 1e6)
+        if d[1] or d[2]:
+            f["seen"] = now
+
     def poll_conntrack(self, now):
         # direct exec (no shell): one process per dump. A dump walks the whole conntrack table under the kernel's
         # bucket locks, which competes with packet forwarding (A/B in S3: game p99 22-38 ms with 1 s dumps vs 9-12 ms
@@ -565,13 +581,7 @@ class Ctl:
                 if f["ct"] is not None:
                     pt, pc = f["ct"]
                     d = (now - pt, c[0] - pc[0], c[1] - pc[1], c[2] - pc[2], c[3] - pc[3])
-                    if len(f["bins"]) < 8:
-                        f["bins"].append(d)
-                    f["win"] = d
-                    f["win_n"] = f.get("win_n", 0) + 1
-                    f["rate"] = (d[1] * 8 / d[0] / 1e6, d[2] * 8 / d[0] / 1e6)
-                    if d[1] or d[2]:
-                        f["seen"] = now
+                    self.record_window(f, d, now)
                     host[key[1]] = host.get(key[1], 0.0) + f["rate"][1]
                 f["ct"], f["tot"] = (now, c), (c[0], c[1])
         self.host_rate = host
@@ -651,6 +661,8 @@ class Ctl:
                     elif a.classifier == "hybrid" and ab and f["proto"] == "udp":
                         self._classify_ml(f, age)
                     else:
+                        if a.classifier == "heur" and ab and f.get("transfer_windows"):
+                            c, p, ab = transfer_shape(f["proto"], f["pkts"], f["transfer_windows"])
                         f.update(cls=c, p=p, abstain=ab, stage=1)
                 elif a.classifier == "ml":
                     self._classify_ml(f, age)

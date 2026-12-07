@@ -82,6 +82,64 @@ def heuristic(flow, h=0):
     return "other", 0.5, True
 
 
+TRANSFER_WINDOWS = 8
+TRANSFER_DOMINANCE = 8
+TRANSFER_PACKET_BYTES = 700
+TRANSFER_MIN_BURST_MBPS = 0.75
+TRANSFER_MIN_BULK_MBPS = 1.0
+TRANSFER_MIN_BULK_SECONDS = 6.0
+
+
+def transfer_shape(proto, packets, windows):
+    """Infer TCP transfer shape from early large packets and rolling conntrack intervals.
+
+    Sampled large packets must arrive in a short train (three within 250 ms).
+    For streaming, look for downstream delivery, a lull, then delivery again.
+    For bulk, require three consecutive similarly busy windows in either direction.
+    Keep an idle tail out of the shape calculation so flow teardown isn't a burst.
+    """
+    unknown = ("other", 0.5, True)
+    if proto != "tcp" or len(windows) < 3:
+        return unknown
+    # A reset or incomplete interval breaks the run of observed windows.
+    good = []
+    for dt, ub, db, up, dp in windows:
+        if dt <= 0 or min(ub, db, up, dp) < 0:
+            good.clear()
+        else:
+            good.append((dt, ub, db, up, dp))
+    while good and good[-1][1] + good[-1][2] == 0:
+        good.pop()
+    if len(good) < 3:
+        return unknown
+
+    up, down = sum(w[1] for w in good), sum(w[2] for w in good)
+    downstream = down > up
+    dominant, reverse = (down, up) if downstream else (up, down)
+    packets_sent = sum(w[4 if downstream else 3] for w in good)
+    if (dominant < TRANSFER_DOMINANCE * reverse or not packets_sent
+            or dominant < TRANSFER_PACKET_BYTES * packets_sent):
+        return unknown
+    direction = -1 if downstream else 1
+    large = [t for t, size, _ in packets if direction * size >= TRANSFER_PACKET_BYTES]
+    if not any(end - start <= 0.25 for start, end in zip(large, large[2:])):
+        return unknown
+
+    byte_index = 2 if downstream else 1
+    rates = [w[byte_index] * 8e-6 / w[0] for w in good]
+    if downstream:
+        for i in range(1, len(rates) - 1):
+            flank = min(max(rates[:i]), max(rates[i + 1:]))
+            if flank >= TRANSFER_MIN_BURST_MBPS and rates[i] <= 0.45 * flank:
+                return "streaming", 1.0, False
+
+    recent = rates[-3:]
+    if (sum(w[0] for w in good[-3:]) >= TRANSFER_MIN_BULK_SECONDS
+            and min(recent) >= TRANSFER_MIN_BULK_MBPS and max(recent) <= 2.5 * min(recent)):
+        return "bulk", 1.0, False
+    return unknown
+
+
 RT_MIN_DT = 0.5
 RT_MIN_PPS = 20.0
 RT_MIN_BPS = 20_000.0
