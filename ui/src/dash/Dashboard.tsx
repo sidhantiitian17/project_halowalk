@@ -93,7 +93,7 @@ export default function Dashboard({ page }: { page: string }) {
             ))}
           </nav>
           {!apiAvailable && (
-            <a href="#top" className="mt-6 flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-[13px] font-semibold text-white">← Explainer homepage</a>
+            <a href="#top" className="mt-6 flex items-center gap-2 rounded-2xl bg-[#1e88e5] px-4 py-3 text-[13px] font-semibold text-white hover:bg-[#1565c0]">← Explainer homepage</a>
           )}
           <p className="mt-6 px-3 text-[11px] leading-snug text-slate-400">Every value is labelled live (from the gateway) or recorded (from the repository), with its test environment.</p>
         </aside>
