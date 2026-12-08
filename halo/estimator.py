@@ -46,7 +46,13 @@ class EstParams:
     collapse: float = 0.7         #    a sustained capacity loss, not a sender burst
     severe_drop: float = 0.5      # sustained delivery below half the shaper rate after a loaded interval
     deep_delay: float = 100.0     # ms: a standing queue this deep is drained with deep_drain instead of drain_factor
-    deep_drain: float = 0.30      # a >100 ms standing queue is drained at 0.3 x capacity (fast latency recovery)
+    deep_drain: float = 0.30      # a >100 ms standing queue is drained at 0.3 x capacity (fast latency recovery) - upload
+    deep_drain_behind: float = 0.60   # ... download (behind the bottleneck, capacity observed): 0.6. At 0.30 the real-phone
+                                  # W23 hybrid 20->5 Mbit step cut to 2.0 (r_min), caused a second TCP loss wave and
+                                  # 34-63 % link use for ~10 s after the step (2026-12-08 diagnosis).
+    min_keep: float = 0.85        # an episode WITHOUT the collapse/severe signature (a mild delay spike) may lower the
+                                  # capacity estimate to no less than min_keep x (rate / margin): its arrival evidence
+                                  # can include under-filled samples (W23 r03: 4.4 -> 2.0 Mbit on a 37 ms spike).
     sample_window: float = 0.5    # s after the cut during which standing-queue arrival samples count as capacity evidence
     sample_q: float = 0.10        # ... its low (10th) percentile: the arrival rate can only be ABOVE the capacity while the
                                   # smoothed measurement still lags a drop (the minimum of a handful of samples)
@@ -183,7 +189,7 @@ class DirEstimator:
                     self.t_last_action = t
                     if self.behind:
                         deep = self.collapse_drain or self.last_delta > p.deep_delay or self._collapsed(t, achieved)
-                        f = p.deep_drain if deep else p.drain_factor
+                        f = p.deep_drain_behind if deep else p.drain_factor
                         target = max(p.r_min, f * self.c_est)
                         change = self.rate - target if self.collapse_drain else abs(target - self.rate)
                         if self.collapse_drain and not standing:
@@ -284,6 +290,8 @@ class DirEstimator:
                 c = max(p.r_min, 0.9 * c)            # we only know we overshot
             else:
                 c = self._smooth(c)
+                if not (severe or self._collapsed(t, achieved)):
+                    c = max(c, p.min_keep * self.rate / p.margin)
             self.delta_at_action = self.last_delta
             self.sample_until = t + p.sample_window
             self.samples = [(ts, a) for (ts, a) in self.ach_hist if ts >= tb] if tb >= 0 else []
@@ -296,7 +304,8 @@ class DirEstimator:
             self.collapse_drain, self.collapse_since = severe, None
             self.reopening = False
             self.t_last_action = self.t_clear = t
-            f = p.deep_drain if (severe or self.last_delta > p.deep_delay or self._collapsed(t, achieved)) else p.drain_factor
+            deep = p.deep_drain_behind if self.behind else p.deep_drain
+            f = deep if (severe or self.last_delta > p.deep_delay or self._collapsed(t, achieved)) else p.drain_factor
             return self._set(max(p.r_min, f * c), "bloat_fast_down")
         # no bloat: maybe probe upwards
         load = shaper_load if shaper_load is not None else (achieved / self.rate if self.rate else 0)

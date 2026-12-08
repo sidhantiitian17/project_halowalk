@@ -81,7 +81,7 @@ def test_capacity_step_5_to_1_drains_and_settles():
     assert 0.95 * 20.0 <= e.c_hi and e.c_lo <= 1.05 * 20.0     # reported range brackets the truth
     # emergency cut never drops below r_min and is ~drain_factor of the evidence
     cut = next(o for o in out if o[3] == "bloat_fast_down")
-    assert cut[2] in (pytest.approx(p.drain_factor * 20.0, rel=0.05), pytest.approx(p.deep_drain * 20.0, rel=0.05))  # deep queue -> deep_drain
+    assert cut[2] in (pytest.approx(p.drain_factor * 20.0, rel=0.05), pytest.approx(p.deep_drain_behind * 20.0, rel=0.05))  # deep queue -> deep_drain_behind (download)
 
 
 def test_capacity_step_queue_actually_drained():

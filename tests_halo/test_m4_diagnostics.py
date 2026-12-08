@@ -154,9 +154,10 @@ def test_rate_timing_preserves_rate_and_tin_decisions(monkeypatch, state_dir):
 
     before, after = replay(False), replay(True)
     assert before[:-1] == after[:-1]
-    # Captured by replaying the same trace against the pre-instrumentation controller.
+    # Captured by replaying the same trace against the pre-instrumentation controller. The first cut is
+    # deep_drain_behind x 12 Mbit/s evidence: 7200 kbit since 2026-12-08 (was 3600 at deep drain 0.30).
     assert after[0] == [f"tc qdisc change dev lan0 root cake bandwidth {kbps}kbit"
-                        for kbps in (3600, 8400, 10800)]
+                        for kbps in (7200, 8400, 10800)]
     assert after[1] == [(101.2, True, None), (101.3, True, None), (103.9, False, 2.7)]
     timing_keys = {"decision_t", "apply_start_t", "apply_end_t", "apply_s"}
     assert before[-1] == [(kind, {k: v for k, v in fields.items() if k not in timing_keys})
