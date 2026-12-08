@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { apiAvailable, connect, disconnect, useSession } from "../lib/api"
+import { apiAvailable, autoConnect, connect, disconnect, useSession } from "../lib/api"
 import { dashHref, type Page } from "../lib/route"
 import { SourceBadge } from "../components/Badges"
 import { ClassifierPage, DevicesPage, ExperimentsPage, IntentsPage, LinkPage, OverviewPage, QueuesPage, RequirementsPage, SafetyPage } from "./pages"
@@ -25,6 +25,8 @@ function Icon({ d }: { d: string }) {
 function ConnectBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
   const s = useSession()
   const [token, setToken] = useState("")
+  const [auto, setAuto] = useState<"trying" | "ok" | "no">(apiAvailable ? "trying" : "no")
+  useEffect(() => { if (apiAvailable) autoConnect().then(ok => setAuto(ok ? "ok" : "no")) }, [])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!token.trim()) return
@@ -52,12 +54,14 @@ function ConnectBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
         <div className="flex items-center gap-2 text-[12.5px]">
           <span className={`h-2.5 w-2.5 rounded-full ${s.state === "ok" ? "bg-emerald-500" : s.state === "connecting" ? "bg-amber-400" : "bg-red-500"}`} />
           <span className="text-slate-600">{s.state === "ok" ? `Connected · sample ${new Date((s.metrics?.sampled_at ?? 0) * 1000).toLocaleTimeString()}` : s.error ?? "Connecting…"}</span>
-          <button className="btn btn-ghost !py-1" onClick={() => disconnect("Disconnected.")}>Disconnect</button>
+          {auto !== "ok" && <button className="btn btn-ghost !py-1" onClick={() => disconnect("Disconnected.")}>Disconnect</button>}
         </div>
+      ) : auto === "trying" ? (
+        <span className="text-[12.5px] text-slate-500">Connecting to this gateway…</span>
       ) : (
         <form onSubmit={submit} className="flex items-center gap-2">
           <label className="sr-only" htmlFor="token">API token</label>
-          <input id="token" type="password" autoComplete="off" className="input w-56" placeholder="Gateway API token" value={token} onChange={e => setToken(e.target.value)} />
+          <input id="token" type="password" autoComplete="off" className="input w-56" placeholder="API token (only needed from another device)" value={token} onChange={e => setToken(e.target.value)} />
           <button className="btn btn-primary !py-1.5">Connect</button>
           {s.error && <span className="text-[12px] text-red-600">{s.error}</span>}
         </form>

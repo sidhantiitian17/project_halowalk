@@ -140,6 +140,22 @@ export function connect(token: string) {
   timer = window.setInterval(poll, 2000)
 }
 
+// On the gateway machine itself the server hands the dashboard its token (GET /v1/session, same-host only),
+// so no one has to type it. Other LAN devices get 403 and fall back to the token box.
+export async function autoConnect(): Promise<boolean> {
+  if (!apiAvailable || session.token) return !!session.token
+  try {
+    const r = await fetch("/v1/session", { cache: "no-store", credentials: "omit" })
+    if (!r.ok) return false
+    const j = await r.json()
+    if (typeof j.token !== "string" || !j.token) return false
+    connect(j.token)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function disconnect(message: string | null = null) {
   window.clearInterval(timer)
   set({ token: null, state: "disconnected", error: message, metrics: null, history: [], receivedAt: null })

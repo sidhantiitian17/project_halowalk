@@ -67,6 +67,23 @@ def auth(authorization: str = Header(default="")):
     raise HTTPException(401, "missing or invalid bearer token")
 
 
+def _same_host(request: Request) -> bool:
+    """True only for a browser on the gateway machine itself: the peer address equals the address the request
+    arrived on (or is loopback), and the Host header names that address. The Host check blocks DNS rebinding,
+    and the API sends no CORS headers, so other web origins cannot read the response."""
+    client = request.client.host if request.client else ""
+    server = (request.scope.get("server") or ("", 0))[0] or ""
+    try:
+        peer = ipaddress.ip_address(client)
+    except ValueError:
+        return False
+    if not (peer.is_loopback or client == server):
+        return False
+    host = request.headers.get("host", "")
+    host = host[1:host.index("]")] if host.startswith("[") and "]" in host else host.rsplit(":", 1)[0]
+    return host in {"localhost", "127.0.0.1", "::1", server}
+
+
 def load(p, d):
     try:
         return json.load(open(p))
@@ -996,6 +1013,18 @@ def _ui_file(rel):
     if UI_DIR not in path.parents or not path.is_file() or path.suffix not in UI_TYPES:
         return None
     return path
+
+
+@app.get("/v1/session", include_in_schema=False)
+def local_session(request: Request):
+    """Sign the dashboard in automatically when it is opened on the gateway machine itself (a judge on
+    localhost, or the hold-mode laptop). Other LAN devices get 403 and still need the bearer token.
+    Named-principal deployments (HALO_API_TOKENS) never hand out a token."""
+    if PRINCIPALS or not TOKEN:
+        raise HTTPException(404, "auto_session_unavailable")
+    if not _same_host(request):
+        raise HTTPException(403, "auto_session_local_only")
+    return JSONResponse({"token": TOKEN}, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/ui", include_in_schema=False)

@@ -446,8 +446,9 @@ Without a running controller the live numbers show `n/a`; everything else works.
      22 partial, 1 not applicable), scope, evidence class and implementation files. Filter by section or status.
    - **Experiments**: every recorded number, filterable by environment (emulation, native, hybrid, physical).
    - **Overview, Link, Queues, Devices, Intents, Classifier, Safety**: the recorded run replays.
-4. Switch to **Live**, paste `judge-demo-token` into the token box and press Enter (the token stays in memory only;
-   reloading the page forgets it). Open **Intents & Laya** and type a request into **Ask in your own words**:
+4. The dashboard opens in **Live** and connects by itself (green "Connected"): no token to type. A browser on the
+   machine running HALO is signed in automatically; another device on the network still needs the token
+   (see the troubleshooting table). Open **Intents & Laya** and type a request into **Ask in your own words**:
    - `Prioritise my Zoom call for 45 minutes`, `Gaming ko 1 ghanta priority do` (Hinglish) or
      `Slow down the TV downloads for 2 hours`.
    - Press **Understand**. The gateway proposes the action, traffic class, device and timer. Nothing is applied until
@@ -598,12 +599,11 @@ Ubuntu desktop).
    Wait for `HOLD READY: http://<laptop-ip>:8080/ui/`. In another terminal:
 
    ```sh
-   sudo cat /run/halo-hold/token                       # the dashboard token for this session
    ssh -i ~/.ssh/halo_oppo -p 8022 <termux-user>@<phone-ip> \
      'iperf3 -c <laptop-ip> -p 5201 -R -t 180'         # a 3-minute download on the phone through HALO
    ```
 
-   Open the printed URL, choose **Live**, paste the token and try each feature:
+   Open the printed URL on the laptop. The dashboard connects by itself in **Live**. Try each feature:
 
    | Feature (Case Study 3) | Where | What you should see |
    | --- | --- | --- |
@@ -646,7 +646,7 @@ which is why this guide does not use one.
 | `HALO_PHONE_USER is not set` | Set it in `.env` (Termux `whoami`). |
 | Phone preflight fails over SSH | Start `sshd` in Termux, keep Termux open, and check `ssh -i ~/.ssh/halo_oppo -p 8022 …` works without a password. |
 | `Permission denied` reading `hw/results/…` | The results are written by root: score or read them with `sudo`. |
-| Dashboard shows `Not connected` after a reload | By design the token is kept in memory only. Paste it again. |
+| The dashboard asks for a token | It is open on another device (for example the phone). Automatic sign-in works only on the machine running HALO: open it there, or paste the token (`judge-demo-token` in Level 2, `sudo cat /run/halo-hold/token` in hold mode). |
 | Laya option returns "Laya is not installed" | Install `client/requirements-laya-client.txt` on the machine running the API, or use the rule parser. |
 | `hostapd: Could not set channel for kernel driver` | The Wi-Fi driver cannot run an access point and a client at once. Use the same-Wi-Fi method above. |
 | A run was interrupted | Follow [hw/RECOVERY.md](hw/RECOVERY.md); `sudo hw/restore.sh hw/results/<id>/host` verifies against the original snapshot. |
