@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { apiAvailable, autoConnect, connect, disconnect, useSession } from "../lib/api"
 import { dashHref, type Page } from "../lib/route"
-import { SourceBadge } from "../components/Badges"
 import { ClassifierPage, DevicesPage, ExperimentsPage, IntentsPage, LinkPage, OverviewPage, QueuesPage, RequirementsPage, SafetyPage } from "./pages"
 
 export type Mode = "live" | "recorded"
@@ -22,7 +21,10 @@ function Icon({ d }: { d: string }) {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 }
 
-function ConnectBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void }) {
+// Where the explainer's Live button points: the gateway dashboard from README Level 2 (override at build time).
+const GATEWAY_URL: string = import.meta.env.VITE_HALO_GATEWAY_URL ?? "http://127.0.0.1:8080/ui/"
+
+function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) => void; page: string }) {
   const s = useSession()
   const [token, setToken] = useState("")
   const [auto, setAuto] = useState<"trying" | "ok" | "no">(apiAvailable ? "trying" : "no")
@@ -35,10 +37,15 @@ function ConnectBar({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
     setMode("live")
   }
   if (!apiAvailable) {
+    // The explainer is static: Live opens the same page on the HALO gateway dashboard, which signs in by itself.
     return (
-      <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-600">
-        <SourceBadge source="recorded" />
-        <span>Archived results from the repository. Live mode runs on the gateway at <code className="rounded bg-slate-100 px-1">/ui</code>.</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <div role="radiogroup" className="inline-flex rounded-full bg-slate-100 p-1 text-[12.5px] font-semibold">
+          <a role="radio" aria-checked={false} href={`${GATEWAY_URL}#/${page}`} title="Open the live gateway dashboard (HALO must be running)"
+             className="rounded-full px-3 py-1 text-slate-500 hover:text-slate-800">Live ↗</a>
+          <span role="radio" aria-checked={true} className="rounded-full bg-white px-3 py-1 text-slate-800 shadow">Recorded</span>
+        </div>
+        <span className="text-[12px] text-slate-500">Live needs HALO running: <code className="rounded bg-slate-100 px-1">{GATEWAY_URL}</code></span>
       </div>
     )
   }
@@ -111,7 +118,7 @@ export default function Dashboard({ page }: { page: string }) {
                 <p className="text-[12px] text-slate-500">Problem statement: {current.ps}</p>
               </div>
             </div>
-            <ConnectBar mode={mode} setMode={setMode} />
+            <ConnectBar mode={mode} setMode={setMode} page={current.id} />
           </header>
           <Page mode={mode} />
         </main>
