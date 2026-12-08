@@ -54,6 +54,14 @@ dashboard_metrics = DashboardMetrics(STATE_DIR, CTL_OUT, enf)
 UI_DIR = Path(os.environ.get("HALO_UI_DIR", Path(__file__).with_name("ui_dist"))).resolve()
 UI_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
           "connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+# The explainer site (npm run build:site, kept outside the repository) is served at / when it has been built, so the
+# story pages and the live dashboard share one address. Its policy also allows the videos and 3D models it shows.
+SITE_DIR = Path(os.environ.get("HALO_SITE_DIR", Path(__file__).resolve().parent.parent.parent / "halowalk-site")).resolve()
+SITE_CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "media-src 'self'; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; form-action 'none'; "
+            "base-uri 'none'; frame-ancestors 'none'")
+SITE_TYPES = {".mp4": "video/mp4", ".webm": "video/webm", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+              ".glb": "model/gltf-binary", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8"}
 UI_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
             ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json"}
 
@@ -1063,6 +1071,37 @@ def warm_up():
         json.dumps({"a": 1})
     except Exception:
         pass
+
+
+_SITE_HEADERS = {**_UI_HEADERS, "Content-Security-Policy": SITE_CSP}
+
+
+def _site_file(rel):
+    """A file inside the built explainer site, or None (same rules as the dashboard bundle)."""
+    if not rel or any(part.startswith(".") for part in rel.split("/")):
+        return None
+    path = (SITE_DIR / rel).resolve()
+    if SITE_DIR not in path.parents or not path.is_file() or path.suffix not in {**UI_TYPES, **SITE_TYPES}:
+        return None
+    return path
+
+
+@app.get("/", include_in_schema=False)
+def site_index():
+    """The explainer homepage when it has been built; otherwise straight to the dashboard."""
+    path = _site_file("index.html")
+    if path is None:
+        return RedirectResponse("/ui/", status_code=307)
+    return FileResponse(path, media_type=UI_TYPES[".html"], headers=_SITE_HEADERS)
+
+
+@app.get("/{rel:path}", include_in_schema=False)
+def site_file(rel: str):
+    """Explainer assets, media and models. Registered last, so every API and /ui route takes precedence."""
+    path = _site_file(rel)
+    if path is None:
+        raise HTTPException(404, "not_found")
+    return FileResponse(path, media_type={**UI_TYPES, **SITE_TYPES}[path.suffix], headers=_SITE_HEADERS)
 
 
 if __name__ == "__main__":

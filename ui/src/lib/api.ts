@@ -85,7 +85,23 @@ const set = (patch: Partial<Session>) => {
   emit()
 }
 
-export const apiAvailable = import.meta.env.MODE === "router"
+// The gateway build always has the API. The explainer build has it only when the HALO server itself serves the site
+// (same origin): detectGateway() checks once at start-up, before the first render.
+export let apiAvailable = import.meta.env.MODE === "router"
+
+export async function detectGateway(): Promise<void> {
+  if (apiAvailable) return
+  try {
+    const ctl = new AbortController()
+    const t = window.setTimeout(() => ctl.abort(), 1500)
+    const r = await fetch("/v1/health", { cache: "no-store", credentials: "omit", signal: ctl.signal })
+    window.clearTimeout(t)
+    const j = r.ok && r.headers.get("content-type")?.includes("application/json") ? await r.json() : null
+    apiAvailable = !!j && typeof j === "object" && "controller_heartbeat_age_s" in j
+  } catch {
+    apiAvailable = false
+  }
+}
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const token = session.token

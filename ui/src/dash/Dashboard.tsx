@@ -22,6 +22,7 @@ function Icon({ d }: { d: string }) {
 }
 
 // Where the explainer's Live button points: the gateway dashboard from README Level 2 (override at build time).
+const IS_SITE = import.meta.env.MODE !== "router"
 const GATEWAY_URL: string = import.meta.env.VITE_HALO_GATEWAY_URL ?? "http://127.0.0.1:8080/ui/"
 
 function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) => void; page: string }) {
@@ -90,7 +91,7 @@ export default function Dashboard({ page }: { page: string }) {
     <div className="dash min-h-screen">
       <div className="mx-auto flex max-w-[1500px] gap-5 p-3 md:p-5">
         <aside className={`${open ? "fixed inset-3 z-40 block" : "hidden"} card w-64 shrink-0 self-start p-4 lg:sticky lg:top-5 lg:block`}>
-          <a href={apiAvailable ? dashHref() : "#top"} className="flex items-center gap-2 px-2 py-2">
+          <a href={IS_SITE ? "#top" : dashHref()} className="flex items-center gap-2 px-2 py-2">
             <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden><circle cx="13" cy="13" r="10" fill="none" stroke="#1e88e5" strokeWidth="2.5" /><circle cx="13" cy="13" r="3" fill="#1e88e5" /></svg>
             <span className="text-[18px] font-bold tracking-tight text-slate-800">HALO-Walk</span>
           </a>
@@ -103,7 +104,7 @@ export default function Dashboard({ page }: { page: string }) {
               </a>
             ))}
           </nav>
-          {!apiAvailable && (
+          {IS_SITE && (
             <a href="#top" className="mt-6 flex items-center gap-2 rounded-2xl bg-[#1e88e5] px-4 py-3 text-[13px] font-semibold text-white hover:bg-[#1565c0]">← Explainer homepage</a>
           )}
           <p className="mt-6 px-3 text-[11px] leading-snug text-slate-400">Every value is labelled live (from the gateway) or recorded (from the repository), with its test environment.</p>

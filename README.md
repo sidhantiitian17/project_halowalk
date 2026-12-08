@@ -440,7 +440,8 @@ Without a running controller the live numbers show `n/a`; everything else works.
      .venv/bin/python -m halo.api
    ```
 
-2. Open **http://127.0.0.1:8080/ui/** in a browser.
+2. Open **http://127.0.0.1:8080/ui/** in a browser (or **http://127.0.0.1:8080/** for the explainer website with the
+   same live dashboard, once it is built as shown below).
 3. Switch to **Recorded** (top right) to browse every measured result with its environment and source file:
    - **Requirements**: all 134 official Case Study 3 lines with their status (69 verified, 42 documented,
      22 partial, 1 not applicable), scope, evidence class and implementation files. Filter by section or status.
@@ -468,14 +469,20 @@ Without a running controller the live numbers show `n/a`; everything else works.
    (about 1 GB of downloads, including PyTorch and the model).
 6. Stop the API with Ctrl+C.
 
-**Optional: the explainer website** (scroll story, videos, 3D models and the dashboard in recorded mode). Needs Node.js 22:
+**Optional: the explainer website on the same address** (scroll story, videos, 3D models and the live dashboard).
+Needs Node.js 22. Build it once, then restart the API from step 1: the gateway serves it at **http://127.0.0.1:8080/**,
+and its dashboard opens in Live and connects by itself.
 
 ```sh
 cd ui
 npm ci
-npm run build:site            # writes ../../halowalk-site/ (outside the repository); set HALO_SITE_OUT to change it
-cd ../../halowalk-site && python3 -m http.server 8000     # open http://127.0.0.1:8000/
+npm run build:site            # writes ../../halowalk-site/ (outside the repository), which the API serves at /
+cd ..
 ```
+
+The build stays outside the repository; set `HALO_SITE_OUT` (build) and `HALO_SITE_DIR` (API) to use another folder.
+Hosted as plain static files (for example GitHub Pages), the same build shows recorded results, and its **Live ↗**
+button opens the gateway at http://127.0.0.1:8080/ui/.
 
 Use `npm run dev` in `ui/` for a hot-reloading development server, and `npm run build:router` to rebuild the
 dashboard bundle in `halo/ui_dist/`.
