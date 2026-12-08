@@ -254,7 +254,7 @@ export function QueuesPage({ mode }: PageProps) {
                     <thead><tr><th className="th">Tin</th><th className="th w-40">Throughput</th><th className="th">Queue</th><th className="th">Delay avg / peak</th><th className="th">Drops</th></tr></thead>
                     <tbody>{rows.map(r => (
                       <tr key={r.tin}>
-                        <td className="td font-semibold" style={{ color: TIN_COLOR[r.tin] ?? "#334155" }}>{r.tin}</td>
+                        <td className="td font-semibold" style={{ color: TIN_COLOR[r.tin] ?? "var(--color-slate-700)" }}>{r.tin}</td>
                         <td className="td"><Bar value={r.throughput_mbit} max={maxT} color={TIN_COLOR[r.tin] ?? "#64748b"} /><span className="text-[12px] text-slate-500">{fmt(r.throughput_mbit)} Mbit/s</span></td>
                         <td className="td">{fmt(r.backlog_bytes)} B<br /><span className="text-[12px] text-slate-500">{fmt(r.backlog_ms)} ms</span></td>
                         <td className="td">{fmt(r.avg_delay_ms)} / {fmt(r.peak_delay_ms)} ms</td>

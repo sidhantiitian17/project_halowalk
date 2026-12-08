@@ -49,18 +49,37 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---- dashboard ---- */
-.dash { background: #f3f6fa; color: #1f2937; }
-.card { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.05); }
-.th { text-align: left; font-size: 12px; font-weight: 600; color: #475569; padding: .6rem .75rem; border-bottom: 1px solid #e2e8f0; }
-.td { font-size: 13px; padding: .6rem .75rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+/* ---- dashboard (dark) ---- */
+/* Tailwind v4 utilities read the palette from CSS variables, so the dashboard re-maps the shades it uses:
+   light tints (50/100) become dark tinted surfaces and dark text shades (600-900) become light text. */
+.dash {
+  color-scheme: dark;
+  background: #070b11; color: #dbe3ec;
+  --dash-surface: #0f1620; --dash-raised: #16202c; --dash-line: #243142;
+  --color-slate-50: #111a25; --color-slate-100: #172230; --color-slate-200: #243142; --color-slate-300: #34445a;
+  --color-slate-400: #8392a6; --color-slate-500: #98a6b8; --color-slate-600: #b3bfcd; --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0; --color-slate-900: #f1f5f9;
+  --color-sky-50: #0c2233; --color-sky-100: #0f2d44; --color-sky-600: #38bdf8; --color-sky-700: #7dd3fc; --color-sky-800: #bae6fd;
+  --color-emerald-50: #0b241c; --color-emerald-100: #0e3226; --color-emerald-700: #6ee7b7; --color-emerald-800: #a7f3d0;
+  --color-amber-50: #2a1f0a; --color-amber-100: #3a2a0b; --color-amber-600: #fbbf24; --color-amber-700: #fcd34d; --color-amber-800: #fde68a;
+  --color-red-100: #3b1414; --color-red-600: #f87171; --color-red-700: #fca5a5;
+  --color-violet-100: #241a40; --color-violet-600: #a78bfa; --color-violet-700: #c4b5fd;
+  --color-indigo-600: #818cf8; --color-zinc-600: #a1a1aa;
+}
+.card { background: var(--dash-surface); border: 1px solid var(--dash-line); border-radius: 1rem; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.th { text-align: left; font-size: 12px; font-weight: 600; color: #98a6b8; padding: .6rem .75rem; border-bottom: 1px solid var(--dash-line); }
+.td { font-size: 13px; padding: .6rem .75rem; border-bottom: 1px solid #18222f; vertical-align: top; }
 .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: .65rem; padding: .45rem .85rem; font-size: 13px; font-weight: 600; transition: background .15s; }
 .btn-primary { background: var(--color-brand); color: #fff; }
-.btn-primary:hover { background: #1565c0; }
-.btn-ghost { background: #eef3f9; color: #1e3a5f; }
-.btn-ghost:hover { background: #e1e9f3; }
+.btn-primary:hover { background: #42a5f5; }
+.btn-ghost { background: var(--dash-raised); color: #cfe3f7; border: 1px solid var(--dash-line); }
+.btn-ghost:hover { background: #1d2a39; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.input { border: 1px solid #d7dee8; border-radius: .6rem; padding: .45rem .7rem; font-size: 13px; background: #fff; }
-.input:focus { outline: 2px solid #90caf9; border-color: #1e88e5; }
+.input { border: 1px solid #2c3b4f; border-radius: .6rem; padding: .45rem .7rem; font-size: 13px; background: #0b121b; color: #e2e8f0; }
+.input::placeholder { color: #6b7a8f; }
+.input:focus { outline: 2px solid #1e88e5; border-color: #42a5f5; }
 
 }
+
+/* unlayered so it wins over the Tailwind utility */
+.dash .bg-white { background-color: var(--dash-raised); }

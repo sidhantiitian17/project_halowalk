@@ -73,7 +73,7 @@ export function LineChart({ series, height = 180, yLabel, xLabel }: {
     <div ref={box}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-full" role="img" aria-label={yLabel}>
       {ticks.map(t => (
-        <g key={t}><line x1={PL} x2={W - PR} y1={sy(t)} y2={sy(t)} stroke="#e2e8f0" />
+        <g key={t}><line x1={PL} x2={W - PR} y1={sy(t)} y2={sy(t)} style={{ stroke: "var(--color-slate-200)" }} />
           <text x={PL - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#94a3b8">{fmt(t, 1)}</text></g>
       ))}
       {series.map(s => {
@@ -89,13 +89,13 @@ export function LineChart({ series, height = 180, yLabel, xLabel }: {
         })
         return <path key={s.name} d={d} fill="none" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} />
       })}
-      {yLabel && <text x={PL - 6} y={14} textAnchor="end" fontSize="11" fill="#64748b">{yLabel}</text>}
+      {yLabel && <text x={PL - 6} y={14} textAnchor="end" fontSize="11" style={{ fill: "var(--color-slate-500)" }}>{yLabel}</text>}
       {xLabel && <text x={W - PR} y={H - 6} textAnchor="end" fontSize="10" fill="#94a3b8">{xLabel}</text>}
       <g transform={`translate(${PL + 6}, 6)`}>
         {series.map((s, i) => (
           <g key={s.name} transform={`translate(${i * 170}, 0)`}>
             <line x1="0" x2="14" y1="5" y2="5" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "4 3" : undefined} />
-            <text x="18" y="9" fontSize="11.5" fill="#475569">{s.name}</text>
+            <text x="18" y="9" fontSize="11.5" style={{ fill: "var(--color-slate-600)" }}>{s.name}</text>
           </g>
         ))}
       </g>
