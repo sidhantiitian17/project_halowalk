@@ -32,7 +32,7 @@ Hardware coverage, workload representativeness, CPU overhead and starvation guar
 | --- | --- |
 | Build, rig and guest demo | [Quick start](README.md) · [Setup and hardware recipes](docs/setup/SETUP.md) · [Troubleshooting](docs/setup/troubleshooting.md) · [Demo script](scripts/demo.sh) |
 | Submission ZIP and SHA-256 checksum | [Build from a clean checkout](docs/setup/SETUP.md#build-the-submission-zip) · [Archive script](scripts/make_submission_zip.sh) |
-| Interfaces and visuals | [Live dashboard](halo/dashboard.html) · [API](halo/api.py) · [Simulator source](visualizer/) · [Offline slides and notes](docs/presentation/index.html) |
+| Interfaces and visuals | [Dashboard and explainer site](ui/README.md) · [API](halo/api.py) · [Recorded-number builder](scripts/build_ui_evidence.py) · [Offline slides and notes](docs/presentation/index.html) |
 | Documentation figures and traceability | [Results figures](README.md#results-by-evidence-class) · [Image sources](docs/images/SOURCES.md) · [Mapping generator](scripts/make_requirement_mapping.py) · [Figure generator](scripts/make_readme_figures.py) |
 | Evidence ledger and replay | [Report](docs/evidence/EVIDENCE.md) · [Machine-readable evidence](docs/evidence/evidence.json) · [Replay](docs/setup/REPLAY.md) · [Archive checksum](docs/evidence/ARCHIVE.sha256) · [Output digests](docs/evidence/DIGESTS.sha256) |
 | Review and provenance | [Re-audit](docs/audits/AUDIT_FINAL2.md) · [W28 closeout](experiments/w28/W28_REPORT.md) · [Audit index](docs/audits/README.md) · [Manifest and exclusions](PROVENANCE.md) · [W29 verification report](W29_REPORT.md) · [W30 documentation report](experiments/W30_REPORT.md) |

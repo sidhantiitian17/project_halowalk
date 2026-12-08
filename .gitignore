@@ -31,5 +31,7 @@ halo/libhalo_sentinel.so
 
 # Standalone repository local build and run output
 /results/raw/
-/visualizer/node_modules/
-/visualizer/dist/
+
+# Source bundles of the UI (kept outside the repository)
+/halowalk-site.zip
+/project_halowalk-ui-unified.zip

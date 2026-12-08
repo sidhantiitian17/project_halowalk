@@ -7,8 +7,8 @@ import functools, ipaddress, json, os, re, signal, socket, sys, threading, time
 from pathlib import Path
 from typing import Literal
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from halo import intent_log, owner, policy
 from halo.dashboard_metrics import DashboardMetrics
@@ -50,7 +50,12 @@ AUTO_CEILING_S = float(os.environ.get("HALO_AUTO_CEILING_S", "1800"))        # a
 AUTO_PRINCIPALS = set(os.environ.get("HALO_AUTO_PRINCIPALS", "auto").split(",")) - {""}   # named principals that are the detector
 MAC_RE = re.compile(r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$")
 dashboard_metrics = DashboardMetrics(STATE_DIR, CTL_OUT, enf)
-_UI = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
+# The dashboard is a static bundle built from ui/ (npm run build:router). It is optional: the API never depends on it.
+UI_DIR = Path(os.environ.get("HALO_UI_DIR", Path(__file__).with_name("ui_dist"))).resolve()
+UI_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+          "connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+UI_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+            ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json"}
 
 
 def auth(authorization: str = Header(default="")):
@@ -905,6 +910,42 @@ def intent_events(limit: int = 50):
     return {"t": time.time(), "events": intent_log.present(intent_log.read_events(CTL_OUT), time.time(), limit)}
 
 
+class NLRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=300, description="A priority request in plain words (English, Hindi or Hinglish)")
+    parser: Literal["auto", "rules", "laya"] = Field("auto", description="auto = the rule parser (higher measured accuracy: 75 % vs 41 % action accuracy on the 227-utterance benchmark); laya = the on-device model when installed")
+
+
+_NL_PARSERS = {}
+
+
+def _nl_parser(choice):
+    """The natural-language parsers of client/laya_intent. Laya is optional and loaded once; the reply names the parser that ran."""
+    import importlib.util
+    have_laya = importlib.util.find_spec("laya") is not None
+    name = "rules" if choice == "auto" else choice
+    if name == "laya" and not have_laya:
+        raise HTTPException(503, "laya_not_installed")
+    if name not in _NL_PARSERS:
+        from client.laya_intent.laya_parser import LayaParser
+        from client.laya_intent.rules import RulesParser
+        _NL_PARSERS[name] = LayaParser() if name == "laya" else RulesParser()
+    return _NL_PARSERS[name]
+
+
+@app.post("/v1/intents/parse", dependencies=[Depends(auth)])
+def parse_intent(req: NLRequest, request: Request):
+    """Read-only: turn a sentence into a proposed intent. Nothing is applied; the client confirms and calls /v1/intents."""
+    parser = _nl_parser(req.parser)
+    labels = [l for l in _labels().values() if isinstance(l, str) and l]
+    try:
+        p = parser.parse(req.text, labels)
+    except Exception as e:                                                    # a model failure is reported, never guessed
+        raise HTTPException(502, f"parser_failed: {type(e).__name__}")
+    return {"action": p.action, "cls": p.cls, "duration_s": p.duration_s, "target": p.target,
+            "confidence": p.confidence, "parser": p.parser, "notes": list(p.notes),
+            "requester": request.client.host if request.client else None, "max_ttl": lim.max_lease_ttl}
+
+
 @app.get("/v1/flows", dependencies=[Depends(auth)])
 def flows():
     return load(os.path.join(STATE_DIR, "flows.json"), {"flows": []})
@@ -943,12 +984,33 @@ def metrics():
     return "\n".join(out) + "\n"
 
 
-@app.get("/ui", response_class=HTMLResponse)
-def dashboard():
-    return HTMLResponse(_UI, headers={
-        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-                                   "connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
-    })
+_UI_HEADERS = {"Content-Security-Policy": UI_CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+               "Cache-Control": "no-cache"}
+
+
+def _ui_file(rel):
+    """A file inside the built bundle, or None. Rejects traversal, hidden files and unknown types."""
+    if not rel or any(part.startswith(".") for part in rel.split("/")):
+        return None
+    path = (UI_DIR / rel).resolve()
+    if UI_DIR not in path.parents or not path.is_file() or path.suffix not in UI_TYPES:
+        return None
+    return path
+
+
+@app.get("/ui", include_in_schema=False)
+def dashboard_redirect():
+    return RedirectResponse("/ui/", status_code=308)
+
+
+@app.get("/ui/{rel:path}", include_in_schema=False)
+def dashboard(rel: str = ""):
+    """The dashboard bundle. Unknown paths fall back to index.html (the app routes with the URL hash)."""
+    path = _ui_file(rel) or _ui_file("index.html")
+    if path is None:
+        return HTMLResponse("<!doctype html><title>HALO</title><p>Dashboard not built. Run <code>npm run build:router</code> in ui/.</p>",
+                            status_code=503, headers=_UI_HEADERS)
+    return FileResponse(path, media_type=UI_TYPES[path.suffix], headers=_UI_HEADERS)
 
 
 @app.get("/v1/metrics", dependencies=[Depends(auth)])

@@ -1,0 +1,6021 @@
+{
+ "generated_by": "scripts/build_ui_evidence.py",
+ "repo": "https://github.com/sidhantiitian17/project_halowalk/blob/main/",
+ "claims": {
+  "s1_fifo": {
+   "label": "S1 added call p99, FIFO (no QoS)",
+   "value": 599.57,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "FIFO **599.57 ms** → static CAKE **1.16 ms** → HALO **1.09 ms**"
+  },
+  "s1_cake": {
+   "label": "S1 added call p99, static CAKE",
+   "value": 1.16,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "FIFO **599.57 ms** → static CAKE **1.16 ms** → HALO **1.09 ms**"
+  },
+  "s1_halo": {
+   "label": "S1 added call p99, HALO (C3)",
+   "value": 1.09,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "FIFO **599.57 ms** → static CAKE **1.16 ms** → HALO **1.09 ms**"
+  },
+  "s1_jitter_fifo": {
+   "label": "S1 call jitter, FIFO",
+   "value": 0.7434,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "jitter 0.7434 → 0.3294 ms"
+  },
+  "s1_jitter_halo": {
+   "label": "S1 call jitter, HALO",
+   "value": 0.3294,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "jitter 0.7434 → 0.3294 ms"
+  },
+  "s1_loss_fifo": {
+   "label": "S1 loss under load, FIFO",
+   "value": 0.594,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "load loss 0.594 % → **0 %**"
+  },
+  "s1_loss_halo": {
+   "label": "S1 loss under load, HALO",
+   "value": 0,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "paired seed blocks",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "load loss 0.594 % → **0 %**"
+  },
+  "s1_hardened": {
+   "label": "S1 call p99 on hardened code",
+   "value": 12.2,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "1",
+   "revision": "adaa3f1",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "S1 call p99 was 12.2 ms"
+  },
+  "s2x_cake": {
+   "label": "S2X low-phase call p99, static CAKE",
+   "value": 599.46,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**599.46 ms** with static CAKE"
+  },
+  "s2x_autorate": {
+   "label": "S2X low-phase call p99, cake-autorate",
+   "value": 132.53,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**132.53 ms** with cake-autorate"
+  },
+  "s2x_halo": {
+   "label": "S2X low-phase call p99, HALO",
+   "value": 101.31,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**101.31 ms** with HALO"
+  },
+  "s2x_bulk_halo": {
+   "label": "S2X bulk goodput, HALO",
+   "value": 51.6,
+   "unit": "Mbit/s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "bulk goodput: 51.6"
+  },
+  "s2x_bulk_cake": {
+   "label": "S2X bulk goodput, static CAKE",
+   "value": 66.2,
+   "unit": "Mbit/s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "vs 66.2 (static)"
+  },
+  "s2x_bulk_autorate": {
+   "label": "S2X bulk goodput, cake-autorate",
+   "value": 60.5,
+   "unit": "Mbit/s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "60.5 (cake-autorate)"
+  },
+  "hyb_off": {
+   "label": "Hybrid download echo p95, unshaped",
+   "value": 862,
+   "unit": "ms",
+   "environment": "hybrid",
+   "status": "registered",
+   "n": "3 per arm",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "862 ms unshaped"
+  },
+  "hyb_cake": {
+   "label": "Hybrid download echo p95, static CAKE at plan rate",
+   "value": 840,
+   "unit": "ms",
+   "environment": "hybrid",
+   "status": "registered",
+   "n": "3 per arm",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**840 ms with static CAKE at the plan rate"
+  },
+  "hyb_halo": {
+   "label": "Hybrid download echo p95, HALO",
+   "value": 81,
+   "unit": "ms",
+   "environment": "hybrid",
+   "status": "registered",
+   "n": "3 per arm",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "and 81 ms with HALO**"
+  },
+  "hyb2_off": {
+   "label": "Hybrid re-run download echo p95, unshaped",
+   "value": 847.38,
+   "unit": "ms",
+   "environment": "hybrid",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "20261207T112945",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "842.67 static and 847.38 off"
+  },
+  "hyb2_cake": {
+   "label": "Hybrid re-run download echo p95, static CAKE",
+   "value": 842.67,
+   "unit": "ms",
+   "environment": "hybrid",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "20261207T112945",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "842.67 static and 847.38 off"
+  },
+  "hyb2_halo": {
+   "label": "Hybrid re-run download echo p95, HALO",
+   "value": 70.88,
+   "unit": "ms",
+   "environment": "hybrid",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "20261207T112945",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**70.88 ms HALO**"
+  },
+  "s3b_fifo": {
+   "label": "S3B game p95, FIFO",
+   "value": "≈ 600",
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "2 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| FIFO | ≈ 600 | 0 | none |"
+  },
+  "s3b_cake": {
+   "label": "S3B game p95, static CAKE",
+   "value": "12–17",
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "2 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| Static CAKE | 12–17 | 0 | none |"
+  },
+  "s3b_halo": {
+   "label": "S3B game p95, HALO",
+   "value": "12–17",
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "2 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| HALO | 12–17 | 0 | none |"
+  },
+  "m4_100_20": {
+   "label": "M4 adaptation 100→20 Mbit/s (median, PASS ≤ 2 s)",
+   "value": 1.6,
+   "unit": "s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "registered",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**100→20 Mbit/s: PASS (median 1.6 s)**"
+  },
+  "m4_50_10": {
+   "label": "M4 adaptation 50→10 Mbit/s (median, FAIL > 2 s)",
+   "value": 2.4,
+   "unit": "s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "registered",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**50→10 Mbit/s: FAIL (median 2.4 s)**"
+  },
+  "m4_recovery": {
+   "label": "Recovery after capacity returns",
+   "value": "≈ 15",
+   "unit": "s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "registered",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "recovery ≤ 30 s met (≈ 15 s)"
+  },
+  "g6_changes": {
+   "label": "G6 rate changes/min below plan rate (bound 12, FAIL)",
+   "value": 24.0,
+   "unit": "/min",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3",
+   "revision": "post-hoc",
+   "source": "docs/evidence/g6-stability/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g6-stability/README.md",
+   "quote": "18.7–24.0 changes/min"
+  },
+  "est_10": {
+   "label": "Estimator median error at 10 Mbit/s",
+   "value": 0.43,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "fixed-rate links",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"
+  },
+  "est_20": {
+   "label": "Estimator median error at 20 Mbit/s",
+   "value": 0.17,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "fixed-rate links",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"
+  },
+  "est_50": {
+   "label": "Estimator median error at 50 Mbit/s",
+   "value": 0.062,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "fixed-rate links",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"
+  },
+  "est_100": {
+   "label": "Estimator median error at 100 Mbit/s",
+   "value": 0.038,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "fixed-rate links",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"
+  },
+  "rollback_detect": {
+   "label": "Bad change detected and rolled back",
+   "value": 1.52,
+   "unit": "s",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3",
+   "revision": "follow-up",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "regression detected in **1.52 s**"
+  },
+  "safe_reach": {
+   "label": "SAFE state reached (upper bound)",
+   "value": 0.05,
+   "unit": "s",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3",
+   "revision": "follow-up",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "SAFE in **0.04–0.05 s**"
+  },
+  "m12": {
+   "label": "Controller CPU (registered M12, % of one core)",
+   "value": 0.3748,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "registered",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "**0.3748 %** of one core (median)"
+  },
+  "m12_hardened": {
+   "label": "Controller CPU on hardened code",
+   "value": 0.45,
+   "unit": "%",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "1",
+   "revision": "adaa3f1",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "Controller CPU was 0.45 % of one core."
+  },
+  "cpu_s1_inc": {
+   "label": "Total gateway CPU increment over static CAKE, S1",
+   "value": 1.0,
+   "unit": "% core",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| S1 (15.9 Mbit/s) | 16.63 → 17.66 | **+1.0**"
+  },
+  "cpu_s9_inc": {
+   "label": "Total gateway CPU increment over static CAKE, S9",
+   "value": 3.9,
+   "unit": "% core",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| S9 (≈ 41.5 Mbit/s) | 27.74 → 31.69 | **+3.9**"
+  },
+  "cls_heur_old": {
+   "label": "Heuristic classifier macro-F1 (before)",
+   "value": 0.4855,
+   "unit": "",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "628 flows",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "Macro-F1 improved from **0.4855 to 0.5701**"
+  },
+  "cls_heur": {
+   "label": "Heuristic classifier macro-F1 (shipped)",
+   "value": 0.5701,
+   "unit": "",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "628 flows",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "Macro-F1 improved from **0.4855 to 0.5701**"
+  },
+  "cls_ml": {
+   "label": "ML (XGBoost) macro-F1 offline",
+   "value": 0.9333,
+   "unit": "",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "offline",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "macro-F1 **0.9333** vs **0.4798**"
+  },
+  "cls_correct": {
+   "label": "Correction latency, wrong class → Voice tin",
+   "value": 1.006,
+   "unit": "s",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3",
+   "revision": "post-hoc",
+   "source": "docs/evidence/g4-correction/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g4-correction/README.md",
+   "quote": "| 1.006 s |"
+  },
+  "g5_min": {
+   "label": "Lowest victim bulk goodput under max priority use (floor 2.0)",
+   "value": 3.14,
+   "unit": "Mbit/s",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "6",
+   "revision": "post-hoc",
+   "source": "docs/evidence/g5-starvation/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g5-starvation/README.md",
+   "quote": "| r1404 | IPv6 | 3.14 / 9.82 |"
+  },
+  "s7_fifo": {
+   "label": "IPv6 S7 added call p99, FIFO",
+   "value": 599.53,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "post-hoc",
+   "source": "docs/evidence/ipv6-s7/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/ipv6-s7/README.md",
+   "quote": "| C0 (FIFO) | 599.49 | 599.53 | 599.53 | **599.53** |"
+  },
+  "s7_cake": {
+   "label": "IPv6 S7 added call p99, static CAKE",
+   "value": 1.15,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "post-hoc",
+   "source": "docs/evidence/ipv6-s7/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/ipv6-s7/README.md",
+   "quote": "| C1 (static CAKE) | 1.18 | 1.15 | 1.10 | **1.15** |"
+  },
+  "s7_halo": {
+   "label": "IPv6 S7 added call p99, HALO",
+   "value": 1.1,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "3 per arm",
+   "revision": "post-hoc",
+   "source": "docs/evidence/ipv6-s7/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/ipv6-s7/README.md",
+   "quote": "| C3 (HALO) | 1.10 | 1.16 | 1.06 | **1.10** |"
+  },
+  "s8_none": {
+   "label": "S8 whole-call p99, no intent",
+   "value": 11.19,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "6 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| no intent | 11.19 | 11.19 | 16.44 |"
+  },
+  "s8_auto": {
+   "label": "S8 whole-call p99, auto-detected intent",
+   "value": 11.14,
+   "unit": "ms",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "6 per arm",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| auto-detect | 11.13 | 11.14 | 16.44 |"
+  },
+  "laya_rules": {
+   "label": "Intent parser action accuracy, rules",
+   "value": 0.749,
+   "unit": "",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "227 utterances",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| Action accuracy | **0.749** | 0.405 |"
+  },
+  "laya_llm": {
+   "label": "Intent parser action accuracy, Laya",
+   "value": 0.405,
+   "unit": "",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "227 utterances",
+   "revision": "post-hoc",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| Action accuracy | **0.749** | 0.405 |"
+  },
+  "req_mand": {
+   "label": "Mandatory requirements VERIFIED (of 99)",
+   "value": 42,
+   "unit": "",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "audit",
+   "revision": "main",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| Mandatory (99) | 42 | 23 | 34 |"
+  },
+  "req_eval": {
+   "label": "Evaluation requirements VERIFIED (of 17)",
+   "value": 6,
+   "unit": "",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "n": "audit",
+   "revision": "main",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "| Evaluation (17) | 6 | 10 | 1 |"
+  }
+ },
+ "facts": {
+  "capture": {
+   "text": "bounded header prefixes only (24/28/64-byte IPv4 copies, 58-byte IPv6)",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "verify_rule": {
+   "text": "Only a measured NEUTRAL or IMPROVED result is committed as last-known-good.",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "lease_timeout": {
+   "text": "its kernel timeout is max(1, TTL − 1) s, so a lease can end up to 1 s early but never late.",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "slew": {
+   "text": "limits slew (≤ 6 changes per minute)",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "ml_no_gain": {
+   "text": "The ML classifier is better offline but showed no live gain, so the heuristic ships.",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "s3_tv": {
+   "text": "TV fairness inconclusive",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "s9": {
+   "text": "6 trials met all 7 household activity thresholds concurrently",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "physical": {
+   "text": "No QoS-benefit claim is made:",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "hybrid_incomplete": {
+   "text": "The stage verdict is INCOMPLETE because of a test-harness cleanup ordering defect",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "s8": {
+   "text": "the intent layer gave no practically meaningful latency benefit over C3 alone (≤ 0.1 ms)",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "laya": {
+   "text": "Laya is an optional multilingual front end, not a QoS improvement.",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "m4_cause": {
+   "text": "The cause: the gateway shapes downloads after the access queue",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
+  },
+  "g5": {
+   "text": "PASS, 6/6",
+   "source": "docs/evidence/g5-starvation/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g5-starvation/README.md"
+  },
+  "g6": {
+   "text": "FAIL, 0/3",
+   "source": "docs/evidence/g6-stability/README.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g6-stability/README.md"
+  }
+ },
+ "replays": {
+  "capacity": {
+   "source": "docs/evidence/g6-stability/raw/G6L/C3/r1501/meta.json",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "run": "G6L/C3/r1501",
+   "rows": [
+    {
+     "t": 11.99,
+     "down": 50,
+     "up": 10.0
+    },
+    {
+     "t": 132.0,
+     "down": 20,
+     "up": 4.0
+    },
+    {
+     "t": 252.0,
+     "down": 35,
+     "up": 7.0
+    },
+    {
+     "t": 372.0,
+     "down": 10,
+     "up": 2.0
+    },
+    {
+     "t": 492.0,
+     "down": 50,
+     "up": 10.0
+    },
+    {
+     "t": 612.0,
+     "down": 30,
+     "up": 6.0
+    },
+    {
+     "t": 732.0,
+     "down": 15,
+     "up": 3.0
+    },
+    {
+     "t": 852.0,
+     "down": 50,
+     "up": 10.0
+    },
+    {
+     "t": 972.0,
+     "down": 25,
+     "up": 5.0
+    },
+    {
+     "t": 1092.0,
+     "down": 50,
+     "up": 10.0
+    }
+   ]
+  },
+  "flows": {
+   "source": "docs/evidence/ipv6-s7/raw/S7/C3/r1313/flows.json",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "run": "S7/C3/r1313",
+   "rows": [
+    {
+     "proto": "udp",
+     "device": "fd00::10",
+     "cls": "call",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Video",
+     "override": null,
+     "rate_dn": 1.557
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "other",
+     "p": 0.5,
+     "abstain": true,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 0.0
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.165
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.182
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.162
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.172
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.15
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.146
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.177
+    },
+    {
+     "proto": "tcp",
+     "device": "fd00::15",
+     "cls": "bulk",
+     "p": 1.0,
+     "abstain": false,
+     "tin": "Best Effort",
+     "override": null,
+     "rate_dn": 2.129
+    }
+   ]
+  },
+  "rates": {
+   "source": "docs/evidence/g6-stability/raw/G6L/C3/r1501/ctl/events.jsonl",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "run": "G6L/C3/r1501",
+   "rows": [
+    {
+     "t": 132.66,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 5.985,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 132.97,
+     "dir": "dl",
+     "old": 5.985,
+     "new": 12.619,
+     "why": "drain_reopen"
+    },
+    {
+     "t": 133.17,
+     "dir": "dl",
+     "old": 12.619,
+     "new": 13.881,
+     "why": "drain_refine"
+    },
+    {
+     "t": 133.37,
+     "dir": "dl",
+     "old": 13.881,
+     "new": 15.269,
+     "why": "drain_refine"
+    },
+    {
+     "t": 133.57,
+     "dir": "dl",
+     "old": 15.269,
+     "new": 16.796,
+     "why": "drain_refine"
+    },
+    {
+     "t": 133.77,
+     "dir": "dl",
+     "old": 16.796,
+     "new": 17.956,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 139.8,
+     "dir": "dl",
+     "old": 17.956,
+     "new": 18.674,
+     "why": "slow_up"
+    },
+    {
+     "t": 140.3,
+     "dir": "dl",
+     "old": 18.674,
+     "new": 20.019,
+     "why": "slow_up"
+    },
+    {
+     "t": 140.8,
+     "dir": "dl",
+     "old": 20.019,
+     "new": 22.613,
+     "why": "slow_up"
+    },
+    {
+     "t": 141.31,
+     "dir": "dl",
+     "old": 22.613,
+     "new": 23.518,
+     "why": "slow_up"
+    },
+    {
+     "t": 141.81,
+     "dir": "dl",
+     "old": 23.518,
+     "new": 25.211,
+     "why": "slow_up"
+    },
+    {
+     "t": 143.32,
+     "dir": "dl",
+     "old": 25.211,
+     "new": 13.554,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 143.92,
+     "dir": "dl",
+     "old": 13.554,
+     "new": 17.426,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 155.98,
+     "dir": "dl",
+     "old": 17.426,
+     "new": 18.123,
+     "why": "slow_up"
+    },
+    {
+     "t": 156.48,
+     "dir": "dl",
+     "old": 18.123,
+     "new": 19.428,
+     "why": "slow_up"
+    },
+    {
+     "t": 157.89,
+     "dir": "dl",
+     "old": 19.428,
+     "new": 20.205,
+     "why": "slow_up"
+    },
+    {
+     "t": 158.79,
+     "dir": "dl",
+     "old": 20.205,
+     "new": 13.951,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 159.3,
+     "dir": "dl",
+     "old": 13.951,
+     "new": 17.937,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 172.16,
+     "dir": "dl",
+     "old": 17.937,
+     "new": 18.654,
+     "why": "slow_up"
+    },
+    {
+     "t": 172.66,
+     "dir": "dl",
+     "old": 18.654,
+     "new": 19.997,
+     "why": "slow_up"
+    },
+    {
+     "t": 173.57,
+     "dir": "dl",
+     "old": 19.997,
+     "new": 13.557,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 174.07,
+     "dir": "dl",
+     "old": 13.557,
+     "new": 17.43,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 186.12,
+     "dir": "dl",
+     "old": 17.43,
+     "new": 18.127,
+     "why": "slow_up"
+    },
+    {
+     "t": 186.63,
+     "dir": "dl",
+     "old": 18.127,
+     "new": 19.432,
+     "why": "slow_up"
+    },
+    {
+     "t": 188.14,
+     "dir": "dl",
+     "old": 19.432,
+     "new": 20.209,
+     "why": "slow_up"
+    },
+    {
+     "t": 188.64,
+     "dir": "dl",
+     "old": 20.209,
+     "new": 21.664,
+     "why": "slow_up"
+    },
+    {
+     "t": 189.34,
+     "dir": "dl",
+     "old": 21.664,
+     "new": 24.472,
+     "why": "slow_up"
+    },
+    {
+     "t": 189.85,
+     "dir": "dl",
+     "old": 24.472,
+     "new": 25.451,
+     "why": "slow_up"
+    },
+    {
+     "t": 190.75,
+     "dir": "dl",
+     "old": 25.451,
+     "new": 13.973,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 191.25,
+     "dir": "dl",
+     "old": 13.973,
+     "new": 17.966,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 203.31,
+     "dir": "dl",
+     "old": 17.966,
+     "new": 18.685,
+     "why": "slow_up"
+    },
+    {
+     "t": 203.82,
+     "dir": "dl",
+     "old": 18.685,
+     "new": 20.03,
+     "why": "slow_up"
+    },
+    {
+     "t": 204.52,
+     "dir": "dl",
+     "old": 20.03,
+     "new": 22.626,
+     "why": "slow_up"
+    },
+    {
+     "t": 205.02,
+     "dir": "dl",
+     "old": 22.626,
+     "new": 27.904,
+     "why": "slow_up"
+    },
+    {
+     "t": 206.23,
+     "dir": "dl",
+     "old": 27.904,
+     "new": 13.983,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 206.73,
+     "dir": "dl",
+     "old": 13.983,
+     "new": 17.978,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 218.79,
+     "dir": "dl",
+     "old": 17.978,
+     "new": 18.697,
+     "why": "slow_up"
+    },
+    {
+     "t": 219.29,
+     "dir": "dl",
+     "old": 18.697,
+     "new": 20.043,
+     "why": "slow_up"
+    },
+    {
+     "t": 219.8,
+     "dir": "dl",
+     "old": 20.043,
+     "new": 22.641,
+     "why": "slow_up"
+    },
+    {
+     "t": 220.6,
+     "dir": "dl",
+     "old": 22.641,
+     "new": 13.966,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 221.1,
+     "dir": "dl",
+     "old": 13.966,
+     "new": 17.957,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 233.16,
+     "dir": "dl",
+     "old": 17.957,
+     "new": 18.675,
+     "why": "slow_up"
+    },
+    {
+     "t": 233.67,
+     "dir": "dl",
+     "old": 18.675,
+     "new": 20.02,
+     "why": "slow_up"
+    },
+    {
+     "t": 234.17,
+     "dir": "dl",
+     "old": 20.02,
+     "new": 22.615,
+     "why": "slow_up"
+    },
+    {
+     "t": 234.87,
+     "dir": "dl",
+     "old": 22.615,
+     "new": 13.822,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 235.28,
+     "dir": "dl",
+     "old": 13.822,
+     "new": 17.772,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 248.14,
+     "dir": "dl",
+     "old": 17.772,
+     "new": 18.483,
+     "why": "slow_up"
+    },
+    {
+     "t": 248.64,
+     "dir": "dl",
+     "old": 18.483,
+     "new": 19.814,
+     "why": "slow_up"
+    },
+    {
+     "t": 249.15,
+     "dir": "dl",
+     "old": 19.814,
+     "new": 22.382,
+     "why": "slow_up"
+    },
+    {
+     "t": 250.15,
+     "dir": "dl",
+     "old": 22.382,
+     "new": 23.277,
+     "why": "slow_up"
+    },
+    {
+     "t": 250.86,
+     "dir": "dl",
+     "old": 23.277,
+     "new": 13.852,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 251.36,
+     "dir": "dl",
+     "old": 13.852,
+     "new": 17.809,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 263.42,
+     "dir": "dl",
+     "old": 17.809,
+     "new": 18.521,
+     "why": "slow_up"
+    },
+    {
+     "t": 264.13,
+     "dir": "dl",
+     "old": 18.521,
+     "new": 19.262,
+     "why": "slow_up"
+    },
+    {
+     "t": 264.63,
+     "dir": "dl",
+     "old": 19.262,
+     "new": 20.649,
+     "why": "slow_up"
+    },
+    {
+     "t": 265.13,
+     "dir": "dl",
+     "old": 20.649,
+     "new": 23.325,
+     "why": "slow_up"
+    },
+    {
+     "t": 265.63,
+     "dir": "dl",
+     "old": 23.325,
+     "new": 28.766,
+     "why": "slow_up"
+    },
+    {
+     "t": 266.14,
+     "dir": "dl",
+     "old": 28.766,
+     "new": 29.917,
+     "why": "slow_up"
+    },
+    {
+     "t": 266.64,
+     "dir": "dl",
+     "old": 29.917,
+     "new": 32.071,
+     "why": "slow_up"
+    },
+    {
+     "t": 267.64,
+     "dir": "dl",
+     "old": 32.071,
+     "new": 33.354,
+     "why": "slow_up"
+    },
+    {
+     "t": 268.15,
+     "dir": "dl",
+     "old": 33.354,
+     "new": 35.755,
+     "why": "slow_up"
+    },
+    {
+     "t": 268.65,
+     "dir": "dl",
+     "old": 35.755,
+     "new": 40.389,
+     "why": "slow_up"
+    },
+    {
+     "t": 270.16,
+     "dir": "dl",
+     "old": 40.389,
+     "new": 42.005,
+     "why": "slow_up"
+    },
+    {
+     "t": 270.86,
+     "dir": "dl",
+     "old": 42.005,
+     "new": 24.266,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 271.37,
+     "dir": "dl",
+     "old": 24.266,
+     "new": 31.199,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 277.4,
+     "dir": "dl",
+     "old": 31.199,
+     "new": 32.447,
+     "why": "slow_up"
+    },
+    {
+     "t": 277.9,
+     "dir": "dl",
+     "old": 32.447,
+     "new": 33.745,
+     "why": "slow_up"
+    },
+    {
+     "t": 278.4,
+     "dir": "dl",
+     "old": 33.745,
+     "new": 36.175,
+     "why": "slow_up"
+    },
+    {
+     "t": 278.9,
+     "dir": "dl",
+     "old": 36.175,
+     "new": 40.863,
+     "why": "slow_up"
+    },
+    {
+     "t": 279.41,
+     "dir": "dl",
+     "old": 40.863,
+     "new": 47.5,
+     "why": "slow_up"
+    },
+    {
+     "t": 280.82,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 24.479,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 281.32,
+     "dir": "dl",
+     "old": 24.479,
+     "new": 31.473,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 293.38,
+     "dir": "dl",
+     "old": 31.473,
+     "new": 32.732,
+     "why": "slow_up"
+    },
+    {
+     "t": 293.88,
+     "dir": "dl",
+     "old": 32.732,
+     "new": 34.041,
+     "why": "slow_up"
+    },
+    {
+     "t": 294.39,
+     "dir": "dl",
+     "old": 34.041,
+     "new": 36.492,
+     "why": "slow_up"
+    },
+    {
+     "t": 294.89,
+     "dir": "dl",
+     "old": 36.492,
+     "new": 41.221,
+     "why": "slow_up"
+    },
+    {
+     "t": 295.49,
+     "dir": "dl",
+     "old": 41.221,
+     "new": 47.5,
+     "why": "slow_up"
+    },
+    {
+     "t": 296.8,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 24.464,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 297.31,
+     "dir": "dl",
+     "old": 24.464,
+     "new": 31.454,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 310.17,
+     "dir": "dl",
+     "old": 31.454,
+     "new": 32.712,
+     "why": "slow_up"
+    },
+    {
+     "t": 310.68,
+     "dir": "dl",
+     "old": 32.712,
+     "new": 35.067,
+     "why": "slow_up"
+    },
+    {
+     "t": 312.18,
+     "dir": "dl",
+     "old": 35.067,
+     "new": 36.47,
+     "why": "slow_up"
+    },
+    {
+     "t": 312.79,
+     "dir": "dl",
+     "old": 36.47,
+     "new": 23.73,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 313.29,
+     "dir": "dl",
+     "old": 23.73,
+     "new": 30.51,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 326.16,
+     "dir": "dl",
+     "old": 30.51,
+     "new": 31.73,
+     "why": "slow_up"
+    },
+    {
+     "t": 326.67,
+     "dir": "dl",
+     "old": 31.73,
+     "new": 34.015,
+     "why": "slow_up"
+    },
+    {
+     "t": 327.97,
+     "dir": "dl",
+     "old": 34.015,
+     "new": 35.376,
+     "why": "slow_up"
+    },
+    {
+     "t": 328.88,
+     "dir": "dl",
+     "old": 35.376,
+     "new": 24.194,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 329.39,
+     "dir": "dl",
+     "old": 24.194,
+     "new": 31.107,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 342.15,
+     "dir": "dl",
+     "old": 31.107,
+     "new": 32.351,
+     "why": "slow_up"
+    },
+    {
+     "t": 342.66,
+     "dir": "dl",
+     "old": 32.351,
+     "new": 34.68,
+     "why": "slow_up"
+    },
+    {
+     "t": 344.16,
+     "dir": "dl",
+     "old": 34.68,
+     "new": 36.067,
+     "why": "slow_up"
+    },
+    {
+     "t": 345.07,
+     "dir": "dl",
+     "old": 36.067,
+     "new": 24.421,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 345.47,
+     "dir": "dl",
+     "old": 24.421,
+     "new": 31.398,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 357.54,
+     "dir": "dl",
+     "old": 31.398,
+     "new": 32.654,
+     "why": "slow_up"
+    },
+    {
+     "t": 358.04,
+     "dir": "dl",
+     "old": 32.654,
+     "new": 35.005,
+     "why": "slow_up"
+    },
+    {
+     "t": 358.55,
+     "dir": "dl",
+     "old": 35.005,
+     "new": 39.542,
+     "why": "slow_up"
+    },
+    {
+     "t": 359.05,
+     "dir": "dl",
+     "old": 39.542,
+     "new": 47.5,
+     "why": "slow_up"
+    },
+    {
+     "t": 360.86,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 24.021,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 361.36,
+     "dir": "dl",
+     "old": 24.021,
+     "new": 30.884,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 372.33,
+     "dir": "dl",
+     "old": 30.884,
+     "new": 3.895,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 372.63,
+     "dir": "dl",
+     "old": 3.895,
+     "new": 7.158,
+     "why": "drain_reopen"
+    },
+    {
+     "t": 372.93,
+     "dir": "dl",
+     "old": 7.158,
+     "new": 7.874,
+     "why": "drain_refine"
+    },
+    {
+     "t": 373.13,
+     "dir": "dl",
+     "old": 7.874,
+     "new": 8.661,
+     "why": "drain_refine"
+    },
+    {
+     "t": 373.33,
+     "dir": "dl",
+     "old": 8.661,
+     "new": 9.527,
+     "why": "drain_refine"
+    },
+    {
+     "t": 373.53,
+     "dir": "dl",
+     "old": 9.527,
+     "new": 9.688,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 379.57,
+     "dir": "dl",
+     "old": 9.688,
+     "new": 10.076,
+     "why": "slow_up"
+    },
+    {
+     "t": 380.07,
+     "dir": "dl",
+     "old": 10.076,
+     "new": 10.801,
+     "why": "slow_up"
+    },
+    {
+     "t": 380.88,
+     "dir": "dl",
+     "old": 10.801,
+     "new": 7.309,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 381.48,
+     "dir": "dl",
+     "old": 7.309,
+     "new": 9.397,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 393.55,
+     "dir": "dl",
+     "old": 9.397,
+     "new": 9.773,
+     "why": "slow_up"
+    },
+    {
+     "t": 394.05,
+     "dir": "dl",
+     "old": 9.773,
+     "new": 10.477,
+     "why": "slow_up"
+    },
+    {
+     "t": 394.55,
+     "dir": "dl",
+     "old": 10.477,
+     "new": 11.835,
+     "why": "slow_up"
+    },
+    {
+     "t": 395.16,
+     "dir": "dl",
+     "old": 11.835,
+     "new": 7.09,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 395.76,
+     "dir": "dl",
+     "old": 7.09,
+     "new": 9.115,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 407.83,
+     "dir": "dl",
+     "old": 9.115,
+     "new": 9.48,
+     "why": "slow_up"
+    },
+    {
+     "t": 408.33,
+     "dir": "dl",
+     "old": 9.48,
+     "new": 10.163,
+     "why": "slow_up"
+    },
+    {
+     "t": 409.34,
+     "dir": "dl",
+     "old": 10.163,
+     "new": 6.933,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 409.95,
+     "dir": "dl",
+     "old": 6.933,
+     "new": 8.914,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 422.12,
+     "dir": "dl",
+     "old": 8.914,
+     "new": 9.271,
+     "why": "slow_up"
+    },
+    {
+     "t": 422.62,
+     "dir": "dl",
+     "old": 9.271,
+     "new": 9.939,
+     "why": "slow_up"
+    },
+    {
+     "t": 423.12,
+     "dir": "dl",
+     "old": 9.939,
+     "new": 11.227,
+     "why": "slow_up"
+    },
+    {
+     "t": 423.93,
+     "dir": "dl",
+     "old": 11.227,
+     "new": 6.725,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 424.23,
+     "dir": "dl",
+     "old": 6.725,
+     "new": 8.647,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 436.31,
+     "dir": "dl",
+     "old": 8.647,
+     "new": 8.993,
+     "why": "slow_up"
+    },
+    {
+     "t": 436.81,
+     "dir": "dl",
+     "old": 8.993,
+     "new": 9.64,
+     "why": "slow_up"
+    },
+    {
+     "t": 437.31,
+     "dir": "dl",
+     "old": 9.64,
+     "new": 10.889,
+     "why": "slow_up"
+    },
+    {
+     "t": 437.82,
+     "dir": "dl",
+     "old": 10.889,
+     "new": 13.429,
+     "why": "slow_up"
+    },
+    {
+     "t": 438.82,
+     "dir": "dl",
+     "old": 13.429,
+     "new": 6.908,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 439.43,
+     "dir": "dl",
+     "old": 6.908,
+     "new": 8.882,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 451.5,
+     "dir": "dl",
+     "old": 8.882,
+     "new": 9.237,
+     "why": "slow_up"
+    },
+    {
+     "t": 452.11,
+     "dir": "dl",
+     "old": 9.237,
+     "new": 9.606,
+     "why": "slow_up"
+    },
+    {
+     "t": 452.61,
+     "dir": "dl",
+     "old": 9.606,
+     "new": 10.298,
+     "why": "slow_up"
+    },
+    {
+     "t": 453.32,
+     "dir": "dl",
+     "old": 10.298,
+     "new": 6.968,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 453.82,
+     "dir": "dl",
+     "old": 6.968,
+     "new": 8.959,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 465.99,
+     "dir": "dl",
+     "old": 8.959,
+     "new": 9.317,
+     "why": "slow_up"
+    },
+    {
+     "t": 466.5,
+     "dir": "dl",
+     "old": 9.317,
+     "new": 9.988,
+     "why": "slow_up"
+    },
+    {
+     "t": 467.0,
+     "dir": "dl",
+     "old": 9.988,
+     "new": 11.282,
+     "why": "slow_up"
+    },
+    {
+     "t": 467.7,
+     "dir": "dl",
+     "old": 11.282,
+     "new": 6.974,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 468.21,
+     "dir": "dl",
+     "old": 6.974,
+     "new": 8.967,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 480.28,
+     "dir": "dl",
+     "old": 8.967,
+     "new": 9.326,
+     "why": "slow_up"
+    },
+    {
+     "t": 480.78,
+     "dir": "dl",
+     "old": 9.326,
+     "new": 9.997,
+     "why": "slow_up"
+    },
+    {
+     "t": 481.29,
+     "dir": "dl",
+     "old": 9.997,
+     "new": 11.293,
+     "why": "slow_up"
+    },
+    {
+     "t": 481.89,
+     "dir": "dl",
+     "old": 11.293,
+     "new": 6.794,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 482.19,
+     "dir": "dl",
+     "old": 6.794,
+     "new": 8.735,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 494.26,
+     "dir": "dl",
+     "old": 8.735,
+     "new": 9.084,
+     "why": "slow_up"
+    },
+    {
+     "t": 494.77,
+     "dir": "dl",
+     "old": 9.084,
+     "new": 9.738,
+     "why": "slow_up"
+    },
+    {
+     "t": 495.27,
+     "dir": "dl",
+     "old": 9.738,
+     "new": 11.0,
+     "why": "slow_up"
+    },
+    {
+     "t": 495.78,
+     "dir": "dl",
+     "old": 11.0,
+     "new": 13.566,
+     "why": "slow_up"
+    },
+    {
+     "t": 496.28,
+     "dir": "dl",
+     "old": 13.566,
+     "new": 14.109,
+     "why": "slow_up"
+    },
+    {
+     "t": 496.78,
+     "dir": "dl",
+     "old": 14.109,
+     "new": 15.125,
+     "why": "slow_up"
+    },
+    {
+     "t": 497.28,
+     "dir": "dl",
+     "old": 15.125,
+     "new": 15.73,
+     "why": "slow_up"
+    },
+    {
+     "t": 498.19,
+     "dir": "dl",
+     "old": 15.73,
+     "new": 16.359,
+     "why": "slow_up"
+    },
+    {
+     "t": 498.69,
+     "dir": "dl",
+     "old": 16.359,
+     "new": 17.537,
+     "why": "slow_up"
+    },
+    {
+     "t": 499.7,
+     "dir": "dl",
+     "old": 17.537,
+     "new": 18.238,
+     "why": "slow_up"
+    },
+    {
+     "t": 500.2,
+     "dir": "dl",
+     "old": 18.238,
+     "new": 18.968,
+     "why": "slow_up"
+    },
+    {
+     "t": 500.71,
+     "dir": "dl",
+     "old": 18.968,
+     "new": 20.334,
+     "why": "slow_up"
+    },
+    {
+     "t": 501.21,
+     "dir": "dl",
+     "old": 20.334,
+     "new": 21.147,
+     "why": "slow_up"
+    },
+    {
+     "t": 501.71,
+     "dir": "dl",
+     "old": 21.147,
+     "new": 22.67,
+     "why": "slow_up"
+    },
+    {
+     "t": 502.22,
+     "dir": "dl",
+     "old": 22.67,
+     "new": 23.577,
+     "why": "slow_up"
+    },
+    {
+     "t": 502.72,
+     "dir": "dl",
+     "old": 23.577,
+     "new": 25.275,
+     "why": "slow_up"
+    },
+    {
+     "t": 503.22,
+     "dir": "dl",
+     "old": 25.275,
+     "new": 28.551,
+     "why": "slow_up"
+    },
+    {
+     "t": 504.13,
+     "dir": "dl",
+     "old": 28.551,
+     "new": 29.693,
+     "why": "slow_up"
+    },
+    {
+     "t": 504.63,
+     "dir": "dl",
+     "old": 29.693,
+     "new": 31.831,
+     "why": "slow_up"
+    },
+    {
+     "t": 505.94,
+     "dir": "dl",
+     "old": 31.831,
+     "new": 33.104,
+     "why": "slow_up"
+    },
+    {
+     "t": 506.45,
+     "dir": "dl",
+     "old": 33.104,
+     "new": 35.487,
+     "why": "slow_up"
+    },
+    {
+     "t": 506.95,
+     "dir": "dl",
+     "old": 35.487,
+     "new": 40.086,
+     "why": "slow_up"
+    },
+    {
+     "t": 508.15,
+     "dir": "dl",
+     "old": 40.086,
+     "new": 41.689,
+     "why": "slow_up"
+    },
+    {
+     "t": 508.66,
+     "dir": "dl",
+     "old": 41.689,
+     "new": 43.357,
+     "why": "slow_up"
+    },
+    {
+     "t": 510.27,
+     "dir": "dl",
+     "old": 43.357,
+     "new": 45.091,
+     "why": "slow_up"
+    },
+    {
+     "t": 510.77,
+     "dir": "dl",
+     "old": 45.091,
+     "new": 47.5,
+     "why": "slow_up"
+    },
+    {
+     "t": 512.98,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 30.661,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 513.39,
+     "dir": "dl",
+     "old": 30.661,
+     "new": 39.421,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 520.13,
+     "dir": "dl",
+     "old": 39.421,
+     "new": 40.998,
+     "why": "slow_up"
+    },
+    {
+     "t": 520.63,
+     "dir": "dl",
+     "old": 40.998,
+     "new": 42.638,
+     "why": "slow_up"
+    },
+    {
+     "t": 521.13,
+     "dir": "dl",
+     "old": 42.638,
+     "new": 45.708,
+     "why": "slow_up"
+    },
+    {
+     "t": 522.14,
+     "dir": "dl",
+     "old": 45.708,
+     "new": 47.5,
+     "why": "slow_up"
+    },
+    {
+     "t": 612.69,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 8.955,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 613.2,
+     "dir": "dl",
+     "old": 8.955,
+     "new": 26.866,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 619.23,
+     "dir": "dl",
+     "old": 26.866,
+     "new": 27.941,
+     "why": "slow_up"
+    },
+    {
+     "t": 619.74,
+     "dir": "dl",
+     "old": 27.941,
+     "new": 29.953,
+     "why": "slow_up"
+    },
+    {
+     "t": 620.24,
+     "dir": "dl",
+     "old": 29.953,
+     "new": 33.835,
+     "why": "slow_up"
+    },
+    {
+     "t": 621.15,
+     "dir": "dl",
+     "old": 33.835,
+     "new": 41.728,
+     "why": "slow_up"
+    },
+    {
+     "t": 622.86,
+     "dir": "dl",
+     "old": 41.728,
+     "new": 20.584,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 623.36,
+     "dir": "dl",
+     "old": 20.584,
+     "new": 26.465,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 635.43,
+     "dir": "dl",
+     "old": 26.465,
+     "new": 27.524,
+     "why": "slow_up"
+    },
+    {
+     "t": 635.94,
+     "dir": "dl",
+     "old": 27.524,
+     "new": 29.506,
+     "why": "slow_up"
+    },
+    {
+     "t": 636.44,
+     "dir": "dl",
+     "old": 29.506,
+     "new": 33.33,
+     "why": "slow_up"
+    },
+    {
+     "t": 636.94,
+     "dir": "dl",
+     "old": 33.33,
+     "new": 41.105,
+     "why": "slow_up"
+    },
+    {
+     "t": 638.75,
+     "dir": "dl",
+     "old": 41.105,
+     "new": 20.981,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 639.26,
+     "dir": "dl",
+     "old": 20.981,
+     "new": 26.976,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 651.33,
+     "dir": "dl",
+     "old": 26.976,
+     "new": 28.055,
+     "why": "slow_up"
+    },
+    {
+     "t": 652.13,
+     "dir": "dl",
+     "old": 28.055,
+     "new": 29.177,
+     "why": "slow_up"
+    },
+    {
+     "t": 652.64,
+     "dir": "dl",
+     "old": 29.177,
+     "new": 31.278,
+     "why": "slow_up"
+    },
+    {
+     "t": 653.65,
+     "dir": "dl",
+     "old": 31.278,
+     "new": 20.981,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 653.95,
+     "dir": "dl",
+     "old": 20.981,
+     "new": 26.975,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 666.12,
+     "dir": "dl",
+     "old": 26.975,
+     "new": 28.054,
+     "why": "slow_up"
+    },
+    {
+     "t": 666.63,
+     "dir": "dl",
+     "old": 28.054,
+     "new": 30.074,
+     "why": "slow_up"
+    },
+    {
+     "t": 667.13,
+     "dir": "dl",
+     "old": 30.074,
+     "new": 33.972,
+     "why": "slow_up"
+    },
+    {
+     "t": 668.13,
+     "dir": "dl",
+     "old": 33.972,
+     "new": 35.331,
+     "why": "slow_up"
+    },
+    {
+     "t": 668.84,
+     "dir": "dl",
+     "old": 35.331,
+     "new": 20.55,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 669.34,
+     "dir": "dl",
+     "old": 20.55,
+     "new": 26.422,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 682.12,
+     "dir": "dl",
+     "old": 26.422,
+     "new": 27.479,
+     "why": "slow_up"
+    },
+    {
+     "t": 682.62,
+     "dir": "dl",
+     "old": 27.479,
+     "new": 29.457,
+     "why": "slow_up"
+    },
+    {
+     "t": 684.13,
+     "dir": "dl",
+     "old": 29.457,
+     "new": 30.635,
+     "why": "slow_up"
+    },
+    {
+     "t": 685.14,
+     "dir": "dl",
+     "old": 30.635,
+     "new": 20.965,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 685.64,
+     "dir": "dl",
+     "old": 20.965,
+     "new": 26.955,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 697.72,
+     "dir": "dl",
+     "old": 26.955,
+     "new": 28.033,
+     "why": "slow_up"
+    },
+    {
+     "t": 698.22,
+     "dir": "dl",
+     "old": 28.033,
+     "new": 30.051,
+     "why": "slow_up"
+    },
+    {
+     "t": 698.72,
+     "dir": "dl",
+     "old": 30.051,
+     "new": 33.946,
+     "why": "slow_up"
+    },
+    {
+     "t": 699.32,
+     "dir": "dl",
+     "old": 33.946,
+     "new": 35.304,
+     "why": "slow_up"
+    },
+    {
+     "t": 699.83,
+     "dir": "dl",
+     "old": 35.304,
+     "new": 37.846,
+     "why": "slow_up"
+    },
+    {
+     "t": 700.74,
+     "dir": "dl",
+     "old": 37.846,
+     "new": 20.974,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 701.24,
+     "dir": "dl",
+     "old": 20.974,
+     "new": 26.966,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 713.31,
+     "dir": "dl",
+     "old": 26.966,
+     "new": 28.045,
+     "why": "slow_up"
+    },
+    {
+     "t": 713.82,
+     "dir": "dl",
+     "old": 28.045,
+     "new": 30.064,
+     "why": "slow_up"
+    },
+    {
+     "t": 714.32,
+     "dir": "dl",
+     "old": 30.064,
+     "new": 33.96,
+     "why": "slow_up"
+    },
+    {
+     "t": 715.02,
+     "dir": "dl",
+     "old": 33.96,
+     "new": 20.959,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 715.53,
+     "dir": "dl",
+     "old": 20.959,
+     "new": 26.947,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 728.1,
+     "dir": "dl",
+     "old": 26.947,
+     "new": 28.025,
+     "why": "slow_up"
+    },
+    {
+     "t": 728.61,
+     "dir": "dl",
+     "old": 28.025,
+     "new": 30.043,
+     "why": "slow_up"
+    },
+    {
+     "t": 729.11,
+     "dir": "dl",
+     "old": 30.043,
+     "new": 33.937,
+     "why": "slow_up"
+    },
+    {
+     "t": 730.22,
+     "dir": "dl",
+     "old": 33.937,
+     "new": 35.294,
+     "why": "slow_up"
+    },
+    {
+     "t": 730.82,
+     "dir": "dl",
+     "old": 35.294,
+     "new": 20.396,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 731.33,
+     "dir": "dl",
+     "old": 20.396,
+     "new": 26.223,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 732.63,
+     "dir": "dl",
+     "old": 26.223,
+     "new": 4.489,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 733.14,
+     "dir": "dl",
+     "old": 4.489,
+     "new": 13.467,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 739.17,
+     "dir": "dl",
+     "old": 13.467,
+     "new": 14.006,
+     "why": "slow_up"
+    },
+    {
+     "t": 739.68,
+     "dir": "dl",
+     "old": 14.006,
+     "new": 15.014,
+     "why": "slow_up"
+    },
+    {
+     "t": 740.18,
+     "dir": "dl",
+     "old": 15.014,
+     "new": 16.96,
+     "why": "slow_up"
+    },
+    {
+     "t": 740.89,
+     "dir": "dl",
+     "old": 16.96,
+     "new": 10.485,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 741.39,
+     "dir": "dl",
+     "old": 10.485,
+     "new": 13.474,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 753.97,
+     "dir": "dl",
+     "old": 13.474,
+     "new": 14.013,
+     "why": "slow_up"
+    },
+    {
+     "t": 754.47,
+     "dir": "dl",
+     "old": 14.013,
+     "new": 15.022,
+     "why": "slow_up"
+    },
+    {
+     "t": 754.97,
+     "dir": "dl",
+     "old": 15.022,
+     "new": 16.969,
+     "why": "slow_up"
+    },
+    {
+     "t": 755.48,
+     "dir": "dl",
+     "old": 16.969,
+     "new": 20.928,
+     "why": "slow_up"
+    },
+    {
+     "t": 756.28,
+     "dir": "dl",
+     "old": 20.928,
+     "new": 10.464,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 756.89,
+     "dir": "dl",
+     "old": 10.464,
+     "new": 13.453,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 768.96,
+     "dir": "dl",
+     "old": 13.453,
+     "new": 13.991,
+     "why": "slow_up"
+    },
+    {
+     "t": 769.56,
+     "dir": "dl",
+     "old": 13.991,
+     "new": 14.551,
+     "why": "slow_up"
+    },
+    {
+     "t": 770.07,
+     "dir": "dl",
+     "old": 14.551,
+     "new": 15.599,
+     "why": "slow_up"
+    },
+    {
+     "t": 770.97,
+     "dir": "dl",
+     "old": 15.599,
+     "new": 10.485,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 771.48,
+     "dir": "dl",
+     "old": 10.485,
+     "new": 13.481,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 783.55,
+     "dir": "dl",
+     "old": 13.481,
+     "new": 14.02,
+     "why": "slow_up"
+    },
+    {
+     "t": 784.05,
+     "dir": "dl",
+     "old": 14.02,
+     "new": 15.029,
+     "why": "slow_up"
+    },
+    {
+     "t": 784.56,
+     "dir": "dl",
+     "old": 15.029,
+     "new": 16.977,
+     "why": "slow_up"
+    },
+    {
+     "t": 785.26,
+     "dir": "dl",
+     "old": 16.977,
+     "new": 20.937,
+     "why": "slow_up"
+    },
+    {
+     "t": 786.07,
+     "dir": "dl",
+     "old": 20.937,
+     "new": 10.487,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 786.67,
+     "dir": "dl",
+     "old": 10.487,
+     "new": 13.484,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 798.74,
+     "dir": "dl",
+     "old": 13.484,
+     "new": 14.023,
+     "why": "slow_up"
+    },
+    {
+     "t": 799.25,
+     "dir": "dl",
+     "old": 14.023,
+     "new": 15.033,
+     "why": "slow_up"
+    },
+    {
+     "t": 799.75,
+     "dir": "dl",
+     "old": 15.033,
+     "new": 15.634,
+     "why": "slow_up"
+    },
+    {
+     "t": 800.76,
+     "dir": "dl",
+     "old": 15.634,
+     "new": 10.422,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 801.36,
+     "dir": "dl",
+     "old": 10.422,
+     "new": 13.4,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 813.44,
+     "dir": "dl",
+     "old": 13.4,
+     "new": 13.936,
+     "why": "slow_up"
+    },
+    {
+     "t": 813.94,
+     "dir": "dl",
+     "old": 13.936,
+     "new": 14.939,
+     "why": "slow_up"
+    },
+    {
+     "t": 814.55,
+     "dir": "dl",
+     "old": 14.939,
+     "new": 16.875,
+     "why": "slow_up"
+    },
+    {
+     "t": 815.25,
+     "dir": "dl",
+     "old": 16.875,
+     "new": 20.812,
+     "why": "slow_up"
+    },
+    {
+     "t": 816.05,
+     "dir": "dl",
+     "old": 20.812,
+     "new": 10.474,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 816.66,
+     "dir": "dl",
+     "old": 10.474,
+     "new": 13.467,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 828.74,
+     "dir": "dl",
+     "old": 13.467,
+     "new": 14.006,
+     "why": "slow_up"
+    },
+    {
+     "t": 829.24,
+     "dir": "dl",
+     "old": 14.006,
+     "new": 15.014,
+     "why": "slow_up"
+    },
+    {
+     "t": 829.74,
+     "dir": "dl",
+     "old": 15.014,
+     "new": 15.615,
+     "why": "slow_up"
+    },
+    {
+     "t": 830.65,
+     "dir": "dl",
+     "old": 15.615,
+     "new": 10.476,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 831.15,
+     "dir": "dl",
+     "old": 10.476,
+     "new": 13.47,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 843.23,
+     "dir": "dl",
+     "old": 13.47,
+     "new": 14.009,
+     "why": "slow_up"
+    },
+    {
+     "t": 843.73,
+     "dir": "dl",
+     "old": 14.009,
+     "new": 15.018,
+     "why": "slow_up"
+    },
+    {
+     "t": 844.23,
+     "dir": "dl",
+     "old": 15.018,
+     "new": 16.964,
+     "why": "slow_up"
+    },
+    {
+     "t": 845.04,
+     "dir": "dl",
+     "old": 16.964,
+     "new": 10.469,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 845.55,
+     "dir": "dl",
+     "old": 10.469,
+     "new": 13.46,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 857.62,
+     "dir": "dl",
+     "old": 13.46,
+     "new": 13.998,
+     "why": "slow_up"
+    },
+    {
+     "t": 858.12,
+     "dir": "dl",
+     "old": 13.998,
+     "new": 15.006,
+     "why": "slow_up"
+    },
+    {
+     "t": 858.63,
+     "dir": "dl",
+     "old": 15.006,
+     "new": 16.951,
+     "why": "slow_up"
+    },
+    {
+     "t": 859.33,
+     "dir": "dl",
+     "old": 16.951,
+     "new": 17.629,
+     "why": "slow_up"
+    },
+    {
+     "t": 859.84,
+     "dir": "dl",
+     "old": 17.629,
+     "new": 18.898,
+     "why": "slow_up"
+    },
+    {
+     "t": 860.34,
+     "dir": "dl",
+     "old": 18.898,
+     "new": 21.347,
+     "why": "slow_up"
+    },
+    {
+     "t": 860.84,
+     "dir": "dl",
+     "old": 21.347,
+     "new": 26.327,
+     "why": "slow_up"
+    },
+    {
+     "t": 861.34,
+     "dir": "dl",
+     "old": 26.327,
+     "new": 27.38,
+     "why": "slow_up"
+    },
+    {
+     "t": 861.85,
+     "dir": "dl",
+     "old": 27.38,
+     "new": 29.351,
+     "why": "slow_up"
+    },
+    {
+     "t": 862.35,
+     "dir": "dl",
+     "old": 29.351,
+     "new": 33.155,
+     "why": "slow_up"
+    },
+    {
+     "t": 862.86,
+     "dir": "dl",
+     "old": 33.155,
+     "new": 40.889,
+     "why": "slow_up"
+    },
+    {
+     "t": 863.66,
+     "dir": "dl",
+     "old": 40.889,
+     "new": 42.525,
+     "why": "slow_up"
+    },
+    {
+     "t": 864.17,
+     "dir": "dl",
+     "old": 42.525,
+     "new": 44.226,
+     "why": "slow_up"
+    },
+    {
+     "t": 864.67,
+     "dir": "dl",
+     "old": 44.226,
+     "new": 47.41,
+     "why": "slow_up"
+    },
+    {
+     "t": 866.18,
+     "dir": "dl",
+     "old": 47.41,
+     "new": 47.5,
+     "why": "slow_up"
+    },
+    {
+     "t": 972.75,
+     "dir": "dl",
+     "old": 47.5,
+     "new": 7.442,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 973.05,
+     "dir": "dl",
+     "old": 7.442,
+     "new": 8.186,
+     "why": "drain_refine"
+    },
+    {
+     "t": 973.35,
+     "dir": "dl",
+     "old": 8.186,
+     "new": 22.326,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 979.39,
+     "dir": "dl",
+     "old": 22.326,
+     "new": 23.219,
+     "why": "slow_up"
+    },
+    {
+     "t": 979.89,
+     "dir": "dl",
+     "old": 23.219,
+     "new": 24.891,
+     "why": "slow_up"
+    },
+    {
+     "t": 980.4,
+     "dir": "dl",
+     "old": 24.891,
+     "new": 28.117,
+     "why": "slow_up"
+    },
+    {
+     "t": 981.41,
+     "dir": "dl",
+     "old": 28.117,
+     "new": 34.676,
+     "why": "slow_up"
+    },
+    {
+     "t": 983.12,
+     "dir": "dl",
+     "old": 34.676,
+     "new": 17.47,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 983.72,
+     "dir": "dl",
+     "old": 17.47,
+     "new": 22.461,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 995.9,
+     "dir": "dl",
+     "old": 22.461,
+     "new": 23.359,
+     "why": "slow_up"
+    },
+    {
+     "t": 996.4,
+     "dir": "dl",
+     "old": 23.359,
+     "new": 25.041,
+     "why": "slow_up"
+    },
+    {
+     "t": 996.9,
+     "dir": "dl",
+     "old": 25.041,
+     "new": 28.286,
+     "why": "slow_up"
+    },
+    {
+     "t": 997.41,
+     "dir": "dl",
+     "old": 28.286,
+     "new": 34.885,
+     "why": "slow_up"
+    },
+    {
+     "t": 999.02,
+     "dir": "dl",
+     "old": 34.885,
+     "new": 17.262,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 999.62,
+     "dir": "dl",
+     "old": 17.262,
+     "new": 22.194,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 1011.7,
+     "dir": "dl",
+     "old": 22.194,
+     "new": 23.082,
+     "why": "slow_up"
+    },
+    {
+     "t": 1012.2,
+     "dir": "dl",
+     "old": 23.082,
+     "new": 24.005,
+     "why": "slow_up"
+    },
+    {
+     "t": 1012.71,
+     "dir": "dl",
+     "old": 24.005,
+     "new": 25.733,
+     "why": "slow_up"
+    },
+    {
+     "t": 1013.21,
+     "dir": "dl",
+     "old": 25.733,
+     "new": 29.068,
+     "why": "slow_up"
+    },
+    {
+     "t": 1014.11,
+     "dir": "dl",
+     "old": 29.068,
+     "new": 30.231,
+     "why": "slow_up"
+    },
+    {
+     "t": 1014.82,
+     "dir": "dl",
+     "old": 30.231,
+     "new": 17.482,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 1015.42,
+     "dir": "dl",
+     "old": 17.482,
+     "new": 22.477,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 1027.5,
+     "dir": "dl",
+     "old": 22.477,
+     "new": 23.376,
+     "why": "slow_up"
+    },
+    {
+     "t": 1028.51,
+     "dir": "dl",
+     "old": 23.376,
+     "new": 24.311,
+     "why": "slow_up"
+    },
+    {
+     "t": 1029.01,
+     "dir": "dl",
+     "old": 24.311,
+     "new": 26.061,
+     "why": "slow_up"
+    },
+    {
+     "t": 1029.51,
+     "dir": "dl",
+     "old": 26.061,
+     "new": 29.439,
+     "why": "slow_up"
+    },
+    {
+     "t": 1030.22,
+     "dir": "dl",
+     "old": 29.439,
+     "new": 30.617,
+     "why": "slow_up"
+    },
+    {
+     "t": 1030.83,
+     "dir": "dl",
+     "old": 30.617,
+     "new": 16.964,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 1031.33,
+     "dir": "dl",
+     "old": 16.964,
+     "new": 21.811,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 1043.41,
+     "dir": "dl",
+     "old": 21.811,
+     "new": 22.683,
+     "why": "slow_up"
+    },
+    {
+     "t": 1044.21,
+     "dir": "dl",
+     "old": 22.683,
+     "new": 23.59,
+     "why": "slow_up"
+    },
+    {
+     "t": 1044.72,
+     "dir": "dl",
+     "old": 23.59,
+     "new": 25.288,
+     "why": "slow_up"
+    },
+    {
+     "t": 1045.83,
+     "dir": "dl",
+     "old": 25.288,
+     "new": 26.3,
+     "why": "slow_up"
+    },
+    {
+     "t": 1046.84,
+     "dir": "dl",
+     "old": 26.3,
+     "new": 17.311,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 1047.34,
+     "dir": "dl",
+     "old": 17.311,
+     "new": 22.257,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 1059.41,
+     "dir": "dl",
+     "old": 22.257,
+     "new": 23.147,
+     "why": "slow_up"
+    },
+    {
+     "t": 1059.92,
+     "dir": "dl",
+     "old": 23.147,
+     "new": 24.073,
+     "why": "slow_up"
+    },
+    {
+     "t": 1060.42,
+     "dir": "dl",
+     "old": 24.073,
+     "new": 25.806,
+     "why": "slow_up"
+    },
+    {
+     "t": 1060.93,
+     "dir": "dl",
+     "old": 25.806,
+     "new": 29.15,
+     "why": "slow_up"
+    },
+    {
+     "t": 1061.43,
+     "dir": "dl",
+     "old": 29.15,
+     "new": 35.95,
+     "why": "slow_up"
+    },
+    {
+     "t": 1062.54,
+     "dir": "dl",
+     "old": 35.95,
+     "new": 17.473,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 1063.14,
+     "dir": "dl",
+     "old": 17.473,
+     "new": 22.465,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 1075.22,
+     "dir": "dl",
+     "old": 22.465,
+     "new": 23.364,
+     "why": "slow_up"
+    },
+    {
+     "t": 1075.72,
+     "dir": "dl",
+     "old": 23.364,
+     "new": 25.046,
+     "why": "slow_up"
+    },
+    {
+     "t": 1076.23,
+     "dir": "dl",
+     "old": 25.046,
+     "new": 28.292,
+     "why": "slow_up"
+    },
+    {
+     "t": 1077.13,
+     "dir": "dl",
+     "old": 28.292,
+     "new": 17.463,
+     "why": "bloat_fast_down"
+    },
+    {
+     "t": 1077.64,
+     "dir": "dl",
+     "old": 17.463,
+     "new": 22.452,
+     "why": "settle_at_margin"
+    },
+    {
+     "t": 1089.71,
+     "dir": "dl",
+     "old": 22.452,
+     "new": 23.35,
+     "why": "slow_up"
+    },
+    {
+     "t": 1090.22,
+     "dir": "dl",
+     "old": 23.35,
+     "new": 24.284,
+     "why": "slow_up"
+    },
+    {
+     "t": 1090.72,
+     "dir": "dl",
+     "old": 24.284,
+     "new": 26.032,
+     "why": "slow_up"
+    },
+    {
+     "t": 1091.83,
+     "dir": "dl",
+     "old": 26.032,
+     "new": 27.073,
+     "why": "slow_up"
+    },
+    {
+     "t": 1092.33,
+     "dir": "dl",
+     "old": 27.073,
+     "new": 29.022,
+     "why": "slow_up"
+    },
+    {
+     "t": 1092.83,
+     "dir": "dl",
+     "old": 29.022,
+     "new": 32.783,
+     "why": "slow_up"
+    },
+    {
+     "t": 1093.34,
+     "dir": "dl",
+     "old": 32.783,
+     "new": 40.431,
+     "why": "slow_up"
+    },
+    {
+     "t": 1094.04,
+     "dir": "dl",
+     "old": 40.431,
+     "new": 42.048,
+     "why": "slow_up"
+    },
+    {
+     "t": 1094.55,
+     "dir": "dl",
+     "old": 42.048,
+     "new": 45.075,
+     "why": "slow_up"
+    },
+    {
+     "t": 1095.05,
+     "dir": "dl",
+     "old": 45.075,
+     "new": 47.5,
+     "why": "slow_up"
+    }
+   ]
+  },
+  "events": {
+   "source": "docs/evidence/g6-stability/raw/G6L/C3/r1501/ctl/events.jsonl",
+   "environment": "emulation",
+   "status": "post-hoc",
+   "run": "G6L/C3/r1501",
+   "rows": [
+    {
+     "t": 1043.41,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 22.683
+    },
+    {
+     "t": 1043.81,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "settle_at_margin",
+     "new": 4.152
+    },
+    {
+     "t": 1044.21,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 23.59
+    },
+    {
+     "t": 1044.72,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 25.288
+    },
+    {
+     "t": 1045.83,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 26.3
+    },
+    {
+     "t": 1046.84,
+     "kind": "voice_to_video",
+     "dir": null,
+     "why": null,
+     "new": null
+    },
+    {
+     "t": 1046.84,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "bloat_fast_down",
+     "new": 17.311
+    },
+    {
+     "t": 1047.34,
+     "kind": "video_to_voice",
+     "dir": null,
+     "why": null,
+     "new": null
+    },
+    {
+     "t": 1047.34,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "settle_at_margin",
+     "new": 22.257
+    },
+    {
+     "t": 1055.89,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.318
+    },
+    {
+     "t": 1056.39,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.629
+    },
+    {
+     "t": 1056.9,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 5.229
+    },
+    {
+     "t": 1057.4,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 6.449
+    },
+    {
+     "t": 1057.91,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 9.157
+    },
+    {
+     "t": 1058.51,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "bloat_fast_down",
+     "new": 3.225
+    },
+    {
+     "t": 1059.01,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "settle_at_margin",
+     "new": 4.146
+    },
+    {
+     "t": 1059.41,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 23.147
+    },
+    {
+     "t": 1059.92,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 24.073
+    },
+    {
+     "t": 1060.42,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 25.806
+    },
+    {
+     "t": 1060.93,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 29.15
+    },
+    {
+     "t": 1061.43,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 35.95
+    },
+    {
+     "t": 1062.54,
+     "kind": "voice_to_video",
+     "dir": null,
+     "why": null,
+     "new": null
+    },
+    {
+     "t": 1062.54,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "bloat_fast_down",
+     "new": 17.473
+    },
+    {
+     "t": 1063.14,
+     "kind": "video_to_voice",
+     "dir": null,
+     "why": null,
+     "new": null
+    },
+    {
+     "t": 1063.14,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "settle_at_margin",
+     "new": 22.465
+    },
+    {
+     "t": 1071.1,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.312
+    },
+    {
+     "t": 1071.6,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.622
+    },
+    {
+     "t": 1072.1,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 5.221
+    },
+    {
+     "t": 1072.6,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 6.439
+    },
+    {
+     "t": 1073.41,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "bloat_fast_down",
+     "new": 3.234
+    },
+    {
+     "t": 1073.91,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "settle_at_margin",
+     "new": 4.158
+    },
+    {
+     "t": 1075.22,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 23.364
+    },
+    {
+     "t": 1075.72,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 25.046
+    },
+    {
+     "t": 1076.23,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 28.292
+    },
+    {
+     "t": 1077.13,
+     "kind": "voice_to_video",
+     "dir": null,
+     "why": null,
+     "new": null
+    },
+    {
+     "t": 1077.13,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "bloat_fast_down",
+     "new": 17.463
+    },
+    {
+     "t": 1077.64,
+     "kind": "video_to_voice",
+     "dir": null,
+     "why": null,
+     "new": null
+    },
+    {
+     "t": 1077.64,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "settle_at_margin",
+     "new": 22.452
+    },
+    {
+     "t": 1085.99,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.324
+    },
+    {
+     "t": 1086.49,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.635
+    },
+    {
+     "t": 1086.99,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 5.236
+    },
+    {
+     "t": 1087.5,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 6.457
+    },
+    {
+     "t": 1088.3,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "bloat_fast_down",
+     "new": 3.217
+    },
+    {
+     "t": 1088.81,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "settle_at_margin",
+     "new": 4.137
+    },
+    {
+     "t": 1089.71,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 23.35
+    },
+    {
+     "t": 1090.22,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 24.284
+    },
+    {
+     "t": 1090.72,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 26.032
+    },
+    {
+     "t": 1091.83,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 27.073
+    },
+    {
+     "t": 1092.33,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 29.022
+    },
+    {
+     "t": 1092.83,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 32.783
+    },
+    {
+     "t": 1093.34,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 40.431
+    },
+    {
+     "t": 1094.04,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 42.048
+    },
+    {
+     "t": 1094.55,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 45.075
+    },
+    {
+     "t": 1095.05,
+     "kind": "rate",
+     "dir": "dl",
+     "why": "slow_up",
+     "new": 47.5
+    },
+    {
+     "t": 1100.88,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.302
+    },
+    {
+     "t": 1101.39,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 4.612
+    },
+    {
+     "t": 1101.89,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 5.21
+    },
+    {
+     "t": 1102.4,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 6.425
+    },
+    {
+     "t": 1102.9,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 9.123
+    },
+    {
+     "t": 1103.4,
+     "kind": "rate",
+     "dir": "ul",
+     "why": "slow_up",
+     "new": 9.5
+    }
+   ]
+  }
+ },
+ "requirements": {
+  "source": "research/requirements/REQUIREMENT_STATUS.json",
+  "counts": {
+   "VERIFIED": 69,
+   "DOCUMENTED": 42,
+   "PARTIAL": 22,
+   "N/A": 1
+  },
+  "rows": [
+   {
+    "id": "CS3-BG-01",
+    "parent": null,
+    "text": "A residential connection must concurrently support video conferencing, interactive gaming, voice, adaptive video, downloads, software updates and cloud backup.",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01"
+   },
+   {
+    "id": "CS3-BG-01.1",
+    "parent": "CS3-BG-01",
+    "text": "video conferencing",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.1"
+   },
+   {
+    "id": "CS3-BG-01.2",
+    "parent": "CS3-BG-01",
+    "text": "interactive gaming",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.2"
+   },
+   {
+    "id": "CS3-BG-01.3",
+    "parent": "CS3-BG-01",
+    "text": "voice",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.3"
+   },
+   {
+    "id": "CS3-BG-01.4",
+    "parent": "CS3-BG-01",
+    "text": "adaptive video",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.4"
+   },
+   {
+    "id": "CS3-BG-01.5",
+    "parent": "CS3-BG-01",
+    "text": "downloads",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.5"
+   },
+   {
+    "id": "CS3-BG-01.6",
+    "parent": "CS3-BG-01",
+    "text": "software updates",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.6"
+   },
+   {
+    "id": "CS3-BG-01.7",
+    "parent": "CS3-BG-01",
+    "text": "cloud backup",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "analysis/plans/s9_thresholds.json",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-01.7"
+   },
+   {
+    "id": "CS3-BG-02",
+    "parent": null,
+    "text": "High throughput alone is insufficient if large queues introduce delay and jitter.",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "analysis/score_packet.py",
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-02"
+   },
+   {
+    "id": "CS3-BG-03",
+    "parent": null,
+    "text": "An adaptive QoS controller can observe link conditions and broad traffic behavior, apply fair scheduling, and change policy as demand changes.",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-03"
+   },
+   {
+    "id": "CS3-BG-03.1",
+    "parent": "CS3-BG-03",
+    "text": "observe link conditions",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/controller.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-03.1"
+   },
+   {
+    "id": "CS3-BG-03.2",
+    "parent": "CS3-BG-03",
+    "text": "broad traffic behavior",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/classifier.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-03.2"
+   },
+   {
+    "id": "CS3-BG-03.3",
+    "parent": "CS3-BG-03",
+    "text": "apply fair scheduling",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/enforcer.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-03.3"
+   },
+   {
+    "id": "CS3-BG-03.4",
+    "parent": "CS3-BG-03",
+    "text": "change policy as demand changes",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/controller.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-03.4"
+   },
+   {
+    "id": "CS3-BG-04",
+    "parent": null,
+    "text": "It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress.",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "scenarios/cov_guest.jobs",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-04"
+   },
+   {
+    "id": "CS3-BG-04.1",
+    "parent": "CS3-BG-04",
+    "text": "protect interactive applications",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for S1 call protection and measured S4 bulk progress.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-04.1"
+   },
+   {
+    "id": "CS3-BG-04.2",
+    "parent": "CS3-BG-04",
+    "text": "bulk traffic continues to make reasonable progress",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for S1 call protection and measured S4 bulk progress.",
+    "implementation": [
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-04.2"
+   },
+   {
+    "id": "CS3-BG-05",
+    "parent": null,
+    "text": "The objective is to create a technically credible reference implementation using openly documented interfaces and measurable experiments.",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source inspection and measured KVM experiments",
+    "scope": "Applies for the inspectable implementation and measured experiments.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "docs/ARCHITECTURE_V2.md",
+     "halo/",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-05"
+   },
+   {
+    "id": "CS3-BG-05.1",
+    "parent": "CS3-BG-05",
+    "text": "openly documented interfaces",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for open interfaces and prototype boundaries.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-05.1"
+   },
+   {
+    "id": "CS3-BG-05.2",
+    "parent": "CS3-BG-05",
+    "text": "measurable experiments",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source inspection and measured KVM experiments",
+    "scope": "Applies for the inspectable implementation and measured experiments.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-05.2"
+   },
+   {
+    "id": "CS3-BG-06",
+    "parent": null,
+    "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for open interfaces and prototype boundaries.",
+    "implementation": [
+     "docs/LIMITATIONS.md",
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-06"
+   },
+   {
+    "id": "CS3-BG-06.1",
+    "parent": "CS3-BG-06",
+    "text": "security",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for open interfaces and prototype boundaries.",
+    "implementation": [
+     "docs/LIMITATIONS.md",
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-06.1"
+   },
+   {
+    "id": "CS3-BG-06.2",
+    "parent": "CS3-BG-06",
+    "text": "performance",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for open interfaces and prototype boundaries.",
+    "implementation": [
+     "docs/LIMITATIONS.md",
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-06.2"
+   },
+   {
+    "id": "CS3-BG-06.3",
+    "parent": "CS3-BG-06",
+    "text": "hardware",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for open interfaces and prototype boundaries.",
+    "implementation": [
+     "docs/LIMITATIONS.md",
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-06.3"
+   },
+   {
+    "id": "CS3-BG-06.4",
+    "parent": "CS3-BG-06",
+    "text": "operational",
+    "section": "Background",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for open interfaces and prototype boundaries.",
+    "implementation": [
+     "docs/LIMITATIONS.md",
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-06.4"
+   },
+   {
+    "id": "CS3-BG-07",
+    "parent": null,
+    "text": "For the student community, the intent is not to reproduce a proprietary commercial product.",
+    "section": "Background",
+    "page": 2,
+    "modality": "context",
+    "status": "N/A",
+    "evidence_class": "Official brief (context)",
+    "scope": "",
+    "implementation": [],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-07"
+   },
+   {
+    "id": "CS3-BG-08",
+    "parent": null,
+    "text": "Static priority rules cannot always determine which activity matters at a particular moment.",
+    "section": "Background",
+    "page": 2,
+    "modality": "descriptive",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Queueing context and the observe, schedule and adapt design are described.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-bg-08"
+   },
+   {
+    "id": "CS3-CH-01",
+    "parent": null,
+    "text": "Create an intent-aware QoS controller that classifies broad traffic categories without reading private payloads, estimates link capacity, applies queueing and shaping policies, and verifies whether the policy improved user experience.",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
+    "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/",
+     "halo/api.py",
+     "halo/classifier.py",
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "halo/verifier.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01"
+   },
+   {
+    "id": "CS3-CH-01.1",
+    "parent": "CS3-CH-01",
+    "text": "intent-aware QoS controller",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
+    "implementation": [
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.1"
+   },
+   {
+    "id": "CS3-CH-01.2",
+    "parent": "CS3-CH-01",
+    "text": "classifies broad traffic categories",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
+    "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/classifier.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.2"
+   },
+   {
+    "id": "CS3-CH-01.3",
+    "parent": "CS3-CH-01",
+    "text": "without reading private payloads",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
+    "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
+    "implementation": [
+     "halo/capture.py",
+     "halo/classifier.py",
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/nflog.py",
+     "scripts/capture_audit.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.3"
+   },
+   {
+    "id": "CS3-CH-01.4",
+    "parent": "CS3-CH-01",
+    "text": "estimates link capacity",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/controller.py",
+     "halo/estimator.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.4"
+   },
+   {
+    "id": "CS3-CH-01.5",
+    "parent": "CS3-CH-01",
+    "text": "applies queueing",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
+    "implementation": [
+     "halo/enforcer.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.5"
+   },
+   {
+    "id": "CS3-CH-01.6",
+    "parent": "CS3-CH-01",
+    "text": "shaping policies",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.6"
+   },
+   {
+    "id": "CS3-CH-01.7",
+    "parent": "CS3-CH-01",
+    "text": "verifies whether the policy improved user experience",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source, focused unit tests and KVM recovery receipts",
+    "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/controller.py",
+     "halo/verifier.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-01.7"
+   },
+   {
+    "id": "CS3-CH-02",
+    "parent": null,
+    "text": "The controller should support a temporary user intent such as prioritizing a work call while retaining fairness.",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-02"
+   },
+   {
+    "id": "CS3-CH-02.1",
+    "parent": "CS3-CH-02",
+    "text": "temporary user intent",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for temporary intent and the paired W17 work-call workload.",
+    "implementation": [
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.1"
+   },
+   {
+    "id": "CS3-CH-02.2",
+    "parent": "CS3-CH-02",
+    "text": "prioritizing a work call",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for temporary intent and the paired W17 work-call workload.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.2"
+   },
+   {
+    "id": "CS3-CH-02.3",
+    "parent": "CS3-CH-02",
+    "text": "retaining fairness",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-02.3"
+   },
+   {
+    "id": "CS3-CH-03",
+    "parent": null,
+    "text": "The solution should be decomposed into independently testable modules.",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Unit tests (host)",
+    "scope": "G2 (post-hoc 2026-12-07): every halo/ module except the traffic generator gen.py >= 87 % line coverage (88 % total), each module's test file passes alone.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "halo/",
+     "tests_halo",
+     "tests_halo/",
+     "tests_halo/test_w26_verification.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-03"
+   },
+   {
+    "id": "CS3-CH-04",
+    "parent": null,
+    "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-04"
+   },
+   {
+    "id": "CS3-CH-04.1",
+    "parent": "CS3-CH-04",
+    "text": "inputs",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.1"
+   },
+   {
+    "id": "CS3-CH-04.2",
+    "parent": "CS3-CH-04",
+    "text": "outputs",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.2"
+   },
+   {
+    "id": "CS3-CH-04.3",
+    "parent": "CS3-CH-04",
+    "text": "state transitions",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.3"
+   },
+   {
+    "id": "CS3-CH-04.4",
+    "parent": "CS3-CH-04",
+    "text": "failure handling",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.4"
+   },
+   {
+    "id": "CS3-CH-04.5",
+    "parent": "CS3-CH-04",
+    "text": "success conditions",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
+    "implementation": [
+     "analysis/analyze.py",
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-04.5"
+   },
+   {
+    "id": "CS3-CH-05",
+    "parent": null,
+    "text": "Where AI is used, the project should compare it with a deterministic baseline and show that the model improves a measurable outcome rather than merely adding a conversational interface.",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Synthetic/offline classifier tests and KVM gate",
+    "scope": "Offline model accuracy improves, and the live gate retains the heuristic.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "analysis/train_classifier.py",
+     "halo/classifier.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-05"
+   },
+   {
+    "id": "CS3-CH-05.1",
+    "parent": "CS3-CH-05",
+    "text": "compare it with a deterministic baseline",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Synthetic/offline classifier tests and KVM gate",
+    "scope": "Applies for the deterministic baseline comparison.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "analysis/train_classifier.py",
+     "halo/classifier.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-05.1"
+   },
+   {
+    "id": "CS3-CH-05.2",
+    "parent": "CS3-CH-05",
+    "text": "show that the model improves a measurable outcome",
+    "section": "Challenge",
+    "page": 2,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Synthetic/offline classifier tests and KVM gate",
+    "scope": "Offline model accuracy improves, and the live gate retains the heuristic.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "analysis/train_classifier.py",
+     "halo/classifier.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ch-05.2"
+   },
+   {
+    "id": "CS3-UC-01",
+    "parent": null,
+    "text": "A large ISO download starts during a video conference; the controller limits the bulk queue and protects call latency.",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for the KVM call-protection illustration.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "halo/enforcer.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-01"
+   },
+   {
+    "id": "CS3-UC-01.1",
+    "parent": "CS3-UC-01",
+    "text": "limits the bulk queue",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "PARTIAL",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "The onset data does not isolate the bulk queue.",
+    "implementation": [
+     "halo/enforcer.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-01.1"
+   },
+   {
+    "id": "CS3-UC-01.2",
+    "parent": "CS3-UC-01",
+    "text": "protects call latency",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for the KVM call-protection illustration.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-01.2"
+   },
+   {
+    "id": "CS3-UC-02",
+    "parent": null,
+    "text": "WAN bandwidth drops from 100 Mbps to 20 Mbps; the controller recalculates shaping rather than continuing to build a large queue.",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "within KVM. The registered 100→20 workflow shows recalculation and improved call delay, with lower bulk goodput. Direct modem queue recovery comes from the separate three-run diagnostic.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/estimator.py",
+     "rig/rig_up.sh",
+     "rig/set_rate.sh",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-02"
+   },
+   {
+    "id": "CS3-UC-02.1",
+    "parent": "CS3-UC-02",
+    "text": "recalculates shaping",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "within KVM. The registered 100→20 workflow shows recalculation and improved call delay, with lower bulk goodput. Direct modem queue recovery comes from the separate three-run diagnostic.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-02.1"
+   },
+   {
+    "id": "CS3-UC-02.2",
+    "parent": "CS3-UC-02",
+    "text": "rather than continuing to build a large queue",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "within KVM. The registered 100→20 workflow shows recalculation and improved call delay, with lower bulk goodput. Direct modem queue recovery comes from the separate three-run diagnostic.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/estimator.py",
+     "rig/sample_modem.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-02.2"
+   },
+   {
+    "id": "CS3-UC-03",
+    "parent": null,
+    "text": "Three televisions stream video while a gaming device requires low latency; the system balances service quality across the household.",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for the game and TV illustration and its game-latency endpoint.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-03"
+   },
+   {
+    "id": "CS3-UC-03.1",
+    "parent": "CS3-UC-03",
+    "text": "gaming device requires low latency",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for the game and TV illustration and its game-latency endpoint.",
+    "implementation": [
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-03.1"
+   },
+   {
+    "id": "CS3-UC-03.2",
+    "parent": "CS3-UC-03",
+    "text": "balances service quality across the household",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "illustrative",
+    "status": "PARTIAL",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for broader household service quality and independent live reproduction of additional scenarios.",
+    "implementation": [
+     "analysis/packet_metrics.py",
+     "halo/gen.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-03.2"
+   },
+   {
+    "id": "CS3-UC-04",
+    "parent": null,
+    "text": "Teams may add scenarios if they remain generic, ethically collected, openly reproducible and aligned with the central problem.",
+    "section": "Illustrative Use Cases and Test Scenarios",
+    "page": 2,
+    "modality": "optional",
+    "status": "PARTIAL",
+    "evidence_class": "KVM receipts and offline replay",
+    "scope": "Applies for broader household service quality and independent live reproduction of additional scenarios.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "halo/gen.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-uc-04"
+   },
+   {
+    "id": "CS3-CN-01",
+    "parent": null,
+    "text": "Do not decrypt application traffic.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": ", with source inspection supporting the no-decryption constraint.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md",
+     "docs/CAPTURE_AUDIT.md",
+     "halo/classifier.py",
+     "halo/controller.py",
+     "halo/nflog.py",
+     "scripts/capture_audit.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-01"
+   },
+   {
+    "id": "CS3-CN-02",
+    "parent": null,
+    "text": "Use Linux traffic control or another open and inspectable enforcement mechanism.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Code, KVM and physical IPv4 traversal/enforcement",
+    "scope": "Inspectable CAKE and nftables enforcement, with separate physical IPv4 traversal and enforcement evidence.",
+    "implementation": [
+     "halo/enforcer.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-02"
+   },
+   {
+    "id": "CS3-CN-03",
+    "parent": null,
+    "text": "Support IPv4 and, where available, IPv6.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "G3 (post-hoc 2026-12-07): S1 workload over routed IPv6, added call p99 median C0 599.53 / C1 1.15 / C3 1.10 ms, 9/9 runs clean; children .1/.2 VERIFIED.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "rig/rig_up.sh",
+     "rig/set_rate.sh",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-03"
+   },
+   {
+    "id": "CS3-CN-03.1",
+    "parent": "CS3-CN-03",
+    "text": "Support IPv4",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "in exercised IPv4 and routed IPv6 workloads, including the IPv6 lease and override writes.",
+    "implementation": [
+     "halo/enforcer.py",
+     "rig/rig_up.sh",
+     "rig/set_rate.sh"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-03.1"
+   },
+   {
+    "id": "CS3-CN-03.2",
+    "parent": "CS3-CN-03",
+    "text": "where available, IPv6",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "in exercised IPv4 and routed IPv6 workloads, including the IPv6 lease and override writes.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/enforcer.py",
+     "rig/rig_up.sh",
+     "rig/set_rate.sh",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-03.2"
+   },
+   {
+    "id": "CS3-CN-04",
+    "parent": null,
+    "text": "Provide policy rollback and prevent starvation of low-priority traffic.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+    "implementation": [
+     "halo/api.py",
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "halo/verifier.py",
+     "halo/watchdog.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-04"
+   },
+   {
+    "id": "CS3-CN-04.1",
+    "parent": "CS3-CN-04",
+    "text": "policy rollback",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for S6 rollback.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/verifier.py",
+     "halo/watchdog.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-04.1"
+   },
+   {
+    "id": "CS3-CN-04.2",
+    "parent": "CS3-CN-04",
+    "text": "prevent starvation of low-priority traffic",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-04.2"
+   },
+   {
+    "id": "CS3-CN-05",
+    "parent": null,
+    "text": "Classifiers must expose confidence and allow correction of misclassification.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source, dashboard/API and KVM override receipts",
+    "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/classifier.py",
+     "halo/controller.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-05"
+   },
+   {
+    "id": "CS3-CN-05.1",
+    "parent": "CS3-CN-05",
+    "text": "expose confidence",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source, dashboard/API and KVM override receipts",
+    "scope": "Applies for exposed confidence.",
+    "implementation": [
+     "halo/api.py",
+     "halo/classifier.py",
+     "halo/controller.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-05.1"
+   },
+   {
+    "id": "CS3-CN-05.2",
+    "parent": "CS3-CN-05",
+    "text": "allow correction of misclassification",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation",
+    "scope": "G4 (post-hoc 2026-12-07): a TCP/443 call observed live as bulk was corrected by flow override to Voice in ~1.0 s and reverted after TTL, 3/3 runs, shipped defaults.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/controller.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-05.2"
+   },
+   {
+    "id": "CS3-CN-06",
+    "parent": null,
+    "text": "The project must document third-party licenses and must not redistribute code, data or media contrary to its license.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source inspection and scoped notices/audits",
+    "scope": "The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. W28 excluded the unproven legacy CSV and scoped the notices.",
+    "implementation": [
+     "THIRD_PARTY_LICENSES.md",
+     "docs/LICENSE_AUDIT.md",
+     "scripts/license_audit.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-06"
+   },
+   {
+    "id": "CS3-CN-06.1",
+    "parent": "CS3-CN-06",
+    "text": "document third-party licenses",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for notices, emulation labeling and the fictitious example credential.",
+    "implementation": [
+     "THIRD_PARTY_LICENSES.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-06.1"
+   },
+   {
+    "id": "CS3-CN-06.2",
+    "parent": "CS3-CN-06",
+    "text": "must not redistribute code, data or media contrary to its license",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source inspection and scoped notices/audits",
+    "scope": "The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. The legacy capture provenance remains unresolved and the CSV is excluded.",
+    "implementation": [
+     "THIRD_PARTY_LICENSES.md",
+     "docs/LICENSE_AUDIT.md",
+     "scripts/license_audit.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-06.2"
+   },
+   {
+    "id": "CS3-CN-07",
+    "parent": null,
+    "text": "Generated data and network impairment settings must be included so that evaluators can reproduce important results.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "KVM receipts and offline replay",
+    "scope": "W28 pinned the archive and supplied sanitized hardware scorer inputs. Exact report replay also uses frozen source inputs. Independent live evaluator reproduction remains open.",
+    "implementation": [
+     "analysis/analyze.py",
+     "analysis/reproduce_evidence.py",
+     "analysis/score_packet.py",
+     "docs/SETUP.md",
+     "halo/gen.py",
+     "results/raw/",
+     "rig/rig_up.sh",
+     "rig/set_rate.sh",
+     "scenarios/matrix.py",
+     "scenarios/run.py",
+     "scripts/make_evidence_archive.sh"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-07"
+   },
+   {
+    "id": "CS3-CN-08",
+    "parent": null,
+    "text": "If a hardware capability is emulated, the report must label it as emulation and explain the model and its limitations.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for notices, emulation labeling and the fictitious example credential.",
+    "implementation": [
+     "analysis/build_evidence.py",
+     "docs/ARCHITECTURE_V2.md",
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-08"
+   },
+   {
+    "id": "CS3-CN-09",
+    "parent": null,
+    "text": "Credentials, private keys and tokens must not be committed to source control. Example secrets must be clearly fictitious.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source inspection and scoped notices/audits",
+    "scope": "Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage.",
+    "implementation": [
+     ".env.example",
+     ".gitignore",
+     "scripts/credential_audit.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-09"
+   },
+   {
+    "id": "CS3-CN-09.1",
+    "parent": "CS3-CN-09",
+    "text": "must not be committed to source control",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source inspection (two scanners over full history)",
+    "scope": "G1 (post-hoc 2026-12-07): credential audit 0 candidates; detect-secrets 2376 hits all triaged benign, 0 suspicious; example secrets are fictitious.",
+    "implementation": [
+     ".env.example",
+     ".gitignore",
+     "scripts/credential_audit.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-09.1"
+   },
+   {
+    "id": "CS3-CN-09.2",
+    "parent": "CS3-CN-09",
+    "text": "Example secrets must be clearly fictitious",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for notices, emulation labeling and the fictitious example credential.",
+    "implementation": [
+     ".env.example"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-09.2"
+   },
+   {
+    "id": "CS3-CN-10",
+    "parent": null,
+    "text": "Automated remediation must be bounded, observable and reversible; failure must return the system to a known safe state.",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source, focused unit tests and KVM recovery receipts",
+    "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "halo/verifier.py",
+     "halo/watchdog.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-10"
+   },
+   {
+    "id": "CS3-CN-10.1",
+    "parent": "CS3-CN-10",
+    "text": "bounded",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+    "implementation": [
+     "halo/api.py",
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "halo/verifier.py",
+     "halo/watchdog.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.1"
+   },
+   {
+    "id": "CS3-CN-10.2",
+    "parent": "CS3-CN-10",
+    "text": "observable",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source, focused unit tests and KVM recovery receipts",
+    "scope": "Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/api.py",
+     "halo/controller.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py",
+     "halo/enforcer.py",
+     "halo/verifier.py",
+     "halo/watchdog.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.2"
+   },
+   {
+    "id": "CS3-CN-10.3",
+    "parent": "CS3-CN-10",
+    "text": "reversible",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source, focused unit tests and KVM recovery receipts",
+    "scope": "Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/verifier.py",
+     "halo/watchdog.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.3"
+   },
+   {
+    "id": "CS3-CN-10.4",
+    "parent": "CS3-CN-10",
+    "text": "failure must return the system to a known safe state",
+    "section": "Constraints and Design Boundaries",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "Source, focused unit tests and KVM recovery receipts",
+    "scope": "Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/verifier.py",
+     "halo/watchdog.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-10.4"
+   },
+   {
+    "id": "CS3-DL-01",
+    "parent": null,
+    "text": "Traffic-class and link-capacity estimator.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "PARTIAL",
+    "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
+    "scope": "Applies for the combined traffic-class and capacity estimator evidence.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/classifier.py",
+     "halo/controller.py",
+     "halo/estimator.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-01"
+   },
+   {
+    "id": "CS3-DL-02",
+    "parent": null,
+    "text": "Dynamic QoS policy engine and enforcement module.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-02"
+   },
+   {
+    "id": "CS3-DL-03",
+    "parent": null,
+    "text": "Dashboard for latency, jitter, loss, throughput, queue depth and fairness.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "analysis/analyze.py",
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03"
+   },
+   {
+    "id": "CS3-DL-03.1",
+    "parent": "CS3-DL-03",
+    "text": "latency",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03.1"
+   },
+   {
+    "id": "CS3-DL-03.2",
+    "parent": "CS3-DL-03",
+    "text": "jitter",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03.2"
+   },
+   {
+    "id": "CS3-DL-03.3",
+    "parent": "CS3-DL-03",
+    "text": "loss",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03.3"
+   },
+   {
+    "id": "CS3-DL-03.4",
+    "parent": "CS3-DL-03",
+    "text": "throughput",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03.4"
+   },
+   {
+    "id": "CS3-DL-03.5",
+    "parent": "CS3-DL-03",
+    "text": "queue depth",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03.5"
+   },
+   {
+    "id": "CS3-DL-03.6",
+    "parent": "CS3-DL-03",
+    "text": "fairness",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/dashboard_metrics.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-03.6"
+   },
+   {
+    "id": "CS3-DL-04",
+    "parent": null,
+    "text": "Automated baseline-versus-optimized experiments.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "analysis/analyze.py",
+     "analysis/score_packet.py",
+     "scenarios/batch.sh",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-04"
+   },
+   {
+    "id": "CS3-DL-05",
+    "parent": null,
+    "text": "API or user interface for temporary service intent.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
+    "implementation": [
+     "halo/api.py",
+     "halo/dashboard.html",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-05"
+   },
+   {
+    "id": "CS3-DL-06",
+    "parent": null,
+    "text": "Architecture diagram showing device, edge, network, data, analytics and user-interface components.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06"
+   },
+   {
+    "id": "CS3-DL-06.1",
+    "parent": "CS3-DL-06",
+    "text": "device",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06.1"
+   },
+   {
+    "id": "CS3-DL-06.2",
+    "parent": "CS3-DL-06",
+    "text": "edge",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06.2"
+   },
+   {
+    "id": "CS3-DL-06.3",
+    "parent": "CS3-DL-06",
+    "text": "network",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06.3"
+   },
+   {
+    "id": "CS3-DL-06.4",
+    "parent": "CS3-DL-06",
+    "text": "data",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06.4"
+   },
+   {
+    "id": "CS3-DL-06.5",
+    "parent": "CS3-DL-06",
+    "text": "analytics",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06.5"
+   },
+   {
+    "id": "CS3-DL-06.6",
+    "parent": "CS3-DL-06",
+    "text": "user-interface",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/ARCHITECTURE_V2.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-06.6"
+   },
+   {
+    "id": "CS3-DL-07",
+    "parent": null,
+    "text": "Setup guide containing prerequisites, exact versions, commands, configuration and verification steps.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "VERSIONS.lock",
+     "docs/SETUP.md",
+     "docs/SETUP_HALO.md",
+     "requirements-halo.txt"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-07"
+   },
+   {
+    "id": "CS3-DL-07.1",
+    "parent": "CS3-DL-07",
+    "text": "prerequisites",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-07.1"
+   },
+   {
+    "id": "CS3-DL-07.2",
+    "parent": "CS3-DL-07",
+    "text": "exact versions",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "VERSIONS.lock",
+     "docs/SETUP.md",
+     "requirements-halo.txt"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-07.2"
+   },
+   {
+    "id": "CS3-DL-07.3",
+    "parent": "CS3-DL-07",
+    "text": "commands",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-07.3"
+   },
+   {
+    "id": "CS3-DL-07.4",
+    "parent": "CS3-DL-07",
+    "text": "configuration",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-07.4"
+   },
+   {
+    "id": "CS3-DL-07.5",
+    "parent": "CS3-DL-07",
+    "text": "verification steps",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "The architecture and setup guide cover all requested elements.",
+    "implementation": [
+     "docs/SETUP.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-07.5"
+   },
+   {
+    "id": "CS3-DL-08",
+    "parent": null,
+    "text": "Automated or scripted demonstration that can reset the environment, introduce the selected condition, collect evidence and generate a result report.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
+    "implementation": [
+     "analysis/analyze.py",
+     "scenarios/run.py",
+     "scripts/demo.sh",
+     "scripts/demo_report.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-08"
+   },
+   {
+    "id": "CS3-DL-08.1",
+    "parent": "CS3-DL-08",
+    "text": "reset the environment",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
+    "implementation": [
+     "scripts/demo.sh",
+     "scripts/demo_report.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-08.1"
+   },
+   {
+    "id": "CS3-DL-08.2",
+    "parent": "CS3-DL-08",
+    "text": "introduce the selected condition",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
+    "implementation": [
+     "scripts/demo.sh",
+     "scripts/demo_report.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-08.2"
+   },
+   {
+    "id": "CS3-DL-08.3",
+    "parent": "CS3-DL-08",
+    "text": "collect evidence",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
+    "implementation": [
+     "scripts/demo.sh",
+     "scripts/demo_report.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-08.3"
+   },
+   {
+    "id": "CS3-DL-08.4",
+    "parent": "CS3-DL-08",
+    "text": "generate a result report",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
+    "implementation": [
+     "scripts/demo.sh",
+     "scripts/demo_report.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-08.4"
+   },
+   {
+    "id": "CS3-DL-09",
+    "parent": null,
+    "text": "Known-limitations section explaining where real product hardware, certification, scale testing or proprietary integration would be required.",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
+    "implementation": [
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-09"
+   },
+   {
+    "id": "CS3-DL-09.1",
+    "parent": "CS3-DL-09",
+    "text": "real product hardware",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
+    "implementation": [
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-09.1"
+   },
+   {
+    "id": "CS3-DL-09.2",
+    "parent": "CS3-DL-09",
+    "text": "certification",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
+    "implementation": [
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-09.2"
+   },
+   {
+    "id": "CS3-DL-09.3",
+    "parent": "CS3-DL-09",
+    "text": "scale testing",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
+    "implementation": [
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-09.3"
+   },
+   {
+    "id": "CS3-DL-09.4",
+    "parent": "CS3-DL-09",
+    "text": "proprietary integration",
+    "section": "Expected Output and Acceptance Evidence",
+    "page": 3,
+    "modality": "mandatory",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
+    "implementation": [
+     "docs/LIMITATIONS.md"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-dl-09.4"
+   },
+   {
+    "id": "CS3-EV-01",
+    "parent": null,
+    "text": "Accuracy of classification and link estimation.",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
+    "scope": "Applies for representative classification accuracy.",
+    "implementation": [
+     "analysis/train_classifier.py",
+     "halo/classifier.py",
+     "halo/controller.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-01"
+   },
+   {
+    "id": "CS3-EV-01.1",
+    "parent": "CS3-EV-01",
+    "text": "classification",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
+    "scope": "Applies for representative classification accuracy.",
+    "implementation": [
+     "analysis/train_classifier.py",
+     "halo/classifier.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-01.1"
+   },
+   {
+    "id": "CS3-EV-01.2",
+    "parent": "CS3-EV-01",
+    "text": "link estimation",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for the tested fixed-rate emulated capacity cells.",
+    "implementation": [
+     "analysis/coverage_evidence.py",
+     "analysis/plans/cov_v1.json",
+     "halo/controller.py",
+     "halo/estimator.py",
+     "scenarios/cov_guest.jobs"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-01.2"
+   },
+   {
+    "id": "CS3-EV-02",
+    "parent": null,
+    "text": "Reduction in interactive latency, jitter and packet loss.",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-02"
+   },
+   {
+    "id": "CS3-EV-02.1",
+    "parent": "CS3-EV-02",
+    "text": "latency",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-02.1"
+   },
+   {
+    "id": "CS3-EV-02.2",
+    "parent": "CS3-EV-02",
+    "text": "jitter",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-02.2"
+   },
+   {
+    "id": "CS3-EV-02.3",
+    "parent": "CS3-EV-02",
+    "text": "packet loss",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-02.3"
+   },
+   {
+    "id": "CS3-EV-03",
+    "parent": null,
+    "text": "Fairness and absence of starvation.",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+    "implementation": [
+     "analysis/score_packet.py",
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-03"
+   },
+   {
+    "id": "CS3-EV-03.1",
+    "parent": "CS3-EV-03",
+    "text": "Fairness",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "Applies for the registered S3 TV Jain criterion.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-03.1"
+   },
+   {
+    "id": "CS3-EV-03.2",
+    "parent": "CS3-EV-03",
+    "text": "absence of starvation",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "VERIFIED",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+    "implementation": [
+     "halo/api.py",
+     "halo/enforcer.py",
+     "halo/policy.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-03.2"
+   },
+   {
+    "id": "CS3-EV-04",
+    "parent": null,
+    "text": "Adaptation speed and policy stability.",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "Registered/follow-up KVM and separate native namespaces",
+    "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+    "implementation": [
+     "analysis/packet_acceptance.py",
+     "halo/controller.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-04"
+   },
+   {
+    "id": "CS3-EV-04.1",
+    "parent": "CS3-EV-04",
+    "text": "Adaptation speed",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "Registered/follow-up KVM and separate native namespaces",
+    "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-04.1"
+   },
+   {
+    "id": "CS3-EV-04.2",
+    "parent": "CS3-EV-04",
+    "text": "policy stability",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "Registered/follow-up KVM and separate native namespaces",
+    "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+    "implementation": [
+     "halo/controller.py",
+     "halo/estimator.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-04.2"
+   },
+   {
+    "id": "CS3-EV-05",
+    "parent": null,
+    "text": "CPU overhead, reproducibility and clarity of results.",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "KVM receipts and offline replay",
+    "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "docs/SETUP.md",
+     "scenarios/matrix.py",
+     "scenarios/run.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-05"
+   },
+   {
+    "id": "CS3-EV-05.1",
+    "parent": "CS3-EV-05",
+    "text": "CPU overhead",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "KVM emulation within tested workloads",
+    "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+    "implementation": [
+     "analysis/packet_acceptance.py",
+     "halo/probe_gov.py",
+     "halo/sentinel.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-05.1"
+   },
+   {
+    "id": "CS3-EV-05.2",
+    "parent": "CS3-EV-05",
+    "text": "reproducibility",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "PARTIAL",
+    "evidence_class": "KVM receipts and offline replay",
+    "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+    "implementation": [
+     "analysis/score_packet.py",
+     "docs/SETUP.md",
+     "scenarios/matrix.py",
+     "scenarios/run.py",
+     "scripts/demo.sh",
+     "scripts/demo_report.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-05.2"
+   },
+   {
+    "id": "CS3-EV-05.3",
+    "parent": "CS3-EV-05",
+    "text": "clarity of results",
+    "section": "Evaluation Criteria",
+    "page": 3,
+    "modality": "evaluation",
+    "status": "DOCUMENTED",
+    "evidence_class": "Source inspection and documentation",
+    "scope": "W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts.",
+    "implementation": [
+     "analysis/build_evidence.py",
+     "analysis/evidence_markdown.py"
+    ],
+    "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-ev-05.3"
+   }
+  ]
+ }
+}

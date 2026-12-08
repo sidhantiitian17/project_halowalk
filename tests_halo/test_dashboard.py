@@ -206,22 +206,65 @@ def test_jain_index(rates, index):
     assert dashboard_metrics.jain_index(rates) == index
 
 
-def test_page_is_self_contained_and_renders_labels_as_text(client, sources):
-    write_json(sources.state / "flows.json", {"t": NOW, "flows": [flow("192.0.2.2", 7, MALICIOUS_CLASS)]})
-    page = client.get("/ui")
-    assert page.status_code == 200
-    assert page.headers["content-type"].startswith("text/html")
-    assert "connect-src 'self'" in page.headers["content-security-policy"]
-    assert "http://" not in page.text and "https://" not in page.text
-    assert FAKE_TOKEN not in page.text and MALICIOUS_CLASS not in page.text
-    assert client.get("/v1/metrics", headers=AUTH).json()["devices"][0]["top_flow_class"] == MALICIOUS_CLASS
+def _built_ui(tmp_path, monkeypatch):
+    """A minimal stand-in for the built bundle (ui/ is built with npm; the API only serves files)."""
+    from halo import api
+    ui = tmp_path / "ui_dist"
+    (ui / "assets").mkdir(parents=True)
+    (ui / "index.html").write_text('<!doctype html><html><head><script type="module" src="./assets/app.js"></script>'
+                                   '<link rel="stylesheet" href="./assets/app.css"></head><body><div id="root"></div></body></html>')
+    (ui / "assets" / "app.js").write_text("console.log(1)")
+    (ui / "assets" / "app.css").write_text("body{}")
+    (tmp_path / "secret.txt").write_text("not served")
+    monkeypatch.setattr(api, "UI_DIR", ui.resolve())
+    return ui
+
+
+def test_ui_is_served_with_a_strict_csp_and_no_inline_or_foreign_code(client, sources, tmp_path, monkeypatch):
+    _built_ui(tmp_path, monkeypatch)
+    assert client.get("/ui", follow_redirects=False).status_code == 308
+    page = client.get("/ui/")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    csp = page.headers["content-security-policy"]
+    assert "default-src 'none'" in csp and "script-src 'self'" in csp and "connect-src 'self'" in csp
+    assert "unsafe-inline" not in csp and "unsafe-eval" not in csp and "frame-ancestors 'none'" in csp
+    assert page.headers["x-content-type-options"] == "nosniff"
+    assert client.get("/ui/assets/app.js").headers["content-type"].startswith("text/javascript")
+    assert client.get("/ui/intents").text == page.text                       # hash-routed app: any page path -> index.html
 
     class PageParser(HTMLParser):
         def handle_starttag(self, tag, attrs):
-            assert not {attr for attr, _ in attrs} & {"src", "href", "srcset"}
+            for name, value in attrs:
+                if name in ("src", "href"):
+                    assert value.startswith("./"), value                        # same-origin, relative only
+
+        def handle_data(self, data):
+            assert not data.strip(), "no inline script or style in the page"
 
     PageParser().feed(page.text)
-    # Flow labels are served only as JSON and passed to cellRow's text-node sink.
-    assert "row.device, number(row.download_mbit), number(row.download_bytes, 0), row.top_flow_class," in page.text
-    assert 'const cell = row.insertCell();\n    cell.textContent = value ?? "n/a";' in page.text
-    assert not any(sink in page.text for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"))
+
+
+@pytest.mark.parametrize("path", ["/ui/../secret.txt", "/ui/%2e%2e/secret.txt", "/ui/.env", "/ui/assets/../../secret.txt"])
+def test_ui_never_serves_files_outside_the_bundle(client, sources, tmp_path, monkeypatch, path):
+    _built_ui(tmp_path, monkeypatch)
+    r = client.get(path)
+    assert "not served" not in r.text
+
+
+def test_api_works_without_a_built_ui(client, sources, tmp_path, monkeypatch):
+    from halo import api
+    monkeypatch.setattr(api, "UI_DIR", (tmp_path / "missing").resolve())
+    r = client.get("/ui/")
+    assert r.status_code == 503 and "default-src 'none'" in r.headers["content-security-policy"]
+    assert client.get("/v1/metrics", headers=AUTH).status_code == 200
+
+
+def test_ui_source_renders_labels_as_text_only():
+    """Flow labels come from the network (JSON); the UI may only put them in React text nodes."""
+    src = Path(__file__).resolve().parents[1] / "ui" / "src"
+    if not src.exists():
+        pytest.skip("ui/ source not present")
+    text = "".join(p.read_text(encoding="utf-8") for p in src.rglob("*") if p.suffix in (".ts", ".tsx", ".js"))
+    assert not any(sink in text for sink in ("dangerouslySetInnerHTML", "innerHTML", "outerHTML", "insertAdjacentHTML",
+                                             "document.write", "eval(", "new Function("))
+    assert "localStorage" not in text and "sessionStorage" not in text and "document.cookie" not in text   # token in memory only

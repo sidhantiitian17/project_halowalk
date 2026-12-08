@@ -98,7 +98,7 @@ marks. Conntrack carries marks to reply traffic. CAKE maps marks to tins Bulk / 
 | `enforcer.py` | Atomic `nft`/`tc` batches, read-back, last-known-good checkpoint |
 | `verifier.py` | Bootstrapped before/after health comparison (p95 delay, loss, throughput) |
 | `watchdog.py`, `owner.py` | Heartbeat watchdog, ownership epoch fencing, SAFE fallback |
-| `api.py`, `dashboard.html` | Token-authenticated REST API (`/v1/intents`, `/v1/overrides`, `/v1/policy`, `/v1/metrics`) and live dashboard `/ui` |
+| `api.py`, `ui/` | Token-authenticated REST API (`/v1/intents`, `/v1/overrides`, `/v1/policy`, `/v1/metrics`) and the dashboard at `/ui` (built from `ui/`; the same code builds the explainer site) |
 
 Detailed sequence diagrams: [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md).
 
@@ -312,7 +312,7 @@ validation on real CPE hardware and ISP links; and broader classifier training d
 8. Result: capacity adaptation, M4 pass and fail with honest framing (§6.1–6.2)
 9. Real-world: hybrid 840 → 81 ms; physical enforcement proof (§6.3–6.4)
 10. Safety: verify-then-commit, rollback 1.5 s, SAFE 0.05 s, privacy (§5–6)
-11. Dashboard and visualizer (§6.5)
+11. Dashboard and explainer site (§6.5)
 12. Requirement coverage and validation rigour (§7–8)
 13. Limitations and next steps (§9–10)
 14. Conclusion (§10)

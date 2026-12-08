@@ -21,7 +21,7 @@ NEIGH = ("10.0.0.2 lladdr 02:00:00:00:00:02 REACHABLE\n"
          "10.0.0.9 FAILED\n")
 AUTH = {"Authorization": "Bearer " + FAKE_TOKEN}
 MAC2, MAC3 = "02:00:00:00:00:02", "02:00:00:00:00:03"
-HTML = Path(api.__file__).with_name("dashboard.html")
+HTML = Path(api.__file__).parents[1] / "ui" / "src" / "lib" / "intentPure.js"   # the dashboard's pure intent helpers
 
 
 @pytest.fixture

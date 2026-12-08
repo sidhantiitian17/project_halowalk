@@ -27,6 +27,7 @@ RELOCATED = {
     "docs/REPLAY.md": "docs/setup/REPLAY.md",
     "docs/SETUP.md": "docs/setup/SETUP.md",
     "docs/SETUP_HALO.md": "docs/setup/SETUP.md",
+    "halo/dashboard.html": "ui/src/dash/Dashboard.tsx",   # replaced by the ui/ app (served by the API at /ui)
 }
 
 

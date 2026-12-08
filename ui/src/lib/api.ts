@@ -1,0 +1,211 @@
+// Live client for the HALO gateway API. Same origin only (the router bundle is served by the API at /ui).
+// The bearer token lives in memory only: it is never written to storage, the URL or a cookie.
+// A failed request shows n/a and the error; it never falls back to archived numbers.
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+
+export interface TinRow {
+  tin: string
+  sent_bytes: number | null
+  sent_packets: number | null
+  throughput_mbit: number | null
+  drops: number | null
+  backlog_bytes: number | null
+  backlog_ms: number | null
+  peak_delay_ms: number | null
+  avg_delay_ms: number | null
+}
+export interface DirLatency {
+  owd_p50_ms?: number | null
+  owd_p95_ms?: number | null
+  owd_p99_ms?: number | null
+  excess_owd_p50_ms?: number | null
+  excess_owd_p95_ms?: number | null
+  jitter_ms?: number | null
+}
+export interface MetricsSnapshot {
+  sampled_at: number
+  link: {
+    fsm: string | null
+    heartbeat_age_s: number | null
+    enforcing: boolean | null
+    dl: { shaper_mbit: number | null; capacity_mbit?: number | null; estimator_state?: string | null }
+    ul: { shaper_mbit: number | null; capacity_mbit?: number | null; estimator_state?: string | null }
+  }
+  latency: {
+    window_s?: number
+    source?: string
+    rtt_p50_ms?: number | null
+    rtt_p95_ms?: number | null
+    rtt_p99_ms?: number | null
+    rtt_jitter_ms?: number | null
+    loss_pct?: number | null
+    dl?: DirLatency
+    ul?: DirLatency
+  } | null
+  tins: { dl: TinRow[] | null; ul: TinRow[] | null }
+  devices: { device: string; download_mbit: number; top_flow_class: string | null; download_bytes: number | null; upload_bytes: number | null }[] | null
+  fairness: { jain_index: number | null; active_hosts: number | null }
+  leases: { lease_id: string; device: string | null; owner: string | null; cls: string | null; expires_in_s: number; enforcing: boolean | null }[] | null
+  events: { t: number; kind: string; direction: string | null; why: string | null; old_rate_mbit: number | null; new_rate_mbit: number | null; detect_s?: number | null; rollback_s?: number | null; verdict?: string | null }[] | null
+}
+
+export interface LanDevice {
+  mac: string
+  label: string | null
+  ipv4: string[]
+  ipv6: string[]
+  now_running: { flows: number; rate_mbit: number; cls: string | null; abstained: boolean; p: number | null; tin: string | null; ip: string } | null
+  lease: { cls: string; owner: string; reason: string; granted_at: number; expires_at: number; source: string; lease_id: string } | null
+  override: { cls: string; until: number } | null
+  suppressed_until: number | null
+}
+export interface DevicesResponse {
+  t: number
+  limits: { ttl_min: number; ttl_max: number; presets: number[]; label_max: number }
+  devices: LanDevice[]
+}
+
+export type ConnState = "disconnected" | "connecting" | "ok" | "error" | "unauthorized"
+
+interface Session {
+  token: string | null
+  state: ConnState
+  error: string | null
+  metrics: MetricsSnapshot | null
+  receivedAt: number | null
+  history: { t: number; rtt95: number | null; jitter: number | null; loss: number | null; shaperDl: number | null; capDl: number | null; queueMs: number | null; jain: number | null }[]
+}
+
+const HISTORY_MAX = 300 // 10 minutes at 2 s
+let session: Session = { token: null, state: "disconnected", error: null, metrics: null, receivedAt: null, history: [] }
+const listeners = new Set<() => void>()
+const emit = () => listeners.forEach(l => l())
+const set = (patch: Partial<Session>) => {
+  session = { ...session, ...patch }
+  emit()
+}
+
+export const apiAvailable = import.meta.env.MODE === "router"
+
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = session.token
+  if (!token) throw new Error("not connected")
+  const headers = new Headers(init.headers)
+  headers.set("Authorization", "Bearer " + token)
+  if (init.body !== undefined) headers.set("Content-Type", "application/json")
+  const r = await fetch(path, { ...init, headers, cache: "no-store", redirect: "error", credentials: "omit" })
+  if (r.status === 401) {
+    set({ state: "unauthorized", error: "The gateway rejected the token.", metrics: null })
+  }
+  return r
+}
+
+function queueMs(m: MetricsSnapshot): number | null {
+  const rows = m.tins?.dl
+  if (!rows) return null
+  const values = rows.map(r => r.backlog_ms).filter((v): v is number => typeof v === "number")
+  return values.length ? Math.max(...values) : null
+}
+
+let timer: number | undefined
+async function poll() {
+  if (!session.token || document.hidden) return
+  try {
+    const r = await apiFetch("/v1/metrics")
+    if (!r.ok) {
+      if (r.status !== 401) set({ state: "error", error: `Metrics request failed (HTTP ${r.status}).`, metrics: null })
+      return
+    }
+    const m = (await r.json()) as MetricsSnapshot
+    const point = {
+      t: m.sampled_at,
+      rtt95: m.latency?.rtt_p95_ms ?? null,
+      jitter: m.latency?.rtt_jitter_ms ?? null,
+      loss: m.latency?.loss_pct ?? null,
+      shaperDl: m.link?.dl?.shaper_mbit ?? null,
+      capDl: m.link?.dl?.capacity_mbit ?? null,
+      queueMs: queueMs(m),
+      jain: m.fairness?.jain_index ?? null,
+    }
+    set({ state: "ok", error: null, metrics: m, receivedAt: Date.now(), history: [...session.history, point].slice(-HISTORY_MAX) })
+  } catch (e) {
+    set({ state: "error", error: "The gateway did not answer. Retrying…", metrics: null })
+  }
+}
+
+export function connect(token: string) {
+  set({ token, state: "connecting", error: null, metrics: null, history: [] })
+  window.clearInterval(timer)
+  poll()
+  timer = window.setInterval(poll, 2000)
+}
+
+export function disconnect(message: string | null = null) {
+  window.clearInterval(timer)
+  set({ token: null, state: "disconnected", error: message, metrics: null, history: [], receivedAt: null })
+}
+
+export function useSession(): Session {
+  return useSyncExternalStore(
+    cb => {
+      listeners.add(cb)
+      return () => listeners.delete(cb)
+    },
+    () => session,
+  )
+}
+
+/** Poll an extra endpoint only while the component that needs it is mounted and the tab is visible. */
+export function usePolled<T>(path: string | null, everyMs = 3000): { data: T | null; error: string | null; at: number | null; reload: () => void } {
+  const { token } = useSession()
+  const [data, setData] = useState<T | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [at, setAt] = useState<number | null>(null)
+  const tick = useRef(0)
+  const [, force] = useState(0)
+  useEffect(() => {
+    if (!token || !path) {
+      setData(null)
+      return
+    }
+    let alive = true
+    const run = async () => {
+      if (document.hidden) return
+      try {
+        const r = await apiFetch(path)
+        if (!alive) return
+        if (!r.ok) {
+          setError(`HTTP ${r.status}`)
+          setData(null)
+          return
+        }
+        setData((await r.json()) as T)
+        setError(null)
+        setAt(Date.now())
+      } catch {
+        if (alive) {
+          setError("The gateway did not answer.")
+          setData(null)
+        }
+      }
+    }
+    run()
+    const id = window.setInterval(run, everyMs)
+    return () => {
+      alive = false
+      window.clearInterval(id)
+    }
+  }, [token, path, everyMs, tick.current])
+  return { data, error, at, reload: () => { tick.current++; force(x => x + 1) } }
+}
+
+export async function writeJson(method: string, path: string, body?: unknown): Promise<{ ok: boolean; status: number; json: any }> {
+  const r = await apiFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })
+  let json: any = null
+  try {
+    json = await r.json()
+  } catch {
+    json = null
+  }
+  return { ok: r.ok, status: r.status, json }
+}

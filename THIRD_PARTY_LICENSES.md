@@ -45,6 +45,21 @@ provenance available for lab evidence. The submission evidence archive excludes
 The [credential audit](docs/audits/CREDENTIAL_AUDIT.md) reports the matches and detection limits
 of the repository pattern scan. The `HALO_API_TOKEN` value in `.env.example` is a fictitious example.
 
-## Visualizer
+## Dashboard and explainer site (`ui/`)
 
-The separate visualizer uses React, React DOM, Three.js, React Three Fiber and Drei under MIT licenses. The package lock records the dependency tree and package versions. The repository ships visualizer source and project assets. [Visualizer package manifest](visualizer/package.json) · [Dependency lock](visualizer/package-lock.json)
+The `ui/` app uses React, React DOM, Three.js, React Three Fiber and Drei (runtime) and Vite, Tailwind CSS, TypeScript
+and Vitest (build only), all under the MIT license (TypeScript: Apache-2.0). The package lock records the exact
+dependency tree. The gateway bundle in `halo/ui_dist/` contains React and React DOM only (MIT); their license notices
+are kept in the bundle by the build. No fonts are embedded (system fonts only).
+
+Media used only by the explainer site (`ui/public-site/`):
+
+- `media/*.mp4` and their poster frames: AI-generated illustrations made by the team with Google Flow (Gemini Omni).
+  The generator's corner mark was covered with a background-coloured patch (ffmpeg overlay); every video is labelled on
+  the page as an AI-generated illustration and is not
+  evidence. Use is subject to Google's generative AI terms for the account that generated them.
+- `models/router.glb`, `models/tv.glb`, `models/gaming-pc.glb`: AI-generated 3D models made by the team with Google
+  Gemini. They are illustrations, not evidence. Use is subject to Google's generative AI terms for the account that
+  generated them.
+
+[UI package manifest](ui/package.json) · [Dependency lock](ui/package-lock.json)

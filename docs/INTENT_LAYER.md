@@ -113,13 +113,13 @@ actor's declared source in the event but never change the stored one, and an aut
 renewal. With only the shared `HALO_API_TOKEN` there is no identity, so the declared source is used
 (documented limitation; use named tokens for enforcement).
 
-## 4. Devices panel (`halo/dashboard.html`)
+## 4. Devices panel (dashboard Intents page, `ui/src/dash/pages.tsx`)
 
-Dependency-free, text-node rendering only (no `innerHTML`). Inputs: `/v1/devices`, `/v1/intent-events`,
-`/v1/metrics` polled every 2 s. Per row: editable label (saved on blur or Enter), MACs and addresses,
-"Now running" (class, confidence % or "abstained", tin, Mbit/s), "Fix class" (select plus apply; calls
-`/v1/overrides` for the dominant flow's address, 30 min), priority timer (chips 15m, 30m, 1h, 2h and custom
-h, m, s fields), live countdown, adjust buttons (-5 m, +5 m, set remaining, cancel). Client validation:
+React text-node rendering only (no HTML sinks; a unit test checks the source). Inputs: `/v1/metrics` every 2 s;
+`/v1/devices` every 3 s and `/v1/intent-events` every 5 s while the Intents page is open. Per row: editable label (saved
+on blur or Enter), MAC and addresses, "Now running" (class, confidence or "abstained", tin, Mbit/s), "Fix class" (calls
+`/v1/overrides` for the dominant flow's address, 30 min), priority timer (preset chips from `limits.presets` and custom
+h, m, s fields), live countdown, adjust buttons (−5 min, +5 min, cancel). Client validation:
 total seconds >= 1 and <= `limits.ttl_max` (shown next to the fields). The server validates again.
 1 h 35 m 50 s is 5750 s. Rejections are rendered with the plain-word table (section 7), keeping the
 original code in a tooltip.

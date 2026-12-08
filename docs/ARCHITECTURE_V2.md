@@ -269,14 +269,19 @@ include bytes past short headers. `flow_sample()` extracts only header metadata,
 the derived features. Flow keys and lease records can contain device and IP identifiers.
 [Sample parser and collection](../halo/controller.py) · [Probe metrics](../halo/probe_metrics.py) · [Modem sampler](../rig/sample_modem.py)
 
-`GET /ui` serves the self-contained `halo/dashboard.html` page. It sends a bearer token to `GET /v1/metrics`
-and the `/v1/intents` endpoints. `DashboardMetrics.snapshot()` caches live measurements collected from
+`GET /ui/` serves the dashboard bundle built from `ui/` into `halo/ui_dist/` (static files only, strict
+`Content-Security-Policy` with `script-src 'self'` and `connect-src 'self'`; any other path under `/ui/` falls back to
+`index.html` because the app routes with the URL hash). If the bundle is missing, `/ui/` answers 503 and the rest of the
+API is unaffected. The app keeps the bearer token in memory only and sends it to `GET /v1/metrics`, `GET /v1/devices`,
+`GET /v1/flows`, `GET /v1/intent-events` and the `/v1/intents` and `/v1/overrides` write endpoints; it polls only
+`/v1/metrics` continuously and the others only while their page is open. A failed request shows n/a and the error; the
+dashboard never substitutes archived numbers for live ones. `DashboardMetrics.snapshot()` caches live measurements collected from
 CAKE, the marking gate, flow counters, leases and controller and probe output. The UI displays link state,
 delay, jitter and loss, tin throughput and backlog, per-device bytes, Jain fairness, intent status and
 recent events. `HALO_API_TOKEN` is a shared credential. `HALO_API_TOKENS` maps credentials to named
 principals for lease ownership. `GET /ui`, `GET /v1/health` and Prometheus `GET /metrics` are public on the
 API listener, which defaults to the gateway LAN address.
-[Dashboard](../halo/dashboard.html) · [Metrics collector](../halo/dashboard_metrics.py) · [API](../halo/api.py)
+[Dashboard](../ui/src/dash/Dashboard.tsx) · [Metrics collector](../halo/dashboard_metrics.py) · [API](../halo/api.py)
 
 `analysis/analyze.py` produces the M-series summaries, tables and figures from the raw scenario runs.
 `analysis/score_packet.py::score_packet()` inventories runs against an optional frozen plan, pairs arms by
