@@ -212,7 +212,7 @@ Ubuntu desktop).
    ```sh
    pkg install -y openssh python iperf3 curl
    passwd                 # set a password for the first key copy
-   whoami                 # note the user name, for example u0_a477
+   whoami                 # note the user name, for example u0_a123
    sshd                   # SSH server on port 8022
    ```
 
