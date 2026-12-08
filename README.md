@@ -435,7 +435,7 @@ Without a running controller the live numbers show `n/a`; everything else works.
 
    ```sh
    mkdir -p /tmp/halo-demo
-   HALO_API_TOKEN=judge-demo-token HALO_API_BIND=127.0.0.1 \
+   HALO_API_TOKEN=judge-demo-token HALO_API_BIND=127.0.0.1 HALO_DASHBOARD_AUTOLOGIN=1 \
    HALO_STATE=/tmp/halo-demo/state HALO_CTL_OUT=/tmp/halo-demo/ctl HALO_DATA_DIR=/tmp/halo-demo/data \
      .venv/bin/python -m halo.api
    ```
@@ -447,8 +447,9 @@ Without a running controller the live numbers show `n/a`; everything else works.
    - **Experiments**: every recorded number, filterable by environment (emulation, native, hybrid, physical).
    - **Overview, Link, Queues, Devices, Intents, Classifier, Safety**: the recorded run replays.
 4. The dashboard opens in **Live** and connects by itself (green "Connected"): no token to type. A browser on the
-   machine running HALO is signed in automatically; another device on the network still needs the token
-   (see the troubleshooting table). Open **Intents & Laya** and type a request into **Ask in your own words**:
+   machine running HALO is signed in automatically because the command above sets `HALO_DASHBOARD_AUTOLOGIN=1`
+   (off by default; use it only on a single-user test machine, since any local program can then read the token).
+   Another device on the network still needs the token (see the troubleshooting table). Open **Intents & Laya** and type a request into **Ask in your own words**:
    - `Prioritise my Zoom call for 45 minutes`, `Gaming ko 1 ghanta priority do` (Hinglish) or
      `Slow down the TV downloads for 2 hours`.
    - Press **Understand**. The gateway proposes the action, traffic class, device and timer. Nothing is applied until

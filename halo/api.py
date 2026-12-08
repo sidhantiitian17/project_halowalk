@@ -1017,12 +1017,13 @@ def _ui_file(rel):
 
 @app.get("/v1/session", include_in_schema=False)
 def local_session(request: Request):
-    """Sign the dashboard in automatically when it is opened on the gateway machine itself (a judge on
-    localhost, or the hold-mode laptop). Other LAN devices get 403 and still need the bearer token.
+    """Opt-in (HALO_DASHBOARD_AUTOLOGIN=1, off by default): sign the dashboard in automatically when it is opened
+    on the gateway machine itself (a judge on localhost, or the hold-mode laptop). Enable it only on a single-user
+    test machine: any local process can read the token while it is on. Refused behind a reverse proxy. Other LAN devices get 403 and still need the bearer token.
     Named-principal deployments (HALO_API_TOKENS) never hand out a token."""
-    if PRINCIPALS or not TOKEN:
+    if PRINCIPALS or not TOKEN or os.environ.get("HALO_DASHBOARD_AUTOLOGIN") != "1":
         raise HTTPException(404, "auto_session_unavailable")
-    if not _same_host(request):
+    if any(h in request.headers for h in ("forwarded", "x-forwarded-for", "x-real-ip")) or not _same_host(request):
         raise HTTPException(403, "auto_session_local_only")
     return JSONResponse({"token": TOKEN}, headers={"Cache-Control": "no-store"})
 

@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 def api(monkeypatch, tmp_path):
     monkeypatch.setenv("HALO_API_TOKEN", "EXAMPLE-NOT-A-SECRET-0000")
     monkeypatch.delenv("HALO_API_TOKENS", raising=False)
+    monkeypatch.setenv("HALO_DASHBOARD_AUTOLOGIN", "1")
     monkeypatch.setenv("HALO_STATE", str(tmp_path / "state"))
     import halo.api as mod
     return importlib.reload(mod)
@@ -56,3 +57,16 @@ def test_named_principals_never_hand_out_tokens(monkeypatch, api):
 def test_token_still_required_on_protected_endpoints(api):
     c = client(api, "127.0.0.1", "127.0.0.1:8080")
     assert c.post("/v1/intents/parse", json={"text": "boost my call"}).status_code == 401
+
+
+def test_off_by_default(monkeypatch, api):
+    monkeypatch.delenv("HALO_DASHBOARD_AUTOLOGIN")
+    import halo.api as mod
+    mod = importlib.reload(mod)
+    assert client(mod, "127.0.0.1", "127.0.0.1:8080").get("/v1/session").status_code == 404
+
+
+def test_refused_behind_a_proxy(api):
+    c = client(api, "127.0.0.1", "127.0.0.1:8080")
+    for h in ("X-Forwarded-For", "Forwarded", "X-Real-IP"):
+        assert c.get("/v1/session", headers={h: "198.51.100.7"}).status_code == 403

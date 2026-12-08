@@ -49,7 +49,7 @@ def hold_trials(run, out, mode, wan, network, server, *, wire_server=None, budge
                      proof_flow=(network.client, server, 5201))
         api_env = {"HALO_LAN": network.lan, "HALO_WAN": wan, "HALO_LAN_CIDRS": network.subnet,
                    "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
-                   "HALO_DATA_DIR": str(folder / "api-data"), "HALO_API_TOKEN": token,
+                   "HALO_DATA_DIR": str(folder / "api-data"), "HALO_API_TOKEN": token, "HALO_DASHBOARD_AUTOLOGIN": "1",
                    "HALO_API_BIND": network.host_source or "127.0.0.1"}
         hw.mkdir(run, folder / "api-data")
         processes.enter_context(run.service(w23.PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
