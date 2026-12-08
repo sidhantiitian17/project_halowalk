@@ -29,24 +29,311 @@ decryption), and makes every policy change reversible, with automatic rollback a
 
 ![Real phone over real Wi-Fi: echo tail latency and goodput with no shaping, static CAKE and HALO](docs/images/readme-v4-hybrid.svg)
 
-## Run the demo
+## Set up and test HALO-Walk, step by step
 
-On Linux, from the repository root:
+Four levels, from a 10-minute check on any Linux laptop to a live test with a real Android phone. Do them in order:
+each level assumes the previous one. Levels 1 and 2 need **no root** and change nothing on your machine.
+
+| Level | What you get | Needs | Time |
+| --- | --- | --- | --- |
+| [1. Install and run the test suite](#level-1-install-and-run-the-test-suite) | The full unit and integration suite (1,078 tests) | Linux, Python 3.12, gcc | ~10 min |
+| [2. Open the dashboard and the Laya prompt](#level-2-open-the-dashboard-and-the-laya-prompt-no-root) | The real gateway dashboard, every requirement, recorded results, the natural-language prompt | Level 1 | ~5 min |
+| [3. Live QoS demo in a disposable VM](#level-3-live-qos-demo-in-a-disposable-vm-root) | HALO shaping real TCP and UDP traffic against FIFO and static CAKE, with a capacity drop, rollback and IPv6 | Ubuntu 24.04 VM with root | ~30 min |
+| [4. Real phone test](#level-4-real-android-phone-test-root-dedicated-laptop) | HALO controlling a real Android phone on real Wi-Fi, driven live from the dashboard | Dedicated Linux laptop with Wi-Fi, Android phone with Termux | ~45 min |
+
+> **Safety.** Levels 3 and 4 change kernel networking (qdiscs, nftables, forwarding). Run Level 3 only inside a
+> throwaway VM and Level 4 only on a laptop you can dedicate to the test. Every hardware run takes a snapshot of the
+> host network state first and verifies the restore at the end.
+
+### Level 1: install and run the test suite
+
+Verified on 2026-12-08 on a fresh clone (Ubuntu, Linux 7.0, Python 3.12.3): `pip check` clean, `make` built the
+library and the suite reported **1078 passed, 1 skipped, 1 xfailed**.
+
+1. Install the system packages (Ubuntu or Debian):
+
+   ```sh
+   sudo apt-get update
+   sudo apt-get install -y git build-essential python3.12 python3.12-venv
+   ```
+
+2. Clone the repository and enter it:
+
+   ```sh
+   git clone https://github.com/sidhantiitian17/project_halowalk.git
+   cd project_halowalk
+   ```
+
+3. Create a virtual environment and install the pinned Python packages (`httpx2` is needed by the API test client):
+
+   ```sh
+   python3.12 -m venv .venv
+   .venv/bin/python -m pip install -r requirements-halo.txt httpx2
+   .venv/bin/python -m pip check          # expect: No broken requirements found.
+   ```
+
+4. Build the small C library used by the controller's calm-mode fast path:
+
+   ```sh
+   make                                   # expect: halo/libhalo_sentinel.so
+   ```
+
+5. Run the whole test suite:
+
+   ```sh
+   .venv/bin/python -m pytest tests_halo -q
+   ```
+
+   Expect `1078 passed, 1 skipped, 1 xfailed` (one known warning from `runpy` is harmless). The tests use a fake
+   kernel, so nothing on your machine is changed. Useful subsets:
+
+   | Area | Command |
+   | --- | --- |
+   | Capacity estimator and adaptation (M3, M4) | `.venv/bin/python -m pytest tests_halo -q -k "m3 or m4"` |
+   | Classifier and privacy (headers only) | `.venv/bin/python -m pytest tests_halo -q -k "classifier or privacy"` |
+   | Intents, leases, timer, Laya prompt API | `.venv/bin/python -m pytest tests_halo -q -k "intent or nl_parse"` |
+   | Safety: shield, watchdog, rollback, SAFE | `.venv/bin/python -m pytest tests_halo -q -k "safe or watchdog or verifier"` |
+   | Dashboard serving and its security headers | `.venv/bin/python -m pytest tests_halo -q -k dashboard` |
+
+### Level 2: open the dashboard and the Laya prompt (no root)
+
+The gateway API serves the dashboard at `/ui/` from the prebuilt bundle in `halo/ui_dist/`, so Node.js is not needed.
+Without a running controller the live numbers show `n/a`; everything else works.
+
+1. Start the API on your own machine only, with a throwaway token and private state folders:
+
+   ```sh
+   mkdir -p /tmp/halo-demo
+   HALO_API_TOKEN=judge-demo-token HALO_API_BIND=127.0.0.1 \
+   HALO_STATE=/tmp/halo-demo/state HALO_CTL_OUT=/tmp/halo-demo/ctl HALO_DATA_DIR=/tmp/halo-demo/data \
+     .venv/bin/python -m halo.api
+   ```
+
+2. Open **http://127.0.0.1:8080/ui/** in a browser.
+3. Switch to **Recorded** (top right) to browse every measured result with its environment and source file:
+   - **Requirements**: all 134 official Case Study 3 lines with their status (69 verified, 42 documented,
+     22 partial, 1 not applicable), scope, evidence class and implementation files. Filter by section or status.
+   - **Experiments**: every recorded number, filterable by environment (emulation, native, hybrid, physical).
+   - **Overview, Link, Queues, Devices, Intents, Classifier, Safety**: the recorded run replays.
+4. Switch to **Live**, paste `judge-demo-token` into the token box and press Enter (the token stays in memory only;
+   reloading the page forgets it). Open **Intents & Laya** and type a request into **Ask in your own words**:
+   - `Prioritise my Zoom call for 45 minutes`, `Gaming ko 1 ghanta priority do` (Hinglish) or
+     `Slow down the TV downloads for 2 hours`.
+   - Press **Understand**. The gateway proposes the action, traffic class, device and timer. Nothing is applied until
+     you press **Apply**. With no LAN devices on your laptop, Apply asks you to choose a device. Level 4 applies it
+     to a real phone.
+5. The same parser from the command line:
+
+   ```sh
+   curl -s -H 'Authorization: Bearer judge-demo-token' -H 'content-type: application/json' \
+     -d '{"text":"Prioritise my Zoom call for 45 minutes"}' http://127.0.0.1:8080/v1/intents/parse
+   ```
+
+   Expect `"action":"boost","cls":"call","duration_s":2700`. The default parser is the deterministic rule parser
+   (75 % action accuracy on the 227-utterance benchmark). The optional Laya model (41 %) can be chosen with
+   `"parser":"laya"` after installing it on the gateway with `pip install -r client/requirements-laya-client.txt`
+   (about 1 GB of downloads, including PyTorch and the model).
+6. Stop the API with Ctrl+C.
+
+**Optional: the explainer website** (scroll story, videos, 3D models and the dashboard in recorded mode). Needs Node.js 22:
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-halo.txt httpx2
-make
-.venv/bin/python -m pytest tests_halo -q     # unit tests, no root needed
-scripts/demo.sh --dry-run                    # print the demo plan
-sudo scripts/demo.sh --stages S1             # live demo: run it only inside a disposable Linux VM
+cd ui
+npm ci
+npm run build:site            # writes ../../halowalk-site/ (outside the repository); set HALO_SITE_OUT to change it
+cd ../../halowalk-site && python3 -m http.server 8000     # open http://127.0.0.1:8000/
 ```
 
-The live demo changes kernel networking, so run it only in a throwaway VM ([setup guide](docs/setup/SETUP.md)). The
-dashboard is served at `/ui` by the gateway API.
+Use `npm run dev` in `ui/` for a hot-reloading development server, and `npm run build:router` to rebuild the
+dashboard bundle in `halo/ui_dist/`.
+
+### Level 3: live QoS demo in a disposable VM (root)
+
+This runs the real controller, CAKE and nftables against real TCP and UDP traffic in network namespaces that
+emulate a home: a LAN client, the HALO gateway, a modem with a 20/4 Mbit/s bottleneck and an ISP.
+
+1. Create a throwaway Ubuntu 24.04 VM (for example with `virt-manager`, Multipass or VirtualBox; 2 vCPU, 4 GB RAM),
+   then do Level 1 inside it.
+2. Install the networking tools and load the kernel modules:
+
+   ```sh
+   sudo apt-get install -y "linux-modules-extra-$(uname -r)" iproute2 nftables iperf3 conntrack \
+     iputils-ping fping ethtool curl kmod procps util-linux
+   sudo modprobe -a sch_cake sch_htb sch_netem ifb act_ctinfo act_mirred \
+     nf_tables nf_conntrack nf_conntrack_netlink nfnetlink_log veth bridge
+   ```
+
+3. Check the emulated home link (a root shell in the VM, repository root):
+
+   ```sh
+   sudo rig/rig_up.sh 20 4 10       # expect: rig up: down=20mbit up=4mbit delay=10ms/dir
+   sudo rig/rig_down.sh
+   ```
+
+4. Preview, then run the S1 scenario (a call starts, then a big download joins) with HALO:
+
+   ```sh
+   scripts/demo.sh --dry-run
+   sudo scripts/demo.sh --stages S1:C3
+   ```
+
+   While it runs, in a second root shell:
+
+   ```sh
+   sudo ip netns exec gw tc -s qdisc show dev lan0                                  # CAKE installed by HALO
+   sudo ip netns exec laptop curl -fsS http://10.0.0.1:8080/v1/health                # controller heartbeat
+   ```
+
+5. Run the full demonstration (about 7-10 minutes): S1 (FIFO vs static CAKE vs HALO), S2 (capacity drop:
+   static CAKE vs cake-autorate vs HALO), S4 (priority-lease abuse and expiry), S6 (bad change rolled back, controller
+   killed, SAFE state) and S7 (IPv6):
+
+   ```sh
+   sudo scripts/demo.sh
+   ```
+
+   Each run writes `demo/runs/<UTC time>/summary.md` and `report/report.md` with the per-criterion (M1-M12)
+   decisions. A single repetition is descriptive; the registered multi-run results are in the
+   [evidence report](docs/evidence/EVIDENCE.md).
+
+More detail: [setup guide](docs/setup/SETUP.md) (recorded versions, manual controller and API launch, configuration).
+
+### Level 4: real Android phone test (root, dedicated laptop)
+
+The laptop becomes the phone's QoS gateway. Results are labelled **hybrid**: real phone, real Wi-Fi radio and real
+TCP, with the WAN bottleneck emulated inside the laptop so that capacity can be changed on purpose.
+
+**What you need:** a Linux laptop on a home Wi-Fi network (it stays connected throughout), an Android phone on the same
+Wi-Fi, and Levels 1 and 3 step 2 done on the laptop (plus `iw`, `openssh-client` and NetworkManager, present on
+Ubuntu desktop).
+
+1. **Phone: install Termux and start SSH.** Install Termux from F-Droid, then in Termux:
+
+   ```sh
+   pkg install -y openssh python iperf3 curl
+   passwd                 # set a password for the first key copy
+   whoami                 # note the user name, for example u0_a477
+   sshd                   # SSH server on port 8022
+   ```
+
+2. **Laptop: give the harness an SSH key for the phone** (the harness uses `~/.ssh/halo_oppo` for the desktop user):
+
+   ```sh
+   ssh-keygen -t ed25519 -f ~/.ssh/halo_oppo -N ''
+   ssh-copy-id -i ~/.ssh/halo_oppo -p 8022 <termux-user>@<phone-ip>
+   ssh -i ~/.ssh/halo_oppo -p 8022 <termux-user>@<phone-ip> 'iperf3 --version'    # must work without a password
+   ```
+
+   Find `<phone-ip>` in Android Wi-Fi settings (network details) or with `ip neigh` on the laptop.
+
+3. **Laptop: write your settings** into `.env` in the repository root (never committed; see `.env.example`):
+
+   ```sh
+   cat > .env <<'CONF'
+   HALO_VENUE_SSID="<exact name of your Wi-Fi network>"
+   HALO_PHONE_USER=<termux-user>
+   HALO_PHONE_IP=<phone-ip>
+   CONF
+   ```
+
+4. **Run the scored campaign** (about 7 minutes; 3 repetitions each of no QoS, static CAKE at the plan rate and HALO;
+   in every trial the emulated WAN drops from 20 to 5 Mbit/s after 10 s):
+
+   ```sh
+   hw/run_venue_hybrid.sh --dry-run
+   sudo env HALO_PYTHON="$PWD/.venv/bin/python" hw/run_venue_hybrid.sh
+   ```
+
+   Expect `Host configuration restored and verified against …` after every trial and a result folder
+   `hw/results/<run-id>/`. Score it (the results are root-owned):
+
+   ```sh
+   sudo .venv/bin/python -B -m analysis.score_hw --w23 hw/results/<run-id>
+   ```
+
+   Expect `Verified trials 9/9.` and a table of latency percentiles and goodput per arm. Recorded on 2026-12-08
+   (OPPO K13 Turbo Pro, Android 16): download probe p95 about 840-900 ms with no QoS or static CAKE and about
+   83 ms with HALO.
+
+5. **Drive HALO live from the dashboard with the phone.** Start the hold mode, which brings up the same hybrid setup
+   with the HALO controller, watchdog and API and keeps it running (up to 4 hours):
+
+   ```sh
+   set -a; . ./.env; set +a
+   sudo env HALO_PYTHON="$PWD/.venv/bin/python" HALO_VENUE_SSID="$HALO_VENUE_SSID" \
+     HALO_PHONE_USER="$HALO_PHONE_USER" HALO_PHONE_IP="$HALO_PHONE_IP" "$PWD/.venv/bin/python" -B -m hw.hold
+   ```
+
+   Wait for `HOLD READY: http://<laptop-ip>:8080/ui/`. In another terminal:
+
+   ```sh
+   sudo cat /run/halo-hold/token                       # the dashboard token for this session
+   ssh -i ~/.ssh/halo_oppo -p 8022 <termux-user>@<phone-ip> \
+     'iperf3 -c <laptop-ip> -p 5201 -R -t 180'         # a 3-minute download on the phone through HALO
+   ```
+
+   Open the printed URL, choose **Live**, paste the token and try each feature:
+
+   | Feature (Case Study 3) | Where | What you should see |
+   | --- | --- | --- |
+   | Per-device fairness and live rates | Devices & Fairness | The phone with its download rate; Jain index |
+   | Header-only classification | Devices, Classifier | The iperf transfer classified as `bulk`, Best Effort tin |
+   | Natural-language intent | Intents & Laya | `Gaming ko 2 minute priority do`, choose the phone, Apply: "Done: gaming priority … for 2 min" |
+   | Custom timer | Intents & Laya, device row | Set hours, minutes and seconds, then Prioritise; the countdown ticks each second |
+   | Extend and cancel | device row | **+5 min** adds time; **Cancel** removes the priority |
+   | Automatic expiry | device row | When the timer reaches zero the priority disappears |
+   | Capacity adaptation | Link & Capacity, Safety & Events | Run `echo 8 \| sudo tee /run/halo-hold/rate` (emulated WAN to 8 Mbit/s): HALO cuts within about 1 s and settles about 2 s later; `echo 20 \| sudo tee /run/halo-hold/rate` recovers within about 7 s |
+   | Queue per traffic class | Queues (CAKE) | Backlog and drops per CAKE tin |
+   | Every PDF requirement | Requirements | All 134 records with status and evidence |
+
+   To check enforcement in the kernel while a priority runs:
+   `sudo nft list ruleset | grep -A1 '<phone-ip> timeout'` shows the phone's address with the remaining timeout.
+
+6. **Stop and restore:**
+
+   ```sh
+   sudo touch /run/halo-hold/stop
+   ```
+
+   Expect three `Host configuration restored and verified against …` lines. Afterwards `tc qdisc show dev <wifi>`
+   shows the original queue discipline and `sudo nft list tables` shows no HALO tables.
+
+**If your laptop cannot route for the phone through the same Wi-Fi.** The hybrid campaign and the hold mode send the
+phone's test traffic to the laptop itself, so no Android network change is needed. To route *all* the phone's
+internet traffic through the laptop, give the phone a static IP in Android Wi-Fi settings with **Gateway = the
+laptop's IP**, then on the laptop enable forwarding and NAT for that phone (`sysctl net.ipv4.ip_forward=1`,
+`net.ipv4.conf.all.send_redirects=0`, and an nftables `masquerade` rule for the phone's source address out of the Wi-Fi
+interface). Turn off ColorOS or MIUI "dual-channel" and "smart network switching" so traffic does not leave over
+mobile data. Many laptop Wi-Fi drivers (for example Realtek `rtw89`) cannot run a hotspot while staying connected,
+which is why this guide does not use one.
+
+### Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `wlo1 lost association with the venue on channel …` right at the start | `HALO_VENUE_SSID` is empty or differs from the connected network. Set it exactly (quotes for spaces) in `.env` or the `sudo env` line. |
+| `HALO_PHONE_USER is not set` | Set it in `.env` (Termux `whoami`). |
+| Phone preflight fails over SSH | Start `sshd` in Termux, keep Termux open, and check `ssh -i ~/.ssh/halo_oppo -p 8022 …` works without a password. |
+| `Permission denied` reading `hw/results/…` | The results are written by root: score or read them with `sudo`. |
+| Dashboard shows `Not connected` after a reload | By design the token is kept in memory only. Paste it again. |
+| Laya option returns "Laya is not installed" | Install `client/requirements-laya-client.txt` on the machine running the API, or use the rule parser. |
+| `hostapd: Could not set channel for kernel driver` | The Wi-Fi driver cannot run an access point and a client at once. Use the same-Wi-Fi method above. |
+| A run was interrupted | Follow [hw/RECOVERY.md](hw/RECOVERY.md); `sudo hw/restore.sh hw/results/<id>/host` verifies against the original snapshot. |
+
+### Latest real-phone results (2026-12-08, hybrid, self-reviewed)
+
+- Dashboard end to end with the phone: Laya prompt → lease enforced in nftables (MAC and IP, matching timeout) →
+  live countdown → automatic expiry removed it from API and kernel; custom timer, +5 min and Cancel verified in the kernel.
+- Adaptation in hold mode (single run): 20 → 8 Mbit/s first cut 0.87 s, settled 2.08 s (target 2 s); 8 → 20 Mbit/s
+  recovered to 90 % in 6.82 s (target 30 s).
+- Controller fix C1 (`halo/estimator.py`, commit `313ffd4`): after a 20 → 5 Mbit/s drop, HALO download goodput rose
+  from 2.62 to 4.12 Mbit/s and download p95 fell from 198 to 83 ms. The pre-registered target of 85 % link use after
+  the drop (4.25 Mbit/s) was **not met** (82 %).
 
 ## Limitations
 
+- **Link use right after a capacity drop is below target:** on the real-phone hybrid rig HALO used 82 % of the
+  new capacity in the 10 s after a 20→5 Mbit/s drop (target 85 %), while keeping p95 delay at 83 ms instead of ~860 ms.
 - **Fast adaptation on deep drops at low rates is not solved:** at 50→10 Mbit/s the pre-registered 2 s adaptation test
   failed (median 2.4 s). Later runs passed 5 of 6.
 - **Downloads are shaped after the access link**, so bursts can briefly refill the modem queue when shaping reopens.
@@ -305,27 +592,18 @@ Post-hoc results: the S8 sudden-call scenario ran in KVM with N = 6 per arm; the
 meaningful latency benefit over C3 alone (≤ 0.1 ms) and cost no throughput ([S8 results](experiments/s8-posthoc/RESULTS.md)).
 On 227 labelled utterances (written by the implementer, not independent) the rule parser beat Laya 0.5.12 on action
 accuracy, 0.749 vs 0.405 ([benchmark data](client/laya_intent/data)). Laya is kept as an optional multilingual front end.
+The dashboard's **Ask in your own words** panel uses `POST /v1/intents/parse` (read-only; rule parser by default, Laya
+on request) and applies the confirmed proposal through the same safety-checked `/v1/intents` and `/v1/overrides` endpoints.
 
 ## Quick start
 
-Use Linux for the controller. Use a disposable Linux guest for the live demo and follow the kernel and package setup before running it. From the repository root:
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-halo.txt httpx2
-.venv/bin/python -m pip check
-make
-.venv/bin/python -m pytest tests_halo -q
-scripts/demo.sh --dry-run
-```
-
-The guest API serves the dashboard at `/ui` from the prebuilt bundle in `halo/ui_dist/` (no Node.js needed on the gateway). To rebuild it, or to build the explainer site, run `npm ci && npm run build` in `ui/`. [Kernel, guest, API and hardware setup](docs/setup/SETUP.md) · [UI build](ui/README.md)
+See [Set up and test HALO-Walk, step by step](#set-up-and-test-halo-walk-step-by-step) at the top of this page.
 
 ## Testing and replay
 
 | Evidence | Command and result |
 | --- | --- |
-| Unit suite | `.venv/bin/python -m pytest tests_halo -q`. W24 integrated guest recorded 649 passed and 2 xfailed. W26 recorded 667 passed and 2 xfailed. Host run on 2026-12-07 at the post-hoc merge `340bf57`: 880 passed, 1 skipped, 1 xfailed. [W24 unit log](docs/evidence/hardware/final-w24u-unit.txt) · [W26 unit provenance](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
+| Unit suite | `.venv/bin/python -m pytest tests_halo -q`. Fresh clone on 2026-12-08 at `313ffd4`: 1078 passed, 1 skipped, 1 xfailed. W24 integrated guest recorded 649 passed and 2 xfailed. W26 recorded 667 passed and 2 xfailed. Host run on 2026-12-07 at the post-hoc merge `340bf57`: 880 passed, 1 skipped, 1 xfailed. [W24 unit log](docs/evidence/hardware/final-w24u-unit.txt) · [W26 unit provenance](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
 | Preregistered KVM | Generate the matrix jobs with `python3 -m scenarios.matrix --plan "$inputs/registration/confirm_v2.json" --out "$replay_dir/confirm.jobs"` after extracting the archive. The registered EST20 and EST100 repetitions are listed separately in the evidence report. In the prepared KVM guest the per-job runner is `sudo .venv/bin/python -m scenarios.run "$scenario" "$arm" "$rep"`. The archived cohort was scored with the frozen source via the exact `python3 -m analysis.build_evidence` invocation in the replay guide. [Registered matrix](docs/evidence/EVIDENCE.md#confirmatory-matrix) · [Archive and frozen scoring commands](docs/setup/REPLAY.md) |
 | Follow-up KVM | Use the per-job runner for the documented S1, S2, S4 and S6 repetitions on their recorded revisions. The W27 ledger gives run IDs, score extracts and raw inputs. [W26 and W22 sources](experiments/w27/W27_REPORT.md#final-w26-guest-follow-up) |
 | Native host namespaces | `sudo env HW_PYTHON="$PWD/.venv/bin/python" hw/native_rig.sh --w19` runs the native workload. The separate `4217aa9` S2 score covers its three repetitions. [Native runner](hw/native_rig.sh) · [Native evidence](docs/evidence/hardware/README.md) |
