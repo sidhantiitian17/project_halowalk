@@ -230,7 +230,8 @@ def _events(path, now):
         kind = event.get("kind")
         if kind == "start":
             break
-        if kind not in ("rate", "voice_to_video", "video_to_voice", "safe_state", "rollback", "degraded"):
+        if kind not in ("rate", "voice_to_video", "video_to_voice", "safe_state", "rollback", "degraded",
+                        "manual_rollback", "recovery_rejected"):
             continue
         timestamp = _number(event.get("t"))
         if timestamp is None or not 0 < timestamp <= now:
@@ -249,6 +250,9 @@ def _events(path, now):
                 row[name] = value if isinstance(value, bool) else None
             for name in ("restored", "verdict", "lkg"):
                 row[name] = _label(event.get(name))
+        elif kind in ("manual_rollback", "safe_state"):
+            value = event.get("verified")
+            row["verified"] = value if isinstance(value, bool) else None
         events.append(row)
         if len(events) == MAX_EVENTS:
             break

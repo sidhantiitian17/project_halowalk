@@ -1113,6 +1113,47 @@ class Ctl:
             self.event("commit", verdict=v, info=info, lkg=self.enf.commit(self.params()))
             self.fsm = "STEADY"
 
+    def recover_from_dashboard(self, path, now):
+        # Share the API's lock while claiming the request. Run recovery on the controller thread.
+        with grant_lock(STATE_DIR, blocking=False) as acquired:
+            if not acquired:
+                return
+            try:
+                with open(path) as f:
+                    request = json.load(f)
+            except (FileNotFoundError, ValueError):
+                return
+            finally:
+                try:
+                    os.unlink(path)
+                except FileNotFoundError:
+                    pass
+        record = owner.read()
+        action = request.get("action")
+        if not record or request.get("epoch") != record["epoch"] or request.get("expires_at", 0) <= now:
+            self.event("recovery_rejected", why="stale_dashboard_request")
+            return
+        if action == "safe_reset":
+            self.enter_safe("dashboard_requested")
+            return
+        lkg = self.enf.lkg
+        if action != "rollback" or self.fsm == "SAFE" or not lkg or request.get("lkg_hash") != lkg["hash"]:
+            self.event("recovery_rejected", why="checkpoint_unavailable_or_changed")
+            return
+        self.txn = self._pending_cut = None
+        try:
+            ok, _, restored = self.enf.rollback()
+            if ok:
+                self.autorate = restored["params"]["autorate"]
+                self.promote_p = restored["params"]["promote_p"]
+                self.est["dl"].rate, self.est["ul"].rate = self.enf.rate[LAN], self.enf.rate[WAN]
+                self.fsm = "STEADY"
+        except _enf_mod.KERNEL_ERRORS:
+            ok = False
+        self.event("manual_rollback", lkg=lkg["hash"], verified=ok, why="dashboard_requested")
+        if not ok:
+            self.enter_safe("manual_rollback_failed")
+
     def enter_safe(self, why):
         with self.__dict__.setdefault("_tin_lock", threading.Lock()):
             self.fsm, self.autorate, self.txn, self.vid_on = "SAFE", False, None, False
@@ -1444,6 +1485,7 @@ class Ctl:
         self.host_rate = {}
         hb_fd = None
         req_f = os.path.join(STATE_DIR, "txn_request.json")
+        recovery_f = os.path.join(STATE_DIR, "recovery_request.json")
         t_flush, n_tick, t_gov = 0.0, 0, time.time()
         t_heavy = 0.0
         gov = self.gov
@@ -1496,6 +1538,8 @@ class Ctl:
                     if self.sent_collect(now, ach, peak, calm=False)[0] == _sentinel.AL_ERROR:
                         self.sent_failed("C thread reported an error")
                         sent = None
+            if os.path.exists(recovery_f):
+                self.recover_from_dashboard(recovery_f, now)
             if ((armed or n_tick % 3 == 0) and self.txn is None and self.fsm in ("STEADY", "ADAPTING")
                     and getattr(self, "_pending_cut", None) is None and os.path.exists(req_f)):   # 0.3 s
                 try:

@@ -12,8 +12,9 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from pydantic import BaseModel, Field
 from halo import intent_log, owner, policy
 from halo.dashboard_metrics import DashboardMetrics
+from halo.experiment_lab import ExperimentLab, ExperimentRequest
 from halo.enforcer import (
-    LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
+    KERNEL_ERRORS, LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
     grant_lock, lease_timeout, override_timeout, sh,
 )
 
@@ -63,7 +64,7 @@ SITE_CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src
 SITE_TYPES = {".mp4": "video/mp4", ".webm": "video/webm", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
               ".glb": "model/gltf-binary", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8"}
 UI_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-            ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json"}
+            ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".json": "application/json"}
 
 
 def auth(authorization: str = Header(default="")):
@@ -810,6 +811,39 @@ def override(o: Override, bg: BackgroundTasks, principal: str | None = Depends(a
     return {"applied": True, "enforcing": gate_open(), "tin": policy.TIN_NAME[tin], "expires_at": until, "t_rx": t_rx, "apply_latency_s": round(t_applied - t_rx, 3)}
 
 
+@app.delete("/v1/overrides/{device}")
+@_grant_locked
+def delete_override(device: str, source: Source = "api", principal: str | None = Depends(auth)):
+    """Remove a device-wide classification override under the admission lock."""
+    try:
+        ip = str(_override_addr(device))
+    except ValueError:
+        raise HTTPException(422, "invalid device address")
+    active = _active_overrides(time.time())
+    previous = active.pop(ip, None)
+    if previous is None:
+        raise HTTPException(404, "override_not_found")
+    if principal is not None and previous.get("owner") != principal and principal not in ADMINS:
+        raise HTTPException(403, "override_owned_by_another_principal")
+    try:
+        enf.nft_batch([Enforcer.device_destroy(ip)])
+    except KERNEL_ERRORS:
+        raise HTTPException(503, "override_removal_failed")
+    try:
+        save(OVR, active)
+    except OSError:
+        try:
+            remaining = override_timeout(previous["until"])
+            if remaining is not None:
+                enf.override_device(ip, policy.TIN[previous["cls"]], remaining)
+        except KERNEL_ERRORS:
+            raise HTTPException(503, "override_registry_write_failed_and_rollback_failed")
+        raise HTTPException(503, "override_registry_write_failed")
+    poke_controller()
+    _note("override_reset", source=source, device=ip, owner=principal)
+    return {"removed": True, "device": ip}
+
+
 # ---- devices view, labels and intent timeline ----------------------------------------------------------------------
 FLOWS_MAX_AGE_S = 10.0
 LABEL_MAX = 40
@@ -881,7 +915,7 @@ def devices():
     for mac, addrs in _lan_devices().items():
         lease = leases.get(mac)
         ips = {str(a) for a in addrs}
-        ovr = next(({"cls": r["cls"], "until": r["until"]} for k, r in overrides.items() if k in ips), None)
+        ovr = next(({"cls": r["cls"], "until": r["until"], "device": k} for k, r in overrides.items() if k in ips), None)
         out.append({
             "mac": mac, "label": labels.get(mac),
             "ipv4": [str(a) for a in addrs if a.version == 4],
@@ -990,8 +1024,77 @@ def push_policy(p: Policy, principal: str | None = Depends(auth)):
 
 @app.get("/v1/state", dependencies=[Depends(auth)])
 def state():
-    return {"rate_dl": enf.read_rate(LAN), "rate_ul": enf.read_rate(WAN), "lkg": load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash"),
-            "heartbeat": open(os.path.join(STATE_DIR, "heartbeat")).read() if os.path.exists(os.path.join(STATE_DIR, "heartbeat")) else None}
+    rates = {}
+    for name, dev in (("rate_dl", LAN), ("rate_ul", WAN)):
+        try:
+            rates[name] = enf.read_rate(dev)
+        except KERNEL_ERRORS:
+            rates[name] = None
+    try:
+        heartbeat = Path(STATE_DIR, "heartbeat").read_text()
+    except OSError:
+        heartbeat = None
+    return {**rates, "enforcer_available": all(rate is not None for rate in rates.values()),
+            "lkg": load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash"), "heartbeat": heartbeat}
+
+
+def _require_admin(principal):
+    if PRINCIPALS and principal not in ADMINS:
+        raise HTTPException(403, "admin_required")
+
+
+def _queue_recovery(action, principal):
+    _require_admin(principal)
+    record = owner.read()
+    age = owner.heartbeat_age(record) if record else None
+    if age is None or age > 3:
+        raise HTTPException(409, "controller_unavailable")
+    lkg_hash = load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash") if action == "rollback" else None
+    if action == "rollback" and not lkg_hash:
+        raise HTTPException(404, "no_lkg_policy_recorded")
+    path = Path(STATE_DIR, "recovery_request.json")
+    pending = load(path, {})
+    now = time.time()
+    if pending.get("epoch") == record["epoch"] and pending.get("expires_at", 0) > now:
+        raise HTTPException(409, "recovery_already_queued")
+    owner.write_json(path.name, {"action": action, "epoch": record["epoch"], "lkg_hash": lkg_hash,
+                                 "expires_at": now + 10})
+    poke_controller()
+    _note("recovery_queued", source="api", owner=principal, action=action, lkg_hash=lkg_hash)
+    return {"accepted": True, "action": action, "lkg_hash": lkg_hash}
+
+
+@app.post("/v1/rollback", status_code=202)
+@_grant_locked
+def manual_rollback(principal: str | None = Depends(auth)):
+    return _queue_recovery("rollback", principal)
+
+
+@app.post("/v1/safe-reset", status_code=202)
+@_grant_locked
+def safe_reset(principal: str | None = Depends(auth)):
+    return _queue_recovery("safe_reset", principal)
+
+
+_experiment_lab = ExperimentLab()
+
+
+@app.get("/v1/experiments/status", dependencies=[Depends(auth)])
+def experiment_status():
+    return _experiment_lab.status()
+
+
+@app.post("/v1/experiments/run", status_code=202)
+def experiment_run(request: ExperimentRequest, principal: str | None = Depends(auth)):
+    _require_admin(principal)
+    status, result = _experiment_lab.run(request, STATE_DIR)
+    return JSONResponse(result, status_code=status)
+
+
+@app.post("/v1/experiments/stop")
+def experiment_stop(principal: str | None = Depends(auth)):
+    _require_admin(principal)
+    return _experiment_lab.stop()
 
 
 @app.get("/metrics", response_class=PlainTextResponse)
