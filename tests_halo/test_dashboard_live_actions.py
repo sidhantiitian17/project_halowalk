@@ -1,5 +1,6 @@
 """Live dashboard API and controller contracts with a fake kernel."""
 import json
+import sys
 from pathlib import Path
 import time
 from types import SimpleNamespace
@@ -9,6 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from halo import api, controller, experiment_lab
+from rig import lifecycle
+from scenarios import run
 
 
 ADMIN = {"Authorization": "Bearer test-admin"}
@@ -52,7 +55,7 @@ def test_state_degrades_if_cake_missing(live, monkeypatch):
     response = live.get("/v1/state", headers=USER)
     assert response.status_code == 200
     assert response.json() == {"rate_dl": 20, "rate_ul": None, "lkg": None, "heartbeat": None,
-                               "enforcer_available": False}
+                               "enforcer_available": False, "can_administer": False}
 
 
 def test_override_undo_checks_ownership_and_compensates(live, monkeypatch):
@@ -139,23 +142,191 @@ def test_experiment_validation_and_honest_unprivileged_status(live, monkeypatch)
     assert live.post(f"{path}/stop", headers=ADMIN).json()["stopped"] is False
 
 
-def test_lab_comparison_uses_existing_runner_and_separate_outputs(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("path", "status"), [
+    ("rollback", 409), ("safe-reset", 409), ("experiments/run", 202), ("experiments/stop", 200),
+])
+def test_admin_credential_is_separate_from_autologin(live, monkeypatch, path, status):
+    monkeypatch.setattr(api, "PRINCIPALS", {})
+    monkeypatch.setattr(api, "TOKEN", "test-shared")
+    monkeypatch.setattr(api, "ADMIN_TOKEN", "test-separate-admin")
+    monkeypatch.setenv("HALO_DASHBOARD_AUTOLOGIN", "1")
+    with TestClient(api.app, base_url="http://127.0.0.1", client=("127.0.0.1", 12345)) as local:
+        session = local.get("/v1/session")
+        assert session.status_code == 200 and session.json() == {"token": "test-shared"}
+        shared = {"Authorization": "Bearer " + session.json()["token"]}
+        assert local.get("/v1/experiments/status", headers=shared).json()["can_administer"] is False
+        denied = local.post(f"/v1/{path}", headers=shared, json={})
+        assert denied.status_code == 403 and denied.json()["detail"] == "admin_credential_required"
+        separate = {"Authorization": "Bearer test-separate-admin"}
+        assert local.post(f"/v1/{path}", headers=separate, json={}).status_code == status
+        assert local.get("/v1/experiments/status", headers=separate).status_code == 401
+
+
+@pytest.fixture
+def isolated_rig(tmp_path, monkeypatch):
+    monkeypatch.setattr(lifecycle, "LOCK", tmp_path / "rig.lock")
+    monkeypatch.setattr(lifecycle, "MANIFEST", tmp_path / "rig.manifest")
+    monkeypatch.setattr(lifecycle, "DIRTY", tmp_path / "rig.dirty")
+    monkeypatch.setattr(lifecycle, "NETNS", tmp_path / "netns")
+    lifecycle.NETNS.mkdir()
+
+
+def test_lab_comparison_uses_existing_runner_and_separate_outputs(tmp_path, monkeypatch, isolated_rig):
     lab = experiment_lab.ExperimentLab()
     lab.current["state"] = "running"
-    proc = Mock()
-    proc.wait.return_value = 0
-    spawn = Mock(return_value=proc)
-    monkeypatch.setattr(experiment_lab.subprocess, "Popen", spawn)
-    lock = Mock()
+    execute = Mock(return_value=(0, False, False))
+    monkeypatch.setattr(lab, "_execute", execute)
+    guard = Mock()
     request = experiment_lab.ExperimentRequest(scenario="S3B", seed=9, dry_run=False)
-    lab._run(request, tmp_path, lock)
-    commands = [call.args[0] for call in spawn.call_args_list]
+    lab._run(request, tmp_path, 4, guard)
+    commands = [call.args[0] for call in execute.call_args_list]
     assert [command[1:7] for command in commands[::2]] == [
         ["-m", "scenarios.run", "S3B", "C1", "9", "--out-dir"],
         ["-m", "scenarios.run", "S3B", "C3", "9", "--out-dir"],
     ]
     assert [command[-1] for command in commands] == [str(tmp_path / arm) for arm in ("C1", "C1", "C3", "C3")]
-    assert all(Path(command[1]).name == "quick.py" for command in commands[1::2])
-    assert spawn.call_args_list[0].kwargs["env"]["HALO_STATE"] == str(tmp_path / "C1" / "state")
+    assert all(command[1:3] == ["-m", "scenarios.quick"] for command in commands[1::2])
+    assert all(call.args[-1] == 4 for call in execute.call_args_list)
     assert lab.current["state"] == "completed"
-    lock.close.assert_called_once()
+    guard.close.assert_called_once()
+
+
+def test_cleanup_failure_is_persistent_and_blocks_another_job(tmp_path, monkeypatch, isolated_rig):
+    monkeypatch.setattr(experiment_lab, "blocked_reason", lambda: None)
+    lab = experiment_lab.ExperimentLab()
+    execute = Mock(return_value=(lifecycle.CLEANUP_FAILURE, False, False))
+    monkeypatch.setattr(lab, "_execute", execute)
+    request = experiment_lab.ExperimentRequest(dry_run=False)
+    lab._run(request, tmp_path, 4, Mock())
+    assert lab.status()["state"] == "cleanup_failed"
+    assert execute.call_count == 1
+    restarted = experiment_lab.ExperimentLab()
+    assert restarted.status()["state"] == "cleanup_failed"
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException, match="experiment_cleanup_failed"):
+        restarted.run(request, tmp_path)
+
+
+def test_lab_does_not_reuse_live_namespace_rig(tmp_path, isolated_rig, monkeypatch):
+    monkeypatch.setattr(experiment_lab, "blocked_reason", lambda: None)
+    (lifecycle.NETNS / "gw").touch()
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException, match="experiment_rig_in_use"):
+        experiment_lab.ExperimentLab().run(experiment_lab.ExperimentRequest(dry_run=False), tmp_path)
+    assert (lifecycle.NETNS / "gw").is_file()
+
+
+def test_lifecycle_lock_is_exclusive_and_accepts_the_same_inherited_fd(isolated_rig):
+    with lifecycle.lifecycle_lock() as fd:
+        with pytest.raises(BlockingIOError):
+            with lifecycle.lifecycle_lock():
+                pytest.fail("a second entry point acquired the active rig lock")
+        with lifecycle.lifecycle_lock(str(fd)) as nested:
+            assert nested == fd
+    with lifecycle.lifecycle_lock():
+        pass
+
+
+@pytest.mark.parametrize("phase", ["setup", "traffic", "report"])
+def test_lab_cancel_waits_for_verified_teardown(tmp_path, monkeypatch, isolated_rig, phase):
+    """Exercise actual process supervision with inert stand-ins for all three phases."""
+    monkeypatch.setattr(experiment_lab, "blocked_reason", lambda: None)
+    ready, cleaned = tmp_path / "ready", tmp_path / "cleaned"
+    source = """
+from pathlib import Path
+import signal, sys, time
+from subprocess import Popen
+phase, ready, cleaned, ns = sys.argv[1:]
+child = None
+def stop(*_):
+    if child is not None:
+        child.terminate()
+        child.wait(timeout=2)
+        Path(ns).unlink()
+    Path(cleaned).write_text(phase)
+    sys.exit(130)
+signal.signal(signal.SIGTERM, stop)
+if phase != "report":
+    child = Popen([sys.executable, "-c", "import time; time.sleep(40)"])
+    Path(ns).touch()
+Path(ready).touch()
+time.sleep(40)
+"""
+    command = [sys.executable, "-c", source, phase, str(ready), str(cleaned), str(lifecycle.NETNS / "gw")]
+    monkeypatch.setattr(experiment_lab, "command_sequence", lambda *_: [(command, 30)])
+    lab = experiment_lab.ExperimentLab()
+    _, result = lab.run(experiment_lab.ExperimentRequest(dry_run=False), tmp_path)
+    assert result["state"] == "running"
+    worker = lab.worker
+    try:
+        deadline = time.monotonic() + 5
+        while not ready.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert ready.exists()
+        assert lab.stop()["state"] == "stopping"
+        worker.join(timeout=8)
+        assert not worker.is_alive() and lab.status()["state"] == "stopped"
+        assert cleaned.read_text() == phase and lifecycle.rig_is_clean()
+    finally:
+        lab.shutdown()
+
+
+def test_lab_early_child_exit_with_leftover_namespace_is_cleanup_failed(tmp_path, isolated_rig, monkeypatch):
+    lab = experiment_lab.ExperimentLab()
+    command = [sys.executable, "-c", "from pathlib import Path; import sys; Path(sys.argv[1]).touch()",
+               str(lifecycle.NETNS / "gw")]
+    monkeypatch.setattr(experiment_lab, "command_sequence", lambda *_: [(command, 5)])
+    monkeypatch.setattr(experiment_lab, "blocked_reason", lambda: None)
+    lab.run(experiment_lab.ExperimentRequest(dry_run=False), tmp_path)
+    worker = lab.worker
+    if worker is not None:
+        worker.join(timeout=6)
+    assert lab.status()["state"] == "cleanup_failed"
+    assert lifecycle.DIRTY.exists()
+
+
+def test_job_readiness_requires_private_fresh_heartbeat(tmp_path, monkeypatch):
+    state = tmp_path / "job state"
+    state.mkdir()
+    monkeypatch.setattr(run, "RUN_ENV", {"HALO_STATE": str(state)})
+    local_api = Mock(return_value='{"controller_heartbeat_age_s": 0.1, "safe_state": null}')
+    monkeypatch.setattr(run, "_api", local_api)
+    process = SimpleNamespace(poll=lambda: None)
+    with pytest.raises(RuntimeError, match="job-local"):
+        run.wait_ready(process, process, "10.0.0.1", timeout=0.01)
+    local_api.assert_not_called()
+    (state / "heartbeat").write_text("1.0 STEADY")
+    run.wait_ready(process, process, "10.0.0.1", timeout=0.2)
+    local_api.assert_called_once()
+
+
+def test_generator_uses_job_paths_as_argv(tmp_path, monkeypatch):
+    out = str(tmp_path / "job with spaces" / "call.csv")
+    label = str(tmp_path / "job with spaces" / "generator-labels.jsonl")
+    monkeypatch.setattr(run, "RUN_ENV", {"HALO_LABELS": label})
+    monkeypatch.setattr(run, "GLOG", [None, 0])
+    monkeypatch.setattr(run, "procs", [])
+    spawn = Mock()
+    monkeypatch.setattr(run.subprocess, "Popen", spawn)
+    run.call("laptop", 10, out)
+    assert spawn.call_args.args[0][-2:] == ["--out", out]
+    assert spawn.call_args.kwargs["env"]["HALO_LABELS"] == label
+    assert not spawn.call_args.kwargs.get("shell", False)
+
+
+def test_shared_credential_cannot_be_aliased_to_named_admin(live, monkeypatch):
+    monkeypatch.setattr(api, "TOKEN", "test-admin")
+    assert live.get("/v1/experiments/status", headers=ADMIN).json()["can_administer"] is False
+    response = live.post("/v1/experiments/run", headers=ADMIN, json={})
+    assert response.status_code == 403 and response.json()["detail"] == "admin_credential_required"
+
+
+def test_generator_readiness_checks_transport_and_ports(monkeypatch):
+    server = SimpleNamespace(poll=lambda: None)
+    scan = Mock(return_value=SimpleNamespace(stdout="udp UNCONN 0 0 [::]:443 [::]:*\n"
+                                                   "tcp LISTEN 0 8 *:5201 *:*\n"))
+    monkeypatch.setattr(run.subprocess, "run", scan)
+    run.wait_listeners([server], {("udp", 443), ("tcp", 5201)}, timeout=1)
+    assert scan.call_args.args[0] == ["ip", "netns", "exec", "wan", "ss", "-H", "-lntu"]
+    with pytest.raises(RuntimeError, match="expected listeners"):
+        run.wait_listeners([server], {("tcp", 443)}, timeout=0.01)

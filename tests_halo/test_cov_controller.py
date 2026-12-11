@@ -1165,3 +1165,34 @@ def test_main_rejects_non_positive_or_non_finite_shadow_timeout(monkeypatch, tmp
         run_main(monkeypatch, tmp_path, ["--shadow-timeout-s", bad], lambda *a, **k: made.append(1))
     assert e.value.code == 2 and made == []
     assert "shadow-timeout-s" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("with_later_policy", [False, True])
+def test_run_loop_recovery_supersedes_the_prior_policy(loop_env, state_dir, monkeypatch, with_later_policy):
+    from halo import api
+
+    c, _ = loop_env
+    monkeypatch.setattr(api, "ADMINS", {"operator"})
+    monkeypatch.setattr(api, "poke_controller", lambda: None)
+    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
+    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    checkpoint = {"hash": "checkpoint", "params": {"autorate": False, "promote_p": 0.9}}
+    c.enf.lkg = checkpoint
+    c.enf.rate = {C.LAN: 20, C.WAN: 10}
+    observed = []
+
+    def rollback():
+        observed.append("rollback")
+        return True, 0, checkpoint
+
+    monkeypatch.setattr(c.enf, "rollback", rollback)
+    monkeypatch.setattr(c, "start_txn", lambda req, _: observed.append(req))
+    c.gov = C.ProbeGovernor(20.0, 20.0, 0.1, 0.1, t0=0.0)
+    api.save(os.path.join(state_dir, "lkg.json"), checkpoint)
+    api.push_policy(api.Policy(rate_dl=40), "operator")
+    assert api.manual_rollback("operator")["accepted"]
+    assert not os.path.exists(os.path.join(state_dir, "txn_request.json"))
+    if with_later_policy:
+        api.push_policy(api.Policy(rate_dl=50), "operator")
+    c._run()
+    assert observed == (["rollback", {"rate_dl": 50.0}] if with_later_policy else ["rollback"])

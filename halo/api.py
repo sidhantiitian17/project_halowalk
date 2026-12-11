@@ -3,7 +3,8 @@
 Auth uses bearer tokens from the environment. HALO_API_TOKENS (name:token,...) binds
 lease owners to authenticated principals. HALO_API_ADMINS lists privileged principal
 names. With HALO_API_TOKEN alone, owner is a label."""
-import functools, ipaddress, json, os, re, signal, socket, sys, threading, time
+import asyncio, functools, hmac, ipaddress, json, os, re, signal, socket, sys, threading, time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -18,7 +19,15 @@ from halo.enforcer import (
     grant_lock, lease_timeout, override_timeout, sh,
 )
 
-app = FastAPI(title="HALO-Walk intent API", version="1.0")
+@asynccontextmanager
+async def lifespan(_):
+    try:
+        yield
+    finally:
+        await asyncio.to_thread(_experiment_lab.shutdown)
+
+
+app = FastAPI(title="HALO-Walk intent API", version="1.0", lifespan=lifespan)
 enf, lim = Enforcer(), policy.Limits()
 TOKEN = os.environ.get("HALO_API_TOKEN", "")
 PRINCIPALS = {}
@@ -28,6 +37,9 @@ for binding in filter(None, os.environ.get("HALO_API_TOKENS", "").split(",")):
         raise ValueError("invalid HALO_API_TOKENS binding")
     PRINCIPALS[token] = name
 ADMINS = set(os.environ.get("HALO_API_ADMINS", "").split(",")) - {""}
+ADMIN_TOKEN = os.environ.get("HALO_API_ADMIN_TOKEN", "")
+if ADMIN_TOKEN and (ADMIN_TOKEN == TOKEN or ADMIN_TOKEN in PRINCIPALS):
+    raise ValueError("HALO_API_ADMIN_TOKEN must be a separate credential")
 
 LEASES = os.path.join(STATE_DIR, "leases.json")
 OVR = os.path.join(STATE_DIR, "overrides.json")
@@ -74,6 +86,14 @@ def auth(authorization: str = Header(default="")):
     elif TOKEN and authorization == "Bearer " + TOKEN:
         return None
     raise HTTPException(401, "missing or invalid bearer token")
+
+
+def _named_admin(authorization, principal):
+    return principal in ADMINS and not (TOKEN and authorization == "Bearer " + TOKEN)
+
+
+def can_administer(authorization: str = Header(default=""), principal: str | None = Depends(auth)):
+    return _named_admin(authorization, principal)
 
 
 def _same_host(request: Request) -> bool:
@@ -1011,6 +1031,7 @@ def flows():
 
 
 @app.post("/v1/policy", status_code=202)
+@_grant_locked
 def push_policy(p: Policy, principal: str | None = Depends(auth)):
     if PRINCIPALS and principal not in ADMINS:
         raise HTTPException(403, "admin_required")
@@ -1022,8 +1043,8 @@ def push_policy(p: Policy, principal: str | None = Depends(auth)):
     return {"accepted": True, "transaction": "prepare -> shadow-check -> apply -> read-back -> health window -> commit|rollback"}
 
 
-@app.get("/v1/state", dependencies=[Depends(auth)])
-def state():
+@app.get("/v1/state")
+def state(admin: bool = Depends(can_administer)):
     rates = {}
     for name, dev in (("rate_dl", LAN), ("rate_ul", WAN)):
         try:
@@ -1035,16 +1056,21 @@ def state():
     except OSError:
         heartbeat = None
     return {**rates, "enforcer_available": all(rate is not None for rate in rates.values()),
-            "lkg": load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash"), "heartbeat": heartbeat}
+            "lkg": load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash"), "heartbeat": heartbeat,
+            "can_administer": admin}
 
 
-def _require_admin(principal):
-    if PRINCIPALS and principal not in ADMINS:
-        raise HTTPException(403, "admin_required")
+def admin_auth(authorization: str = Header(default="")):
+    if (ADMIN_TOKEN and authorization.startswith("Bearer ")
+            and hmac.compare_digest(authorization[7:].encode(), ADMIN_TOKEN.encode())):
+        return "separate admin credential"
+    principal = auth(authorization)
+    if not _named_admin(authorization, principal):
+        raise HTTPException(403, "admin_credential_required")
+    return principal
 
 
 def _queue_recovery(action, principal):
-    _require_admin(principal)
     record = owner.read()
     age = owner.heartbeat_age(record) if record else None
     if age is None or age > 3:
@@ -1057,6 +1083,7 @@ def _queue_recovery(action, principal):
     now = time.time()
     if pending.get("epoch") == record["epoch"] and pending.get("expires_at", 0) > now:
         raise HTTPException(409, "recovery_already_queued")
+    Path(STATE_DIR, "txn_request.json").unlink(missing_ok=True)
     owner.write_json(path.name, {"action": action, "epoch": record["epoch"], "lkg_hash": lkg_hash,
                                  "expires_at": now + 10})
     poke_controller()
@@ -1066,34 +1093,32 @@ def _queue_recovery(action, principal):
 
 @app.post("/v1/rollback", status_code=202)
 @_grant_locked
-def manual_rollback(principal: str | None = Depends(auth)):
+def manual_rollback(principal: str = Depends(admin_auth)):
     return _queue_recovery("rollback", principal)
 
 
 @app.post("/v1/safe-reset", status_code=202)
 @_grant_locked
-def safe_reset(principal: str | None = Depends(auth)):
+def safe_reset(principal: str = Depends(admin_auth)):
     return _queue_recovery("safe_reset", principal)
 
 
 _experiment_lab = ExperimentLab()
 
 
-@app.get("/v1/experiments/status", dependencies=[Depends(auth)])
-def experiment_status():
-    return _experiment_lab.status()
+@app.get("/v1/experiments/status")
+def experiment_status(admin: bool = Depends(can_administer)):
+    return {**_experiment_lab.status(), "can_administer": admin}
 
 
 @app.post("/v1/experiments/run", status_code=202)
-def experiment_run(request: ExperimentRequest, principal: str | None = Depends(auth)):
-    _require_admin(principal)
+def experiment_run(request: ExperimentRequest, _: str = Depends(admin_auth)):
     status, result = _experiment_lab.run(request, STATE_DIR)
     return JSONResponse(result, status_code=status)
 
 
 @app.post("/v1/experiments/stop")
-def experiment_stop(principal: str | None = Depends(auth)):
-    _require_admin(principal)
+def experiment_stop(_: str = Depends(admin_auth)):
     return _experiment_lab.stop()
 
 

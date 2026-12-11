@@ -1542,11 +1542,16 @@ class Ctl:
                 self.recover_from_dashboard(recovery_f, now)
             if ((armed or n_tick % 3 == 0) and self.txn is None and self.fsm in ("STEADY", "ADAPTING")
                     and getattr(self, "_pending_cut", None) is None and os.path.exists(req_f)):   # 0.3 s
-                try:
-                    req = json.load(open(req_f))
-                finally:
-                    os.remove(req_f)
-                self.start_txn(req, now)
+                req = None
+                with grant_lock(STATE_DIR, blocking=False) as acquired:
+                    if acquired and not os.path.exists(recovery_f) and os.path.exists(req_f):
+                        try:
+                            with open(req_f) as f:
+                                req = json.load(f)
+                        finally:
+                            os.remove(req_f)
+                if req is not None:
+                    self.start_txn(req, now)
             if self.txn is not None:
                 self.finish_txn(now)
             if self.fsm == "SAFE":
