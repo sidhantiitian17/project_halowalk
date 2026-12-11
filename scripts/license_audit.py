@@ -45,6 +45,16 @@ PROJECT_MEDIA = {
     "ui/public-site/media/static-rules.mp4": "AI-generated illustration (static rules) made by the team with Google Flow, corner mark covered; labelled on the page, not evidence",
     "ui/public-site/media/static-rules-start.jpg": "Poster frame (start) extracted with ffmpeg from ui/public-site/media/static-rules.mp4",
     "ui/public-site/media/static-rules-end.jpg": "Poster frame (end) extracted with ffmpeg from ui/public-site/media/static-rules.mp4",
+    "ui/src/assets/earth-bg.jpg": "Artwork supplied in the unified frontend handoff (8d005c2)",
+    "ui/src/assets/loading/01-outer-frame.png": "Artwork supplied in the unified frontend handoff (8d005c2)",
+    "ui/src/assets/loading/02-internal-elements.png": "Artwork supplied in the unified frontend handoff (8d005c2)",
+    "ui/src/assets/loading/03-secondary-circles.png": "Artwork supplied in the unified frontend handoff (8d005c2)",
+    "ui/src/assets/loading/04-central-module.png": "Artwork supplied in the unified frontend handoff (8d005c2)",
+    "halo/ui_dist/assets/01-outer-frame-DrJxrMVr.png": "Vite copy of ui/src/assets/loading/01-outer-frame.png",
+    "halo/ui_dist/assets/02-internal-elements-DmfyEInT.png": "Vite copy of ui/src/assets/loading/02-internal-elements.png",
+    "halo/ui_dist/assets/03-secondary-circles-DJQMkss5.png": "Vite copy of ui/src/assets/loading/03-secondary-circles.png",
+    "halo/ui_dist/assets/04-central-module-lzow_Iod.png": "Vite copy of ui/src/assets/loading/04-central-module.png",
+    "halo/ui_dist/assets/earth-bg-BXKXtHPs.jpg": "Vite copy of ui/src/assets/earth-bg.jpg",
 }
 VENDOR_DIAGRAMS = {f"{VENDOR}/images/{name}.png" for name in (
     "bandwidth-compromise", "cake-bandwidth-adaptation", "cake-bandwidth-autorate-rate-control",

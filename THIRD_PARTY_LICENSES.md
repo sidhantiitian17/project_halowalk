@@ -63,3 +63,7 @@ Media used only by the explainer site (`ui/public-site/`):
   generated them.
 
 [UI package manifest](ui/package.json) · [Dependency lock](ui/package-lock.json)
+
+### Unified dashboard artwork
+
+The Earth background and the four holographic intro layers were supplied with the user's unified frontend handoff (`8d005c2`). The source files are under `ui/src/assets/`. The router build copies the same image bytes to `halo/ui_dist/assets/` using Vite's content-hashed names. The handoff did not identify an upstream creator or provide separate license metadata for these images.
