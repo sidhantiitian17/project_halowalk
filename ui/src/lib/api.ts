@@ -103,14 +103,14 @@ export async function detectGateway(): Promise<void> {
   }
 }
 
-export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const token = session.token
+export async function apiFetch(path: string, init: RequestInit = {}, credential?: string): Promise<Response> {
+  const token = credential || session.token
   if (!token) throw new Error("not connected")
   const headers = new Headers(init.headers)
   headers.set("Authorization", "Bearer " + token)
   if (init.body !== undefined) headers.set("Content-Type", "application/json")
   const r = await fetch(path, { ...init, headers, cache: "no-store", redirect: "error", credentials: "omit" })
-  if (r.status === 401) {
+  if (r.status === 401 && !credential) {
     set({ state: "unauthorized", error: "The gateway rejected the token.", metrics: null })
   }
   return r
@@ -231,8 +231,8 @@ export function usePolled<T>(path: string | null, everyMs = 3000): { data: T | n
   return { data, error, at, reload: () => { tick.current++; force(x => x + 1) } }
 }
 
-export async function writeJson(method: string, path: string, body?: unknown): Promise<{ ok: boolean; status: number; json: any }> {
-  const r = await apiFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })
+export async function writeJson(method: string, path: string, body?: unknown, credential?: string): Promise<{ ok: boolean; status: number; json: any }> {
+  const r = await apiFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }, credential)
   let json: any = null
   try {
     json = await r.json()

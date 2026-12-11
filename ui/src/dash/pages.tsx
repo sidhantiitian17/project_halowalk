@@ -8,6 +8,7 @@ import type { Mode } from "./Dashboard"
 import { LayaPrompt } from "./laya"
 import { NetworkTopology } from "./NetworkTopology"
 import { ExperimentLab } from "./ExperimentLab"
+import { AdminCredential } from "./AdminCredential"
 
 type PageProps = { mode: Mode }
 
@@ -112,7 +113,7 @@ export function OverviewPage({ mode }: PageProps) {
               <Kpi label="Queue depth · download (worst tin)" value={maxQueueMs(m.tins?.dl)} unit="ms" badge={<LiveBadge />} hint="backlog bytes ÷ shaper rate" />
               <Kpi label="Fairness · Jain index" value={m.fairness?.jain_index} badge={<LiveBadge />} hint={`${fmt(m.fairness?.active_hosts)} active devices; 1.0 = equal shares`} />
             </div>
-            <NetworkTopology metrics={m} liveDevices={devices.data?.devices ?? []} />
+            <NetworkTopology metrics={m} devices={devices.data} error={devices.error} receivedAt={devices.at} />
             <Card title="Since this page opened" sub="Kept in this browser only; empties on reload. Gaps mean no sample.">
               <div className="grid gap-5 lg:grid-cols-2">
                 <LineChart yLabel="ms" series={[
@@ -556,15 +557,18 @@ function FlowTable({ rows, onCorrect }: { rows: { device: string; proto: string;
 
 /* ------------------------------------------------------------------ Safety & events */
 function RecoveryControls() {
-  const state = usePolled<{ lkg: string | null; enforcer_available: boolean }>("/v1/state", 5000)
+  const state = usePolled<{ lkg: string | null; enforcer_available: boolean; can_administer: boolean }>("/v1/state", 5000)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
+  const [credential, setCredential] = useState("")
+  const allowed = state.data?.can_administer || Boolean(credential.trim())
   const request = async (action: "rollback" | "safe-reset") => {
     setBusy(true)
     setMessage("")
     try {
-      const r = await writeJson("POST", `/v1/${action}`)
+      const r = await writeJson("POST", `/v1/${action}`, undefined, state.data?.can_administer ? undefined : credential.trim())
       setMessage(r.ok ? "Recovery queued. Check controller events for the verified outcome."
+        : r.status === 403 || r.status === 401 ? "Admin credential required or invalid."
         : `Recovery refused (HTTP ${r.status}): ${r.json?.detail ?? "gateway error"}`)
       state.reload()
     } catch {
@@ -578,9 +582,10 @@ function RecoveryControls() {
       <p className="mb-3 text-sm text-slate-600">
         Checkpoint {state.data?.lkg ?? "n/a"} · CAKE {state.data?.enforcer_available ? "available" : "unavailable"}
       </p>
+      {state.data && !state.data.can_administer && <AdminCredential value={credential} onChange={setCredential} />}
       <div className="flex flex-wrap gap-2">
-        <button className="btn btn-ghost" disabled={busy || !state.data} onClick={() => request("rollback")}>Rollback to LKG</button>
-        <button className="btn btn-primary" disabled={busy || !state.data} onClick={() => request("safe-reset")}>Restore SAFE defaults</button>
+        <button className="btn btn-ghost" disabled={busy || !state.data || !allowed} onClick={() => request("rollback")}>Rollback to LKG</button>
+        <button className="btn btn-primary" disabled={busy || !state.data || !allowed} onClick={() => request("safe-reset")}>Restore SAFE defaults</button>
       </div>
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}
     </Card>

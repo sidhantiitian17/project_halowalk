@@ -1,9 +1,11 @@
 import { useState } from "react"
 import { usePolled, writeJson } from "../lib/api"
+import { AdminCredential } from "./AdminCredential"
 import { Card } from "./ui"
 
 interface ExperimentStatus {
   state: string
+  can_administer: boolean
   live_available: boolean
   blocked_reason: string | null
   log_tail: string[]
@@ -13,6 +15,8 @@ export function ExperimentLab() {
   const status = usePolled<ExperimentStatus>("/v1/experiments/status")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
+  const [credential, setCredential] = useState("")
+  const allowed = status.data?.can_administer || Boolean(credential.trim())
   const run = async (action: "run" | "stop", form?: FormData) => {
     setBusy(true)
     setMessage("")
@@ -22,8 +26,9 @@ export function ExperimentLab() {
         mode: form.get("mode"),
         seed: Number(form.get("rep")),
         dry_run: form.has("dry-run"),
-      } : undefined)
+      } : undefined, status.data?.can_administer ? undefined : credential.trim())
       setMessage(r.ok ? r.json.state
+        : r.status === 403 || r.status === 401 ? "Admin credential required or invalid."
         : `HTTP ${r.status} · ${r.json?.blocked_reason ?? (typeof r.json?.detail === "string" ? r.json.detail : "Check the experiment inputs.")}`)
       status.reload()
     } catch {
@@ -43,6 +48,7 @@ export function ExperimentLab() {
         </div>
       )}
       {status.error && <p role="status">{status.error}</p>}
+      {status.data && !status.data.can_administer && <AdminCredential value={credential} onChange={setCredential} />}
       <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
         event.preventDefault()
         void run("run", new FormData(event.currentTarget))
@@ -67,8 +73,8 @@ export function ExperimentLab() {
         <label className="flex items-center gap-2 py-2 text-sm">
           <input type="checkbox" name="dry-run" defaultChecked /> Dry-run validation
         </label>
-        <button className="btn btn-primary" disabled={busy || active}>Start experiment</button>
-        <button className="btn btn-ghost" type="button" disabled={busy || status.data?.state !== "running"}
+        <button className="btn btn-primary" disabled={busy || active || !allowed || status.data?.state === "cleanup_failed"}>Start experiment</button>
+        <button className="btn btn-ghost" type="button" disabled={busy || !allowed || status.data?.state !== "running"}
           onClick={() => run("stop")}>Stop</button>
       </form>
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}

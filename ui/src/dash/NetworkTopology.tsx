@@ -1,5 +1,5 @@
-import { useState } from "react"
-import type { LanDevice, MetricsSnapshot } from "../lib/api"
+import { useEffect, useState } from "react"
+import type { DevicesResponse, LanDevice, MetricsSnapshot } from "../lib/api"
 import { fmt } from "../lib/evidence"
 import { remainingSeconds } from "../lib/intentPure.js"
 import { SourceBadge } from "../components/Badges"
@@ -9,38 +9,54 @@ interface TopoDevice {
   id: string
   name: string
   ip: string
-  cls: string
-  tin: string
+  cls: string | null
   throughputMbit: number | null
   confidence: number | null
   priority: string
-  intentRemainingS: number | null
+  intentExpiresAt: number | null
 }
 
 function mapLiveDevices(devices: LanDevice[]): TopoDevice[] {
-  return devices.slice(0, 5).map((d, idx) => {
-    const cls = d.now_running?.cls ?? d.lease?.cls ?? d.override?.cls ?? "other"
-    const tin = d.now_running?.tin ?? "n/a"
-    const rem = d.lease ? remainingSeconds(d.lease.expires_at, Date.now() / 1000, 0) : null
+  return devices.map(d => {
+    const cls = d.now_running?.cls ?? null
     return {
-      id: d.mac || `live-${idx}`,
+      id: d.mac,
       name: d.label || d.now_running?.ip || d.ipv4[0] || d.mac,
       ip: d.now_running?.ip || d.ipv4[0] || d.ipv6[0] || "—",
       cls,
-      tin,
       throughputMbit: d.now_running?.rate_mbit ?? null,
       confidence: d.now_running?.p ?? null,
-      priority: d.lease ? `Intent (${d.lease.cls})` : d.override ? `Override (${d.override.cls})` : `Auto (${tin})`,
-      intentRemainingS: rem !== null && rem > 0 ? Math.round(rem) : null,
+      priority: d.lease ? `Intent (${d.lease.cls})` : d.override ? `Override (${d.override.cls})` : d.now_running?.tin ? `Auto (${d.now_running.tin})` : "Unavailable",
+      intentExpiresAt: d.lease?.expires_at ?? null,
     }
   })
 }
 
-export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnapshot; liveDevices: LanDevice[] }) {
-  const nodes = mapLiveDevices(liveDevices)
+const PAGE_SIZE = 5
 
-  const [selectedId, setSelectedId] = useState<string>(nodes[0]?.id ?? "")
+export function NetworkTopology({ metrics, devices, error, receivedAt }: {
+  metrics: MetricsSnapshot
+  devices: DevicesResponse | null
+  error: string | null
+  receivedAt: number | null
+}) {
+  const [page, setPage] = useState(0)
+  const [selectedId, setSelectedId] = useState("")
+  const [, tick] = useState(0)
+  const count = devices?.devices.length ?? 0
+  const lastPage = Math.max(0, Math.ceil(count / PAGE_SIZE) - 1)
+  const visiblePage = Math.min(page, lastPage)
+  const offset = visiblePage * PAGE_SIZE
+  const nodes = mapLiveDevices(devices?.devices.slice(offset, offset + PAGE_SIZE) ?? [])
   const selected = nodes.find(n => n.id === selectedId) ?? nodes[0] ?? null
+  const expiresAt = selected?.intentExpiresAt
+  useEffect(() => {
+    if (expiresAt == null) return
+    const timer = window.setInterval(() => tick(value => value + 1), 1000)
+    return () => window.clearInterval(timer)
+  }, [expiresAt])
+  const remaining = devices && receivedAt != null && expiresAt != null
+    ? remainingSeconds(expiresAt, devices.t, Date.now() - receivedAt) : 0
 
   const dlRate = metrics?.link?.dl?.shaper_mbit
   const ulRate = metrics?.link?.ul?.shaper_mbit
@@ -69,12 +85,19 @@ export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnap
         </div>
       }
     >
+      {devices && <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+        <span>{count > 0 ? `Devices ${offset + 1}–${Math.min(offset + PAGE_SIZE, count)} of ${count}` : "0 devices"}</span>
+        {lastPage > 0 && <>
+          <button className="btn btn-ghost" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>Previous devices</button>
+          <button className="btn btn-ghost" disabled={visiblePage === lastPage} onClick={() => setPage(visiblePage + 1)}>Next devices</button>
+        </>}
+      </div>}
       <div className="grid gap-4 xl:grid-cols-12">
         {/* Topology Canvas */}
         <div className="relative overflow-hidden rounded-xl border border-[rgba(148,220,255,0.12)] bg-[rgba(4,14,26,0.38)] p-2 xl:col-span-8">
           {nodes.length === 0 ? (
             <div className="flex h-[260px] items-center justify-center text-[13px] text-[#91A9BD]">
-              No active LAN devices reported by the gateway yet.
+              {error ? `Device observations unavailable (${error}).` : !devices ? "Loading device observations…" : "No active LAN devices reported by the gateway yet."}
             </div>
           ) : (
             <svg viewBox="0 0 760 290" className="block h-auto w-full select-none" role="group" aria-label="Interactive HALO-Walk network topology">
@@ -147,7 +170,7 @@ export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnap
               {nodes.map((node, i) => {
                 const ny = nodeYPositions[i]
                 const nx = 540
-                const color = CLS_COLOR[node.cls] ?? "#91A9BD"
+                const color = CLS_COLOR[node.cls ?? ""] ?? "#91A9BD"
                 const isSel = selected?.id === node.id
                 const pathD = `M ${gatewayPos.x + 48} ${gatewayPos.y} C ${gatewayPos.x + 120} ${gatewayPos.y}, ${nx - 95} ${ny}, ${nx} ${ny}`
                 const dur = node.cls === "call" || node.cls === "gaming" ? "1.5s" : node.cls === "video" ? "2.1s" : "3.1s"
@@ -200,7 +223,7 @@ export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnap
                         {node.name.length > 20 ? node.name.slice(0, 19) + "…" : node.name}
                       </text>
                       <text x="28" y="31" fontSize="10" fontFamily="var(--font-mono)" fill="#91A9BD">
-                        {node.cls.toUpperCase()} · {node.throughputMbit != null ? `${fmt(node.throughputMbit, 1)}M` : "n/a"}
+                        {(node.cls ?? "Unavailable").toUpperCase()} · {node.throughputMbit != null ? `${fmt(node.throughputMbit, 1)}M` : "n/a"}
                       </text>
                     </g>
                   </g>
@@ -223,11 +246,11 @@ export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnap
                     className="badge"
                     style={{
                       background: "rgba(34, 211, 238, 0.12)",
-                      color: CLS_COLOR[selected.cls] ?? "#F0F8FF",
-                      border: `1px solid ${CLS_COLOR[selected.cls] ?? "rgba(148,220,255,0.2)"}`,
+                      color: CLS_COLOR[selected.cls ?? ""] ?? "#F0F8FF",
+                      border: `1px solid ${CLS_COLOR[selected.cls ?? ""] ?? "rgba(148,220,255,0.2)"}`,
                     }}
                   >
-                    {selected.cls}
+                    {selected.cls ?? "Classification unavailable"}
                   </span>
                 </div>
                 <h4 className="mt-2 text-[15px] font-semibold text-[#F0F8FF]">{selected.name}</h4>
@@ -253,8 +276,8 @@ export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnap
                   <div className="flex items-center justify-between">
                     <dt className="text-[#91A9BD]">Active Intent</dt>
                     <dd className="tabular-mono text-[#F0F8FF]">
-                      {selected.intentRemainingS != null
-                        ? `${Math.floor(selected.intentRemainingS / 60)}m ${selected.intentRemainingS % 60}s left`
+                      {remaining > 0
+                        ? `${Math.floor(remaining / 60)}m ${remaining % 60}s left`
                         : "None"}
                     </dd>
                   </div>

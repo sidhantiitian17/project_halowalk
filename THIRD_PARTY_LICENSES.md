@@ -67,3 +67,11 @@ Media used only by the explainer site (`ui/public-site/`):
 ### Unified dashboard artwork
 
 The Earth background and the four holographic intro layers were supplied with the user's unified frontend handoff (`8d005c2`). The source files are under `ui/src/assets/`. The router build copies the same image bytes to `halo/ui_dist/assets/` using Vite's content-hashed names. The handoff did not identify an upstream creator or provide separate license metadata for these images.
+
+| Asset | Redistribution record |
+| --- | --- |
+| `ui/src/assets/earth-bg.jpg` | source and licence pending user confirmation |
+| `ui/src/assets/loading/01-outer-frame.png` | source and licence pending user confirmation |
+| `ui/src/assets/loading/02-internal-elements.png` | source and licence pending user confirmation |
+| `ui/src/assets/loading/03-secondary-circles.png` | source and licence pending user confirmation |
+| `ui/src/assets/loading/04-central-module.png` | source and licence pending user confirmation |
