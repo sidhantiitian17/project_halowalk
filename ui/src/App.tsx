@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { useRoute } from "./lib/route"
 import Dashboard from "./dash/Dashboard"
 import HaloWalkLoading from "./components/HaloWalkLoading"
@@ -21,26 +21,60 @@ export default function App() {
 function DashboardIntro({ page }: { page: string }) {
   const [phase, setPhase] = useState<"playing" | "revealing" | "done">(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "done" : "playing")
-  const reveal = () => setPhase(current => current === "playing" ? "revealing" : current)
+  const dashboard = useRef<HTMLDivElement | null>(null)
+  const skip = useRef<HTMLButtonElement>(null)
+  const focusHeading = useRef(false)
+  const reveal = useCallback(() => {
+    if (skip.current && document.activeElement === skip.current) focusHeading.current = true
+    setPhase(current => current === "playing" ? "revealing" : current)
+  }, [])
 
   useEffect(() => {
     if (phase === "done") return
-    const timer = window.setTimeout(() => setPhase(phase === "playing" ? "revealing" : "done"),
+    const timer = window.setTimeout(phase === "playing" ? reveal : () => setPhase("done"),
       phase === "playing" ? 8500 : 750)
     return () => window.clearTimeout(timer)
+  }, [phase, reveal])
+
+  useEffect(() => {
+    if (phase === "playing" || !focusHeading.current) return
+    focusHeading.current = false
+    dashboard.current?.querySelector<HTMLElement>("#dashboard-title")?.focus()
   }, [phase])
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const onChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) return
+      if (skip.current && document.activeElement === skip.current) focusHeading.current = true
+      setPhase("done")
+    }
+    preference.addEventListener("change", onChange)
+    return () => preference.removeEventListener("change", onChange)
+  }, [])
 
   return (
     <>
-      <div ref={node => { if (node) node.inert = phase === "playing" }}>
+      <div ref={node => {
+        dashboard.current = node
+        if (node) node.inert = phase === "playing"
+      }}>
         <Dashboard page={page} />
       </div>
       {phase !== "done" && (
-        <div className={`fixed inset-0 z-50 grid place-items-center bg-[#030b14]/45 backdrop-blur-md transition-opacity duration-700 ${phase === "revealing" ? "pointer-events-none opacity-0" : ""}`}>
+        <div role={phase === "playing" ? "dialog" : undefined} aria-modal={phase === "playing" || undefined}
+             aria-label={phase === "playing" ? "Dashboard introduction" : undefined}
+             aria-hidden={phase === "revealing" || undefined}
+             onKeyDown={event => {
+               if (event.key === "Escape") reveal()
+               if (event.key === "Tab" && phase === "playing") event.preventDefault()
+             }}
+             className={`dashboard-intro fixed inset-0 z-50 grid place-items-center bg-[#030b14]/45 backdrop-blur-md transition-opacity duration-700 ${phase === "revealing" ? "pointer-events-none opacity-0" : ""}`}>
           <div className="w-full max-w-6xl px-4">
             <HaloWalkLoading onReadyToReveal={reveal} onComplete={reveal} />
           </div>
-          {phase === "playing" && <button type="button" onClick={reveal} className="absolute right-6 bottom-6 rounded-lg border border-cyan-400/30 bg-[#081928] px-4 py-2 text-sm font-semibold text-cyan-200">Skip intro</button>}
+          {phase === "playing" && <button ref={skip} type="button" autoFocus onClick={reveal}
+            className="absolute right-4 bottom-4 min-h-11 rounded-lg border border-cyan-400/50 bg-[#081928] px-4 py-2 text-sm font-semibold text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:right-6 sm:bottom-6">Skip intro</button>}
         </div>
       )}
     </>

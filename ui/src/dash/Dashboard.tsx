@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react"
 import { apiAvailable, autoConnect, connect, disconnect, useSession } from "../lib/api"
 import { dashHref, type Page } from "../lib/route"
 import { ClassifierPage, DevicesPage, ExperimentsPage, IntentsPage, LinkPage, OverviewPage, QueuesPage, RequirementsPage, SafetyPage } from "./pages"
@@ -34,13 +34,14 @@ function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) =>
     e.preventDefault()
     if (!token.trim()) return
     connect(token.trim())
+    setAuto("no")
     setToken("")
     setMode("live")
   }
   if (!apiAvailable) {
     // The explainer is static: Live opens the same page on the HALO gateway dashboard, which signs in by itself.
     return (
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <div role="radiogroup" className="inline-flex rounded-full bg-slate-100 p-1 text-[12.5px] font-semibold">
           <a role="radio" aria-checked={false} href={`${GATEWAY_URL}#/${page}`} title="Open the live gateway dashboard (HALO must be running)"
              className="rounded-full px-3 py-1 text-slate-500 hover:text-slate-800">Live ↗</a>
@@ -50,28 +51,36 @@ function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) =>
       </div>
     )
   }
+  const onModeKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return
+    event.preventDefault()
+    event.currentTarget.querySelector<HTMLButtonElement>('[aria-checked="false"]')?.focus()
+    setMode(mode === "live" ? "recorded" : "live")
+  }
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div role="radiogroup" className="inline-flex rounded-full bg-slate-100 p-1 text-[12.5px] font-semibold">
+    <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <div role="radiogroup" aria-label="Dashboard data" onKeyDown={onModeKeyDown}
+           className="inline-flex rounded-full bg-slate-100 p-1 text-[12.5px] font-semibold">
         {(["live", "recorded"] as const).map(m => (
-          <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
+          <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={mode === m ? 0 : -1}
+                  onClick={() => setMode(m)}
                   className={`rounded-full px-3 py-1 ${mode === m ? "bg-white text-slate-800 shadow" : "text-slate-500"}`}>{m === "live" ? "Live" : "Recorded"}</button>
         ))}
       </div>
-      {mode === "live" && (s.token ? (
-        <div className="flex items-center gap-2 text-[12.5px]">
-          <span className={`h-2.5 w-2.5 rounded-full ${s.state === "ok" ? "bg-emerald-500" : s.state === "connecting" ? "bg-amber-400" : "bg-red-500"}`} />
-          <span className="text-slate-600">{s.state === "ok" ? `Connected · sample ${new Date((s.metrics?.sampled_at ?? 0) * 1000).toLocaleTimeString()}` : s.error ?? "Connecting…"}</span>
+      {mode === "live" && (s.token && s.state !== "unauthorized" ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-[12.5px]">
+          <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${s.state === "ok" ? "bg-emerald-500" : s.state === "connecting" ? "bg-amber-400" : "bg-red-500"}`} />
+          <span className="min-w-0 wrap-anywhere text-slate-600">{s.state === "ok" ? `Connected · sample ${new Date((s.metrics?.sampled_at ?? 0) * 1000).toLocaleTimeString()}` : s.error ?? "Connecting…"}</span>
           {auto !== "ok" && <button className="btn btn-ghost !py-1" onClick={() => disconnect("Disconnected.")}>Disconnect</button>}
         </div>
       ) : auto === "trying" ? (
         <span className="text-[12.5px] text-slate-500">Connecting to this gateway…</span>
       ) : (
-        <form onSubmit={submit} className="flex items-center gap-2">
+        <form onSubmit={submit} className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           <label className="sr-only" htmlFor="token">API token</label>
-          <input id="token" type="password" autoComplete="off" className="input w-56" placeholder="API token (only needed from another device)" value={token} onChange={e => setToken(e.target.value)} />
+          <input id="token" type="password" autoComplete="off" className="input w-56 max-w-full" placeholder="Gateway API token" required value={token} onChange={e => setToken(e.target.value)} />
           <button className="btn btn-primary !py-1.5">Connect</button>
-          {s.error && <span className="text-[12px] text-red-600">{s.error}</span>}
+          {s.error && <span role="status" className="w-full text-[12px] text-red-700">{s.error}</span>}
         </form>
       ))}
     </div>
@@ -81,46 +90,84 @@ function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) =>
 export default function Dashboard({ page }: { page: string }) {
   const [mode, setMode] = useState<Mode>(apiAvailable ? "live" : "recorded")
   const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const navigation = useRef<HTMLElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const main = useRef<HTMLElement>(null)
+  const moveFocus = useRef(false)
   const current = NAV.find(n => n.id === page) ?? NAV[0]
   useEffect(() => {
     document.title = `${current.label} · HALO-Walk dashboard`
     setOpen(false)
+    if (moveFocus.current) {
+      moveFocus.current = false
+      heading.current?.focus()
+    }
   }, [current.label])
+
+  useEffect(() => {
+    if (open) navigation.current?.querySelector("a")?.focus()
+  }, [open])
+
+  function navigate(event: MouseEvent<HTMLAnchorElement>, id: Page) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    setOpen(false)
+    if (id === current.id) heading.current?.focus()
+    else moveFocus.current = true
+  }
+
+  function closeOnEscape(event: KeyboardEvent) {
+    if (!open || event.key !== "Escape") return
+    event.preventDefault()
+    setOpen(false)
+    toggle.current?.focus()
+  }
+
   const Page = { overview: OverviewPage, link: LinkPage, queues: QueuesPage, devices: DevicesPage, intents: IntentsPage, classifier: ClassifierPage, safety: SafetyPage, experiments: ExperimentsPage, requirements: RequirementsPage }[current.id]
   return (
     <div className={`dash min-h-screen ${mode === "live" ? "dash-glass" : ""}`}>
-      <div className="relative mx-auto flex max-w-[1500px] gap-5 p-3 md:p-5">
-        <aside className={`${open ? "fixed inset-3 z-40 block" : "hidden"} card w-64 shrink-0 self-start p-4 lg:sticky lg:top-5 lg:block`}>
-          <a href={IS_SITE ? "#top" : dashHref()} className="flex items-center gap-2 px-2 py-2">
+      <div className="relative mx-auto grid max-w-[1500px] gap-4 p-3 md:p-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-5">
+        <a href="#dashboard-content" onClick={event => {
+          event.preventDefault()
+          main.current?.focus()
+        }}
+           className="sr-only rounded-md bg-slate-100 p-2 text-slate-800 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-40">Skip to content</a>
+        <header className="card flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5 lg:col-start-2 lg:row-start-1">
+          <div className="flex min-w-0 items-center gap-3">
+            <button ref={toggle} type="button" className="btn btn-ghost shrink-0 lg:hidden" onClick={() => setOpen(o => !o)}
+                    onKeyDown={closeOnEscape} aria-label="Menu" aria-expanded={open} aria-controls="dashboard-navigation">
+              <Icon d={open ? "m6 6 12 12M18 6 6 18" : "M4 6h16M4 12h16M4 18h16"} />
+            </button>
+            <div className="min-w-0">
+              <h1 id="dashboard-title" ref={heading} tabIndex={-1} className="text-[20px] leading-snug font-semibold text-slate-800">{current.label}</h1>
+              <p className="text-[12px] text-slate-500">{current.ps}</p>
+            </div>
+          </div>
+          <ConnectBar mode={mode} setMode={setMode} page={current.id} />
+        </header>
+
+        <aside id="dashboard-navigation" onKeyDown={closeOnEscape}
+               className={`${open ? "block" : "hidden"} card min-w-0 p-4 lg:sticky lg:top-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto`}>
+          <a href={IS_SITE ? "#top" : dashHref()} className="flex items-center gap-2 px-2 py-2"
+             onClick={IS_SITE ? undefined : event => navigate(event, "overview")}>
             <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden><circle cx="13" cy="13" r="10" fill="none" stroke="#1e88e5" strokeWidth="2.5" /><circle cx="13" cy="13" r="3" fill="#1e88e5" /></svg>
             <span className="text-[18px] font-bold tracking-tight text-slate-800">HALO-Walk</span>
           </a>
-          <p className="mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dashboard</p>
-          <nav className="mt-2 space-y-1">
+          <nav ref={navigation} aria-label="Dashboard" className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
             {NAV.map(n => (
               <a key={n.id} href={dashHref(n.id)} aria-current={n.id === current.id ? "page" : undefined}
-                 className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-[14px] ${n.id === current.id ? "bg-sky-100 font-semibold text-sky-700" : "text-slate-600 hover:bg-slate-50"}`}>
+                 onClick={event => navigate(event, n.id)}
+                 className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[14px] ${n.id === current.id ? "bg-sky-100 font-semibold text-sky-700" : "text-slate-600 hover:bg-slate-50"}`}>
                 <Icon d={n.icon} />{n.label}
               </a>
             ))}
           </nav>
           {IS_SITE && (
-            <a href="#top" className="mt-6 flex items-center gap-2 rounded-2xl bg-[#1e88e5] px-4 py-3 text-[13px] font-semibold text-white hover:bg-[#1565c0]">← Explainer homepage</a>
+            <a href="#top" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-sky-100 px-4 py-2.5 text-[13px] font-semibold text-sky-700">← Explainer homepage</a>
           )}
-          <p className="mt-6 px-3 text-[11px] leading-snug text-slate-400">Every value is labelled live (from the gateway) or recorded (from the repository), with its test environment.</p>
         </aside>
 
-        <main className="min-w-0 flex-1 space-y-5">
-          <header className="card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <div className="flex items-center gap-3">
-              <button className="btn btn-ghost lg:hidden" onClick={() => setOpen(o => !o)} aria-label="Menu">☰</button>
-              <div>
-                <h1 className="text-[20px] font-semibold text-slate-800">{current.label}</h1>
-                <p className="text-[12px] text-slate-500">Problem statement: {current.ps}</p>
-              </div>
-            </div>
-            <ConnectBar mode={mode} setMode={setMode} page={current.id} />
-          </header>
+        <main id="dashboard-content" ref={main} tabIndex={-1} aria-labelledby="dashboard-title" className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2">
           <Page mode={mode} />
         </main>
       </div>

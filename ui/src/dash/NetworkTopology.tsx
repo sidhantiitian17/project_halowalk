@@ -22,11 +22,11 @@ function mapLiveDevices(devices: LanDevice[]): TopoDevice[] {
     return {
       id: d.mac,
       name: d.label || d.now_running?.ip || d.ipv4[0] || d.mac,
-      ip: d.now_running?.ip || d.ipv4[0] || d.ipv6[0] || "—",
+      ip: d.now_running?.ip || d.ipv4[0] || d.ipv6[0] || "No address reported",
       cls,
       throughputMbit: d.now_running?.rate_mbit ?? null,
       confidence: d.now_running?.p ?? null,
-      priority: d.lease ? `Intent (${d.lease.cls})` : d.override ? `Override (${d.override.cls})` : d.now_running?.tin ? `Auto (${d.now_running.tin})` : "Unavailable",
+      priority: d.lease ? `Intent (${d.lease.cls})` : d.override ? `Override (${d.override.cls})` : d.now_running?.tin ? `Auto (${d.now_running.tin})` : "Not reported",
       intentExpiresAt: d.lease?.expires_at ?? null,
     }
   })
@@ -96,11 +96,18 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
         {/* Topology Canvas */}
         <div className="relative overflow-hidden rounded-xl border border-[rgba(148,220,255,0.12)] bg-[rgba(4,14,26,0.38)] p-2 xl:col-span-8">
           {nodes.length === 0 ? (
-            <div className="flex h-[260px] items-center justify-center text-[13px] text-[#91A9BD]">
+            <div className="flex min-h-32 items-center justify-center p-4 text-center text-[13px] text-[#91A9BD]" role="status">
               {error ? `Device observations unavailable (${error}).` : !devices ? "Loading device observations…" : "No active LAN devices reported by the gateway yet."}
             </div>
           ) : (
-            <svg viewBox="0 0 760 290" className="block h-auto w-full select-none" role="group" aria-label="Interactive HALO-Walk network topology">
+            <>
+            <label className="block p-2 text-sm text-slate-500 sm:hidden">
+              Inspect device
+              <select className="input mt-1 block w-full" value={selected?.id ?? ""} onChange={event => setSelectedId(event.target.value)}>
+                {nodes.map(node => <option key={node.id} value={node.id}>{node.name}</option>)}
+              </select>
+            </label>
+            <svg viewBox="0 0 760 290" className="hidden h-auto w-full select-none sm:block" role="group" aria-label="Interactive HALO-Walk network topology">
               <defs>
                 <filter id="softCyan" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="4" result="blur" />
@@ -135,7 +142,7 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
               <g transform={`translate(${(internetPos.x + gatewayPos.x) / 2 - 4}, ${internetPos.y - 22})`}>
                 <rect x="-46" y="-12" width="92" height="20" rx="10" fill="rgba(6, 20, 34, 0.85)" stroke="rgba(148, 220, 255, 0.2)" />
                 <text x="0" y="2" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="#BAE6FD">
-                  {dlRate != null ? `↓${fmt(dlRate, 0)} ↑${fmt(ulRate, 0)}M` : "WAN LINK"}
+                  {[dlRate != null && `↓${fmt(dlRate, 0)}`, ulRate != null && `↑${fmt(ulRate, 0)}`].filter(Boolean).join(" ") || "WAN LINK"}
                 </text>
               </g>
 
@@ -223,13 +230,14 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
                         {node.name.length > 20 ? node.name.slice(0, 19) + "…" : node.name}
                       </text>
                       <text x="28" y="31" fontSize="10" fontFamily="var(--font-mono)" fill="#91A9BD">
-                        {(node.cls ?? "Unavailable").toUpperCase()} · {node.throughputMbit != null ? `${fmt(node.throughputMbit, 1)}M` : "n/a"}
+                        {(node.cls ?? "Unclassified").toUpperCase()} · {node.throughputMbit != null ? `${fmt(node.throughputMbit, 1)}M` : "No rate sample"}
                       </text>
                     </g>
                   </g>
                 )
               })}
             </svg>
+            </>
           )}
         </div>
 
@@ -238,7 +246,7 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
           {selected ? (
             <>
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#22D3EE]">
                     Device Inspector
                   </span>
@@ -246,27 +254,27 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
                     className="badge"
                     style={{
                       background: "rgba(34, 211, 238, 0.12)",
-                      color: CLS_COLOR[selected.cls ?? ""] ?? "#F0F8FF",
+                      color: "#F0F8FF",
                       border: `1px solid ${CLS_COLOR[selected.cls ?? ""] ?? "rgba(148,220,255,0.2)"}`,
                     }}
                   >
                     {selected.cls ?? "Classification unavailable"}
                   </span>
                 </div>
-                <h4 className="mt-2 text-[15px] font-semibold text-[#F0F8FF]">{selected.name}</h4>
-                <p className="tabular-mono text-[12px] text-[#91A9BD]">{selected.ip}</p>
+                <h4 className="mt-2 break-words text-[15px] font-semibold text-[#F0F8FF]">{selected.name}</h4>
+                <p className="tabular-mono break-all text-[12px] text-[#91A9BD]">{selected.ip}</p>
 
                 <dl className="mt-4 space-y-2.5 text-[12.5px]">
                   <div className="flex items-center justify-between border-b border-[rgba(148,220,255,0.08)] pb-2">
                     <dt className="text-[#91A9BD]">Throughput</dt>
                     <dd className="tabular-mono font-semibold text-[#F0F8FF]">
-                      {selected.throughputMbit != null ? `${fmt(selected.throughputMbit, 2)} Mbit/s` : "n/a"}
+                      {selected.throughputMbit != null ? `${fmt(selected.throughputMbit, 2)} Mbit/s` : "No sample"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between border-b border-[rgba(148,220,255,0.08)] pb-2">
                     <dt className="text-[#91A9BD]">Confidence</dt>
                     <dd className="tabular-mono font-semibold text-[#34D399]">
-                      {selected.confidence != null ? `${Math.round(selected.confidence * 100)}%` : "n/a"}
+                      {selected.confidence != null ? `${Math.round(selected.confidence * 100)}%` : "No sample"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between border-b border-[rgba(148,220,255,0.08)] pb-2">
@@ -285,14 +293,15 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
               </div>
 
               <div className="mt-4 flex flex-wrap gap-1.5 pt-2 text-[11px] text-[#91A9BD]">
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#A78BFA]" />Call</span>
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#34D399]" />Gaming</span>
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#22D3EE]" />Video</span>
-                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#FBBF24]" />Bulk</span>
+                {["call", "gaming", "video", "bulk"].map(cls => (
+                  <span className="flex items-center gap-1 capitalize" key={cls}>
+                    <span className="h-2 w-2 rounded-full" style={{ background: CLS_COLOR[cls] }} />{cls}
+                  </span>
+                ))}
               </div>
             </>
           ) : (
-            <p className="text-[13px] text-[#91A9BD]">Select a device node to inspect telemetry.</p>
+            <p className="text-[13px] text-[#91A9BD]">Device telemetry appears here once a device is reported.</p>
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 // Live client for the HALO gateway API. Same origin only (the router bundle is served by the API at /ui).
 // The bearer token lives in memory only: it is never written to storage, the URL or a cookie.
-// A failed request shows n/a and the error; it never falls back to archived numbers.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+// Live reads report their own failures and never substitute archived measurements.
+import { useEffect, useState, useSyncExternalStore } from "react"
 
 export interface TinRow {
   tin: string
@@ -77,6 +77,7 @@ interface Session {
 }
 
 const HISTORY_MAX = 300 // 10 minutes at 2 s
+let connection = 0
 let session: Session = { token: null, state: "disconnected", error: null, metrics: null, receivedAt: null, history: [] }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach(l => l())
@@ -104,13 +105,14 @@ export async function detectGateway(): Promise<void> {
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}, credential?: string): Promise<Response> {
+  const requestConnection = connection
   const token = credential || session.token
   if (!token) throw new Error("not connected")
   const headers = new Headers(init.headers)
   headers.set("Authorization", "Bearer " + token)
   if (init.body !== undefined) headers.set("Content-Type", "application/json")
   const r = await fetch(path, { ...init, headers, cache: "no-store", redirect: "error", credentials: "omit" })
-  if (r.status === 401 && !credential) {
+  if (r.status === 401 && !credential && requestConnection === connection) {
     set({ state: "unauthorized", error: "The gateway rejected the token.", metrics: null })
   }
   return r
@@ -119,20 +121,26 @@ export async function apiFetch(path: string, init: RequestInit = {}, credential?
 function queueMs(m: MetricsSnapshot): number | null {
   const rows = m.tins?.dl
   if (!rows) return null
-  const values = rows.map(r => r.backlog_ms).filter((v): v is number => typeof v === "number")
-  return values.length ? Math.max(...values) : null
+  const values = rows.map(r => r.backlog_ms)
+  return values.length && values.every(v => v != null) ? Math.max(...values) : null
 }
 
 let timer: number | undefined
+let metricsRequest: AbortController | undefined
 async function poll() {
-  if (!session.token || document.hidden) return
+  if (!session.token || session.state === "unauthorized" || document.hidden || metricsRequest) return
+  const ctl = new AbortController()
+  metricsRequest = ctl
+  const timeout = window.setTimeout(() => ctl.abort(), 8000)
   try {
-    const r = await apiFetch("/v1/metrics")
+    const r = await apiFetch("/v1/metrics", { signal: ctl.signal })
+    if (metricsRequest !== ctl || !canReadSession()) return
     if (!r.ok) {
       if (r.status !== 401) set({ state: "error", error: `Metrics request failed (HTTP ${r.status}).`, metrics: null })
       return
     }
     const m = (await r.json()) as MetricsSnapshot
+    if (metricsRequest !== ctl || !canReadSession()) return
     const point = {
       t: m.sampled_at,
       rtt95: m.latency?.rtt_p95_ms ?? null,
@@ -144,14 +152,28 @@ async function poll() {
       jain: m.fairness?.jain_index ?? null,
     }
     set({ state: "ok", error: null, metrics: m, receivedAt: Date.now(), history: [...session.history, point].slice(-HISTORY_MAX) })
-  } catch (e) {
-    set({ state: "error", error: "The gateway did not answer. Retrying…", metrics: null })
+  } catch {
+    if (metricsRequest === ctl && canReadSession()) set({ state: "error", error: "The gateway did not answer. Retrying…", metrics: null })
+  } finally {
+    window.clearTimeout(timeout)
+    if (metricsRequest === ctl) metricsRequest = undefined
   }
 }
 
-export function connect(token: string) {
-  set({ token, state: "connecting", error: null, metrics: null, history: [] })
+function canReadSession() {
+  return Boolean(session.token) && session.state !== "unauthorized"
+}
+
+function resetPolling() {
+  connection++
+  metricsRequest?.abort()
+  metricsRequest = undefined
   window.clearInterval(timer)
+}
+
+export function connect(token: string) {
+  resetPolling()
+  set({ token, state: "connecting", error: null, metrics: null, history: [], receivedAt: null })
   poll()
   timer = window.setInterval(poll, 2000)
 }
@@ -160,10 +182,12 @@ export function connect(token: string) {
 // so no one has to type it. Other LAN devices get 403 and fall back to the token box.
 export async function autoConnect(): Promise<boolean> {
   if (!apiAvailable || session.token) return !!session.token
+  const attempt = connection
   try {
     const r = await fetch("/v1/session", { cache: "no-store", credentials: "omit" })
     if (!r.ok) return false
     const j = await r.json()
+    if (attempt !== connection) return Boolean(session.token)
     if (typeof j.token !== "string" || !j.token) return false
     connect(j.token)
     return true
@@ -173,7 +197,7 @@ export async function autoConnect(): Promise<boolean> {
 }
 
 export function disconnect(message: string | null = null) {
-  window.clearInterval(timer)
+  resetPolling()
   set({ token: null, state: "disconnected", error: message, metrics: null, history: [], receivedAt: null })
 }
 
@@ -188,47 +212,45 @@ export function useSession(): Session {
 }
 
 /** Poll an extra endpoint only while the component that needs it is mounted and the tab is visible. */
-export function usePolled<T>(path: string | null, everyMs = 3000): { data: T | null; error: string | null; at: number | null; reload: () => void } {
-  const { token } = useSession()
-  const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [at, setAt] = useState<number | null>(null)
-  const tick = useRef(0)
-  const [, force] = useState(0)
+export function usePolled<T>(path: string | null, everyMs = 3000): { data: T | null; error: string | null; at: number | null; serverAt: number | null; reload: () => void } {
+  const { token, state } = useSession()
+  const key = token && path && state !== "unauthorized" ? `${connection}:${path}` : null
+  const [snapshot, setSnapshot] = useState<{ key: string; data: T | null; error: string | null; at: number | null; serverAt: number | null } | null>(null)
+  const [refresh, setRefresh] = useState(0)
   useEffect(() => {
-    if (!token || !path) {
-      setData(null)
-      return
-    }
-    let alive = true
+    if (!key || !path) return
+    let active = true
+    let pending: AbortController | undefined
     const run = async () => {
-      if (document.hidden) return
+      if (document.hidden || pending) return
+      const ctl = new AbortController()
+      pending = ctl
+      const timeout = window.setTimeout(() => ctl.abort(), 8000)
       try {
-        const r = await apiFetch(path)
-        if (!alive) return
-        if (!r.ok) {
-          setError(`HTTP ${r.status}`)
-          setData(null)
-          return
+        const r = await apiFetch(path, { signal: ctl.signal })
+        const data = r.ok ? (await r.json()) as T : null
+        if (active) {
+          const serverTime = Date.parse(r.headers.get("date") ?? "")
+          setSnapshot({ key, data, error: r.ok ? null : `HTTP ${r.status}`, at: r.ok ? Date.now() : null,
+            serverAt: Number.isFinite(serverTime) ? serverTime : null })
         }
-        setData((await r.json()) as T)
-        setError(null)
-        setAt(Date.now())
       } catch {
-        if (alive) {
-          setError("The gateway did not answer.")
-          setData(null)
-        }
+        if (active) setSnapshot({ key, data: null, error: "The gateway did not answer.", at: null, serverAt: null })
+      } finally {
+        window.clearTimeout(timeout)
+        pending = undefined
       }
     }
-    run()
+    void run()
     const id = window.setInterval(run, everyMs)
     return () => {
-      alive = false
+      active = false
+      pending?.abort()
       window.clearInterval(id)
     }
-  }, [token, path, everyMs, tick.current])
-  return { data, error, at, reload: () => { tick.current++; force(x => x + 1) } }
+  }, [key, path, everyMs, refresh])
+  const current = snapshot?.key === key ? snapshot : null
+  return { data: current?.data ?? null, error: current?.error ?? null, at: current?.at ?? null, serverAt: current?.serverAt ?? null, reload: () => setRefresh(x => x + 1) }
 }
 
 export async function writeJson(method: string, path: string, body?: unknown, credential?: string): Promise<{ ok: boolean; status: number; json: any }> {
