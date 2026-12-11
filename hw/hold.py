@@ -7,7 +7,8 @@ verified restore); only the 3 x 3 trial loop is replaced by one long HALO arm pl
     echo 8  | sudo tee /run/halo-hold/rate                    # emulated WAN download capacity, Mbit/s (1..100)
     sudo touch /run/halo-hold/stop                            # tear down; restore is verified against the snapshot
 
-The bearer token is written to /run/halo-hold/token (root only). Results land in hw/results/<timestamp>/hybrid/halo/hold.
+The dashboard and admin credentials are written separately under /run/halo-hold (root only).
+Results land in hw/results/<timestamp>/hybrid/halo/hold.
 """
 import os
 import secrets
@@ -25,11 +26,15 @@ def _control():
     CTL.mkdir(mode=0o700, exist_ok=True)
     for name in ("stop", "rate"):
         (CTL / name).unlink(missing_ok=True)
-    token = secrets.token_hex(16)
-    path = CTL / "token"
-    path.write_text(token + "\n")
-    path.chmod(0o600)
-    return token
+    tokens = []
+    for name in ("token", "admin-token"):
+        token = secrets.token_hex(16)
+        fd = os.open(CTL / name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w") as stream:
+            os.fchmod(stream.fileno(), 0o600)
+            stream.write(token + "\n")
+        tokens.append(token)
+    return tuple(tokens)
 
 
 def hold_trials(run, out, mode, wan, network, server, *, wire_server=None, budget=None):
@@ -39,7 +44,7 @@ def hold_trials(run, out, mode, wan, network, server, *, wire_server=None, budge
     hw.describe(run, folder, mode, **{"class": w23.CLASSES[mode]}, arm="halo", rep=0, server=wire_server or server,
                 path_server=server, lan=network.lan, wan=wan, client=network.client, targets=list(network.targets),
                 step=True, plan_mbit=list(w23.PLAN), interactive=True)
-    token = "dry-run-token" if run.dry else _control()
+    token, admin_token = ("dry-run-token", "dry-run-admin-token") if run.dry else _control()
     with hw.checkpoint(run, folder / "host") as (before, journal), hw.services() as processes:
         if not run.dry:
             state.check_original(before, wan=wan, lan=network.lan, wifi=True)
@@ -50,12 +55,14 @@ def hold_trials(run, out, mode, wan, network, server, *, wire_server=None, budge
         api_env = {"HALO_LAN": network.lan, "HALO_WAN": wan, "HALO_LAN_CIDRS": network.subnet,
                    "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
                    "HALO_DATA_DIR": str(folder / "api-data"), "HALO_API_TOKEN": token, "HALO_DASHBOARD_AUTOLOGIN": "1",
-                   "HALO_API_BIND": network.host_source or "127.0.0.1"}
+                   "HALO_API_BIND": network.host_source or "127.0.0.1", "HALO_API_ADMIN_TOKEN": admin_token}
+        if site_dir := os.environ.get("HALO_SITE_DIR"):
+            api_env["HALO_SITE_DIR"] = site_dir
         hw.mkdir(run, folder / "api-data")
         processes.enter_context(run.service(w23.PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
         if run.dry:
             return True
-        print(f"HOLD READY: http://{api_env['HALO_API_BIND']}:8080/ui/  token in {CTL / 'token'}", flush=True)
+        print(f"HOLD READY: http://{api_env['HALO_API_BIND']}:8080/ui/  credentials in {CTL}", flush=True)
         deadline = time.monotonic() + MAX_HOLD_S
         with (folder / "rate-changes.log").open("a") as rates:
             while not (CTL / "stop").exists() and time.monotonic() < deadline:

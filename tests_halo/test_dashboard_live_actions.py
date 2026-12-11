@@ -330,3 +330,22 @@ def test_generator_readiness_checks_transport_and_ports(monkeypatch):
     assert scan.call_args.args[0] == ["ip", "netns", "exec", "wan", "ss", "-H", "-lntu"]
     with pytest.raises(RuntimeError, match="expected listeners"):
         run.wait_listeners([server], {("tcp", 443)}, timeout=0.01)
+
+
+def test_hardware_hold_issues_distinct_root_only_tokens(tmp_path, monkeypatch, capsys):
+    from hw import hold
+    from hw.common import Runner
+
+    control = tmp_path / "hold"
+    monkeypatch.setattr(hold, "CTL", control)
+    dashboard, admin = hold._control()
+    assert dashboard != admin
+    assert (control.stat().st_mode & 0o777) == 0o700
+    for name, value in (("token", dashboard), ("admin-token", admin)):
+        path = control / name
+        assert path.read_text().strip() == value
+        assert (path.stat().st_mode & 0o777) == 0o600
+    Runner(dry=True).log(["example"], env={"HALO_API_TOKEN": dashboard, "HALO_API_ADMIN_TOKEN": admin})
+    output = capsys.readouterr().out
+    assert dashboard not in output and admin not in output
+    assert "HALO_API_ADMIN_TOKEN=[redacted]" in output

@@ -110,7 +110,9 @@ class Runner:
             return
         line = shlex.join([str(arg) for arg in command])
         if env:
-            line = shlex.join(["env", *(f"{k}={v}" for k, v in env.items())]) + " " + line
+            credentials = {"HALO_API_TOKEN", "HALO_API_TOKENS", "HALO_API_ADMIN_TOKEN"}
+            shown = (f"{key}={'[redacted]' if key in credentials else value}" for key, value in env.items())
+            line = shlex.join(["env", *shown]) + " " + line
         if stdin:
             line += f" < {shlex.quote(str(stdin))}"
         if out:
