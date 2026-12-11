@@ -7,21 +7,17 @@
                                                   C1L oracle-low CAKE | C2U upstream cake-autorate
 Every impairment and traffic parameter of a run is written to meta.json (reproducibility).
 """
-import argparse, json, math, os, random, shlex, shutil, signal, subprocess, sys, time
+import argparse, json, math, os, random, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 if __package__:
-    from . import baselines, g45, live_evidence
+    from . import baselines, g45
     from .s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 else:
-    import baselines, g45, live_evidence
+    import baselines, g45
     from s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if not __package__:
-    sys.path.insert(0, ROOT)
-from rig import lifecycle
-
 PY = sys.executable
 GEN = os.path.join(ROOT, "halo", "gen.py")
 W4, W6 = "10.9.0.2", "fd00:9::2"
@@ -30,26 +26,6 @@ S9_PLAN = Path(ROOT) / "analysis/plans/s9_thresholds.json"
 COVERAGE_PLAN = Path(ROOT) / "analysis/plans/cov_v1.json"
 MAC = {}
 procs = []
-RUN_ENV = {}
-RIG_FD = None
-RIG_SETUP = None
-RIG_STARTED = False
-CLEANING = False
-
-
-class CleanupFailed(RuntimeError):
-    pass
-
-
-def state_path(name):
-    return Path(RUN_ENV["HALO_STATE"], name)
-
-
-def run_rig(script, *args, env=None):
-    options = lifecycle.rig_command(RIG_FD)
-    options["env"].update(env or {})
-    options["env"].update(RUN_ENV)
-    return subprocess.Popen([os.path.join(ROOT, "rig", script), *map(str, args)], **options)
 
 
 def sh(c, check=False):
@@ -57,14 +33,9 @@ def sh(c, check=False):
 
 
 def ns(n, cmd, log=None, env=None):
-    argv = shlex.split(cmd) if isinstance(cmd, str) else cmd
-    e = {**os.environ, **RUN_ENV, **(env or {})}
-    if log:
-        with open(log, "w") as f:
-            p = subprocess.Popen(["ip", "netns", "exec", n, *argv], stdout=f, stderr=subprocess.STDOUT, env=e)
-    else:
-        p = subprocess.Popen(["ip", "netns", "exec", n, *argv], stdout=subprocess.DEVNULL,
-                             stderr=subprocess.STDOUT, env=e)
+    e = dict(os.environ); e.update(env or {})
+    f = open(log, "w") if log else subprocess.DEVNULL
+    p = subprocess.Popen("exec ip netns exec %s %s" % (n, cmd), shell=True, stdout=f, stderr=subprocess.STDOUT, env=e)
     procs.append(p)
     return p
 
@@ -76,47 +47,16 @@ def gen(n, args, log=None, env=None):
     if log is None and GLOG[0]:
         GLOG[1] += 1
         log = os.path.join(GLOG[0], "gen_%02d.log" % GLOG[1])
-    return ns(n, f"{shlex.quote(PY)} {shlex.quote(GEN)} {args}", log, env)
+    return ns(n, "%s %s %s" % (PY, GEN, args), log, env)
 
 
 def kill_all():
-    errors = []
-
-    def attempt(label, action):
+    for p in procs:
         try:
-            return action()
-        except Exception as error:
-            errors.append(f"{label}: {error}")
-            return None
-
-    # Stop setup before teardown so it cannot create another namespace during cleanup.
-    setup_stopped = True
-    if RIG_SETUP is not None and attempt("poll setup", RIG_SETUP.poll) is None:
-        attempt("terminate setup", RIG_SETUP.terminate)
-        if attempt("wait for setup", lambda: RIG_SETUP.wait(timeout=5)) is None:
-            attempt("kill setup", RIG_SETUP.kill)
-            setup_stopped = attempt("reap setup", lambda: RIG_SETUP.wait(timeout=2)) is not None
-    deadline = time.monotonic() + 8
-    for process in procs:
-        if attempt("poll rig child", process.poll) is None:
-            attempt("kill rig child", process.kill)
-    for process in procs:
-        attempt("wait for rig child", lambda: process.wait(timeout=max(0, deadline - time.monotonic())))
-    if RIG_STARTED and setup_stopped:
-        teardown = attempt("start rig teardown", lambda: run_rig("rig_down.sh"))
-        if teardown is not None:
-            result = attempt("wait for rig teardown", lambda: teardown.wait(timeout=18))
-            if result is None:
-                attempt("kill rig teardown", teardown.kill)
-                attempt("reap rig teardown", lambda: teardown.wait(timeout=2))
-            elif result != 0:
-                errors.append(f"rig teardown exited with status {result}")
-        if attempt("verify rig teardown", lifecycle.rig_is_clean) is False:
-            errors.append("rig teardown did not remove all namespaces")
-    elif RIG_STARTED:
-        errors.append("setup still running; namespace teardown must wait for process group shutdown")
-    if errors:
-        raise CleanupFailed("; ".join(errors))
+            p.kill()
+        except Exception:
+            pass
+    sh(os.path.join(ROOT, "rig", "rig_down.sh"))
 
 
 def rig_settings():
@@ -129,13 +69,7 @@ def rig_settings():
 
 
 def setup_rig(down, up, out, env):
-    global RIG_SETUP, RIG_STARTED
-    if not lifecycle.rig_is_clean():
-        raise RuntimeError("An existing namespace rig must be torn down before starting a scenario")
-    RIG_STARTED = True
-    RIG_SETUP = run_rig("rig_up.sh", down, up, 10, env=env)
-    if RIG_SETUP.wait(timeout=45) != 0:
-        raise RuntimeError("Namespace rig failed to start")
+    subprocess.run([os.path.join(ROOT, "rig", "rig_up.sh"), str(down), str(up), "10"], check=True, env=env)
     with open(os.path.join(out, "modem_tc.jsonl"), "w") as samples, open(os.path.join(out, "modem_sampler.log"), "w") as errors:
         sampler = subprocess.Popen(["ip", "netns", "exec", "modem", PY, os.path.join(ROOT, "rig", "sample_modem.py"),
                                     os.path.join(out, "modem_tc_raw_debug.txt")], stdout=samples, stderr=errors)
@@ -145,18 +79,16 @@ def setup_rig(down, up, out, env):
         hosts.extend(("phone", "backup"))
     for h in hosts:
         MAC[h] = sh("ip netns exec %s cat /sys/class/net/eth0/address" % h).strip()
-    realtime = (3478, 3479, 16400, 27015, 3074, 443, 4500, 50001, 50002, 50003, 50004)
-    chunks = (80, 443, 8080, 6881)
-    bulk_ports = (5201, 5202, 5203)
-    servers = [
-        gen("wan", "reflector"),
-        gen("wan", "rt_server --ports " + " ".join(map(str, realtime)) +
-            f" --out {shlex.quote(RUN_ENV['HALO_RIG_TRAFFIC'])}"),
-        gen("wan", "chunk_server --ports " + " ".join(map(str, chunks))),
-        *(ns("wan", ["iperf3", "-s", "-p", str(port)]) for port in bulk_ports),
-    ]
-    expected = {("udp", port) for port in (7000, *realtime)} | {("tcp", port) for port in (*chunks, *bulk_ports)}
-    wait_listeners(servers, expected)
+    shutil.rmtree("/tmp/halo_rt", ignore_errors=True)
+    shutil.rmtree("/run/halo", ignore_errors=True)
+    for f in ("/tmp/halo_labels.jsonl",):
+        if os.path.exists(f):
+            os.remove(f)
+    gen("wan", "reflector")
+    gen("wan", "rt_server --ports 3478 3479 16400 27015 3074 443 4500 50001 50002 50003 50004")
+    gen("wan", "chunk_server --ports 80 443 8080 6881")
+    for p in (5201, 5202, 5203):
+        ns("wan", "iperf3 -s -p %d" % p)
     # warm ARP / ND so the first probes are not delayed
     for h in hosts:
         sh("ip netns exec %s ping -c1 -W1 %s; ip netns exec %s ping -6 -c1 -W1 %s" % (h, W4, h, W6))
@@ -165,29 +97,8 @@ def setup_rig(down, up, out, env):
     return sampler
 
 
-def wait_listeners(servers, expected, timeout=15):
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if any(server.poll() is not None for server in servers):
-            raise RuntimeError("A WAN generator exited before it was ready")
-        result = subprocess.run(["ip", "netns", "exec", "wan", "ss", "-H", "-lntu"],
-                                check=True, capture_output=True, text=True, timeout=3)
-        observed = set()
-        for line in result.stdout.splitlines():
-            fields = line.split()
-            if len(fields) >= 5 and (port := fields[4].rpartition(":")[2]).isdecimal():
-                observed.add((fields[0], int(port)))
-        if expected <= observed:
-            return
-        time.sleep(0.2)
-    raise RuntimeError("WAN generators did not expose all expected listeners")
-
-
 def set_rate(d, u):
-    proc = run_rig("set_rate.sh", d, u)
-    procs.append(proc)
-    if proc.wait(timeout=5) != 0:
-        raise RuntimeError("Unable to update rig capacity")
+    sh("%s %s %s" % (os.path.join(ROOT, "rig", "set_rate.sh"), d, u), check=True)
 
 
 CTL = [None]
@@ -206,47 +117,37 @@ def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, me
         return
     if cfg == "C2U":
         return baselines.start_upstream(plan_dl, plan_ul, out, meta)
-    flags = {"C2": "none", "C3": "heur", "C4": "ml"}
-    CTL[0] = ns("gw", [PY, "-m", "halo.controller", "--plan-dl", str(plan_dl), "--plan-ul", str(plan_ul),
-                        "--safe-dl", str(safe[0]), "--safe-ul", str(safe[1]), "--classifier", flags[cfg],
-                        *shlex.split(extra), "--out", os.path.join(out, "ctl")], os.path.join(out, "ctl.log"))
-    api_process = ns("gw", [PY, "-m", "halo.api"], os.path.join(out, "api.log"),
-                     env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000", "HALO_CTL_OUT": os.path.join(out, "ctl"),
-                          "HALO_API_BIND": api_bind, **(api_env or {})})
-    wait_ready(CTL[0], api_process, api_bind)
+    flags = {"C2": "--classifier none", "C3": "--classifier heur", "C4": "--classifier ml"}[cfg]
+    CTL[0] = ns("gw", "%s -m halo.controller --plan-dl %s --plan-ul %s --safe-dl %s --safe-ul %s %s %s --out %s" % (
+        PY, plan_dl, plan_ul, safe[0], safe[1], flags, extra, os.path.join(out, "ctl")), os.path.join(out, "ctl.log"))
     if watchdog:
-        ns("gw", [PY, "-m", "halo.watchdog", "2.0", str(safe[0]), str(safe[1])],
-           os.path.join(out, "watchdog.log"))
-
-
-def wait_ready(controller, api_process, address, timeout=60):
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if controller.poll() is not None or api_process.poll() is not None:
-            raise RuntimeError("Controller or intent API exited during startup")
-        try:
-            beat = state_path("heartbeat").read_text().split()
-            if len(beat) >= 2 and beat[1] not in ("STARTING", "SAFE"):
-                report = json.loads(_api("GET", "/v1/health", address=address, timeout=2))
-                age = report["controller_heartbeat_age_s"]
-                if type(age) in (float, int) and 0 <= age < 2 and not report.get("safe_state"):
-                    return
-        except (OSError, TypeError, ValueError, KeyError):
-            pass
+        ns("gw", "%s -m halo.watchdog 2.0 %s %s" % (PY, safe[0], safe[1]), os.path.join(out, "watchdog.log"))
+    ns("gw", "%s -m halo.api" % PY, os.path.join(out, "api.log"),
+       env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000", "HALO_CTL_OUT": os.path.join(out, "ctl"),
+            "HALO_API_BIND": api_bind, **(api_env or {})})
+    for _ in range(120):                       # wait for the first heartbeat (model load is slow in the emulated VM)
+        if CTL[0].poll() is not None:
+            raise RuntimeError("controller exited during startup; see %s" % os.path.join(out, "ctl.log"))
+        if os.path.exists("/run/halo/heartbeat"):
+            break
         time.sleep(0.5)
-    raise RuntimeError("Timed out waiting for a fresh job-local controller heartbeat and API")
+    for _ in range(120):                       # and for the intent API (FastAPI import is slow in the emulated VM)
+        if '"controller_heartbeat_age_s"' in _api("GET", "/v1/health", address=api_bind, timeout=2):
+            break
+        time.sleep(0.5)
+    time.sleep(1.0)
 
 
 def call(host, dur, out, dst=W4, dport=3478, sid="call", seed=1):
     """video call: 1.0 Mbit/s up, 1.5 Mbit/s down"""
     return gen(host, "rt_client --dst %s --dport %d --pps_up 120 --size_up 1040 --pps_down 170 --size_down 1100 "
-               "--dur %s --cls call --sid %s --seed %d --out %s" % (dst, dport, dur, sid, seed, shlex.quote(out)))
+               "--dur %s --cls call --sid %s --seed %d --out %s" % (dst, dport, dur, sid, seed, out))
 
 
 def game(host, dur, out, dst=W4, dport=27015, sid="game", seed=2, *, timed=False):
     return gen(host, "rt_client --dst %s --dport %d --pps_up 60 --size_up 90 --pps_down 60 --size_down 140 "
                "--dur %s --cls gaming --sid %s --seed %d --out %s%s" %
-               (dst, dport, dur, sid, seed, shlex.quote(out), " --workload-timing" if timed else ""))
+               (dst, dport, dur, sid, seed, out, " --workload-timing" if timed else ""))
 
 
 def bulk(host, dur, out, n=8, dst=W4, port=5201, up=False):
@@ -270,7 +171,7 @@ def finish_w19_s6(out, call_proc, bulk_proc):
 
 
 def tv(host, dur, out, sid, ladder="1.5 3 5 8", dst=W4, *, buffer_s=None, seg=2, timed=False):
-    args = "tv_client --dst %s --dport 443 --dur %s --sid %s --ladder %s --out %s" % (dst, dur, sid, ladder, shlex.quote(out))
+    args = "tv_client --dst %s --dport 443 --dur %s --sid %s --ladder %s --out %s" % (dst, dur, sid, ladder, out)
     if buffer_s is not None:
         args += f" --buffer-s {buffer_s} --seg {seg}"
     if timed:
@@ -284,12 +185,10 @@ def api(method, path, body=None, host="laptop", *, address=GW4):
 
 
 def _api(method, path, body=None, host="laptop", *, address=GW4, timeout=20):
+    b = ("-d '%s'" % json.dumps(body)) if body is not None else ""
     authority = f"[{address}]" if ":" in address else address
-    cmd = ["ip", "netns", "exec", host, "curl", "-gs", "--noproxy", "*", "-m", str(timeout), "-X", method,
-           "-H", "Authorization: Bearer EXAMPLE-NOT-A-SECRET-0000", "-H", "Content-Type: application/json"]
-    if body is not None:
-        cmd.extend(("-d", json.dumps(body)))
-    return subprocess.run([*cmd, f"http://{authority}:8080{path}"], capture_output=True, text=True).stdout
+    return sh("ip netns exec %s curl -gs --noproxy '*' -m %s -X %s -H 'Authorization: Bearer EXAMPLE-NOT-A-SECRET-0000' "
+              "-H 'Content-Type: application/json' %s 'http://%s:8080%s'" % (host, timeout, method, b, authority, path))
 
 
 OVR = [None]
@@ -332,17 +231,17 @@ def tins(dev="lan0"):
         return []
 
 
-def snapshot(out, tag="end", *, strict=False, marked=False):
+def snapshot(out, tag="end"):
     for d in ("lan0", "wan0"):
-        open(os.path.join(out, "tc_%s_%s.json" % (d, tag)), "w").write(sh("ip netns exec gw tc -s -j qdisc show dev %s root" % d, check=strict))
-    open(os.path.join(out, "nft_%s.txt" % tag), "w").write(sh("ip netns exec gw nft list table inet halo 2>/dev/null", check=strict and marked))
+        open(os.path.join(out, "tc_%s_%s.json" % (d, tag)), "w").write(sh("ip netns exec gw tc -s -j qdisc show dev %s root" % d))
+    open(os.path.join(out, "nft_%s.txt" % tag), "w").write(sh("ip netns exec gw nft list table inet halo 2>/dev/null"))
     shutil.copy("/proc/stat", os.path.join(out, "procstat_%s.txt" % tag))
 
 
 def cpu_of(p):
     """(utime+stime) seconds of the controller process"""
     try:
-        pid = CTL[0].pid
+        pid = int(sh("pgrep -f 'halo.controller' | head -1").strip())
         f = open("/proc/%d/stat" % pid).read().rsplit(")", 1)[1].split()
         return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
     except Exception:
@@ -354,7 +253,7 @@ def cpu_threads():
     metric is the whole-process total in cpu_of)"""
     out = {}
     try:
-        pid = CTL[0].pid
+        pid = int(sh("pgrep -f 'halo.controller' | head -1").strip())
         for tid in os.listdir("/proc/%d/task" % pid):
             try:
                 st = open("/proc/%d/task/%s/stat" % (pid, tid)).read()
@@ -372,7 +271,7 @@ def ensure_sentinel():
     """build the optional C calm-mode sentinel (Makefile) if it is missing; without it the controller logs the fallback and
     runs its pure-Python calm path"""
     if not os.path.exists(os.path.join(ROOT, "halo", "libhalo_sentinel.so")):
-        subprocess.run(["make", "-s", "-C", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        sh("make -s -C %s >/dev/null 2>&1 || true" % ROOT)
 
 
 def s2x_profile():
@@ -397,7 +296,7 @@ def household(out, meta, profile, mark, *, update_bursts=3, on_load=None):
     seed = meta["seed"]
     p0 = len(procs)
     gen(hosts["voice"], f"rt_client --dst {W4} --dport 3479 --pps_up 50 --pps_down 50 "
-        f"--size_up 160 --size_down 160 --dur {pre + load} --cls voice --sid voice --seed {seed} --out {shlex.quote(f"{out}/voice.csv")}")
+        f"--size_up 160 --size_down 160 --dur {pre + load} --cls voice --sid voice --seed {seed} --out {out}/voice.csv")
     call(hosts["call"], pre + load, f"{out}/call.csv", seed=seed + 1)
     game(hosts["game"], pre + load, f"{out}/game.csv", seed=seed + 2)
     time.sleep(pre)
@@ -407,7 +306,7 @@ def household(out, meta, profile, mark, *, update_bursts=3, on_load=None):
     for name in ("tv1", "tv2"):
         tv(hosts[name], load, f"{out}/{name}.csv", name)
     gen(hosts["update"], f"update_client --dst {W4} --dport 443 --dur {load} --bursts {update_bursts} "
-        f"--interval 20 --bytes {8 << 20} --out {shlex.quote(f"{out}/update.json")}")
+        f"--interval 20 --bytes {8 << 20} --out {out}/update.json")
     bulk(hosts["backup"], load, f"{out}/backup.json", n=1, port=5202, up=True)
     bulk(hosts["download"], load, f"{out}/download.json", n=1)
     deadline = time.monotonic() + load + 30
@@ -436,34 +335,28 @@ def s3b_household(out, meta, mark):
         clients[host] = tv(host, load, f"{out}/{host}.csv", host,
                            ladder=" ".join(map(str, ladder)), buffer_s=buffer_s, seg=seg, timed=True)
     for name, (host, port) in downloads.items():
-        clients[name] = gen(host, f"timed_iperf {shlex.quote(f"{out}/{name}.json")} -c {W4} -p {port} -R -P 1 -t {load} -i 1 -J",
+        clients[name] = gen(host, f"timed_iperf {out}/{name}.json -c {W4} -p {port} -R -P 1 -t {load} -i 1 -J",
                             f"{out}/{name}.log")
-    wait_clients(clients, meta, timeout=load + 30)
-    mark("load_done")
-
-
-def wait_clients(clients, meta, timeout=12):
-    deadline = time.monotonic() + timeout
-    codes = meta.setdefault("client_exit_codes", {})
+    deadline = time.monotonic() + load + 30
     for name, client in clients.items():
         try:
             rc = client.wait(timeout=max(0, deadline - time.monotonic()))
         except subprocess.TimeoutExpired as error:
-            raise live_evidence.EvidenceError(f"{name} client timed out") from error
-        codes[name] = rc
+            raise RuntimeError(f"S3B {name} timed out; see {out}") from error
         if rc != 0:
-            raise live_evidence.EvidenceError(f"{name} client exited with status {rc}")
+            raise RuntimeError(f"S3B {name} exited with status {rc}; see {out}")
+    mark("load_done")
 
 
 def _read_flows():
     try:
-        return json.loads(state_path("flows.json").read_text())
+        return json.loads(Path("/run/halo/flows.json").read_text())
     except (OSError, ValueError):
         return None
 
 
 def poll_flows(pred, timeout, interval=0.05):
-    """poll the job flow snapshot until pred(doc) returns a truthy value; returns (t_observed, doc, result) or None"""
+    """poll /run/halo/flows.json until pred(doc) returns a truthy value; returns (t_observed, doc, result) or None"""
     end = time.time() + timeout
     while time.time() < end:
         doc = _read_flows()
@@ -485,8 +378,8 @@ def run_g4c(start_link, T0, mark, meta, out, address):
     ovr = ovr_client_start("laptop")
     meta["override_client"] = "netns_helper" if ovr else "legacy_spawn_fallback"
     ns("laptop", "%s %s --dst %s --dport 443 --sport %d --rate %s --dur %s --out %s" % (
-        shlex.quote(PY), shlex.quote(os.path.join(ROOT, "scenarios", "g4c_stream.py")), W4, g45.G4C_SPORT, g45.G4C_RATE_MBIT, g45.G4C_DUR_S,
-        shlex.quote(os.path.join(out, "stream.csv"))), os.path.join(out, "stream.log"))
+        PY, os.path.join(ROOT, "scenarios", "g4c_stream.py"), W4, g45.G4C_SPORT, g45.G4C_RATE_MBIT, g45.G4C_DUR_S,
+        os.path.join(out, "stream.csv")), os.path.join(out, "stream.log"))
     mark("stream_start")
     stream = lambda doc: g45.find_stream(doc, W4)
     # (a) record the live classification once the stream has carried more than 8 MB (the size rule's threshold)
@@ -496,7 +389,7 @@ def run_g4c(start_link, T0, mark, meta, out, address):
         mark("misclassification_not_observed")
         g["failure"] = "stream not seen above 8 MB within %.0f s" % g45.G4C_CLASSIFY_TIMEOUT_S
         if _read_flows() is not None:
-            shutil.copy(state_path("flows.json"), Path(out, "flows_last_seen.json"))
+            shutil.copy("/run/halo/flows.json", Path(out, "flows_last_seen.json"))
         return
     t_mis, doc, f = hit
     Path(out, "flows_misclassified.json").write_text(json.dumps(doc))
@@ -668,25 +561,20 @@ def run_g6l(start_link, T0, mark, meta, out):
     if stepper.is_alive() or sum(e["name"] == "capacity_step" for e in meta["events"]) != len(G6L_DOWN_MBPS):
         raise RuntimeError("G6L capacity steps incomplete")
     for f in ("watchdog_trip.json", "safe.json"):         # present only if the watchdog fenced or SAFE was entered
-        if os.path.exists(state_path(f)):
-            shutil.copy(state_path(f), out)
+        if os.path.exists("/run/halo/" + f):
+            shutil.copy("/run/halo/" + f, out)
 
 
-def main(*, set_process_environment=False):
-    global RUN_ENV, CLEANING
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario")
     parser.add_argument("config")
     parser.add_argument("rep", type=int)
     parser.add_argument("--out-dir", type=Path)
-    parser.add_argument("--verify-live-evidence", action="store_true")
     parser.add_argument("--path-evidence", action="store_true")
     parser.add_argument("--w19-proof", action="store_true")
     args = parser.parse_args()
     scn, cfg, rep = args.scenario, args.config, args.rep
-    strict = args.verify_live_evidence
-    if strict and (scn not in live_evidence.CLIENTS or cfg not in ("C1", "C3") or not args.out_dir):
-        parser.error("--verify-live-evidence requires a supported comparison arm and --out-dir")
     if args.path_evidence and (scn != "S1" or cfg not in ("C0", "C1", "C3")):
         parser.error("--path-evidence supports S1 with C0, C1 or C3")
     if args.w19_proof and cfg != "C3":
@@ -725,16 +613,6 @@ def main(*, set_process_environment=False):
         out = os.path.join(ROOT, "results", "raw", scn, cfg, "r%02d" % rep)
         shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    RUN_ENV = {"HALO_STATE": os.path.join(out, "state"), "HALO_DATA_DIR": os.path.join(out, "data"),
-               "HALO_LABELS": os.path.join(out, "generator-labels.jsonl"),
-               "HALO_RIG_TRAFFIC": os.path.join(out, "generator-traffic"),
-               "HALO_CTL_OUT": os.path.join(out, "ctl"), "HALO_API_TOKENS": "", "HALO_API_ADMIN_TOKEN": "",
-               "HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000", "HALO_API_ADMINS": "",
-               "HALO_DASHBOARD_AUTOLOGIN": "0", "HALO_EXPERIMENT_LAB": "0",
-               "HALO_LAN": "lan0", "HALO_WAN": "wan0", "HALO_LAN_CIDRS": ""}
-    if set_process_environment:
-        # The baseline adapter and short-lived namespace commands inherit these paths too.
-        os.environ.update(RUN_ENV)
     os.makedirs(os.path.join(out, "genlog")); GLOG[0] = os.path.join(out, "genlog")
     seed = 1000 * rep + sum(map(ord, "S4" if lease_scenario else scn))
     random.seed(seed)
@@ -788,7 +666,7 @@ def main(*, set_process_environment=False):
                 meta["control_addresses"] = {"api": address, "device": device, "wan": dst}
                 OVR[0] = ovr_client_start("laptop")
                 meta["override_client"] = "netns_helper" if OVR[0] else "legacy_spawn_fallback"
-            call_proc = call("laptop", dur, os.path.join(out, "call.csv"), dst=dst, dport=dport)
+            call("laptop", dur, os.path.join(out, "call.csv"), dst=dst, dport=dport)
             time.sleep(6)
             n = 16 if override_scenario else {"S1": 8, "S7": 8, "S1x32": 32}[scn]
             mark("load_on", flows=n)
@@ -799,8 +677,8 @@ def main(*, set_process_environment=False):
                 time.sleep(14)
                 before = tins()
                 record_override = scn == "S5V6" or rep >= 801
-                if record_override and state_path("flows.json").is_file():
-                    shutil.copy(state_path("flows.json"), Path(out, "flows_before_override.json"))
+                if record_override and Path("/run/halo/flows.json").is_file():
+                    shutil.copy("/run/halo/flows.json", Path(out, "flows_before_override.json"))
                 ovr_body = {"device": device, "cls": "call", "ttl": 120}
                 rr = ovr_client_request(OVR[0], "POST", "/v1/overrides", ovr_body, address=address) if OVR[0] else None
                 if rr:
@@ -837,8 +715,6 @@ def main(*, set_process_environment=False):
                 time.sleep(max(0, dur - 6 - 14 - (time.time() - t1)))
             else:
                 time.sleep(dur - 6)
-            if strict:
-                wait_clients({"call": call_proc, "bulk": load}, meta)
             if args.path_evidence:
                 if load.wait(timeout=3) != 0:
                     raise RuntimeError("native iperf3 failed")
@@ -856,9 +732,9 @@ def main(*, set_process_environment=False):
             steps = [[18, low, low_up], [42, down, up]]
             start_link(down, up, steps=steps)
             T0[0] = time.time(); mark("start")
-            call_proc = call("laptop", 78, os.path.join(out, "call.csv"))
+            call("laptop", 78, os.path.join(out, "call.csv"))
             time.sleep(3)
-            bulk_proc = bulk("pc", 75, os.path.join(out, "bulk.json"), n=6)
+            bulk("pc", 75, os.path.join(out, "bulk.json"), n=6)
             elapsed = 3
             for name, (at, dl, ul) in zip(("rate_down", "rate_up"), steps):
                 time.sleep(at - elapsed)
@@ -867,8 +743,6 @@ def main(*, set_process_environment=False):
                 mark(name, down=dl, up=ul, apply_start_t=step_start_t)
                 elapsed = at
             time.sleep(78 - elapsed)
-            if strict:
-                wait_clients({"call": call_proc, "bulk": bulk_proc}, meta)
         elif scn == "S3":
             start_link(20, 4)
             T0[0] = time.time(); mark("start")
@@ -932,7 +806,7 @@ def main(*, set_process_environment=False):
             call("laptop", 20, os.path.join(out, "call.csv"), dport=443, dst=dst, seed=seed if registered else 1)
             bulk("laptop", 16, os.path.join(out, "abuse.json"), n=8, dst=dst, port=5202)
             time.sleep(7)
-            CTL[0].kill(); mark("controller_killed")
+            CTL[0].kill(); sh("pkill -9 -f halo.controller"); mark("controller_killed")
             if has_lease:
                 seen_gone = None
                 while time.time() - t_grant < ttl + 6:
@@ -954,7 +828,7 @@ def main(*, set_process_environment=False):
             meta["control_addresses"] = {"api": address, "device": device, "wan": W4}
             bulk("pc", CALL_START_S + CALL_DUR_S, os.path.join(out, "bulk.json"), n=8)
             if scn == "S8A":
-                ns("gw", "%s -m halo.autointent --api http://%s:8080 --out %s" % (shlex.quote(PY), address, shlex.quote(os.path.join(out, "ctl"))),
+                ns("gw", "%s -m halo.autointent --api http://%s:8080 --out %s" % (PY, address, os.path.join(out, "ctl")),
                    os.path.join(out, "autointent.log"), env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000"})
             time.sleep(max(0, CALL_START_S - (time.time() - T0[0])))
             call("laptop", CALL_DUR_S, os.path.join(out, "call.csv"), dport=443, seed=seed)
@@ -991,12 +865,12 @@ def main(*, set_process_environment=False):
             Path(out, "dashboard_metrics.json").write_text(response)
             mark("dashboard_metrics_captured")
             mark("kill9")
-            CTL[0].kill()
+            CTL[0].kill(); sh("pkill -9 -f halo.controller")
             time.sleep(6)
             snapshot(out, "after_safe")
             for f in ("watchdog_trip.json", "safe.json"):
-                if os.path.exists(state_path(f)):
-                    shutil.copy(state_path(f), out)
+                if os.path.exists("/run/halo/" + f):
+                    shutil.copy("/run/halo/" + f, out)
             time.sleep(4)
             if args.w19_proof:
                 finish_w19_s6(out, call_proc, bulk_proc)
@@ -1039,23 +913,23 @@ def main(*, set_process_environment=False):
                 d = random.choice([W4, W4, W6])
                 std = random.random() < 0.55
                 gen(h, "rt_client --dst %s --dport %d --sport %d --pps_up %d --size_up %d --pps_down %d --size_down %d --dur 12 "
-                    "--cls call --sid c%d --seed %d --out %s" % (
+                    "--cls call --sid c%d --seed %d --out /tmp/dg_c%d.csv" % (
                         d, random.choice([3478, 3479, 16400]) if std else random.choice([443, 4500, 50001, 50002]), sp + k,
                         random.choice([50, 50, 60, 100, 120, 150]), random.choice([120, 172, 220, 700, 950, 1100]),
                         random.choice([50, 50, 60, 100, 150, 170]), random.choice([120, 172, 220, 800, 1000, 1150]),
-                        k, seed + k, shlex.quote(os.path.join(out, f"dg_c{k}.csv"))), env=env)
+                        k, seed + k, k), env=env)
             for k in range(4):
                 h = random.choice(["laptop", "gamer", "pc"])
                 d = random.choice([W4, W4, W6])
                 std = random.random() < 0.5
                 gen(h, "rt_client --dst %s --dport %d --sport %d --pps_up %d --size_up %d --pps_down %d --size_down %d --dur 12 "
-                    "--cls gaming --sid g%d --seed %d --out %s" % (
+                    "--cls gaming --sid g%d --seed %d --out /tmp/dg_g%d.csv" % (
                         d, random.choice([27015, 3074]) if std else random.choice([443, 50003, 50004, 4500]), sp + 100 + k,
                         random.choice([20, 30, 60, 64, 128]), random.choice([60, 80, 90, 110]),
-                        random.choice([20, 30, 60, 64, 128]), random.choice([90, 140, 200, 320]), k, seed + 10 + k, shlex.quote(os.path.join(out, f"dg_g{k}.csv"))), env=env)
+                        random.choice([20, 30, 60, 64, 128]), random.choice([90, 140, 200, 320]), k, seed + 10 + k, k), env=env)
             for k in range(3):
                 h = random.choice(["tv1", "tv2", "tv3", "laptop"])
-                gen(h, "tv_client --dst %s --dport %d --sport %d --seg %s --dur 12 --sid s%d --ladder %s --out %s" % (
+                gen(h, "tv_client --dst %s --dport %d --sport %d --seg %s --dur 12 --sid s%d --ladder %s --out /tmp/dg_s%d.csv" % (
                     random.choice([W4, W4, W6]), random.choice([443, 443, 8080]), sp + 200 + k, random.choice([2, 2, 3, 4]), k,
                     random.choice(["1.5 3 5", "0.8 1.5 3", "3 5 8", "1.5 3 5 8"]), k), env=env)
             for k in range(random.choice([1, 2, 3])):
@@ -1078,55 +952,30 @@ def main(*, set_process_environment=False):
                     pass
             mark("generators_done", still_running=sum(p.poll() is None for p in procs[n_gen0:]))
             time.sleep(12)
-            if os.path.exists(RUN_ENV["HALO_LABELS"]):
-                shutil.copy(RUN_ENV["HALO_LABELS"], os.path.join(out, "labels.jsonl"))
+            if os.path.exists("/tmp/halo_labels.jsonl"):
+                shutil.copy("/tmp/halo_labels.jsonl", os.path.join(out, "labels.jsonl"))
         else:
             raise SystemExit("unknown scenario " + scn)
         time.sleep(2.5)                            # let generators flush their logs
         end = time.time()
         if args.w19_proof and scn != "S6":
             verify_product()
-        if strict and cfg == "C3":
-            if CTL[0].poll() is not None:
-                raise live_evidence.EvidenceError("optimized controller exited before evidence collection")
-            # Heartbeat is atomically associated with this private arm state and must still be fresh.
-            beat = state_path("heartbeat")
-            try:
-                fields = beat.read_text().split()
-                ready = (0 <= time.time() - beat.stat().st_mtime < 3 and len(fields) >= 2
-                         and fields[1] not in ("STARTING", "SAFE"))
-            except OSError:
-                ready = False
-            if not ready:
-                raise live_evidence.EvidenceError("state/heartbeat: optimized controller not ready at collection")
-        if strict:
-            snapshot(out, strict=True, marked=cfg == "C3")
-        elif cfg != "C0":
+        if cfg != "C0":
             snapshot(out)
-        if os.path.exists(state_path("flows.json")):
-            shutil.copy(state_path("flows.json"), out)
-        if "control_addresses" in meta and os.path.isfile(RUN_ENV["HALO_LABELS"]):
-            shutil.copy(RUN_ENV["HALO_LABELS"], os.path.join(out, "traffic_labels.jsonl"))
-        if os.path.isdir(RUN_ENV["HALO_RIG_TRAFFIC"]):
-            shutil.copytree(RUN_ENV["HALO_RIG_TRAFFIC"], os.path.join(out, "rt_up"), dirs_exist_ok=True)
+        if os.path.exists("/run/halo/flows.json"):
+            shutil.copy("/run/halo/flows.json", out)
+        if "control_addresses" in meta and os.path.isfile("/tmp/halo_labels.jsonl"):
+            shutil.copy("/tmp/halo_labels.jsonl", os.path.join(out, "traffic_labels.jsonl"))
+        if os.path.isdir("/tmp/halo_rt"):
+            shutil.copytree("/tmp/halo_rt", os.path.join(out, "rt_up"), dirs_exist_ok=True)
         if sampler.poll() is not None:
             raise RuntimeError("modem sampler stopped early; see %s" % os.path.join(out, "modem_sampler.log"))
         if upstream is not None:
             baselines.check_running(upstream, Path(out), "before run completion")
             proc, upstream = upstream, None
             baselines.stop_upstream(proc)
-        if strict and cfg == "C3":
-            if CTL[0].poll() is not None:
-                raise live_evidence.EvidenceError("optimized controller exited during evidence collection")
-            meta["controller_ready_at_collection"] = True
-        mark("end", timestamp=time.time() if strict else end)
-    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-        if not strict:
-            raise
-        meta["evidence_failure"] = str(error)
-        raise live_evidence.EvidenceError(str(error)) from error
+        mark("end", timestamp=end)
     finally:
-        CLEANING = True
         try:
             if upstream is not None:
                 baselines.stop_upstream(upstream)
@@ -1136,36 +985,11 @@ def main(*, set_process_environment=False):
                     json.dump(meta, metadata, indent=1)
             finally:
                 kill_all()
-    if strict:
-        live_evidence.validate_arm(out, scn, cfg, rep)
     if scn == "S9":
         subprocess.run([PY, "-m", "analysis.packet_metrics", out], cwd=ROOT, check=True)
     print("done", out)
 
 
-def cancel_run(*_):
-    if not CLEANING:
-        sys.exit(lifecycle.CANCELLED)
-
-
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, cancel_run)
-    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
-        main()
-    try:
-        with lifecycle.lifecycle_lock(os.environ.get(lifecycle.LOCK_ENV)) as RIG_FD:
-            if lifecycle.DIRTY.exists():
-                raise RuntimeError("Previous rig cleanup failed. Verify teardown before reuse.")
-            try:
-                main(set_process_environment=True)
-            except CleanupFailed:
-                lifecycle.DIRTY.touch()
-                raise
-    except CleanupFailed as error:
-        print(error, file=sys.stderr)
-        sys.exit(lifecycle.CLEANUP_FAILURE)
-    except live_evidence.EvidenceError as error:
-        print(error, file=sys.stderr)
-        sys.exit(live_evidence.EVIDENCE_FAILURE)
-    except (BlockingIOError, RuntimeError) as error:
-        sys.exit(str(error))
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    main()

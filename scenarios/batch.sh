@@ -7,6 +7,6 @@ while read sc cf rp; do
   d=results/raw/$sc/$cf/$(printf r%02d $rp)
   [ -f $d/meta.json ] && grep -q '"end"' $d/meta.json && continue
   echo "$(date +%T) START $sc $cf $rp" >> $LOG
-  timeout 400 python3 scenarios/run.py $sc $cf $rp >> $LOG 2>&1 || { echo "FAILED $sc $cf $rp" >> $LOG; }
+  timeout 400 python3 scenarios/run.py $sc $cf $rp >> $LOG 2>&1 || { echo "FAILED $sc $cf $rp" >> $LOG; ./rig/rig_down.sh; }
 done < $LIST
 echo "BATCH DONE $(date +%T)" >> $LOG

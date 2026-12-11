@@ -3,8 +3,7 @@
 Auth uses bearer tokens from the environment. HALO_API_TOKENS (name:token,...) binds
 lease owners to authenticated principals. HALO_API_ADMINS lists privileged principal
 names. With HALO_API_TOKEN alone, owner is a label."""
-import asyncio, functools, hmac, ipaddress, json, os, re, signal, socket, sys, threading, time
-from contextlib import asynccontextmanager
+import functools, hmac, ipaddress, json, os, re, signal, socket, sys, threading, time
 from pathlib import Path
 from typing import Literal
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -13,21 +12,13 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from pydantic import BaseModel, Field
 from halo import intent_log, owner, policy
 from halo.dashboard_metrics import DashboardMetrics
-from halo.experiment_lab import ExperimentLab, ExperimentRequest
+from halo.experiment_status import rig_status
 from halo.enforcer import (
     KERNEL_ERRORS, LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
     grant_lock, lease_timeout, override_timeout, sh,
 )
 
-@asynccontextmanager
-async def lifespan(_):
-    try:
-        yield
-    finally:
-        await asyncio.to_thread(_experiment_lab.shutdown)
-
-
-app = FastAPI(title="HALO-Walk intent API", version="1.0", lifespan=lifespan)
+app = FastAPI(title="HALO-Walk intent API", version="1.0")
 enf, lim = Enforcer(), policy.Limits()
 TOKEN = os.environ.get("HALO_API_TOKEN", "")
 PRINCIPALS = {}
@@ -1113,23 +1104,15 @@ def safe_reset(principal: str = Depends(admin_auth)):
     return _queue_recovery("safe_reset", principal)
 
 
-_experiment_lab = ExperimentLab()
-
-
 @app.get("/v1/experiments/status")
 def experiment_status(admin: bool = Depends(can_administer)):
-    return {**_experiment_lab.status(), "can_administer": admin}
+    return {"state": rig_status(), "can_administer": admin}
 
 
-@app.post("/v1/experiments/run", status_code=202)
-def experiment_run(request: ExperimentRequest, _: str = Depends(admin_auth)):
-    status, result = _experiment_lab.run(request, STATE_DIR)
-    return JSONResponse(result, status_code=status)
-
-
-@app.post("/v1/experiments/stop")
-def experiment_stop(_: str = Depends(admin_auth)):
-    return _experiment_lab.stop()
+@app.post("/v1/experiments/run", status_code=409)
+@app.post("/v1/experiments/stop", status_code=409)
+def experiment_launch_disabled(_: str = Depends(admin_auth)):
+    raise HTTPException(409, "experiment_launch_disabled")
 
 
 @app.get("/metrics", response_class=PlainTextResponse)

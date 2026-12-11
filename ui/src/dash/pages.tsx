@@ -7,7 +7,7 @@ import { Bar, Card, CLS_COLOR, Empty, Kpi, LineChart, TIN_COLOR } from "./ui"
 import type { Mode } from "./Dashboard"
 import { LayaPrompt } from "./laya"
 import { NetworkTopology } from "./NetworkTopology"
-import { ExperimentLab } from "./ExperimentLab"
+import { ExperimentStatus } from "./ExperimentStatus"
 import { AdminCredential } from "./AdminCredential"
 
 type PageProps = { mode: Mode }
@@ -650,7 +650,7 @@ function EventList({ rows }: { rows: { t: string; kind: string; text: string }[]
 
 /* ------------------------------------------------------------------ Experiments (all recorded numbers) */
 export function ExperimentsPage({ mode }: PageProps) {
-  if (mode === "live") return <NeedLive>{() => <ExperimentLab />}</NeedLive>
+  if (mode === "live") return <NeedLive>{() => <ExperimentStatus />}</NeedLive>
   return <RecordedExperiments />
 }
 

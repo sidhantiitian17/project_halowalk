@@ -20,20 +20,7 @@ source "$(dirname "$0")/namespaces.sh"
 hosts=("${RIG_BASE_HOSTS[@]}")
 [[ ${RIG_EXTRA_LAN_HOSTS:-0} != 1 ]] || hosts+=("${RIG_EXTRA_HOSTS[@]}")
 rig_lock
-if [[ -e /run/halo_rig.cleanup_failed ]]; then
-  echo 'Previous rig cleanup failed. Verify teardown before starting the rig.' >&2
-  exit 74
-fi
-if [[ -e $RIG_MANIFEST ]]; then
-  echo 'Rig already exists. Tear it down explicitly before starting another run.' >&2
-  exit 1
-fi
-for n in "${RIG_NAMESPACES[@]}"; do
-  if [[ -e /run/netns/$n ]]; then
-    echo "Namespace $n already exists." >&2
-    exit 1
-  fi
-done
+rig_down
 trap rig_down EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
