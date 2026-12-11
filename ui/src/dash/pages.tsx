@@ -579,9 +579,11 @@ function RecoveryControls() {
   }
   return (
     <Card title="Recovery controls" sub="Administrator actions. SAFE closes marking and latches conservative shaping." right={<LiveBadge />}>
-      <p className="mb-3 text-sm text-slate-600">
-        Checkpoint {state.data?.lkg ?? "n/a"} · CAKE {state.data?.enforcer_available ? "available" : "unavailable"}
-      </p>
+      {state.error ? <p role="status" className="mb-3 text-sm">Could not read gateway state ({state.error}).</p>
+        : !state.data ? <p role="status" className="mb-3 text-sm">Loading gateway state…</p>
+        : <p className="mb-3 text-sm text-slate-600">
+          Checkpoint {state.data.lkg ?? "n/a"} · CAKE {state.data.enforcer_available ? "available" : "unavailable"}
+        </p>}
       {state.data && !state.data.can_administer && <AdminCredential value={credential} onChange={setCredential} />}
       <div className="flex flex-wrap gap-2">
         <button className="btn btn-ghost" disabled={busy || !state.data || !allowed} onClick={() => request("rollback")}>Rollback to LKG</button>

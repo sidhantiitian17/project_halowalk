@@ -9,6 +9,7 @@ interface ExperimentStatus {
   live_available: boolean
   blocked_reason: string | null
   log_tail: string[]
+  failure_reason?: string | null
 }
 
 export function ExperimentLab() {
@@ -16,6 +17,7 @@ export function ExperimentLab() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [credential, setCredential] = useState("")
+  const [dryRun, setDryRun] = useState(true)
   const allowed = status.data?.can_administer || Boolean(credential.trim())
   const run = async (action: "run" | "stop", form?: FormData) => {
     setBusy(true)
@@ -38,12 +40,14 @@ export function ExperimentLab() {
     }
   }
   const active = status.data?.state === "running" || status.data?.state === "stopping"
+  const canStart = !busy && !active && allowed && (dryRun || status.data?.live_available === true)
   return (
     <Card title="Controlled Network Experiment Lab" sub="Namespace emulation for baseline and optimized QoS.">
       {status.data && (
         <div className="mb-4 space-y-1 text-sm text-slate-600">
           <p>State: {status.data.state}</p>
           {status.data.blocked_reason && <p>{status.data.blocked_reason}</p>}
+          {status.data.failure_reason && <p role="status">{status.data.failure_reason}</p>}
           {status.data.log_tail.length > 0 && <pre className="overflow-x-auto">{status.data.log_tail.join("\n")}</pre>}
         </div>
       )}
@@ -51,7 +55,7 @@ export function ExperimentLab() {
       {status.data && !status.data.can_administer && <AdminCredential value={credential} onChange={setCredential} />}
       <form className="flex flex-wrap items-end gap-3" onSubmit={event => {
         event.preventDefault()
-        void run("run", new FormData(event.currentTarget))
+        if (canStart) void run("run", new FormData(event.currentTarget))
       }}>
         <label className="grid gap-1 text-sm">Scenario
           <select name="scenario" className="input">
@@ -71,9 +75,9 @@ export function ExperimentLab() {
           <input className="input w-24" type="number" name="rep" min="0" max="999999" defaultValue="42" required />
         </label>
         <label className="flex items-center gap-2 py-2 text-sm">
-          <input type="checkbox" name="dry-run" defaultChecked /> Dry-run validation
+          <input type="checkbox" name="dry-run" checked={dryRun} onChange={event => setDryRun(event.target.checked)} /> Dry-run validation
         </label>
-        <button className="btn btn-primary" disabled={busy || active || !allowed || status.data?.state === "cleanup_failed"}>Start experiment</button>
+        <button className="btn btn-primary" disabled={!canStart}>Start experiment</button>
         <button className="btn btn-ghost" type="button" disabled={busy || !allowed || status.data?.state !== "running"}
           onClick={() => run("stop")}>Stop</button>
       </form>
