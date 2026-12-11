@@ -62,7 +62,8 @@ def hold_trials(run, out, mode, wan, network, server, *, wire_server=None, budge
         processes.enter_context(run.service(w23.PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
         if run.dry:
             return True
-        print(f"HOLD READY: http://{api_env['HALO_API_BIND']}:8080/ui/  credentials in {CTL}", flush=True)
+        print(f"HOLD READY: http://{api_env['HALO_API_BIND']}:8080/ui/  "
+              f"token: {CTL / 'token'}  admin credential: {CTL / 'admin-token'}", flush=True)
         deadline = time.monotonic() + MAX_HOLD_S
         with (folder / "rate-changes.log").open("a") as rates:
             while not (CTL / "stop").exists() and time.monotonic() < deadline:
