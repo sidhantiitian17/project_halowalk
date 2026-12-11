@@ -77,11 +77,32 @@ def test_override_undo_checks_ownership_and_compensates(live, monkeypatch):
     assert api.load(api.OVR, None) == {}
 
 
-def publish_test_heartbeat(state_dir):
+def publish_test_heartbeat(state_dir, fsm="STEADY"):
     started = time.time() - 1
     Path(state_dir, "owner.lock").write_text(json.dumps(
         {"epoch": "current", "pid": 1, "start_ticks": 1, "started": started}))
-    Path(state_dir, "heartbeat").write_text(f"{time.time()} STEADY")
+    Path(state_dir, "heartbeat").write_text(f"{time.time()} {fsm}")
+
+
+def test_rollback_in_latched_safe_is_refused_before_publication(live, state_dir, monkeypatch, fake_sh):
+    publish_test_heartbeat(state_dir, fsm="SAFE")
+    Path(state_dir, "lkg.json").write_text('{"hash":"checkpoint"}')
+    policy = Path(state_dir, "txn_request.json")
+    policy.write_text('{"rate_dl":20}')
+    monkeypatch.setattr(api, "poke_controller", Mock())
+
+    state = live.get("/v1/state", headers=ADMIN).json()
+    assert (state["fsm"], state["heartbeat_status"], state["lkg"]) == ("SAFE", "fresh", "checkpoint")
+    assert live.post("/v1/rollback", headers=USER).status_code == 403
+    response = live.post("/v1/rollback", headers=ADMIN)
+    assert response.status_code == 409
+    assert response.json() == {"detail": "controller_safe_restart_required"}
+    assert not Path(state_dir, "recovery_request.json").exists()
+    assert policy.read_text() == '{"rate_dl":20}'
+    api.poke_controller.assert_not_called()
+
+    # SAFE enforcement can still be reapplied by an administrator.
+    assert live.post("/v1/safe-reset", headers=ADMIN).status_code == 202
 
 
 @pytest.mark.parametrize("action", ["rollback", "safe-reset"])

@@ -640,8 +640,10 @@ function FlowTable({ rows, onCorrect, busy = false }: {
 }
 
 /* ------------------------------------------------------------------ Safety & events */
+const SAFE_RESTART_MESSAGE = "Gateway is in SAFE. Restart the controller to leave SAFE."
+
 function RecoveryControls() {
-  const state = usePolled<{ lkg: string | null; heartbeat_status: HeartbeatStatus; enforcer_available: boolean; can_administer: boolean }>("/v1/state", 5000)
+  const state = usePolled<{ lkg: string | null; fsm: string | null; heartbeat_status: HeartbeatStatus; enforcer_available: boolean; can_administer: boolean }>("/v1/state", 5000)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [credential, setCredential] = useState("")
@@ -650,7 +652,9 @@ function RecoveryControls() {
     : state.data.heartbeat_status === "stale" ? "Controller heartbeat is stale."
     : state.data.heartbeat_status !== "fresh" ? "No valid controller heartbeat reported."
     : !state.data.can_administer && !credential.trim() ? "Enter the admin credential to enable recovery." : null
-  const rollbackReason = disabledReason ?? (state.data?.lkg ? null : "No last-known-good checkpoint recorded.")
+  const rollbackReason = state.data?.fsm === "SAFE" ? SAFE_RESTART_MESSAGE
+    : disabledReason ?? (state.data?.lkg ? null : "No last-known-good checkpoint recorded.")
+  const separateRollbackReason = rollbackReason && rollbackReason !== disabledReason
   const request = async (action: "rollback" | "safe-reset") => {
     if (action === "rollback" ? rollbackReason : disabledReason) return
     setBusy(true)
@@ -659,6 +663,7 @@ function RecoveryControls() {
       const r = await writeJson("POST", `/v1/${action}`, undefined, state.data?.can_administer ? undefined : credential.trim())
       setMessage(r.ok ? "Recovery queued. Check controller events for the verified outcome."
         : r.status === 403 || r.status === 401 ? "Admin credential required or invalid."
+        : r.json?.detail === "controller_safe_restart_required" ? SAFE_RESTART_MESSAGE
         : r.json?.detail === "controller_unavailable" ? "Recovery refused because the controller is not responding."
         : r.json?.detail === "no_lkg_policy_recorded" ? "No last-known-good checkpoint recorded."
         : r.json?.detail === "recovery_already_queued" ? "A recovery request is already queued."
@@ -679,12 +684,12 @@ function RecoveryControls() {
         </p>}
       {state.data && !state.data.can_administer && <AdminCredential value={credential} onChange={setCredential} />}
       <div className="flex flex-wrap gap-2">
-        <button className="btn btn-ghost" disabled={Boolean(rollbackReason)} aria-describedby={disabledReason ? "recovery-reason" : rollbackReason ? "rollback-reason" : undefined} onClick={() => request("rollback")}>Rollback to LKG</button>
+        <button className="btn btn-ghost" disabled={Boolean(rollbackReason)} aria-describedby={separateRollbackReason ? "rollback-reason" : disabledReason ? "recovery-reason" : undefined} onClick={() => request("rollback")}>Rollback to LKG</button>
         <button className="btn btn-primary" disabled={Boolean(disabledReason)} aria-describedby={disabledReason ? "recovery-reason" : undefined} onClick={() => request("safe-reset")}>Restore SAFE defaults</button>
       </div>
-      {!disabledReason && rollbackReason && <p id="rollback-reason" className="mt-2 text-xs text-slate-500">{rollbackReason}</p>}
+      {separateRollbackReason && <p id="rollback-reason" className="mt-2 text-xs text-slate-500">{rollbackReason}</p>}
       {disabledReason && <p id="recovery-reason" className="mt-2 text-xs text-slate-500">{disabledReason}</p>}
-      {message && <p role="status" className="mt-3 text-sm">{message}</p>}
+      {message && message !== rollbackReason && <p role="status" className="mt-3 text-sm">{message}</p>}
     </Card>
   )
 }

@@ -298,3 +298,18 @@ def test_heartbeat_status_matches_recovery_admission(sources, client, monkeypatc
     assert (state["heartbeat_status"], state["heartbeat_age_s"]) == (status, age)
     recovery = client.post("/v1/safe-reset", headers={"Authorization": "Bearer recovery-admin"})
     assert recovery.status_code == (202 if status == "fresh" else 409)
+
+
+@pytest.mark.parametrize(("age", "available"), [(4, True), (5, True), (5.01, False)])
+def test_estimator_expiry_is_independent_of_heartbeat(client, sources, age, available):
+    write_heartbeat(sources.state, NOW - 4)
+    (sources.out / "telemetry.csv").write_text(
+        "t,c_dl,c_ul,st_dl,st_ul\n"
+        f"{NOW - age},20,4,DRAIN,STEADY\n"
+    )
+    link = client.get("/v1/metrics", headers=AUTH).json()["link"]
+    assert link["heartbeat_status"] == "stale"
+    assert link["dl"]["capacity_mbit"] == (20 if available else None)
+    assert link["dl"]["estimator_state"] == ("DRAIN" if available else None)
+    assert link["ul"]["capacity_mbit"] == (4 if available else None)
+    assert link["ul"]["estimator_state"] == ("STEADY" if available else None)

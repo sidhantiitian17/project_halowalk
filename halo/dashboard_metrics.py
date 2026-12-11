@@ -20,6 +20,7 @@ MAX_EVENTS = 20
 FLOW_MAX_AGE_S = 10
 TIN_MAX_INTERVAL_S = 10
 HEARTBEAT_MAX_AGE_S = 3
+ESTIMATOR_MAX_AGE_S = 5
 UINT64_MAX = 2**64 - 1
 
 
@@ -138,7 +139,7 @@ def _telemetry(path, now, *, legacy_latency=True):
         if timestamp is not None and now - PROBE_WINDOW_S <= timestamp <= now:
             rows.append((timestamp, row))
     latest_time, latest = max(rows, key=lambda pair: pair[0], default=(0.0, {}))
-    if now - latest_time > HEARTBEAT_MAX_AGE_S:
+    if now - latest_time > ESTIMATOR_MAX_AGE_S:
         latest = {}
     latency, link = {}, {}
     for direction in ("dl", "ul"):

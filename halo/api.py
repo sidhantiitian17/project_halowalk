@@ -1066,6 +1066,8 @@ def _queue_recovery(action, principal):
     _, _, heartbeat = controller_heartbeat(STATE_DIR, record)
     if heartbeat["heartbeat_status"] != "fresh":
         raise HTTPException(409, "controller_unavailable")
+    if action == "rollback" and heartbeat["fsm"] == "SAFE":
+        raise HTTPException(409, "controller_safe_restart_required")
     lkg_hash = load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash") if action == "rollback" else None
     if action == "rollback" and not lkg_hash:
         raise HTTPException(404, "no_lkg_policy_recorded")
