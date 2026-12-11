@@ -428,3 +428,93 @@ def test_c_conntrack_dump_runs_or_reports_unavailable(refl, tmp_path):
             pass
     finally:
         sent.stop()
+
+
+def test_safe_recovery_replaces_quiet_native_heartbeat(tmp_path, fake_sh, state_dir, monkeypatch, refl):
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from halo import api, controller
+
+    c = _ctl_sentinel(tmp_path, fake_sh, state_dir, monkeypatch)
+    monkeypatch.setattr(S.Sentinel, "load", classmethod(
+        lambda cls, r, w, hb, port=7000, log=None, path=None: _real_load(cls, r, w, hb, refl.port, log)
+    ))
+    monkeypatch.setattr(api, "PRINCIPALS", {})
+    monkeypatch.setattr(api, "ADMIN_TOKEN", "safe-regression-admin")
+    monkeypatch.setattr(api, "poke_controller", c._on_usr1)
+    monkeypatch.setattr(c, "govern", lambda *args: None)
+    monkeypatch.setattr(c, "_rate_step", lambda *args: None)
+    # An accepted rollback changes the heartbeat even when a quiet sentinel is armed.
+    c.fsm = "ADAPTING"
+    def restore_checkpoint():
+        c.enf.rate[controller.WAN] = c.est["ul"].rate  # native test probes on lo
+        return True, 0, c.enf.lkg
+
+    monkeypatch.setattr(c.enf, "rollback", restore_checkpoint)
+    admin = {"Authorization": "Bearer safe-regression-admin"}
+    viewer = {"Authorization": "Bearer " + api.TOKEN}
+    state = Path(state_dir)
+    safe_entered, allow_repair = threading.Event(), threading.Event()
+
+    def safe_state(dl, ul):
+        safe_entered.set()
+        assert allow_repair.wait(5), "test did not release SAFE repair"
+        return {"verified": True}
+
+    monkeypatch.setattr(controller, "safe_state", safe_state)
+    thread = threading.Thread(target=c.run, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 5
+        while c._calm_fsm != "ADAPTING" and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert c._calm_fsm == "ADAPTING"
+        assert c.sent.state().armed and not c.n_sent_alerts
+
+        client = TestClient(api.app)
+        before = client.get("/v1/state", headers=viewer).json()
+        assert before["fsm"] == "ADAPTING" and before["lkg"]
+        accepted = client.post("/v1/rollback", headers=admin)
+        assert accepted.status_code == 202
+        deadline = time.monotonic() + 3
+        while c._calm_fsm != "STEADY" and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert c._calm_fsm == "STEADY"
+        assert client.get("/v1/state", headers=viewer).json()["fsm"] == "STEADY"
+        grant = client.post("/v1/safe-reset", headers=admin)
+        assert grant.status_code == 202
+        assert safe_entered.wait(3)
+        assert not c.n_sent_alerts
+        during = client.get("/v1/state", headers=viewer).json()
+        assert during["fsm"] == "SAFE" and during["heartbeat_status"] == "fresh"
+        assert during["lkg"] == before["lkg"]
+
+        policy = state / "txn_request.json"
+        queued = '{"rate_dl": 20}'
+        policy.write_text(queued)
+        rejected = client.post("/v1/rollback", headers=admin)
+        assert rejected.status_code == 409
+        assert rejected.json() == {"detail": "controller_safe_restart_required"}
+        assert policy.read_text() == queued
+        assert not (state / "recovery_request.json").exists()
+
+        allow_repair.set()
+        deadline = time.monotonic() + 3
+        while c._calm_fsm != "SAFE" and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert c._calm_fsm == "SAFE"
+        hb = state / "heartbeat"
+        published = hb.stat().st_mtime_ns
+        while hb.stat().st_mtime_ns == published and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert hb.stat().st_mtime_ns > published, "rearmed C sentinel did not write a new heartbeat"
+        assert hb.read_text().split()[1] == "SAFE"
+        assert not c.n_sent_alerts
+    finally:
+        allow_repair.set()
+        c.stop = True
+        c._on_usr1()
+        thread.join(5)
+        c.close()

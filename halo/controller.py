@@ -288,6 +288,9 @@ def est_params(spec, **fixed):
 
 
 class Ctl:
+    _hb_fd = None
+    _calm_fsm = None
+
     def __init__(self, a, *, enforcer_factory=Enforcer):
         self.a = a
         os.makedirs(STATE_DIR, exist_ok=True)
@@ -1164,10 +1167,15 @@ class Ctl:
 
     def enter_safe(self, why):
         with self.__dict__.setdefault("_tin_lock", threading.Lock()):
-            self.fsm, self.autorate, self.txn, self.vid_on = "SAFE", False, None, False
-            self._pending_cut = None
-            self._promoted, self._promoted_dl, self.voice_dl = {}, {}, 0.0
-            self.enf.latched = True
+            # Serialize the latch and heartbeat with API recovery admission. Kernel
+            # repair can take longer than the status update and runs outside this lock.
+            with grant_lock(STATE_DIR):
+                self.fsm, self.autorate, self.txn, self.vid_on = "SAFE", False, None, False
+                self._pending_cut = None
+                self._promoted, self._promoted_dl, self.voice_dl = {}, {}, 0.0
+                self.enf.latched = True
+                if self._hb_fd is not None:
+                    self._publish_heartbeat(time.time())
             result = safe_state(self.a.safe_dl, self.a.safe_ul)
         self._safe_verified = bool(result and result["verified"])
         self._safe_check_at = time.monotonic() + 2
@@ -1448,6 +1456,16 @@ class Ctl:
         self._install()
         self._run()
 
+    def _publish_heartbeat(self, now):
+        if self._calm_fsm is not None:
+            # Wait for the native writer to park before replacing its heartbeat.
+            self.sent.disarm()
+            self._calm_fsm = None
+            self.sent.set_fast(1.0 / self.gov.fast_hz, 0.4)
+        msg = ("%.3f %s" % (now, self.fsm)).encode()
+        os.pwrite(self._hb_fd, msg, 0)
+        os.ftruncate(self._hb_fd, len(msg))
+
     def _run(self):
         rate_loop_thread()
         name_thread("halo-main")
@@ -1483,7 +1501,7 @@ class Ctl:
                 self.event("sentinel", msg="C calm-mode thread loaded")
         else:
             self.event("sentinel", msg="disabled (--sentinel 0 or adaptive probing off): pure-Python calm path")
-        sent, armed = self.sent, False
+        sent = self.sent
         if sent is not None:
             sent.set_fast(1.0 / self.gov.fast_hz, 0.4)      # the C thread probes at the full rate until the governor says calm
         elif a.reflectors:
@@ -1491,7 +1509,6 @@ class Ctl:
         ach = {"dl": 0.0, "ul": 0.0}
         self.ach_hist = deque(maxlen=600)
         self.host_rate = {}
-        hb_fd = None
         req_f = os.path.join(STATE_DIR, "txn_request.json")
         recovery_f = os.path.join(STATE_DIR, "recovery_request.json")
         t_flush, n_tick, t_gov = 0.0, 0, time.time()
@@ -1500,11 +1517,12 @@ class Ctl:
         peak = {"dl": 0.0, "ul": 0.0}
         with open(hb, "w") as f:
             f.write("%.3f STARTING" % time.time())
+        self._hb_fd = os.open(hb, os.O_WRONLY)
         self.enf.open_gate()
         while not self.stop:
             # event-driven: the tick length follows the governor (a.tick when active, quiet_tick when calm) and a prober
             # alert (kick) ends the wait at once, but never before 50 ms of byte counters have accumulated
-            if armed:
+            if self._calm_fsm is not None:
                 # calm mode: the C thread probes, counts bytes, writes telemetry + heartbeat and watches for the delay /
                 # late / collapse / probe-up signals; this thread sleeps until an alert or its sync tick (liveness bump)
                 r = select.select([sent.efd, self._mwake[0]], [], [], _sentinel.SYNC_S)[0]
@@ -1521,7 +1539,7 @@ class Ctl:
                 alert, last_b, last_t = self.sent_collect(now, ach, peak)
                 dt = 0.0
                 if alert:
-                    armed = False                           # the C thread switched itself to full-rate probing
+                    self._calm_fsm = None                   # the C thread switched itself to full-rate probing
                     if alert == _sentinel.AL_ERROR:
                         self.sent_failed("C thread reported an error")
                         sent = None
@@ -1548,7 +1566,7 @@ class Ctl:
                         sent = None
             if os.path.exists(recovery_f):
                 self.recover_from_dashboard(recovery_f, now)
-            if ((armed or n_tick % 3 == 0) and self.txn is None and self.fsm in ("STEADY", "ADAPTING")
+            if ((self._calm_fsm is not None or n_tick % 3 == 0) and self.txn is None and self.fsm in ("STEADY", "ADAPTING")
                     and getattr(self, "_pending_cut", None) is None and os.path.exists(req_f)):   # 0.3 s
                 req = None
                 with grant_lock(STATE_DIR, blocking=False) as acquired:
@@ -1578,15 +1596,16 @@ class Ctl:
             e1, e2 = self.est["dl"], self.est["ul"]
             if gov.enabled:
                 self.govern(now, ach, peak, dt)
-            if armed and (gov.is_fast(now) or self.txn is not None):
-                sent.set_fast(1.0 / gov.fast_hz, 0.4, True)  # not calm any more: C probes at the full rate (+ one burst)
-                armed = False
+            if self._calm_fsm is not None and self._calm_fsm != self.fsm:
+                self._publish_heartbeat(time.time())
+            if self._calm_fsm is not None and (gov.is_fast(now) or self.txn is not None):
+                sent.set_fast(1.0 / gov.fast_hz, 0.4, True)
+                self._calm_fsm = None
                 _, last_b, last_t = self.sent_collect(now, ach, peak)   # whatever the C thread saw until it switched
             self.n_tick += 1
             self.n_tick_fast += gov.is_fast(now)
-            if armed:
-                pass
-            elif self.socks and not gov.is_fast(now) and now - self._calm_sent >= 1.0 / gov.quiet_hz - 0.5 * gov.quiet_tick:
+            if (self._calm_fsm is None and self.socks and not gov.is_fast(now)
+                    and now - self._calm_sent >= 1.0 / gov.quiet_hz - 0.5 * gov.quiet_tick):
                 self._calm_sent = now                   # calm mode: this tick carries the (low-rate) probe
                 self.send_probe(self._rr % len(self.socks))
                 self._rr += 1
@@ -1597,24 +1616,20 @@ class Ctl:
                            cpu_main=round(time.thread_time(), 2), cpu_slow=round(self.cpu_slow, 2), cpu_poll=round(self.cpu_poll, 2),
                            slow_runs=self.n_slow, slow_polls=self.n_slow_poll,
                            ct_in_c=sent is not None and not getattr(self, "_ct_c_broken", False))
-            if not armed:
+            if self._calm_fsm is None:
                 self.tel.write("%.3f,%.3f,%.3f,%.3f,%.3f,%s,%s,%.3f,%.3f,%.2f,%.2f,%d,%d,%s\n" % (
                     now, e1.rate, e2.rate, e1.c_est, e2.c_est, e1.state, e2.state, ach["dl"], ach["ul"],
                     e1.last_delta, e2.last_delta, e1.bloat(now), e2.bloat(now), self.fsm))
-                msg = ("%.3f %s" % (now, self.fsm)).encode()
-                if hb_fd is None:
-                    hb_fd = os.open(hb, os.O_WRONLY | os.O_CREAT, 0o644)
-                os.pwrite(hb_fd, msg, 0)                   # mtime = liveness (watchdog); content = last tick
-                os.ftruncate(hb_fd, len(msg))
+                self._publish_heartbeat(time.time())
             if now - t_flush >= 1.0:                       # telemetry is block-buffered, flushed once a second
                 self.tel.flush()
                 t_flush = now
-            if (sent is not None and not armed and gov.enabled and not self.stop and self.txn is None
+            if (sent is not None and self._calm_fsm is None and gov.enabled and not self.stop and self.txn is None
                     and self.fsm != "VERIFYING" and not gov.is_fast(time.time())):
                 # calm: hand the probing / byte counting / telemetry / heartbeat to the C thread
                 sent.arm(self.sent_params(now, ach, peak))
                 sent.bump()
-                armed, t_heavy = True, time.time()
+                self._calm_fsm, t_heavy = self.fsm, time.time()
             if self.probe_metrics is not None:
                 self.probe_metrics.publish()
 
@@ -1628,6 +1643,9 @@ class Ctl:
             except Exception:
                 pass
             self.sent = None
+        if self._hb_fd is not None:
+            os.close(self._hb_fd)
+            self._hb_fd = None
         try:
             self.tel.flush()
         except Exception:
