@@ -69,9 +69,13 @@ class ExperimentLab:
                 ]}
             else:
                 # All API processes targeting this lab host share the fixed namespace names.
-                rig_lock = open("/run/lock/halo-experiment-lab.lock", "a")
+                try:
+                    rig_lock = open("/run/lock/halo-experiment-lab.lock", "a")
+                except OSError:
+                    raise HTTPException(503, "experiment_lock_unavailable")
                 try:
                     fcntl.flock(rig_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    Path(state_dir).mkdir(mode=0o700, parents=True, exist_ok=True)
                     output = Path(tempfile.mkdtemp(prefix="experiment-", dir=state_dir))
                 except BlockingIOError:
                     rig_lock.close()

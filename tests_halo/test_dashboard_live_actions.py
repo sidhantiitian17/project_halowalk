@@ -137,3 +137,25 @@ def test_experiment_validation_and_honest_unprivileged_status(live, monkeypatch)
     status = live.get(f"{path}/status", headers=USER).json()
     assert not status["live_available"] and "CAP_NET_ADMIN" in status["blocked_reason"]
     assert live.post(f"{path}/stop", headers=ADMIN).json()["stopped"] is False
+
+
+def test_lab_comparison_uses_existing_runner_and_separate_outputs(tmp_path, monkeypatch):
+    lab = experiment_lab.ExperimentLab()
+    lab.current["state"] = "running"
+    proc = Mock()
+    proc.wait.return_value = 0
+    spawn = Mock(return_value=proc)
+    monkeypatch.setattr(experiment_lab.subprocess, "Popen", spawn)
+    lock = Mock()
+    request = experiment_lab.ExperimentRequest(scenario="S3B", seed=9, dry_run=False)
+    lab._run(request, tmp_path, lock)
+    commands = [call.args[0] for call in spawn.call_args_list]
+    assert [command[1:7] for command in commands[::2]] == [
+        ["-m", "scenarios.run", "S3B", "C1", "9", "--out-dir"],
+        ["-m", "scenarios.run", "S3B", "C3", "9", "--out-dir"],
+    ]
+    assert [command[-1] for command in commands] == [str(tmp_path / arm) for arm in ("C1", "C1", "C3", "C3")]
+    assert all(Path(command[1]).name == "quick.py" for command in commands[1::2])
+    assert spawn.call_args_list[0].kwargs["env"]["HALO_STATE"] == str(tmp_path / "C1" / "state")
+    assert lab.current["state"] == "completed"
+    lock.close.assert_called_once()
