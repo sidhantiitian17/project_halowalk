@@ -1,5 +1,6 @@
 """Live dashboard API and controller contracts with a fake kernel."""
 import json
+import subprocess
 import sys
 from pathlib import Path
 import time
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from halo import api, controller, experiment_lab
 from rig import lifecycle
-from scenarios import run
+from scenarios import live_evidence, run
 
 
 ADMIN = {"Authorization": "Bearer test-admin"}
@@ -174,15 +175,17 @@ def isolated_rig(tmp_path, monkeypatch):
 def test_lab_comparison_uses_existing_runner_and_separate_outputs(tmp_path, monkeypatch, isolated_rig):
     lab = experiment_lab.ExperimentLab()
     lab.current["state"] = "running"
-    execute = Mock(return_value=(0, False, False))
+    for config in ("C1", "C3"):
+        comparison_evidence(tmp_path / config, "S3B", config, 9)
+    execute = Mock(return_value=(0, False, False, True))
     monkeypatch.setattr(lab, "_execute", execute)
     guard = Mock()
     request = experiment_lab.ExperimentRequest(scenario="S3B", seed=9, dry_run=False)
     lab._run(request, tmp_path, 4, guard)
     commands = [call.args[0] for call in execute.call_args_list]
-    assert [command[1:7] for command in commands[::2]] == [
-        ["-m", "scenarios.run", "S3B", "C1", "9", "--out-dir"],
-        ["-m", "scenarios.run", "S3B", "C3", "9", "--out-dir"],
+    assert [command[1:8] for command in commands[::2]] == [
+        ["-m", "scenarios.run", "S3B", "C1", "9", "--verify-live-evidence", "--out-dir"],
+        ["-m", "scenarios.run", "S3B", "C3", "9", "--verify-live-evidence", "--out-dir"],
     ]
     assert [command[-1] for command in commands] == [str(tmp_path / arm) for arm in ("C1", "C1", "C3", "C3")]
     assert all(command[1:3] == ["-m", "scenarios.quick"] for command in commands[1::2])
@@ -194,7 +197,7 @@ def test_lab_comparison_uses_existing_runner_and_separate_outputs(tmp_path, monk
 def test_cleanup_failure_is_persistent_and_blocks_another_job(tmp_path, monkeypatch, isolated_rig):
     monkeypatch.setattr(experiment_lab, "blocked_reason", lambda: None)
     lab = experiment_lab.ExperimentLab()
-    execute = Mock(return_value=(lifecycle.CLEANUP_FAILURE, False, False))
+    execute = Mock(return_value=(lifecycle.CLEANUP_FAILURE, False, False, True))
     monkeypatch.setattr(lab, "_execute", execute)
     request = experiment_lab.ExperimentRequest(dry_run=False)
     lab._run(request, tmp_path, 4, Mock())
@@ -349,3 +352,186 @@ def test_hardware_hold_issues_distinct_root_only_tokens(tmp_path, monkeypatch, c
     output = capsys.readouterr().out
     assert dashboard not in output and admin not in output
     assert "HALO_API_ADMIN_TOKEN=[redacted]" in output
+
+
+def comparison_evidence(arm, scenario, config, rep):
+    """Synthetic evidence with the generator and sampler file formats."""
+    arm.mkdir()
+    rt = "game" if scenario == "S3B" else "call"
+    names = ["start", "rate_down", "rate_up", "end"] if scenario == "S2X" else ["start", "load_on", "load_done", "end"]
+    meta = {"scenario": scenario, "config": config, "rep": rep, "emulated": True,
+            "client_exit_codes": dict.fromkeys(live_evidence.CLIENTS[scenario], 0),
+            "events": [{"name": name, "t": index + 1000} for index, name in enumerate(names)]}
+
+    def write(name, data):
+        (arm / name).write_text(json.dumps(data))
+
+    (arm / f"{rt}.csv").write_text("t,seq,owd_ms\n1001,1,2.3\n")
+    write(f"{rt}.csv.json", {"sent_down": 1, "recv_down": 1})
+    for name in ("bulk1", "bulk2") if scenario == "S3B" else ("bulk",):
+        write(f"{name}.json", {"end": {"sum_received": {"bits_per_second": 50000}}})
+    for dev in ("lan0", "wan0"):
+        write(f"tc_{dev}_end.json", [{"kind": "cake", "tins": []}])
+    write("modem_tc.jsonl", {"t": 1001, "qdisc": {"m-gw": {"kind": "bfifo"}}})
+    if scenario == "S3B":
+        for name in ("tv1", "tv2", "tv3"):
+            (arm / f"{name}.csv").write_text("start_s,end_s,rung_mbps,bytes,complete,stall_s,buffer_s\n0,2,1.5,400,1,0,2\n")
+            write(f"{name}.csv.json", {"received_bytes": [400]})
+    if config == "C3":
+        meta["controller_ready_at_collection"] = True
+        write("flows.json", {"t": 1002, "flows": []})
+        (arm / "nft_end.txt").write_text("table inet halo {\n}\n")
+    write("meta.json", meta)
+    return meta
+
+
+@pytest.mark.parametrize(("scenario", "defect", "detail"), [
+    ("S1", None, None),
+    ("S2X", None, None),
+    ("S3B", None, None),
+    ("S1", "missing", "bulk.json"),
+    ("S2X", "bad_client", "call client"),
+    ("S3B", "invalid", "tc_lan0_end.json"),
+    ("S1", "dead_controller", "controller not ready at collection"),
+])
+def test_dashboard_completion_checks_evidence_before_reporting(tmp_path, monkeypatch, isolated_rig,
+                                                              scenario, defect, detail):
+    monkeypatch.setattr(experiment_lab, "blocked_reason", lambda: None)
+    request = experiment_lab.ExperimentRequest(scenario=scenario, dry_run=False, seed=3)
+    lab = experiment_lab.ExperimentLab()
+    calls = []
+
+    def execute(command, *_):
+        calls.append(command[2])
+        if command[2] == "scenarios.run":
+            arm = Path(command[-1])
+            meta = comparison_evidence(arm, scenario, arm.name, request.seed)
+            if arm.name == "C3":
+                if defect == "missing":
+                    (arm / "bulk.json").unlink()
+                elif defect == "bad_client":
+                    meta["client_exit_codes"]["call"] = 7
+                elif defect == "invalid":
+                    (arm / "tc_lan0_end.json").write_text("[]")
+                elif defect == "dead_controller":
+                    meta["controller_ready_at_collection"] = False
+                (arm / "meta.json").write_text(json.dumps(meta))
+        return 0, False, False, True
+
+    # Replace only the privileged process, preserving real validation of files and statuses.
+    monkeypatch.setattr(lab, "_execute", execute)
+    lab.run(request, tmp_path)
+    worker = lab.worker
+    if worker is not None:
+        worker.join(timeout=5)
+    result = lab.status()
+    if defect is None:
+        assert result["state"] == "completed"
+        assert calls == ["scenarios.run", "scenarios.quick"] * 2
+    else:
+        assert result["state"] == "evidence_failed"
+        assert detail in result["failure_reason"]
+        assert calls == ["scenarios.run", "scenarios.quick", "scenarios.run"]
+
+
+def test_failed_client_is_recorded_by_the_workload_runner():
+    meta = {}
+    with subprocess.Popen([sys.executable, "-c", "raise SystemExit(7)"]) as client:
+        with pytest.raises(live_evidence.EvidenceError, match="call client exited with status 7"):
+            run.wait_clients({"call": client}, meta)
+    assert meta["client_exit_codes"] == {"call": 7}
+
+
+@pytest.mark.parametrize("tier", ["setup", "child"])
+def test_teardown_is_attempted_and_verified_after_wait_timeout(monkeypatch, tier):
+    setup = None
+    child = Mock()
+    child.poll.return_value = None
+    child.wait.return_value = -9
+    if tier == "setup":
+        setup = Mock()
+        setup.poll.return_value = None
+        setup.wait.side_effect = [subprocess.TimeoutExpired("setup", 5), -9]
+    else:
+        child.wait.side_effect = subprocess.TimeoutExpired("child", 8)
+    teardown = Mock()
+    teardown.wait.return_value = 0
+    start = Mock(return_value=teardown)
+    verify = Mock(return_value=True)
+    monkeypatch.setattr(run, "RIG_SETUP", setup)
+    monkeypatch.setattr(run, "RIG_STARTED", True)
+    monkeypatch.setattr(run, "procs", [child])
+    monkeypatch.setattr(run, "run_rig", start)
+    monkeypatch.setattr(lifecycle, "rig_is_clean", verify)
+    with pytest.raises(run.CleanupFailed, match=f"wait for {'setup' if tier == 'setup' else 'rig child'}"):
+        run.kill_all()
+    start.assert_called_once_with("rig_down.sh")
+    teardown.wait.assert_called_once_with(timeout=18)
+    verify.assert_called_once()
+    if setup is not None:
+        setup.kill.assert_called_once()
+
+
+def test_teardown_verification_io_error_still_persists_latch(tmp_path, monkeypatch, isolated_rig):
+    lab = experiment_lab.ExperimentLab()
+    monkeypatch.setattr(lifecycle, "rig_is_clean", Mock(side_effect=OSError("verification IO failed")))
+    monkeypatch.setattr(lab, "_execute", Mock(return_value=(0, False, False, True)))
+    lab._run(experiment_lab.ExperimentRequest(dry_run=False), tmp_path, 4, Mock())
+    assert lifecycle.DIRTY.is_file()
+    assert experiment_lab.ExperimentLab().status()["state"] == "cleanup_failed"
+    assert lab.status()["failure_reason"] == "Could not verify namespace teardown: verification IO failed"
+
+
+def test_recovery_publication_failure_preserves_previously_accepted_policy(live, monkeypatch, state_dir):
+    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
+    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    Path(state_dir, "lkg.json").write_text('{"hash":"checkpoint"}')
+    assert live.post("/v1/policy", headers=ADMIN, json={"rate_dl": 40}).status_code == 202
+    before = Path(state_dir, "txn_request.json").read_bytes()
+    monkeypatch.setattr(api.owner, "write_json", Mock(side_effect=OSError("disk error")))
+    result = live.post("/v1/rollback", headers=ADMIN)
+    assert result.status_code == 503 and result.json()["detail"] == "recovery_queue_write_failed"
+    assert Path(state_dir, "txn_request.json").read_bytes() == before
+    assert not Path(state_dir, "recovery_request.json").exists()
+
+
+def test_lab_attempts_fallback_teardown_after_forced_group_shutdown(tmp_path, monkeypatch, isolated_rig):
+    lab = experiment_lab.ExperimentLab()
+    execute = Mock(side_effect=[(-9, False, True, True), (0, False, False, True)])
+    lifecycle.MANIFEST.write_text("gw 7:91\n")
+    monkeypatch.setattr(lab, "_execute", execute)
+    lab._run(experiment_lab.ExperimentRequest(dry_run=False), tmp_path, 4, Mock())
+    fallback = execute.call_args_list[1]
+    assert fallback.args[0][0].endswith("/rig/rig_down.sh")
+    assert fallback.kwargs["cleanup"] is True
+    assert lifecycle.DIRTY.is_file()
+    assert lab.status()["state"] == "cleanup_failed"
+
+
+@pytest.mark.parametrize("later", [False, True])
+def test_committed_recovery_record_handles_deferred_policy_unlink(live, monkeypatch, state_dir, later):
+    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
+    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    checkpoint = {"hash": "checkpoint", "params": {"autorate": False, "promote_p": 0.9}}
+    Path(state_dir, "lkg.json").write_text(json.dumps(checkpoint))
+    path = Path(state_dir, "txn_request.json")
+    assert live.post("/v1/policy", headers=ADMIN, json={"rate_dl": 40}).status_code == 202
+    revision = api.owner.file_revision(path)
+    with monkeypatch.context() as fault:
+        fault.setattr(Path, "unlink", Mock(side_effect=PermissionError("deferred unlink")))
+        assert live.post("/v1/rollback", headers=ADMIN).status_code == 202
+    request = Path(state_dir, "recovery_request.json")
+    assert json.loads(request.read_text())["supersedes_policy"] == revision
+    if later:
+        assert live.post("/v1/policy", headers=ADMIN, json={"rate_dl": 50}).status_code == 202
+    instance = SimpleNamespace(enf=SimpleNamespace(lkg=checkpoint, rollback=Mock(return_value=(True, 0, checkpoint)),
+                                                   rate={api.LAN: 20, api.WAN: 10}),
+                               fsm="STEADY", event=Mock(),
+                               est={"dl": SimpleNamespace(rate=50), "ul": SimpleNamespace(rate=30)})
+    controller.Ctl.recover_from_dashboard(instance, request, time.time())
+    assert not request.exists()
+    if later:
+        assert json.loads(path.read_text()) == {"rate_dl": 50.0}
+    else:
+        assert not path.exists()
+    instance.enf.rollback.assert_called_once()

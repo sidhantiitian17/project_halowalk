@@ -11,10 +11,10 @@ import argparse, json, math, os, random, shlex, shutil, signal, subprocess, sys,
 from pathlib import Path
 
 if __package__:
-    from . import baselines, g45
+    from . import baselines, g45, live_evidence
     from .s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 else:
-    import baselines, g45
+    import baselines, g45, live_evidence
     from s8 import ARMS as S8_ARMS, CALL_DUR_S, CALL_START_S, INTENT_DELAY_S, INTENT_TTL_S, LAYA_TEXT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -80,31 +80,43 @@ def gen(n, args, log=None, env=None):
 
 
 def kill_all():
-    deadline = time.monotonic() + 8
-    # Let setup finish or execute its signal trap before running teardown.
-    if RIG_SETUP is not None and RIG_SETUP.poll() is None:
-        RIG_SETUP.terminate()
+    errors = []
+
+    def attempt(label, action):
         try:
-            RIG_SETUP.wait(timeout=5)
-        except subprocess.TimeoutExpired as error:
-            RIG_SETUP.kill()
-            raise CleanupFailed("Setup did not stop before teardown") from error
+            return action()
+        except Exception as error:
+            errors.append(f"{label}: {error}")
+            return None
+
+    # Stop setup before teardown so it cannot create another namespace during cleanup.
+    setup_stopped = True
+    if RIG_SETUP is not None and attempt("poll setup", RIG_SETUP.poll) is None:
+        attempt("terminate setup", RIG_SETUP.terminate)
+        if attempt("wait for setup", lambda: RIG_SETUP.wait(timeout=5)) is None:
+            attempt("kill setup", RIG_SETUP.kill)
+            setup_stopped = attempt("reap setup", lambda: RIG_SETUP.wait(timeout=2)) is not None
+    deadline = time.monotonic() + 8
     for process in procs:
-        if process.poll() is None:
-            process.kill()
-    try:
-        for process in procs:
-            process.wait(timeout=max(0, deadline - time.monotonic()))
-        if RIG_STARTED:
-            teardown = run_rig("rig_down.sh")
-            try:
-                if teardown.wait(timeout=18) != 0 or not lifecycle.rig_is_clean():
-                    raise CleanupFailed("Rig teardown did not remove all namespaces")
-            except subprocess.TimeoutExpired:
-                teardown.kill()
-                raise
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise CleanupFailed("Rig process cleanup failed") from error
+        if attempt("poll rig child", process.poll) is None:
+            attempt("kill rig child", process.kill)
+    for process in procs:
+        attempt("wait for rig child", lambda: process.wait(timeout=max(0, deadline - time.monotonic())))
+    if RIG_STARTED and setup_stopped:
+        teardown = attempt("start rig teardown", lambda: run_rig("rig_down.sh"))
+        if teardown is not None:
+            result = attempt("wait for rig teardown", lambda: teardown.wait(timeout=18))
+            if result is None:
+                attempt("kill rig teardown", teardown.kill)
+                attempt("reap rig teardown", lambda: teardown.wait(timeout=2))
+            elif result != 0:
+                errors.append(f"rig teardown exited with status {result}")
+        if attempt("verify rig teardown", lifecycle.rig_is_clean) is False:
+            errors.append("rig teardown did not remove all namespaces")
+    elif RIG_STARTED:
+        errors.append("setup still running; namespace teardown must wait for process group shutdown")
+    if errors:
+        raise CleanupFailed("; ".join(errors))
 
 
 def rig_settings():
@@ -320,10 +332,10 @@ def tins(dev="lan0"):
         return []
 
 
-def snapshot(out, tag="end"):
+def snapshot(out, tag="end", *, strict=False, marked=False):
     for d in ("lan0", "wan0"):
-        open(os.path.join(out, "tc_%s_%s.json" % (d, tag)), "w").write(sh("ip netns exec gw tc -s -j qdisc show dev %s root" % d))
-    open(os.path.join(out, "nft_%s.txt" % tag), "w").write(sh("ip netns exec gw nft list table inet halo 2>/dev/null"))
+        open(os.path.join(out, "tc_%s_%s.json" % (d, tag)), "w").write(sh("ip netns exec gw tc -s -j qdisc show dev %s root" % d, check=strict))
+    open(os.path.join(out, "nft_%s.txt" % tag), "w").write(sh("ip netns exec gw nft list table inet halo 2>/dev/null", check=strict and marked))
     shutil.copy("/proc/stat", os.path.join(out, "procstat_%s.txt" % tag))
 
 
@@ -426,15 +438,21 @@ def s3b_household(out, meta, mark):
     for name, (host, port) in downloads.items():
         clients[name] = gen(host, f"timed_iperf {shlex.quote(f"{out}/{name}.json")} -c {W4} -p {port} -R -P 1 -t {load} -i 1 -J",
                             f"{out}/{name}.log")
-    deadline = time.monotonic() + load + 30
+    wait_clients(clients, meta, timeout=load + 30)
+    mark("load_done")
+
+
+def wait_clients(clients, meta, timeout=12):
+    deadline = time.monotonic() + timeout
+    codes = meta.setdefault("client_exit_codes", {})
     for name, client in clients.items():
         try:
             rc = client.wait(timeout=max(0, deadline - time.monotonic()))
         except subprocess.TimeoutExpired as error:
-            raise RuntimeError(f"S3B {name} timed out; see {out}") from error
+            raise live_evidence.EvidenceError(f"{name} client timed out") from error
+        codes[name] = rc
         if rc != 0:
-            raise RuntimeError(f"S3B {name} exited with status {rc}; see {out}")
-    mark("load_done")
+            raise live_evidence.EvidenceError(f"{name} client exited with status {rc}")
 
 
 def _read_flows():
@@ -661,10 +679,14 @@ def main(*, set_process_environment=False):
     parser.add_argument("config")
     parser.add_argument("rep", type=int)
     parser.add_argument("--out-dir", type=Path)
+    parser.add_argument("--verify-live-evidence", action="store_true")
     parser.add_argument("--path-evidence", action="store_true")
     parser.add_argument("--w19-proof", action="store_true")
     args = parser.parse_args()
     scn, cfg, rep = args.scenario, args.config, args.rep
+    strict = args.verify_live_evidence
+    if strict and (scn not in live_evidence.CLIENTS or cfg not in ("C1", "C3") or not args.out_dir):
+        parser.error("--verify-live-evidence requires a supported comparison arm and --out-dir")
     if args.path_evidence and (scn != "S1" or cfg not in ("C0", "C1", "C3")):
         parser.error("--path-evidence supports S1 with C0, C1 or C3")
     if args.w19_proof and cfg != "C3":
@@ -766,7 +788,7 @@ def main(*, set_process_environment=False):
                 meta["control_addresses"] = {"api": address, "device": device, "wan": dst}
                 OVR[0] = ovr_client_start("laptop")
                 meta["override_client"] = "netns_helper" if OVR[0] else "legacy_spawn_fallback"
-            call("laptop", dur, os.path.join(out, "call.csv"), dst=dst, dport=dport)
+            call_proc = call("laptop", dur, os.path.join(out, "call.csv"), dst=dst, dport=dport)
             time.sleep(6)
             n = 16 if override_scenario else {"S1": 8, "S7": 8, "S1x32": 32}[scn]
             mark("load_on", flows=n)
@@ -815,6 +837,8 @@ def main(*, set_process_environment=False):
                 time.sleep(max(0, dur - 6 - 14 - (time.time() - t1)))
             else:
                 time.sleep(dur - 6)
+            if strict:
+                wait_clients({"call": call_proc, "bulk": load}, meta)
             if args.path_evidence:
                 if load.wait(timeout=3) != 0:
                     raise RuntimeError("native iperf3 failed")
@@ -832,9 +856,9 @@ def main(*, set_process_environment=False):
             steps = [[18, low, low_up], [42, down, up]]
             start_link(down, up, steps=steps)
             T0[0] = time.time(); mark("start")
-            call("laptop", 78, os.path.join(out, "call.csv"))
+            call_proc = call("laptop", 78, os.path.join(out, "call.csv"))
             time.sleep(3)
-            bulk("pc", 75, os.path.join(out, "bulk.json"), n=6)
+            bulk_proc = bulk("pc", 75, os.path.join(out, "bulk.json"), n=6)
             elapsed = 3
             for name, (at, dl, ul) in zip(("rate_down", "rate_up"), steps):
                 time.sleep(at - elapsed)
@@ -843,6 +867,8 @@ def main(*, set_process_environment=False):
                 mark(name, down=dl, up=ul, apply_start_t=step_start_t)
                 elapsed = at
             time.sleep(78 - elapsed)
+            if strict:
+                wait_clients({"call": call_proc, "bulk": bulk_proc}, meta)
         elif scn == "S3":
             start_link(20, 4)
             T0[0] = time.time(); mark("start")
@@ -1060,7 +1086,22 @@ def main(*, set_process_environment=False):
         end = time.time()
         if args.w19_proof and scn != "S6":
             verify_product()
-        if cfg != "C0":
+        if strict and cfg == "C3":
+            if CTL[0].poll() is not None:
+                raise live_evidence.EvidenceError("optimized controller exited before evidence collection")
+            # Heartbeat is atomically associated with this private arm state and must still be fresh.
+            beat = state_path("heartbeat")
+            try:
+                fields = beat.read_text().split()
+                ready = (0 <= time.time() - beat.stat().st_mtime < 3 and len(fields) >= 2
+                         and fields[1] not in ("STARTING", "SAFE"))
+            except OSError:
+                ready = False
+            if not ready:
+                raise live_evidence.EvidenceError("state/heartbeat: optimized controller not ready at collection")
+        if strict:
+            snapshot(out, strict=True, marked=cfg == "C3")
+        elif cfg != "C0":
             snapshot(out)
         if os.path.exists(state_path("flows.json")):
             shutil.copy(state_path("flows.json"), out)
@@ -1074,7 +1115,16 @@ def main(*, set_process_environment=False):
             baselines.check_running(upstream, Path(out), "before run completion")
             proc, upstream = upstream, None
             baselines.stop_upstream(proc)
-        mark("end", timestamp=end)
+        if strict and cfg == "C3":
+            if CTL[0].poll() is not None:
+                raise live_evidence.EvidenceError("optimized controller exited during evidence collection")
+            meta["controller_ready_at_collection"] = True
+        mark("end", timestamp=time.time() if strict else end)
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        if not strict:
+            raise
+        meta["evidence_failure"] = str(error)
+        raise live_evidence.EvidenceError(str(error)) from error
     finally:
         CLEANING = True
         try:
@@ -1086,6 +1136,8 @@ def main(*, set_process_environment=False):
                     json.dump(meta, metadata, indent=1)
             finally:
                 kill_all()
+    if strict:
+        live_evidence.validate_arm(out, scn, cfg, rep)
     if scn == "S9":
         subprocess.run([PY, "-m", "analysis.packet_metrics", out], cwd=ROOT, check=True)
     print("done", out)
@@ -1110,6 +1162,10 @@ if __name__ == "__main__":
                 lifecycle.DIRTY.touch()
                 raise
     except CleanupFailed as error:
+        print(error, file=sys.stderr)
         sys.exit(lifecycle.CLEANUP_FAILURE)
+    except live_evidence.EvidenceError as error:
+        print(error, file=sys.stderr)
+        sys.exit(live_evidence.EVIDENCE_FAILURE)
     except (BlockingIOError, RuntimeError) as error:
         sys.exit(str(error))

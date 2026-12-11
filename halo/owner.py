@@ -96,6 +96,15 @@ def fence(rec):
         os.close(pidfd)
 
 
+def file_revision(path):
+    """Identify an atomically replaced request while holding the grant lock."""
+    try:
+        info = os.stat(path)
+    except FileNotFoundError:
+        return None
+    return [info.st_dev, info.st_ino, info.st_ctime_ns]
+
+
 def write_json(name, rec):
     with tempfile.NamedTemporaryFile(mode="w", dir=STATE_DIR, delete=False) as f:
         try:

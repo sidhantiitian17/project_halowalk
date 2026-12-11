@@ -14,6 +14,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 from rig import lifecycle
+from scenarios import live_evidence
 
 ROOT = Path(__file__).resolve().parent.parent
 ARM_TIMEOUT = 240
@@ -53,7 +54,7 @@ def command_sequence(request, output):
     for config in MODES[request.mode]:
         arm_out = output / config
         yield [sys.executable, "-m", "scenarios.run", request.scenario, config, str(request.seed),
-               "--out-dir", str(arm_out)], ARM_TIMEOUT
+               "--verify-live-evidence", "--out-dir", str(arm_out)], ARM_TIMEOUT
         yield [sys.executable, "-m", "scenarios.quick", str(arm_out)], REPORT_TIMEOUT
 
 
@@ -94,7 +95,8 @@ class ExperimentLab:
         with self.lock:
             if self.worker is not None:
                 raise HTTPException(409, "experiment_already_running")
-            if lifecycle.DIRTY.exists() or self.current["state"] == "cleanup_failed":
+            dirty = lifecycle.DIRTY.exists() or self.current["state"] == "cleanup_failed"
+            if dirty and not request.dry_run:
                 raise HTTPException(409, "experiment_cleanup_failed")
             details = {"scenario": request.scenario, "mode": request.mode, "dry_run": request.dry_run,
                        "rep": request.seed, "environment": "emulation"}
@@ -102,9 +104,12 @@ class ExperimentLab:
                 self.current = {**details, "state": "blocked_by_environment", "log_tail": []}
                 return 409, {"accepted": False, **self.current, "blocked_reason": reason}
             if request.dry_run:
-                self.current = {**details, "state": "validated", "log_tail": [
+                validated = {**details, "state": "validated", "log_tail": [
                     f"Validated {request.scenario}, {', '.join(MODES[request.mode])}, replicate {request.seed}."
                 ]}
+                if dirty:
+                    return 202, {"accepted": True, **validated}
+                self.current = validated
             else:
                 self._start(request, state_dir, details)
             return 202, {"accepted": True, **self.current}
@@ -132,18 +137,19 @@ class ExperimentLab:
             self.current.update(state="failed", finished_at=time.time())
             raise HTTPException(503, "experiment_start_failed") from error
 
-    def _execute(self, command, timeout, log, fd):
+    def _execute(self, command, timeout, log, fd, *, cleanup=False):
         proc = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True, **lifecycle.rig_command(fd))
         deadline = time.monotonic() + timeout
         cancelling = timed_out = forced = False
         try:
             while proc.poll() is None:
-                if not cancelling and (self.cancel.is_set() or time.monotonic() >= deadline):
-                    timed_out = not self.cancel.is_set()
+                stopping = not cleanup and self.cancel.is_set()
+                if not cancelling and (stopping or time.monotonic() >= deadline):
+                    timed_out = not stopping
                     proc.terminate()  # The scenario runner handles SIGTERM and verifies teardown.
                     cancelling = True
-                    deadline = time.monotonic() + CANCEL_TIMEOUT
+                    deadline = time.monotonic() + (2 if cleanup else CANCEL_TIMEOUT)
                 elif cancelling and time.monotonic() >= deadline:
                     forced = True
                     break
@@ -151,52 +157,86 @@ class ExperimentLab:
                     proc.wait(timeout=0.2)
                 except subprocess.TimeoutExpired:
                     continue
+        except (OSError, subprocess.SubprocessError) as error:
+            log.write(f"Runner wait failed: {error}\n")
+            forced = True
         finally:
             # The leader may exit before its children. Never release the rig based solely on its exit.
             if group_signal(proc.pid, signal.SIGKILL):
                 forced = True
             try:
                 proc.wait(timeout=3)
-            except subprocess.TimeoutExpired:
+            except (OSError, subprocess.SubprocessError) as error:
+                log.write(f"Runner reap failed: {error}\n")
                 forced = True
-        return proc.returncode, timed_out, forced
+            stop_deadline = time.monotonic() + 2
+            while group_signal(proc.pid, 0) and time.monotonic() < stop_deadline:
+                time.sleep(0.05)
+            stopped = not group_signal(proc.pid, 0)
+        return proc.returncode, timed_out, forced, stopped
 
     def _run(self, request, output, fd, guard):
         code = None
         final = "failed"
+        reason = None
         log_path = output / "runner.log"
+        stopped = True
         try:
             with log_path.open("w") as log:
                 for command, timeout in command_sequence(request, output):
                     if self.cancel.is_set():
                         final = "stopped"
                         break
-                    code, timed_out, forced = self._execute(command, timeout, log, fd)
-                    if forced or code == lifecycle.CLEANUP_FAILURE or not lifecycle.rig_is_clean():
+                    stopped = False
+                    code, timed_out, forced, stopped = self._execute(command, timeout, log, fd)
+                    if forced or not stopped or code == lifecycle.CLEANUP_FAILURE or not lifecycle.rig_is_clean():
                         final = "cleanup_failed"
+                        reason = "Runner teardown failed. See the rig log for details."
                         break
                     if timed_out:
                         final = "timed_out"
+                        reason = "The experiment exceeded its time limit."
                         break
-                    if self.cancel.is_set():
-                        if code in (0, lifecycle.CANCELLED, -signal.SIGTERM):
-                            final = "stopped"
+                    if self.cancel.is_set() and code in (0, lifecycle.CANCELLED, -signal.SIGTERM):
+                        final = "stopped"
                         break
+                    if command[1:3] == ["-m", "scenarios.run"] and code in (0, live_evidence.EVIDENCE_FAILURE):
+                        arm = Path(command[-1])
+                        live_evidence.validate_arm(arm, request.scenario, arm.name, request.seed)
                     if code != 0:
+                        reason = f"{Path(command[2]).name} exited with status {code}. See the rig log."
                         break
                 else:
                     final = "completed"
-        except OSError:
-            pass
+        except live_evidence.EvidenceError as error:
+            final = "evidence_failed"
+            reason = str(error)
+        except (OSError, subprocess.SubprocessError) as error:
+            reason = str(error)
         finally:
-            # Also verify on launch errors or cancellation before the first command.
+            # An unclean runner may have been killed before reaching its own teardown. Only clean
+            # an identified rig, under the lifecycle lock, after its process group is confirmed gone.
+            if not stopped:
+                final = "cleanup_failed"
             try:
+                if stopped and lifecycle.MANIFEST.exists():
+                    final = "cleanup_failed"
+                    with log_path.open("a") as log:
+                        result = self._execute([str(ROOT / "rig" / "rig_down.sh")], 18, log, fd, cleanup=True)
+                    if result != (0, False, False, True):
+                        reason = "Fallback namespace teardown failed."
                 if not lifecycle.rig_is_clean():
                     final = "cleanup_failed"
-                if final == "cleanup_failed":
-                    lifecycle.DIRTY.touch()
-            except OSError:
+                    reason = "Namespace teardown could not be verified."
+            except (OSError, subprocess.SubprocessError) as error:
                 final = "cleanup_failed"
+                reason = f"Could not verify namespace teardown: {error}"
+            if final == "cleanup_failed":
+                reason = reason or "Namespace teardown failed."
+                try:
+                    lifecycle.DIRTY.touch()
+                except OSError as error:
+                    reason += f" Could not persist the cleanup latch: {error}"
             try:
                 with log_path.open("rb") as log:
                     log.seek(max(0, log_path.stat().st_size - 4096))
@@ -204,7 +244,8 @@ class ExperimentLab:
             except OSError:
                 tail = []
             with self.lock:
-                self.current.update(state=final, returncode=code, finished_at=time.time(), log_tail=tail)
+                self.current.update(state=final, returncode=code, finished_at=time.time(), log_tail=tail,
+                                    failure_reason=reason)
                 self.worker = None
                 guard.close()
 
@@ -221,4 +262,4 @@ class ExperimentLab:
             worker = self.worker
             self.cancel.set()
         if worker is not None:
-            worker.join(timeout=CANCEL_TIMEOUT + 5)
+            worker.join(timeout=CANCEL_TIMEOUT + 30)

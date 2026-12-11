@@ -13,7 +13,8 @@ for name in ("call", "game"):
             j = json.load(open(f + ".json"))
             print("%s n=%d loss=%.2f%% pre med %.1f p99 %.1f | load med %.1f p95 %.1f p99 %.1f" % (
                 name, len(rows), 100 * (1 - j["recv_down"] / j["sent_down"]) if j.get("sent_down") else -1,
-                st.median(pre), q(pre, 99), st.median(post), q(post, 95), q(post, 99)))
+                st.median(pre) if pre else float("nan"), q(pre, 99),
+                st.median(post) if post else float("nan"), q(post, 95), q(post, 99)))
 f = os.path.join(d, "bulk.json")
 if os.path.exists(f):
     try:
@@ -38,5 +39,5 @@ for tv in ("tv1", "tv2", "tv3"):
     if os.path.exists(f):
         r = list(csv.DictReader(open(f)))
         if r:
-            print(tv, "chunks", len(r), "mean rung %.2f stalls %d" % (st.mean(float(x["rung_mbps"]) for x in r), sum(int(x["stall"]) for x in r)))
+            print(tv, "chunks", len(r), "mean rung %.2f stalls %d" % (st.mean(float(x["rung_mbps"]) for x in r), sum(float(x.get("stall", x.get("stall_s", 0))) > 0 for x in r)))
 s0 = os.path.join(d, "procstat_end.txt")

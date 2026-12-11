@@ -1121,14 +1121,22 @@ class Ctl:
             try:
                 with open(path) as f:
                     request = json.load(f)
-            except (FileNotFoundError, ValueError):
+            except FileNotFoundError:
                 return
-            finally:
-                try:
-                    os.unlink(path)
-                except FileNotFoundError:
-                    pass
+            except ValueError:
+                request = {}
+            try:
+                revision = request.get("supersedes_policy") if isinstance(request, dict) else None
+                policy_path = os.path.join(STATE_DIR, "txn_request.json")
+                if revision is not None and owner.file_revision(policy_path) == revision:
+                    os.unlink(policy_path)
+                os.unlink(path)
+            except OSError:
+                # Keep the recovery record pending so its older policy cannot be consumed.
+                return
         record = owner.read()
+        if not isinstance(request, dict):
+            request = {}
         action = request.get("action")
         if not record or request.get("epoch") != record["epoch"] or request.get("expires_at", 0) <= now:
             self.event("recovery_rejected", why="stale_dashboard_request")

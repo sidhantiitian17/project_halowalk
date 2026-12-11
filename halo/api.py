@@ -1083,9 +1083,19 @@ def _queue_recovery(action, principal):
     now = time.time()
     if pending.get("epoch") == record["epoch"] and pending.get("expires_at", 0) > now:
         raise HTTPException(409, "recovery_already_queued")
-    Path(STATE_DIR, "txn_request.json").unlink(missing_ok=True)
-    owner.write_json(path.name, {"action": action, "epoch": record["epoch"], "lkg_hash": lkg_hash,
-                                 "expires_at": now + 10})
+    policy_path = Path(STATE_DIR, "txn_request.json")
+    # Publication commits recovery and invalidation together. Cleanup of that exact revision is retryable.
+    try:
+        policy_revision = owner.file_revision(policy_path)
+        owner.write_json(path.name, {"action": action, "epoch": record["epoch"], "lkg_hash": lkg_hash,
+                                     "expires_at": now + 10, "supersedes_policy": policy_revision})
+    except OSError as error:
+        raise HTTPException(503, "recovery_queue_write_failed") from error
+    if policy_revision is not None:
+        try:
+            policy_path.unlink(missing_ok=True)
+        except OSError:
+            pass  # The controller retries before consuming this recovery record.
     poke_controller()
     _note("recovery_queued", source="api", owner=principal, action=action, lkg_hash=lkg_hash)
     return {"accepted": True, "action": action, "lkg_hash": lkg_hash}
