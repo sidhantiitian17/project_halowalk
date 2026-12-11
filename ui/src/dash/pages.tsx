@@ -3,7 +3,7 @@ import { apiAvailable, usePolled, useSession, writeJson, type DevicesResponse, t
 import { claim, evidence, fact, fmt, repoUrl, type Claim, type Environment } from "../lib/evidence"
 import { EnvBadge, SourceBadge, StatusBadge } from "../components/Badges"
 import { formatDuration, parseDuration, plainReason, remainingSeconds } from "../lib/intentPure.js"
-import { Bar, Card, CLS_COLOR, Empty, Kpi, LineChart, LiveTable, LiveCell, TIN_COLOR } from "./ui"
+import { Bar, Card, CLS_COLOR, CORRECTION_CLASSES, Empty, Kpi, LineChart, LiveTable, LiveCell, TIN_COLOR } from "./ui"
 import type { Mode } from "./Dashboard"
 import { LayaPrompt } from "./laya"
 import { NetworkTopology } from "./NetworkTopology"
@@ -415,7 +415,7 @@ function DeviceRow({ d, t0, received, limits, owner, onChange }: { d: LanDevice;
         ) : <span className="text-slate-400">No recent traffic sample</span>}
         {ip && <div className="mt-1 flex flex-wrap items-center gap-1">
           <span className="text-[11px] text-slate-500">Correct class</span>
-          {["call", "gaming", "video", "bulk"].map(c => (
+          {CORRECTION_CLASSES.map(c => (
             <button key={c} disabled={busy} className="btn btn-ghost !px-1.5 !py-0.5 !text-[11px]"
                     onClick={() => act("POST", "/v1/overrides", { device: ip, cls: c, ttl: 1800, source: "ui", reason: "dashboard correction" })}>{c}</button>
           ))}
@@ -605,7 +605,7 @@ function FlowTable({ rows, onCorrect, busy = false }: {
           <LiveCell label="Tin">{f.tin ?? "Not reported"}</LiveCell>
           <LiveCell label="Download rate">{measurement(f.rate, "Mbit/s")}</LiveCell>
           <LiveCell label="Correct to"><div className="flex flex-wrap gap-1">
-            {["call", "gaming", "video", "bulk"].map(c => (
+            {CORRECTION_CLASSES.map(c => (
               <button key={c} type="button" disabled={busy} className="btn btn-ghost !px-2 !py-0.5 !text-[11.5px]"
                 aria-label={`Correct ${f.device} to ${c}`} onClick={() => onCorrect(f.device, c)}>{c}</button>
             ))}

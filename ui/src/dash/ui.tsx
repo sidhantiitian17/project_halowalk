@@ -122,7 +122,8 @@ export function Bar({ value, max, color }: { value: number | null; max: number; 
 }
 
 export const TIN_COLOR: Record<string, string> = { Voice: "#8b5cf6", Video: "#06b6d4", "Best Effort": "#64748b", Bulk: "#f59e0b" }
-export const CLS_COLOR: Record<string, string> = { call: "#8b5cf6", gaming: "#65a30d", video: "#06b6d4", bulk: "#f59e0b", other: "#94a3b8" }
+export const CORRECTION_CLASSES = ["call", "gaming", "streaming", "bulk"] as const
+export const CLS_COLOR: Record<string, string> = { call: "#8b5cf6", gaming: "#65a30d", video: "#06b6d4", streaming: "#06b6d4", bulk: "#f59e0b", other: "#94a3b8" }
 
 
 export function LiveTable({ label, columns, children }: { label: string; columns: string[]; children: ReactNode }) {

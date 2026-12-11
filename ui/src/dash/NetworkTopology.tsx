@@ -3,7 +3,7 @@ import type { DevicesResponse, LanDevice, MetricsSnapshot } from "../lib/api"
 import { fmt } from "../lib/evidence"
 import { remainingSeconds } from "../lib/intentPure.js"
 import { SourceBadge } from "../components/Badges"
-import { Card, CLS_COLOR } from "./ui"
+import { Card, CLS_COLOR, CORRECTION_CLASSES } from "./ui"
 
 interface TopoDevice {
   id: string
@@ -180,7 +180,7 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
                 const color = CLS_COLOR[node.cls ?? ""] ?? "#91A9BD"
                 const isSel = selected?.id === node.id
                 const pathD = `M ${gatewayPos.x + 48} ${gatewayPos.y} C ${gatewayPos.x + 120} ${gatewayPos.y}, ${nx - 95} ${ny}, ${nx} ${ny}`
-                const dur = node.cls === "call" || node.cls === "gaming" ? "1.5s" : node.cls === "video" ? "2.1s" : "3.1s"
+                const dur = node.cls === "call" || node.cls === "gaming" ? "1.5s" : node.cls === "streaming" ? "2.1s" : "3.1s"
 
                 return (
                   <g key={node.id}>
@@ -293,7 +293,7 @@ export function NetworkTopology({ metrics, devices, error, receivedAt }: {
               </div>
 
               <div className="mt-4 flex flex-wrap gap-1.5 pt-2 text-[11px] text-[#91A9BD]">
-                {["call", "gaming", "video", "bulk"].map(cls => (
+                {CORRECTION_CLASSES.map(cls => (
                   <span className="flex items-center gap-1 capitalize" key={cls}>
                     <span className="h-2 w-2 rounded-full" style={{ background: CLS_COLOR[cls] }} />{cls}
                   </span>
