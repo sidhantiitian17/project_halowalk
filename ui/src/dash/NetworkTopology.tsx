@@ -1,0 +1,278 @@
+import { useState } from "react"
+import type { LanDevice, MetricsSnapshot } from "../lib/api"
+import { fmt } from "../lib/evidence"
+import { remainingSeconds } from "../lib/intentPure.js"
+import { SourceBadge } from "../components/Badges"
+import { Card, CLS_COLOR } from "./ui"
+
+interface TopoDevice {
+  id: string
+  name: string
+  ip: string
+  cls: string
+  tin: string
+  throughputMbit: number | null
+  confidence: number | null
+  priority: string
+  intentRemainingS: number | null
+}
+
+function mapLiveDevices(devices: LanDevice[]): TopoDevice[] {
+  return devices.slice(0, 5).map((d, idx) => {
+    const cls = d.now_running?.cls ?? d.lease?.cls ?? d.override?.cls ?? "other"
+    const tin = d.now_running?.tin ?? "n/a"
+    const rem = d.lease ? remainingSeconds(d.lease.expires_at, Date.now() / 1000, 0) : null
+    return {
+      id: d.mac || `live-${idx}`,
+      name: d.label || d.now_running?.ip || d.ipv4[0] || d.mac,
+      ip: d.now_running?.ip || d.ipv4[0] || d.ipv6[0] || "—",
+      cls,
+      tin,
+      throughputMbit: d.now_running?.rate_mbit ?? null,
+      confidence: d.now_running?.p ?? null,
+      priority: d.lease ? `Intent (${d.lease.cls})` : d.override ? `Override (${d.override.cls})` : `Auto (${tin})`,
+      intentRemainingS: rem !== null && rem > 0 ? Math.round(rem) : null,
+    }
+  })
+}
+
+export function NetworkTopology({ metrics, liveDevices }: { metrics: MetricsSnapshot; liveDevices: LanDevice[] }) {
+  const nodes = mapLiveDevices(liveDevices)
+
+  const [selectedId, setSelectedId] = useState<string>(nodes[0]?.id ?? "")
+  const selected = nodes.find(n => n.id === selectedId) ?? nodes[0] ?? null
+
+  const dlRate = metrics?.link?.dl?.shaper_mbit
+  const ulRate = metrics?.link?.ul?.shaper_mbit
+  const fsm = metrics?.link?.fsm
+
+  // SVG layout coordinates (viewBox 0 0 760 290)
+  const internetPos = { x: 86, y: 145 }
+  const gatewayPos = { x: 310, y: 145 }
+  const nodeYPositions =
+    nodes.length <= 1
+      ? [145]
+      : nodes.map((_, i) => 42 + (i * 206) / (nodes.length - 1))
+
+  return (
+    <Card
+      title="Interactive Network Topology"
+      sub="Live device classification. Select a device to inspect its telemetry."
+      right={
+        <div className="flex items-center gap-2">
+          <SourceBadge source="live" />
+          {fsm && (
+            <span className="tabular-mono rounded-full border border-[rgba(148,220,255,0.2)] bg-[rgba(8,25,40,0.6)] px-2.5 py-0.5 text-[11px] font-semibold text-[#34D399]">
+              FSM: {fsm}
+            </span>
+          )}
+        </div>
+      }
+    >
+      <div className="grid gap-4 xl:grid-cols-12">
+        {/* Topology Canvas */}
+        <div className="relative overflow-hidden rounded-xl border border-[rgba(148,220,255,0.12)] bg-[rgba(4,14,26,0.38)] p-2 xl:col-span-8">
+          {nodes.length === 0 ? (
+            <div className="flex h-[260px] items-center justify-center text-[13px] text-[#91A9BD]">
+              No active LAN devices reported by the gateway yet.
+            </div>
+          ) : (
+            <svg viewBox="0 0 760 290" className="block h-auto w-full select-none" role="group" aria-label="Interactive HALO-Walk network topology">
+              <defs>
+                <filter id="softCyan" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* WAN link: Internet <-> HALO Gateway */}
+              <path
+                id="wan-path"
+                d={`M ${internetPos.x + 42} ${internetPos.y} L ${gatewayPos.x - 52} ${gatewayPos.y}`}
+                stroke="rgba(34, 211, 238, 0.45)"
+                strokeWidth="2.5"
+                strokeDasharray="6 4"
+                className="flow-fast"
+                fill="none"
+              />
+              {/* WAN motion indicates a reported shaper. */}
+              {dlRate != null && <>
+              <circle className="motion-reduce:hidden" r="4" fill="#22D3EE" filter="url(#softCyan)">
+                <animateMotion dur="1.8s" repeatCount="indefinite" path={`M ${internetPos.x + 42} ${internetPos.y} L ${gatewayPos.x - 52} ${gatewayPos.y}`} />
+              </circle>
+              <circle className="motion-reduce:hidden" r="3" fill="#38BDF8">
+                <animateMotion dur="2.4s" repeatCount="indefinite" path={`M ${gatewayPos.x - 52} ${gatewayPos.y} L ${internetPos.x + 42} ${internetPos.y}`} />
+              </circle>
+
+              </>}
+              {/* WAN Shaper Rate Pill */}
+              <g transform={`translate(${(internetPos.x + gatewayPos.x) / 2 - 4}, ${internetPos.y - 22})`}>
+                <rect x="-46" y="-12" width="92" height="20" rx="10" fill="rgba(6, 20, 34, 0.85)" stroke="rgba(148, 220, 255, 0.2)" />
+                <text x="0" y="2" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="#BAE6FD">
+                  {dlRate != null ? `↓${fmt(dlRate, 0)} ↑${fmt(ulRate, 0)}M` : "WAN LINK"}
+                </text>
+              </g>
+
+              {/* Internet Node */}
+              <g transform={`translate(${internetPos.x}, ${internetPos.y})`}>
+                <circle r="36" fill="rgba(8, 25, 40, 0.72)" stroke="rgba(148, 220, 255, 0.25)" strokeWidth="1.5" />
+                <circle r="24" fill="none" stroke="rgba(34, 211, 238, 0.35)" strokeWidth="1" strokeDasharray="3 3" />
+                <text x="0" y="-2" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#F0F8FF">
+                  INTERNET
+                </text>
+                <text x="0" y="13" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="#91A9BD">
+                  WAN
+                </text>
+              </g>
+
+              {/* HALO Gateway Node */}
+              <g transform={`translate(${gatewayPos.x}, ${gatewayPos.y})`}>
+                <circle r="48" fill="rgba(10, 34, 54, 0.82)" stroke="#22D3EE" strokeWidth="1.75" filter="url(#softCyan)" />
+                <circle r="38" fill="none" stroke="rgba(56, 189, 248, 0.35)" strokeWidth="1" />
+                <text x="0" y="-6" textAnchor="middle" fontSize="12" fontWeight="700" fill="#F0F8FF">
+                  HALO
+                </text>
+                <text x="0" y="9" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="#22D3EE">
+                  GATEWAY
+                </text>
+                <text x="0" y="23" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="#91A9BD">
+                  CAKE + QoS
+                </text>
+              </g>
+
+              {/* Gateway -> Device Curves & Animated Class Packets */}
+              {nodes.map((node, i) => {
+                const ny = nodeYPositions[i]
+                const nx = 540
+                const color = CLS_COLOR[node.cls] ?? "#91A9BD"
+                const isSel = selected?.id === node.id
+                const pathD = `M ${gatewayPos.x + 48} ${gatewayPos.y} C ${gatewayPos.x + 120} ${gatewayPos.y}, ${nx - 95} ${ny}, ${nx} ${ny}`
+                const dur = node.cls === "call" || node.cls === "gaming" ? "1.5s" : node.cls === "video" ? "2.1s" : "3.1s"
+
+                return (
+                  <g key={node.id}>
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={color}
+                      strokeOpacity={isSel ? 0.85 : 0.38}
+                      strokeWidth={isSel ? 2.4 : 1.5}
+                      strokeDasharray={node.cls === "bulk" ? "5 5" : undefined}
+                    />
+                    {/* Packet dot */}
+                    {node.throughputMbit != null && node.throughputMbit > 0 && <circle className="motion-reduce:hidden" r={isSel ? 4.2 : 3.2} fill={color}>
+                      <animateMotion
+                        dur={dur}
+                        repeatCount="indefinite"
+                        path={pathD}
+                      />
+                    </circle>}
+
+                    {/* Clickable Device Node */}
+                    <g
+                      transform={`translate(${nx}, ${ny - 20})`}
+                      className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={node.name}
+                      aria-pressed={isSel}
+                      onClick={() => setSelectedId(node.id)}
+                      onKeyDown={event => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault()
+                          setSelectedId(node.id)
+                        }
+                      }}
+                    >
+                      <rect
+                        width="206"
+                        height="40"
+                        rx="11"
+                        fill={isSel ? "rgba(18, 52, 78, 0.88)" : "rgba(8, 25, 40, 0.72)"}
+                        stroke={isSel ? "#22D3EE" : "rgba(148, 220, 255, 0.16)"}
+                        strokeWidth={isSel ? 1.5 : 1}
+                      />
+                      <circle cx="16" cy="20" r="4.5" fill={color} />
+                      <text x="28" y="17" fontSize="11.5" fontWeight="600" fill="#F0F8FF">
+                        {node.name.length > 20 ? node.name.slice(0, 19) + "…" : node.name}
+                      </text>
+                      <text x="28" y="31" fontSize="10" fontFamily="var(--font-mono)" fill="#91A9BD">
+                        {node.cls.toUpperCase()} · {node.throughputMbit != null ? `${fmt(node.throughputMbit, 1)}M` : "n/a"}
+                      </text>
+                    </g>
+                  </g>
+                )
+              })}
+            </svg>
+          )}
+        </div>
+
+        {/* Selected Device Inspector */}
+        <div className="flex flex-col justify-between rounded-xl border border-[rgba(148,220,255,0.14)] bg-[rgba(8,25,40,0.45)] p-4 xl:col-span-4">
+          {selected ? (
+            <>
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#22D3EE]">
+                    Device Inspector
+                  </span>
+                  <span
+                    className="badge"
+                    style={{
+                      background: "rgba(34, 211, 238, 0.12)",
+                      color: CLS_COLOR[selected.cls] ?? "#F0F8FF",
+                      border: `1px solid ${CLS_COLOR[selected.cls] ?? "rgba(148,220,255,0.2)"}`,
+                    }}
+                  >
+                    {selected.cls}
+                  </span>
+                </div>
+                <h4 className="mt-2 text-[15px] font-semibold text-[#F0F8FF]">{selected.name}</h4>
+                <p className="tabular-mono text-[12px] text-[#91A9BD]">{selected.ip}</p>
+
+                <dl className="mt-4 space-y-2.5 text-[12.5px]">
+                  <div className="flex items-center justify-between border-b border-[rgba(148,220,255,0.08)] pb-2">
+                    <dt className="text-[#91A9BD]">Throughput</dt>
+                    <dd className="tabular-mono font-semibold text-[#F0F8FF]">
+                      {selected.throughputMbit != null ? `${fmt(selected.throughputMbit, 2)} Mbit/s` : "n/a"}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-[rgba(148,220,255,0.08)] pb-2">
+                    <dt className="text-[#91A9BD]">Confidence</dt>
+                    <dd className="tabular-mono font-semibold text-[#34D399]">
+                      {selected.confidence != null ? `${Math.round(selected.confidence * 100)}%` : "n/a"}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-[rgba(148,220,255,0.08)] pb-2">
+                    <dt className="text-[#91A9BD]">Assigned Priority</dt>
+                    <dd className="font-medium text-[#38BDF8]">{selected.priority}</dd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <dt className="text-[#91A9BD]">Active Intent</dt>
+                    <dd className="tabular-mono text-[#F0F8FF]">
+                      {selected.intentRemainingS != null
+                        ? `${Math.floor(selected.intentRemainingS / 60)}m ${selected.intentRemainingS % 60}s left`
+                        : "None"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-1.5 pt-2 text-[11px] text-[#91A9BD]">
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#A78BFA]" />Call</span>
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#34D399]" />Gaming</span>
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#22D3EE]" />Video</span>
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#FBBF24]" />Bulk</span>
+              </div>
+            </>
+          ) : (
+            <p className="text-[13px] text-[#91A9BD]">Select a device node to inspect telemetry.</p>
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+}

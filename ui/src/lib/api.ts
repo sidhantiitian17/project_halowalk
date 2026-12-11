@@ -46,7 +46,7 @@ export interface MetricsSnapshot {
   devices: { device: string; download_mbit: number; top_flow_class: string | null; download_bytes: number | null; upload_bytes: number | null }[] | null
   fairness: { jain_index: number | null; active_hosts: number | null }
   leases: { lease_id: string; device: string | null; owner: string | null; cls: string | null; expires_in_s: number; enforcing: boolean | null }[] | null
-  events: { t: number; kind: string; direction: string | null; why: string | null; old_rate_mbit: number | null; new_rate_mbit: number | null; detect_s?: number | null; rollback_s?: number | null; verdict?: string | null }[] | null
+  events: { t: number; kind: string; direction: string | null; why: string | null; old_rate_mbit: number | null; new_rate_mbit: number | null; detect_s?: number | null; rollback_s?: number | null; verdict?: string | null; verified?: boolean | null }[] | null
 }
 
 export interface LanDevice {
@@ -56,7 +56,7 @@ export interface LanDevice {
   ipv6: string[]
   now_running: { flows: number; rate_mbit: number; cls: string | null; abstained: boolean; p: number | null; tin: string | null; ip: string } | null
   lease: { cls: string; owner: string; reason: string; granted_at: number; expires_at: number; source: string; lease_id: string } | null
-  override: { cls: string; until: number } | null
+  override: { cls: string; until: number; device?: string } | null
   suppressed_until: number | null
 }
 export interface DevicesResponse {

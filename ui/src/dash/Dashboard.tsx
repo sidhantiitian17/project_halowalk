@@ -88,8 +88,8 @@ export default function Dashboard({ page }: { page: string }) {
   }, [current.label])
   const Page = { overview: OverviewPage, link: LinkPage, queues: QueuesPage, devices: DevicesPage, intents: IntentsPage, classifier: ClassifierPage, safety: SafetyPage, experiments: ExperimentsPage, requirements: RequirementsPage }[current.id]
   return (
-    <div className="dash min-h-screen">
-      <div className="mx-auto flex max-w-[1500px] gap-5 p-3 md:p-5">
+    <div className={`dash min-h-screen ${mode === "live" ? "dash-glass" : ""}`}>
+      <div className="relative mx-auto flex max-w-[1500px] gap-5 p-3 md:p-5">
         <aside className={`${open ? "fixed inset-3 z-40 block" : "hidden"} card w-64 shrink-0 self-start p-4 lg:sticky lg:top-5 lg:block`}>
           <a href={IS_SITE ? "#top" : dashHref()} className="flex items-center gap-2 px-2 py-2">
             <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden><circle cx="13" cy="13" r="10" fill="none" stroke="#1e88e5" strokeWidth="2.5" /><circle cx="13" cy="13" r="3" fill="#1e88e5" /></svg>

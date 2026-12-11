@@ -6,6 +6,8 @@ import { formatDuration, parseDuration, plainReason, remainingSeconds } from "..
 import { Bar, Card, CLS_COLOR, Empty, Kpi, LineChart, TIN_COLOR } from "./ui"
 import type { Mode } from "./Dashboard"
 import { LayaPrompt } from "./laya"
+import { NetworkTopology } from "./NetworkTopology"
+import { ExperimentLab } from "./ExperimentLab"
 
 type PageProps = { mode: Mode }
 
@@ -72,6 +74,7 @@ const PROBE_HINT = "gateway ↔ reflector probes, last 60 s; not a per-app laten
 /* ------------------------------------------------------------------ Overview */
 export function OverviewPage({ mode }: PageProps) {
   const s = useSession()
+  const devices = usePolled<DevicesResponse>(mode === "live" ? "/v1/devices" : null)
   if (mode === "recorded") {
     return (
       <div className="space-y-5">
@@ -109,6 +112,7 @@ export function OverviewPage({ mode }: PageProps) {
               <Kpi label="Queue depth · download (worst tin)" value={maxQueueMs(m.tins?.dl)} unit="ms" badge={<LiveBadge />} hint="backlog bytes ÷ shaper rate" />
               <Kpi label="Fairness · Jain index" value={m.fairness?.jain_index} badge={<LiveBadge />} hint={`${fmt(m.fairness?.active_hosts)} active devices; 1.0 = equal shares`} />
             </div>
+            <NetworkTopology metrics={m} liveDevices={devices.data?.devices ?? []} />
             <Card title="Since this page opened" sub="Kept in this browser only; empties on reload. Gaps mean no sample.">
               <div className="grid gap-5 lg:grid-cols-2">
                 <LineChart yLabel="ms" series={[
@@ -357,6 +361,7 @@ function DeviceRow({ d, t0, received, limits, owner, onChange }: { d: LanDevice;
     if (!owner.trim()) return onChange("Enter your name first.")
     act("POST", "/v1/intents", { device: ip, cls, ttl, owner: owner.trim(), source: "ui" })
   }
+  const overrideDevice = d.override?.device
   const saveLabel = () => {
     if ((d.label ?? "") !== label.trim()) act("PUT", `/v1/devices/${d.mac}/label`, { label: label.trim() })
   }
@@ -379,7 +384,13 @@ function DeviceRow({ d, t0, received, limits, owner, onChange }: { d: LanDevice;
                     onClick={() => act("POST", "/v1/overrides", { device: ip, cls: c, ttl: 1800, source: "ui", reason: "dashboard correction" })}>{c}</button>
           ))}
         </div>}
-        {d.override && <p className="mt-1 text-[11px] text-violet-700">corrected to {d.override.cls}</p>}
+        {d.override && (
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-violet-700">corrected to {d.override.cls}</span>
+            {overrideDevice && <button type="button" disabled={busy} className="btn btn-ghost !px-2 !py-0.5"
+              onClick={() => act("DELETE", `/v1/overrides/${encodeURIComponent(overrideDevice)}?source=ui`)}>Undo correction</button>}
+          </div>
+        )}
       </td>
       <td className="td">
         {d.lease ? (
@@ -544,6 +555,38 @@ function FlowTable({ rows, onCorrect }: { rows: { device: string; proto: string;
 }
 
 /* ------------------------------------------------------------------ Safety & events */
+function RecoveryControls() {
+  const state = usePolled<{ lkg: string | null; enforcer_available: boolean }>("/v1/state", 5000)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState("")
+  const request = async (action: "rollback" | "safe-reset") => {
+    setBusy(true)
+    setMessage("")
+    try {
+      const r = await writeJson("POST", `/v1/${action}`)
+      setMessage(r.ok ? "Recovery queued. Check controller events for the verified outcome."
+        : `Recovery refused (HTTP ${r.status}): ${r.json?.detail ?? "gateway error"}`)
+      state.reload()
+    } catch {
+      setMessage("The gateway did not answer.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card title="Recovery controls" sub="Administrator actions. SAFE closes marking and latches conservative shaping." right={<LiveBadge />}>
+      <p className="mb-3 text-sm text-slate-600">
+        Checkpoint {state.data?.lkg ?? "n/a"} · CAKE {state.data?.enforcer_available ? "available" : "unavailable"}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button className="btn btn-ghost" disabled={busy || !state.data} onClick={() => request("rollback")}>Rollback to LKG</button>
+        <button className="btn btn-primary" disabled={busy || !state.data} onClick={() => request("safe-reset")}>Restore SAFE defaults</button>
+      </div>
+      {message && <p role="status" className="mt-3 text-sm">{message}</p>}
+    </Card>
+  )
+}
+
 export function SafetyPage({ mode }: PageProps) {
   if (mode === "recorded") {
     const ev = evidence.replays.events
@@ -566,13 +609,14 @@ export function SafetyPage({ mode }: PageProps) {
       {m => (
         <div className="space-y-5">
           <StatusStrip m={m} />
+          <RecoveryControls />
           <Card title="Controller events (since the last start, newest first)" right={<LiveBadge />}>
             {!m.events ? <Empty>No event log.</Empty> : m.events.length === 0 ? <Empty>No events yet.</Empty> : (
               <EventList rows={m.events.map(e => ({
                 t: new Date(e.t * 1000).toLocaleTimeString(), kind: e.kind,
                 text: e.kind === "rollback"
                   ? `verdict ${e.verdict ?? "n/a"} · detected in ${fmt(e.detect_s)} s · restored in ${fmt(e.rollback_s)} s`
-                  : [e.direction, e.why, e.new_rate_mbit != null ? `${fmt(e.old_rate_mbit)} → ${fmt(e.new_rate_mbit)} Mbit/s` : null].filter(Boolean).join(" · "),
+                  : [e.direction, e.why, e.verified == null ? null : e.verified ? "verified" : "verification failed", e.new_rate_mbit != null ? `${fmt(e.old_rate_mbit)} → ${fmt(e.new_rate_mbit)} Mbit/s` : null].filter(Boolean).join(" · "),
               }))} />
             )}
           </Card>
@@ -598,7 +642,12 @@ function EventList({ rows }: { rows: { t: string; kind: string; text: string }[]
 }
 
 /* ------------------------------------------------------------------ Experiments (all recorded numbers) */
-export function ExperimentsPage(_: PageProps) {
+export function ExperimentsPage({ mode }: PageProps) {
+  if (mode === "live") return <NeedLive>{() => <ExperimentLab />}</NeedLive>
+  return <RecordedExperiments />
+}
+
+function RecordedExperiments() {
   const [env, setEnv] = useState<"all" | Environment>("all")
   const [status, setStatus] = useState<"all" | "registered" | "post-hoc">("all")
   const rows = useMemo(() => Object.entries(evidence.claims).filter(([, c]) => (env === "all" || c.environment === env) && (status === "all" || c.status === status)), [env, status])

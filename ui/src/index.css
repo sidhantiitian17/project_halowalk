@@ -83,3 +83,14 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 
 /* unlayered so it wins over the Tailwind utility */
 .dash .bg-white { background-color: var(--dash-raised); }
+
+
+/* Live dashboard only. The explainer uses its original theme and assets. */
+.dash-glass {
+  background: linear-gradient(rgba(4, 14, 24, .35), rgba(3, 10, 18, .62)), url("./assets/earth-bg.jpg") center / cover fixed;
+}
+.dash-glass .card {
+  --dash-surface: rgba(8, 25, 40, .65);
+  --dash-line: rgba(148, 220, 255, .2);
+  backdrop-filter: blur(22px);
+}
