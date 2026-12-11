@@ -22,10 +22,13 @@ export interface DirLatency {
   excess_owd_p95_ms?: number | null
   jitter_ms?: number | null
 }
+export type HeartbeatStatus = "missing" | "stale" | "fresh"
+
 export interface MetricsSnapshot {
   sampled_at: number
   link: {
     fsm: string | null
+    heartbeat_status: HeartbeatStatus
     heartbeat_age_s: number | null
     enforcing: boolean | null
     dl: { shaper_mbit: number | null; capacity_mbit?: number | null; estimator_state?: string | null }
@@ -54,7 +57,7 @@ export interface LanDevice {
   label: string | null
   ipv4: string[]
   ipv6: string[]
-  now_running: { flows: number; rate_mbit: number; cls: string | null; abstained: boolean; p: number | null; tin: string | null; ip: string } | null
+  now_running: { flows: number; rate_mbit: number | null; cls: string | null; abstained: boolean; p: number | null; tin: string | null; ip: string } | null
   lease: { cls: string; owner: string; reason: string; granted_at: number; expires_at: number; source: string; lease_id: string } | null
   override: { cls: string; until: number; device?: string } | null
   suppressed_until: number | null
@@ -263,3 +266,5 @@ export async function writeJson(method: string, path: string, body?: unknown, cr
   }
   return { ok: r.ok, status: r.status, json }
 }
+
+export const MARKING_OFF_MESSAGE = "Marking is currently off."

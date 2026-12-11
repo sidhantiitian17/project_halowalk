@@ -52,6 +52,7 @@ def test_state_degrades_if_cake_missing(live, monkeypatch):
     response = live.get("/v1/state", headers=USER)
     assert response.status_code == 200
     assert response.json() == {"rate_dl": 20, "rate_ul": None, "lkg": None, "heartbeat": None,
+                               "heartbeat_status": "missing", "heartbeat_age_s": None, "fsm": None,
                                "enforcer_available": False, "can_administer": False}
 
 
@@ -76,13 +77,19 @@ def test_override_undo_checks_ownership_and_compensates(live, monkeypatch):
     assert api.load(api.OVR, None) == {}
 
 
+def publish_test_heartbeat(state_dir):
+    started = time.time() - 1
+    Path(state_dir, "owner.lock").write_text(json.dumps(
+        {"epoch": "current", "pid": 1, "start_ticks": 1, "started": started}))
+    Path(state_dir, "heartbeat").write_text(f"{time.time()} STEADY")
+
+
 @pytest.mark.parametrize("action", ["rollback", "safe-reset"])
 def test_recovery_queue_is_consumed(live, state_dir, monkeypatch, action):
     path = Path(state_dir, "recovery_request.json")
     assert live.post(f"/v1/{action}", headers=ADMIN).status_code == 409
     assert not path.exists()
-    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
-    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    publish_test_heartbeat(state_dir)
     checkpoint = {"hash": "checkpoint", "params": {"autorate": False, "promote_p": 0.9}}
     Path(state_dir, "lkg.json").write_text(json.dumps(checkpoint))
     response = live.post(f"/v1/{action}", headers=ADMIN)
@@ -173,8 +180,7 @@ def test_hardware_hold_issues_distinct_root_only_tokens(tmp_path, monkeypatch, c
 
 
 def test_recovery_publication_failure_preserves_previously_accepted_policy(live, monkeypatch, state_dir):
-    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
-    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    publish_test_heartbeat(state_dir)
     Path(state_dir, "lkg.json").write_text('{"hash":"checkpoint"}')
     assert live.post("/v1/policy", headers=ADMIN, json={"rate_dl": 40}).status_code == 202
     before = Path(state_dir, "txn_request.json").read_bytes()
@@ -187,8 +193,7 @@ def test_recovery_publication_failure_preserves_previously_accepted_policy(live,
 
 @pytest.mark.parametrize("later", [False, True])
 def test_committed_recovery_record_handles_deferred_policy_unlink(live, monkeypatch, state_dir, later):
-    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
-    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    publish_test_heartbeat(state_dir)
     checkpoint = {"hash": "checkpoint", "params": {"autorate": False, "promote_p": 0.9}}
     Path(state_dir, "lkg.json").write_text(json.dumps(checkpoint))
     path = Path(state_dir, "txn_request.json")

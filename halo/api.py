@@ -11,7 +11,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Re
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from halo import intent_log, owner, policy
-from halo.dashboard_metrics import DashboardMetrics
+from halo.dashboard_metrics import DashboardMetrics, controller_heartbeat
 from halo.experiment_status import rig_status
 from halo.enforcer import (
     KERNEL_ERRORS, LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
@@ -893,9 +893,12 @@ def _now_running(addrs, flows):
                 continue
     if not rows:
         return None
-    rate = lambda f: float(f.get("rate_dn") or 0.0)
+    def rate(flow):
+        return float(flow.get("rate_dn") or 0.0)
+
     firm = [f for f in rows if not f.get("abstain")]
-    out = {"flows": len(rows), "rate_mbit": round(sum(rate(f) for f in rows), 3)}
+    measured = [rate(f) for f in rows if f.get("rate_dn") is not None]
+    out = {"flows": len(rows), "rate_mbit": round(sum(measured), 3) if measured else None}
     if not firm:
         top = max(rows, key=rate)
         return {**out, "cls": None, "abstained": True, "p": None, "tin": top.get("tin"), "ip": str(top["key"][1])}
@@ -1042,13 +1045,10 @@ def state(admin: bool = Depends(can_administer)):
             rates[name] = enf.read_rate(dev)
         except KERNEL_ERRORS:
             rates[name] = None
-    try:
-        heartbeat = Path(STATE_DIR, "heartbeat").read_text()
-    except OSError:
-        heartbeat = None
+    heartbeat, _, status = controller_heartbeat(STATE_DIR, owner.read())
     return {**rates, "enforcer_available": all(rate is not None for rate in rates.values()),
             "lkg": load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash"), "heartbeat": heartbeat,
-            "can_administer": admin}
+            **status, "can_administer": admin}
 
 
 def admin_auth(authorization: str = Header(default="")):
@@ -1063,8 +1063,8 @@ def admin_auth(authorization: str = Header(default="")):
 
 def _queue_recovery(action, principal):
     record = owner.read()
-    age = owner.heartbeat_age(record) if record else None
-    if age is None or age > 3:
+    _, _, heartbeat = controller_heartbeat(STATE_DIR, record)
+    if heartbeat["heartbeat_status"] != "fresh":
         raise HTTPException(409, "controller_unavailable")
     lkg_hash = load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash") if action == "rollback" else None
     if action == "rollback" and not lkg_hash:

@@ -1174,8 +1174,9 @@ def test_run_loop_recovery_supersedes_the_prior_policy(loop_env, state_dir, monk
     c, _ = loop_env
     monkeypatch.setattr(api, "ADMINS", {"operator"})
     monkeypatch.setattr(api, "poke_controller", lambda: None)
-    monkeypatch.setattr(api.owner, "read", lambda: {"epoch": "current"})
-    monkeypatch.setattr(api.owner, "heartbeat_age", lambda _: 0)
+    from test_dashboard_live_actions import publish_test_heartbeat
+
+    publish_test_heartbeat(state_dir)
     checkpoint = {"hash": "checkpoint", "params": {"autorate": False, "promote_p": 0.9}}
     c.enf.lkg = checkpoint
     c.enf.rate = {C.LAN: 20, C.WAN: 10}

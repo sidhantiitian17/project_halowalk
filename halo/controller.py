@@ -716,7 +716,7 @@ class Ctl:
                 self.event("classify", key=key, cls=f["cls"], p=round(f["p"], 3), abstain=f["abstain"], tin=tin,
                            stage=f["stage"], age=round(age, 2))
             entry = {"key": key, "cls": f["cls"], "p": round(f["p"], 3), "abstain": f["abstain"], "tin": policy.TIN_NAME[tin],
-                     "stage": f["stage"], "override": f["ovr"], "rate_dn": round(f.get("rate", (0, 0))[1], 3),
+                     "stage": f["stage"], "override": f["ovr"], "rate_dn": round(f["rate"][1], 3) if "rate" in f else None,
                      "model": getattr(self.model, "version", a.classifier)}
             if (totals := f.get("tot")) is not None:
                 entry["bytes_up"], entry["bytes_dn"] = totals

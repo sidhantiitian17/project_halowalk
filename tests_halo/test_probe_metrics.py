@@ -184,11 +184,18 @@ def test_dashboard_receives_probe_values_and_conntrack_totals(fake_sh, state_dir
         ("fd00::2", "fd00:9::2", 1, 2, (100, 800)),
         ("fd00::2", "fd00:9::2", 2, 0, (20, 200)),
         ("10.0.0.2", "10.9.0.2", 1, 1, None),
+        ("10.0.0.3", "10.9.0.2", 1, None, None),
     ):
         key = ("tcp", device, port, remote, 443)
         ctl.flows[key] = {"proto": "tcp", "t0": now - 5, "seen": now, "cls": "other", "ovr": None,
-                          "p": 0.0, "abstain": True, "stage": 0, "tin": 2, "rate": (0, rate), "tot": totals}
+                          "p": 0.0, "abstain": True, "stage": 0, "tin": 2, "tot": totals}
+        if rate is not None:
+            ctl.flows[key]["rate"] = (0, rate)
     ctl.classify(now)
+    rows = json.loads((state / "flows.json").read_text())["flows"]
+    rates = {(row["key"][1], row["key"][2]): row["rate_dn"] for row in rows}
+    assert rates[("fd00::2", 2)] == 0
+    assert rates[("10.0.0.3", 1)] is None
     data = metrics.snapshot()
     latency = data["latency"]
     assert latency["rtt_p95_ms"] == 36

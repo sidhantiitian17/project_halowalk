@@ -3,6 +3,8 @@ import csv
 import heapq
 import json
 import math
+import os
+import stat
 import threading
 import time
 from pathlib import Path
@@ -17,7 +19,7 @@ TOP_DEVICES = 10
 MAX_EVENTS = 20
 FLOW_MAX_AGE_S = 10
 TIN_MAX_INTERVAL_S = 10
-HEARTBEAT_MAX_AGE_S = 5
+HEARTBEAT_MAX_AGE_S = 3
 UINT64_MAX = 2**64 - 1
 
 
@@ -67,25 +69,42 @@ def _tail(path, limit, *, with_header=False):
     return [header.decode("utf-8", "replace"), *rows] if with_header else rows
 
 
-def _heartbeat(state_dir, now, gate):
+def controller_heartbeat(state_dir, record):
+    """Use a valid, epoch-bound beat for both dashboard status and recovery admission."""
+    raw = state = timestamp = age = None
+    status = "missing"
     try:
-        with (state_dir / "heartbeat").open("r", encoding="utf-8") as f:
-            timestamp, state = f.read(128).split()
-        timestamp = _number(timestamp)
-        age = now - timestamp if timestamp is not None and 0 < timestamp <= now else None
+        with (Path(state_dir) / "heartbeat").open("r", encoding="utf-8") as f:
+            raw = f.read(128)
+            info = os.fstat(f.fileno())
+        now = time.time()
+        value, state = raw.split()
+        timestamp = _number(value)
+        # Heartbeat writers round the wall clock to milliseconds.
+        if (record and stat.S_ISREG(info.st_mode) and timestamp is not None
+                and record["started"] <= timestamp <= now + .001 and record["started"] < info.st_mtime <= now):
+            age = now - min(timestamp, info.st_mtime)
+            status = "stale" if age > HEARTBEAT_MAX_AGE_S else "fresh"
     except (OSError, ValueError):
-        age, state, timestamp = None, None, None
-    if age is None or age > HEARTBEAT_MAX_AGE_S:
-        state = None
+        pass
+    return raw, timestamp, {
+        "fsm": _label(state) if status == "fresh" else None,
+        "heartbeat_status": status,
+        "heartbeat_age_s": age,
+    }
+
+
+def _heartbeat(state_dir, now, gate):
+    record = owner.read()
+    _, timestamp, status = controller_heartbeat(state_dir, record)
     if gate is False:
         safe = _json_file(state_dir / "safe.json", 4096)
         if isinstance(safe, dict) and safe.get("verified") is True:
-            record = owner.read()
             safe_time = _number(safe.get("t"))
             if (record and safe.get("epoch") == record["epoch"] and safe_time is not None
                     and max(record["started"], timestamp or 0) <= safe_time <= now):
-                state = "SAFE"
-    return {"fsm": _label(state), "heartbeat_age_s": age, "enforcing": gate}
+                status["fsm"] = "SAFE"
+    return {**status, "enforcing": gate}
 
 
 def _probe_latency(path, now):

@@ -1,5 +1,6 @@
 """HALO v2 dashboard tests using fixed clocks, state files and a fake kernel."""
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
@@ -54,8 +55,16 @@ def flow(ip, rate, label="call"):
     return {"key": ["udp", ip, 12345, "10.9.0.3", 443], "cls": label, "rate_dn": rate}
 
 
+def write_heartbeat(state, stamp, label="STEADY", *, mtime=None):
+    beat = state / "heartbeat"
+    beat.write_text(f"{stamp} {label}")
+    modified = stamp if mtime is None else mtime
+    os.utime(beat, (modified, modified))
+    write_json(state / "owner.lock", {"epoch": "current", "pid": 1, "start_ticks": 1, "started": NOW - 30})
+
+
 def test_metrics_from_controller_files_and_kernel(client, sources):
-    (sources.state / "heartbeat").write_text(f"{NOW - 1} ADAPTING")
+    write_heartbeat(sources.state, NOW - 1, "ADAPTING")
     rows = [
         "t,r_dl,r_ul,c_dl,c_ul,st_dl,st_ul,ach_dl,ach_ul,d_dl,d_ul,bloat_dl,bloat_ul,fsm",
         f"{NOW - 61},20,4,30,5,STEADY,STEADY,8,2,777,777,0,0,STEADY",
@@ -87,7 +96,7 @@ def test_metrics_from_controller_files_and_kernel(client, sources):
     assert response.headers["x-content-type-options"] == "nosniff"
     data = response.json()
     assert data["link"] == {
-        "fsm": "ADAPTING", "heartbeat_age_s": 1.0, "enforcing": True,
+        "fsm": "ADAPTING", "heartbeat_status": "fresh", "heartbeat_age_s": 1.0, "enforcing": True,
         "dl": {"shaper_mbit": 20.0, "capacity_mbit": 25.0, "estimator_state": "DRAIN"},
         "ul": {"shaper_mbit": None, "capacity_mbit": 4.5, "estimator_state": "STEADY"},
     }
@@ -173,14 +182,14 @@ def test_intent_write_and_revoke_reflected_in_metrics(client, sources, monkeypat
 
 
 def test_watchdog_safe_overrides_stale_heartbeat(sources):
-    (sources.state / "heartbeat").write_text(f"{NOW - 20} STEADY")
-    write_json(sources.state / "owner.lock", {"epoch": "current", "pid": 1, "start_ticks": 1, "started": NOW - 30})
+    write_heartbeat(sources.state, NOW - 20)
     write_json(sources.state / "safe.json", {"epoch": "old", "t": NOW - 5, "verified": True})
     sources.kernel.gate = []
     assert sources.metrics.snapshot()["link"]["fsm"] is None
     write_json(sources.state / "safe.json", {"epoch": "current", "t": NOW - 5, "verified": True})
     sources.clock.monotonic += 1
-    assert sources.metrics.snapshot()["link"]["fsm"] == "SAFE"
+    link = sources.metrics.snapshot()["link"]
+    assert link["fsm"] == "SAFE" and link["heartbeat_status"] == "stale"
 
 
 def test_concurrent_refresh_and_output_bounds(sources):
@@ -268,3 +277,24 @@ def test_ui_source_renders_labels_as_text_only():
     assert not any(sink in text for sink in ("dangerouslySetInnerHTML", "innerHTML", "outerHTML", "insertAdjacentHTML",
                                              "document.write", "eval(", "new Function("))
     assert "localStorage" not in text and "sessionStorage" not in text and "document.cookie" not in text   # token in memory only
+
+
+@pytest.mark.parametrize(("offset", "text", "status", "age"), [
+    (None, None, "missing", None),
+    (-1, "invalid", "missing", None),
+    (-1, str(NOW + 1), "missing", None),
+    (-4, None, "stale", 4),
+    (-1, None, "fresh", 1),
+])
+def test_heartbeat_status_matches_recovery_admission(sources, client, monkeypatch, offset, text, status, age):
+    from halo import api
+    monkeypatch.setattr(api, "time", SimpleNamespace(time=lambda: NOW))
+    monkeypatch.setattr(api, "ADMIN_TOKEN", "recovery-admin")
+    if offset is not None:
+        write_heartbeat(sources.state, text or NOW + offset, mtime=NOW + offset)
+    metrics = client.get("/v1/metrics", headers=AUTH).json()["link"]
+    state = client.get("/v1/state", headers=AUTH).json()
+    assert (metrics["heartbeat_status"], metrics["heartbeat_age_s"]) == (status, age)
+    assert (state["heartbeat_status"], state["heartbeat_age_s"]) == (status, age)
+    recovery = client.post("/v1/safe-reset", headers={"Authorization": "Bearer recovery-admin"})
+    assert recovery.status_code == (202 if status == "fresh" else 409)

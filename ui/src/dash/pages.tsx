@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { apiAvailable, usePolled, useSession, writeJson, type DevicesResponse, type LanDevice, type MetricsSnapshot, type TinRow } from "../lib/api"
+import { apiAvailable, MARKING_OFF_MESSAGE, type HeartbeatStatus, usePolled, useSession, writeJson, type DevicesResponse, type LanDevice, type MetricsSnapshot, type TinRow } from "../lib/api"
 import { claim, evidence, fact, fmt, repoUrl, type Claim, type Environment } from "../lib/evidence"
 import { EnvBadge, SourceBadge, StatusBadge } from "../components/Badges"
 import { formatDuration, parseDuration, plainReason, remainingSeconds } from "../lib/intentPure.js"
@@ -174,9 +174,12 @@ function ArmTable({ rows }: { rows: [string, string][] }) {
 
 function StatusStrip({ m }: { m: MetricsSnapshot }) {
   const fsm = m.link?.fsm
+  const heartbeat = m.link?.heartbeat_status ?? "missing"
   const items = [
-    ["Controller state", fsm ?? "unknown (heartbeat stale)", fsm === "SAFE" ? "text-red-600" : fsm ? "text-emerald-700" : "text-amber-600"],
-    ["Heartbeat age", measurement(m.link?.heartbeat_age_s, "s"), ""],
+    ["Controller state", fsm ?? "Unavailable", fsm === "SAFE" ? "text-red-600" : fsm ? "text-emerald-700" : "text-amber-600"],
+    ["Controller heartbeat", heartbeat === "missing" ? "No valid heartbeat reported" :
+      heartbeat === "stale" ? `Stale · ${measurement(m.link.heartbeat_age_s, "s")}` : measurement(m.link.heartbeat_age_s, "s"),
+      heartbeat === "fresh" ? "" : "text-amber-600"],
     ["Marking gate", m.link?.enforcing == null ? "unknown" : m.link.enforcing ? "enforcing" : "closed", m.link?.enforcing === false ? "text-red-600" : ""],
     ["Shaper ↓ / ↑", [m.link?.dl?.shaper_mbit, m.link?.ul?.shaper_mbit].map(rate => measurement(rate, "Mbit/s")).join(" / "), ""],
     ["Active leases", m.leases?.length ?? "No lease data", ""],
@@ -378,7 +381,8 @@ function DeviceRow({ d, t0, received, limits, owner, onChange }: { d: LanDevice;
       const result = method === "PUT" ? "Device label saved." :
         path.startsWith("/v1/overrides") ? method === "DELETE" ? "Correction removed." : "Device class corrected." :
         method === "DELETE" ? "Priority cancelled." : method === "PATCH" ? "Priority timer updated." : "Priority started."
-      onChange(r.ok ? result : reasons.length ? reasons.map(plainReason).join(" ") : `The gateway refused the request (HTTP ${r.status}).`)
+      const saved = method === "PATCH" ? "Priority timer update saved." : path.startsWith("/v1/overrides") ? "Device correction saved." : "Priority timer saved."
+      onChange(r.ok ? r.json?.enforcing === false ? `${saved} ${MARKING_OFF_MESSAGE}` : result : reasons.length ? reasons.map(plainReason).join(" ") : `The gateway refused the request (HTTP ${r.status}).`)
     } catch {
       onChange("The request failed. The list below is re-read from the gateway.")
     } finally {
@@ -559,7 +563,10 @@ export function ClassifierPage({ mode }: PageProps) {
     try {
       const r = await writeJson("POST", "/v1/overrides", { device, cls, ttl: 600, source: "ui", reason: "dashboard correction" })
       const reasons: string[] = r.json?.reasons ?? (typeof r.json?.detail === "string" ? [r.json.detail] : [])
-      setMsg(r.ok ? `Corrected ${device} to ${cls} for 10 minutes.` : reasons.length ? reasons.map(plainReason).join(" ") : `Correction refused (HTTP ${r.status}).`)
+      const result = r.json?.enforcing === false
+        ? `Correction of ${device} to ${cls} saved for 10 minutes. ${MARKING_OFF_MESSAGE}`
+        : `Corrected ${device} to ${cls} for 10 minutes.`
+      setMsg(r.ok ? result : reasons.length ? reasons.map(plainReason).join(" ") : `Correction refused (HTTP ${r.status}).`)
     } catch {
       setMsg("The gateway did not confirm the correction. Check the refreshed flow list.")
     } finally {
@@ -603,7 +610,7 @@ function FlowTable({ rows, onCorrect, busy = false }: {
           </LiveCell>
           <LiveCell label="Confidence">{f.p == null ? "Not reported" : `${Math.round(f.p * 100)}%`}</LiveCell>
           <LiveCell label="Tin">{f.tin ?? "Not reported"}</LiveCell>
-          <LiveCell label="Download rate">{measurement(f.rate, "Mbit/s")}</LiveCell>
+          <LiveCell label="Download rate">{f.rate == null ? "Not measured yet" : measurement(f.rate, "Mbit/s")}</LiveCell>
           <LiveCell label="Correct to"><div className="flex flex-wrap gap-1">
             {CORRECTION_CLASSES.map(c => (
               <button key={c} type="button" disabled={busy} className="btn btn-ghost !px-2 !py-0.5 !text-[11.5px]"
@@ -634,12 +641,14 @@ function FlowTable({ rows, onCorrect, busy = false }: {
 
 /* ------------------------------------------------------------------ Safety & events */
 function RecoveryControls() {
-  const state = usePolled<{ lkg: string | null; heartbeat: string | null; enforcer_available: boolean; can_administer: boolean }>("/v1/state", 5000)
+  const state = usePolled<{ lkg: string | null; heartbeat_status: HeartbeatStatus; enforcer_available: boolean; can_administer: boolean }>("/v1/state", 5000)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [credential, setCredential] = useState("")
   const disabledReason = busy ? "Sending recovery request…" : state.error ? "Gateway state unavailable."
-    : !state.data ? "Waiting for gateway state…" : !state.data.heartbeat ? "No controller heartbeat reported."
+    : !state.data ? "Waiting for gateway state…"
+    : state.data.heartbeat_status === "stale" ? "Controller heartbeat is stale."
+    : state.data.heartbeat_status !== "fresh" ? "No valid controller heartbeat reported."
     : !state.data.can_administer && !credential.trim() ? "Enter the admin credential to enable recovery." : null
   const rollbackReason = disabledReason ?? (state.data?.lkg ? null : "No last-known-good checkpoint recorded.")
   const request = async (action: "rollback" | "safe-reset") => {
@@ -670,9 +679,10 @@ function RecoveryControls() {
         </p>}
       {state.data && !state.data.can_administer && <AdminCredential value={credential} onChange={setCredential} />}
       <div className="flex flex-wrap gap-2">
-        <button className="btn btn-ghost" disabled={Boolean(rollbackReason)} aria-describedby={disabledReason ? "recovery-reason" : undefined} onClick={() => request("rollback")}>Rollback to LKG</button>
+        <button className="btn btn-ghost" disabled={Boolean(rollbackReason)} aria-describedby={disabledReason ? "recovery-reason" : rollbackReason ? "rollback-reason" : undefined} onClick={() => request("rollback")}>Rollback to LKG</button>
         <button className="btn btn-primary" disabled={Boolean(disabledReason)} aria-describedby={disabledReason ? "recovery-reason" : undefined} onClick={() => request("safe-reset")}>Restore SAFE defaults</button>
       </div>
+      {!disabledReason && rollbackReason && <p id="rollback-reason" className="mt-2 text-xs text-slate-500">{rollbackReason}</p>}
       {disabledReason && <p id="recovery-reason" className="mt-2 text-xs text-slate-500">{disabledReason}</p>}
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}
     </Card>

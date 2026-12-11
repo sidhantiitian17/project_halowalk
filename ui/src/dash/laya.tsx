@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { writeJson, type LanDevice } from "../lib/api"
+import { MARKING_OFF_MESSAGE, writeJson, type LanDevice } from "../lib/api"
 import { formatDuration, parseDuration, plainReason } from "../lib/intentPure.js"
 import { Card } from "./ui"
 
@@ -127,7 +127,9 @@ export function LayaPrompt({ owner, devices, deviceError, onApplied }: {
       else if (action === "extend") r = await writeJson("PATCH", `/v1/intents/${selected.mac}`, { owner: owner.trim(), delta_s: ttl, source: "laya", reason })
       else r = await writeJson("POST", "/v1/overrides", { device: addr(selected), cls: "bulk", ttl, source: "laya", reason })
       if (r.ok) {
-        setMessage({ ok: true, text: `Done: ${summary(action, cls, name(selected), ttl)}.` })
+        const change = summary(action, cls, name(selected), ttl)
+        setMessage({ ok: true, text: r.json?.enforcing === false
+          ? `Saved: ${change}. ${MARKING_OFF_MESSAGE}` : `Done: ${change}.` })
         setProposal(null)
         onApplied()
       } else {
