@@ -1168,15 +1168,17 @@ def test_main_rejects_non_positive_or_non_finite_shadow_timeout(monkeypatch, tmp
 
 
 @pytest.mark.parametrize("with_later_policy", [False, True])
-def test_run_loop_recovery_supersedes_the_prior_policy(loop_env, state_dir, monkeypatch, with_later_policy):
+def test_run_loop_recovery_supersedes_the_prior_policy(loop_env, state_dir, monkeypatch, with_later_policy, fake_sh):
     from halo import api
 
     c, _ = loop_env
     monkeypatch.setattr(api, "ADMINS", {"operator"})
+    monkeypatch.setattr(api.owner, "holds_lock", lambda record: record is not None)
     monkeypatch.setattr(api, "poke_controller", lambda: None)
     from test_dashboard_live_actions import publish_test_heartbeat
 
     publish_test_heartbeat(state_dir)
+    fake_sh.gate = C._enf_mod.OPEN_GATE
     checkpoint = {"hash": "checkpoint", "params": {"autorate": False, "promote_p": 0.9}}
     c.enf.lkg = checkpoint
     c.enf.rate = {C.LAN: 20, C.WAN: 10}
@@ -1192,8 +1194,91 @@ def test_run_loop_recovery_supersedes_the_prior_policy(loop_env, state_dir, monk
     api.save(os.path.join(state_dir, "lkg.json"), checkpoint)
     api.push_policy(api.Policy(rate_dl=40), "operator")
     assert api.manual_rollback("operator")["accepted"]
-    assert not os.path.exists(os.path.join(state_dir, "txn_request.json"))
+    assert os.path.exists(os.path.join(state_dir, "txn_request.json"))
     if with_later_policy:
         api.push_policy(api.Policy(rate_dl=50), "operator")
     c._run()
     assert observed == (["rollback", {"rate_dl": 50.0}] if with_later_policy else ["rollback"])
+
+
+def test_kernel_safe_ignores_contended_grants_and_heartbeat_errors(loop_env, state_dir, monkeypatch, fake_sh):
+    from pathlib import Path
+    from halo import owner
+
+    c, _ = loop_env
+    hb = Path(state_dir, "heartbeat")
+    hb.write_text("last heartbeat")
+    c._hb_fd = os.open(hb, os.O_WRONLY)
+    owner_fd = owner.acquire()
+    owner.publish(owner_fd, time.time() - 1)
+    live_write = os.pwrite
+    kernel_done = threading.Event()
+    errors = []
+
+    def fail_heartbeat(fd, data, offset):
+        assert fake_sh.gate == [] and fake_sh.qdisc[LAN]["mbit"] == c.a.safe_dl
+        kernel_done.set()
+        raise OSError("heartbeat disk failure")
+
+    def apply_safe():
+        try:
+            c.enter_safe("test contention")
+        except Exception as ex:
+            errors.append(ex)
+
+    th = threading.Thread(target=apply_safe)
+    try:
+        fake_sh.gate = C._enf_mod.OPEN_GATE
+        with C.grant_lock(state_dir), c._tin_lock, monkeypatch.context() as fault:
+            fault.setattr(C.os, "pwrite", fail_heartbeat)
+            th.start()
+            assert kernel_done.wait(2), "kernel SAFE waited for grants.lock"
+            th.join(2)
+            assert not th.is_alive() and not errors
+            assert c.enf.latched and c.fsm == "SAFE"
+            assert hb.read_text() == "last heartbeat"
+            assert events(c, "heartbeat_error")
+        assert os.pwrite is live_write
+        assert c._publish_heartbeat(time.time())
+        assert hb.read_text().endswith(" SAFE")
+    finally:
+        if th.ident:
+            th.join(3)
+        os.close(owner_fd)
+
+
+def test_combined_fsm_change_and_fast_promotion_collects_and_bursts(loop_env, state_dir, monkeypatch):
+    c, _ = loop_env
+    c.a.reflectors = ["192.0.2.1"]
+    c.a.sentinel = 1
+    c.gov = C.ProbeGovernor(20.0, 2.0, .1, .25, t0=0)
+    c.autorate = False
+    sent = FakeSent()
+    sent.efd = c._mwake[0]
+    monkeypatch.setattr(S.Sentinel, "load", classmethod(lambda cls, *args, **kw: sent))
+    stages = []
+
+    def wait(readable, *args):
+        stages.append(("was armed", c._calm_fsm))
+        sent._tel = "final_calm_sample\n"
+        c.fsm = "VERIFYING"
+        c.gov.force(time.time())
+        c.stop = True
+        return ([c._mwake[0]], [], [])
+
+    monkeypatch.setattr(C.select, "select", wait)
+    monkeypatch.setattr(c, "govern", lambda *args: None)
+    original_collect = c.sent_collect
+
+    def collect(*args, **kw):
+        stages.append(("collect", kw.get("calm", True), sent.fast[-1]))
+        return original_collect(*args, **kw)
+
+    monkeypatch.setattr(c, "sent_collect", collect)
+    c._run()
+    assert ("was armed", "STEADY") in stages
+    assert sent.fast[-1] == (.05, .4, True)
+    assert stages[-1] == ("collect", True, (.05, .4, True))
+    c.tel.flush()
+    assert "final_calm_sample" in open(c.tel.name).read()
+    assert open(os.path.join(state_dir, "heartbeat")).read().endswith(" VERIFYING")

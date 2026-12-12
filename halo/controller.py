@@ -287,8 +287,26 @@ def est_params(spec, **fixed):
     return EstParams(**kw)
 
 
+def _read_recovery(path):
+    try:
+        with open(path) as f:
+            request = json.load(f)
+    except FileNotFoundError:
+        return None
+    except ValueError:
+        return {}
+    return request if isinstance(request, dict) else {}
+
+
+def _recovery_epoch_valid(request, record, now):
+    expiry = request.get("expires_at")
+    return bool(record and request.get("epoch") == record["epoch"]
+                and isinstance(expiry, (int, float)) and expiry > now)
+
+
 class Ctl:
     _hb_fd = None
+    _safe_latch_fd = None
     _calm_fsm = None
 
     def __init__(self, a, *, enforcer_factory=Enforcer):
@@ -790,7 +808,7 @@ class Ctl:
     def _commit_tins(self, now, inputs, decisions, refresh, overrides_changed):
         """Publish this batch's state only after its kernel marks are confirmed."""
         with grant_lock(STATE_DIR, blocking=False) as acquired:
-            if not acquired:
+            if not acquired or getattr(self, "fsm", None) == "SAFE":
                 return False, set(), False, []
             return self._write_tins(now, inputs, decisions, refresh, overrides_changed)
 
@@ -1117,39 +1135,44 @@ class Ctl:
             self.fsm = "STEADY"
 
     def recover_from_dashboard(self, path, now):
-        # Share the API's lock while claiming the request. Run recovery on the controller thread.
+        # Requests are published with atomic rename. Start valid SAFE requests
+        # even when a grant is holding the lock used to acknowledge requests.
+        request = _read_recovery(path)
+        record = owner.read()
+        if (request and request.get("action") == "safe_reset"
+                and _recovery_epoch_valid(request, record, now)
+                and request != getattr(self, "_applied_safe_request", None)):
+            self.enter_safe("dashboard_requested")
+            self._applied_safe_request = request
+
         with grant_lock(STATE_DIR, blocking=False) as acquired:
             if not acquired:
                 return
-            try:
-                with open(path) as f:
-                    request = json.load(f)
-            except FileNotFoundError:
+            current = _read_recovery(path)
+            if current is None or current != request:
                 return
-            except ValueError:
-                request = {}
+            action = request.get("action")
+            lkg = self.enf.lkg if action == "rollback" else None
+            if not _recovery_epoch_valid(request, owner.read(), now):
+                rejected = "stale_dashboard_request"
+            elif action == "rollback" and (self.fsm == "SAFE" or not lkg or request.get("lkg_hash") != lkg["hash"]):
+                rejected = "checkpoint_unavailable_or_changed"
+            elif action not in ("rollback", "safe_reset"):
+                rejected = "checkpoint_unavailable_or_changed"
+            else:
+                rejected = None
             try:
-                revision = request.get("supersedes_policy") if isinstance(request, dict) else None
+                revision = request.get("supersedes_policy")
                 policy_path = os.path.join(STATE_DIR, "txn_request.json")
-                if revision is not None and owner.file_revision(policy_path) == revision:
+                if not rejected and revision is not None and owner.file_revision(policy_path) == revision:
                     os.unlink(policy_path)
                 os.unlink(path)
             except OSError:
-                # Keep the recovery record pending so its older policy cannot be consumed.
                 return
-        record = owner.read()
-        if not isinstance(request, dict):
-            request = {}
-        action = request.get("action")
-        if not record or request.get("epoch") != record["epoch"] or request.get("expires_at", 0) <= now:
-            self.event("recovery_rejected", why="stale_dashboard_request")
+        if rejected:
+            self.event("recovery_rejected", why=rejected)
             return
         if action == "safe_reset":
-            self.enter_safe("dashboard_requested")
-            return
-        lkg = self.enf.lkg
-        if action != "rollback" or self.fsm == "SAFE" or not lkg or request.get("lkg_hash") != lkg["hash"]:
-            self.event("recovery_rejected", why="checkpoint_unavailable_or_changed")
             return
         self.txn = self._pending_cut = None
         try:
@@ -1166,22 +1189,49 @@ class Ctl:
             self.enter_safe("manual_rollback_failed")
 
     def enter_safe(self, why):
-        with self.__dict__.setdefault("_tin_lock", threading.Lock()):
-            # Serialize the latch and heartbeat with API recovery admission. Kernel
-            # repair can take longer than the status update and runs outside this lock.
-            with grant_lock(STATE_DIR):
-                self.fsm, self.autorate, self.txn, self.vid_on = "SAFE", False, None, False
-                self._pending_cut = None
-                self._promoted, self._promoted_dl, self.voice_dl = {}, {}, 0.0
-                self.enf.latched = True
-                if self._hb_fd is not None:
-                    self._publish_heartbeat(time.time())
+        # Closing the gate makes any in-flight grant or classifier mark inert.
+        # Neither the grants lock nor the classifier lock may delay kernel SAFE.
+        self.fsm, self.autorate, self.txn, self.vid_on = "SAFE", False, None, False
+        self._pending_cut = None
+        self.enf.latched = True
+        # Signal the admission latch on an already-open descriptor. Failure
+        # must never prevent the attempt to close the kernel gate.
+        latch_error = None
+        if self._safe_latch_fd is not None:
+            try:
+                owner.latch_safe(self._safe_latch_fd)
+            except OSError as ex:
+                latch_error = ex
+        tin_lock = self.__dict__.setdefault("_tin_lock", threading.Lock())
+        acquired = tin_lock.acquire(blocking=False)
+        try:
             result = safe_state(self.a.safe_dl, self.a.safe_ul)
+        finally:
+            if acquired:
+                tin_lock.release()
+        if latch_error:
+            self.event("safe_latch_error", why=str(latch_error)[:200])
         self._safe_verified = bool(result and result["verified"])
         self._safe_check_at = time.monotonic() + 2
         self.event("safe_state", why=why, verified=self._safe_verified)
+        if self._hb_fd is not None and self._calm_fsm is None:
+            self._publish_heartbeat(time.time())
+        self._safe_mark_cleanup = True
+        self._clear_safe_marks()
+
+    def _clear_safe_marks(self):
+        lock = self.__dict__.setdefault("_tin_lock", threading.Lock())
+        if lock.acquire(blocking=False):
+            try:
+                self.vid_on = False
+                self._promoted, self._promoted_dl, self.voice_dl = {}, {}, 0.0
+                self._safe_mark_cleanup = False
+            finally:
+                lock.release()
 
     def maintain_safe(self):
+        if getattr(self, "_safe_mark_cleanup", False):
+            self._clear_safe_marks()
         if time.monotonic() < self._safe_check_at:
             return
         dl, ul = self.a.safe_dl, self.a.safe_ul
@@ -1457,14 +1507,15 @@ class Ctl:
         self._run()
 
     def _publish_heartbeat(self, now):
-        if self._calm_fsm is not None:
-            # Wait for the native writer to park before replacing its heartbeat.
-            self.sent.disarm()
-            self._calm_fsm = None
-            self.sent.set_fast(1.0 / self.gov.fast_hz, 0.4)
         msg = ("%.3f %s" % (now, self.fsm)).encode()
-        os.pwrite(self._hb_fd, msg, 0)
-        os.ftruncate(self._hb_fd, len(msg))
+        try:
+            if os.pwrite(self._hb_fd, msg, 0) != len(msg):
+                raise OSError("short heartbeat write")
+            os.ftruncate(self._hb_fd, len(msg))
+        except OSError as ex:
+            self.event("heartbeat_error", why=str(ex)[:200])
+            return False
+        return True
 
     def _run(self):
         rate_loop_thread()
@@ -1518,6 +1569,7 @@ class Ctl:
         with open(hb, "w") as f:
             f.write("%.3f STARTING" % time.time())
         self._hb_fd = os.open(hb, os.O_WRONLY)
+        self._safe_latch_fd = owner.open_safe_latch(STATE_DIR)
         self.enf.open_gate()
         while not self.stop:
             # event-driven: the tick length follows the governor (a.tick when active, quiet_tick when calm) and a prober
@@ -1596,12 +1648,14 @@ class Ctl:
             e1, e2 = self.est["dl"], self.est["ul"]
             if gov.enabled:
                 self.govern(now, ach, peak, dt)
-            if self._calm_fsm is not None and self._calm_fsm != self.fsm:
-                self._publish_heartbeat(time.time())
-            if self._calm_fsm is not None and (gov.is_fast(now) or self.txn is not None):
-                sent.set_fast(1.0 / gov.fast_hz, 0.4, True)
+            promote = gov.is_fast(now) or self.txn is not None
+            if self._calm_fsm is not None and (promote or self._calm_fsm != self.fsm):
+                sent.set_fast(1.0 / gov.fast_hz, 0.4, promote)
                 self._calm_fsm = None
-                _, last_b, last_t = self.sent_collect(now, ach, peak)   # whatever the C thread saw until it switched
+                alert, last_b, last_t = self.sent_collect(now, ach, peak)
+                if alert == _sentinel.AL_ERROR:
+                    self.sent_failed("C thread reported an error")
+                    sent = None
             self.n_tick += 1
             self.n_tick_fast += gov.is_fast(now)
             if (self._calm_fsm is None and self.socks and not gov.is_fast(now)
@@ -1616,15 +1670,16 @@ class Ctl:
                            cpu_main=round(time.thread_time(), 2), cpu_slow=round(self.cpu_slow, 2), cpu_poll=round(self.cpu_poll, 2),
                            slow_runs=self.n_slow, slow_polls=self.n_slow_poll,
                            ct_in_c=sent is not None and not getattr(self, "_ct_c_broken", False))
+            heartbeat_written = False
             if self._calm_fsm is None:
                 self.tel.write("%.3f,%.3f,%.3f,%.3f,%.3f,%s,%s,%.3f,%.3f,%.2f,%.2f,%d,%d,%s\n" % (
                     now, e1.rate, e2.rate, e1.c_est, e2.c_est, e1.state, e2.state, ach["dl"], ach["ul"],
                     e1.last_delta, e2.last_delta, e1.bloat(now), e2.bloat(now), self.fsm))
-                self._publish_heartbeat(time.time())
+                heartbeat_written = self._publish_heartbeat(time.time())
             if now - t_flush >= 1.0:                       # telemetry is block-buffered, flushed once a second
                 self.tel.flush()
                 t_flush = now
-            if (sent is not None and self._calm_fsm is None and gov.enabled and not self.stop and self.txn is None
+            if (sent is not None and heartbeat_written and gov.enabled and not self.stop and self.txn is None
                     and self.fsm != "VERIFYING" and not gov.is_fast(time.time())):
                 # calm: hand the probing / byte counting / telemetry / heartbeat to the C thread
                 sent.arm(self.sent_params(now, ach, peak))
@@ -1646,6 +1701,9 @@ class Ctl:
         if self._hb_fd is not None:
             os.close(self._hb_fd)
             self._hb_fd = None
+        if self._safe_latch_fd is not None:
+            os.close(self._safe_latch_fd)
+            self._safe_latch_fd = None
         try:
             self.tel.flush()
         except Exception:

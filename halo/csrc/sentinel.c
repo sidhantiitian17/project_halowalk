@@ -79,12 +79,16 @@ static struct {
 
 static double rt(void) { struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }
 
-static void push(int kind, double t, double a, double b, int ri) {          /* caller holds no lock */
-    pthread_mutex_lock(&G.mu);
+static void push_locked(int kind, double t, double a, double b, int ri) {
     int nh = (G.rhead + 1) % RING;
     if (nh == G.rtail) G.rtail = (G.rtail + 1) % RING;                      /* overwrite oldest */
     G.ring[G.rhead] = (hs_event){ t, a, b, kind, ri };
     G.rhead = nh;
+}
+
+static void push(int kind, double t, double a, double b, int ri) {
+    pthread_mutex_lock(&G.mu);
+    push_locked(kind, t, a, b, ri);
     pthread_mutex_unlock(&G.mu);
 }
 
@@ -241,8 +245,12 @@ void *sentinel_thread(void *arg) {
                     ach[d] += al * (inst[d] - ach[d]);
                     double dec = peak[d] * exp(-dt / p.peak_tau); peak[d] = ach[d] > dec ? ach[d] : dec;
                 }
-                push(EV_ACH, now, ach[0], ach[1], 0);
                 pthread_mutex_lock(&G.mu);
+                if (!G.armed || G.stop || G.fast || G.gen != mygen) {
+                    pthread_mutex_unlock(&G.mu);
+                    continue;
+                }
+                push_locked(EV_ACH, now, ach[0], ach[1], 0);
                 if (G.tlen < TELCAP - 256)
                     G.tlen += snprintf(G.tel + G.tlen, TELCAP - G.tlen, "%.3f,%.3f,%.3f,%.3f,%.3f,%s,%s,%.3f,%.3f,%.2f,%.2f,%d,%d,%s\n",
                         now, p.rate[0], p.rate[1], p.c_est[0], p.c_est[1], p.st[0], p.st[1], ach[0], ach[1], ld[0], ld[1], 0, 0, p.fsm);
@@ -251,11 +259,12 @@ void *sentinel_thread(void *arg) {
                 uint64_t lv = G.live;
                 if (lv != G.last_live) { G.last_live = lv; G.last_live_t = now; }
                 int fresh = now - G.last_live_t <= p.gate_s;
-                pthread_mutex_unlock(&G.mu);
-                if (fresh && G.fd_hb >= 0) {                                /* heartbeat only while Python is alive */
+                /* Transfer heartbeat and final calm samples together with set_fast(). */
+                if (fresh && G.fd_hb >= 0) {
                     char hb[48]; int n = snprintf(hb, sizeof hb, "%.3f %s", now, p.fsm);
                     if (pwrite(G.fd_hb, hb, n, 0) == n && n != G.hb_len) { if (ftruncate(G.fd_hb, n) == 0) G.hb_len = n; }
                 }
+                pthread_mutex_unlock(&G.mu);
                 for (int d = 0; d < 2; d++) {
                     if (peak[d] > 0.5 * p.rate[d] && ach[d] < p.collapse * p.rate[d] && ach[d] <= 0.8 * peak[d]) alert = AL_COLLAPSE;
                     else if (p.rate[d] < 0.999 * p.rmax[d] && ach[d] >= 0.9 * p.load_thresh * p.rate[d] && now >= p.hold_until[d] - 0.5) alert = AL_PROBEUP;
@@ -446,7 +455,7 @@ void hs_set_fast(double fast_s, double late_s, int burst) {
 /* calm mode: hs_arm (from FAST or parked) */
 void hs_arm(const hs_params *p) {
     pthread_mutex_lock(&G.mu);
-    G.p = *p; G.st.alert = 0; G.st.armed = 1; G.fast = 0; G.burst = 0; G.gen++;
+    G.p = *p; G.hb_len = -1; G.st.alert = 0; G.st.armed = 1; G.fast = 0; G.burst = 0; G.gen++;
     G.st.ach[0] = p->ach[0]; G.st.ach[1] = p->ach[1]; G.st.peak[0] = p->peak[0]; G.st.peak[1] = p->peak[1];
     G.armed = 1; G.parked = 0;
     pthread_cond_broadcast(&G.cv);

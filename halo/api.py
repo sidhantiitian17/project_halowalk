@@ -11,10 +11,10 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Re
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from halo import intent_log, owner, policy
-from halo.dashboard_metrics import DashboardMetrics, controller_heartbeat
+from halo.dashboard_metrics import DashboardMetrics, recovery_status
 from halo.experiment_status import rig_status
 from halo.enforcer import (
-    KERNEL_ERRORS, LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open,
+    KERNEL_ERRORS, LAN, LEASE_UDP_DL, LEASE_UDP_UL, STATE_DIR, WAN, Enforcer, check_safe, gate_open, gate_status,
     grant_lock, lease_timeout, override_timeout, sh,
 )
 
@@ -1045,7 +1045,7 @@ def state(admin: bool = Depends(can_administer)):
             rates[name] = enf.read_rate(dev)
         except KERNEL_ERRORS:
             rates[name] = None
-    heartbeat, _, status = controller_heartbeat(STATE_DIR, owner.read())
+    heartbeat, status, _ = recovery_status(STATE_DIR, owner.read())
     return {**rates, "enforcer_available": all(rate is not None for rate in rates.values()),
             "lkg": load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash"), "heartbeat": heartbeat,
             **status, "can_administer": admin}
@@ -1063,11 +1063,11 @@ def admin_auth(authorization: str = Header(default="")):
 
 def _queue_recovery(action, principal):
     record = owner.read()
-    _, _, heartbeat = controller_heartbeat(STATE_DIR, record)
-    if heartbeat["heartbeat_status"] != "fresh":
-        raise HTTPException(409, "controller_unavailable")
-    if action == "rollback" and heartbeat["fsm"] == "SAFE":
+    _, heartbeat, active = recovery_status(STATE_DIR, record)
+    if action == "rollback" and (heartbeat["fsm"] == "SAFE" or (active and gate_status() is False)):
         raise HTTPException(409, "controller_safe_restart_required")
+    if not active:
+        raise HTTPException(409, "controller_unavailable")
     lkg_hash = load(os.path.join(STATE_DIR, "lkg.json"), {}).get("hash") if action == "rollback" else None
     if action == "rollback" and not lkg_hash:
         raise HTTPException(404, "no_lkg_policy_recorded")
@@ -1077,18 +1077,13 @@ def _queue_recovery(action, principal):
     if pending.get("epoch") == record["epoch"] and pending.get("expires_at", 0) > now:
         raise HTTPException(409, "recovery_already_queued")
     policy_path = Path(STATE_DIR, "txn_request.json")
-    # Publication commits recovery and invalidation together. Cleanup of that exact revision is retryable.
+    # Only the controller may invalidate this revision after accepting the recovery.
     try:
         policy_revision = owner.file_revision(policy_path)
         owner.write_json(path.name, {"action": action, "epoch": record["epoch"], "lkg_hash": lkg_hash,
                                      "expires_at": now + 10, "supersedes_policy": policy_revision})
     except OSError as error:
         raise HTTPException(503, "recovery_queue_write_failed") from error
-    if policy_revision is not None:
-        try:
-            policy_path.unlink(missing_ok=True)
-        except OSError:
-            pass  # The controller retries before consuming this recovery record.
     poke_controller()
     _note("recovery_queued", source="api", owner=principal, action=action, lkg_hash=lkg_hash)
     return {"accepted": True, "action": action, "lkg_hash": lkg_hash}

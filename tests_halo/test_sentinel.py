@@ -458,10 +458,12 @@ def test_safe_recovery_replaces_quiet_native_heartbeat(tmp_path, fake_sh, state_
     state = Path(state_dir)
     safe_entered, allow_repair = threading.Event(), threading.Event()
 
+    apply_safe = controller.safe_state
+
     def safe_state(dl, ul):
         safe_entered.set()
         assert allow_repair.wait(5), "test did not release SAFE repair"
-        return {"verified": True}
+        return apply_safe(dl, ul)
 
     monkeypatch.setattr(controller, "safe_state", safe_state)
     thread = threading.Thread(target=c.run, daemon=True)
@@ -487,6 +489,8 @@ def test_safe_recovery_replaces_quiet_native_heartbeat(tmp_path, fake_sh, state_
         assert grant.status_code == 202
         assert safe_entered.wait(3)
         assert not c.n_sent_alerts
+        assert fake_sh.gate == controller._enf_mod.OPEN_GATE
+        assert (state / "heartbeat").read_text().endswith(" STEADY")
         during = client.get("/v1/state", headers=viewer).json()
         assert during["fsm"] == "SAFE" and during["heartbeat_status"] == "fresh"
         assert during["lkg"] == before["lkg"]
@@ -494,17 +498,20 @@ def test_safe_recovery_replaces_quiet_native_heartbeat(tmp_path, fake_sh, state_
         policy = state / "txn_request.json"
         queued = '{"rate_dl": 20}'
         policy.write_text(queued)
+        recovery_path = state / "recovery_request.json"
+        pending_safe = recovery_path.read_bytes()
         rejected = client.post("/v1/rollback", headers=admin)
         assert rejected.status_code == 409
         assert rejected.json() == {"detail": "controller_safe_restart_required"}
         assert policy.read_text() == queued
-        assert not (state / "recovery_request.json").exists()
+        assert recovery_path.read_bytes() == pending_safe
 
         allow_repair.set()
         deadline = time.monotonic() + 3
         while c._calm_fsm != "SAFE" and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert c._calm_fsm == "SAFE"
+        assert not recovery_path.exists()
         hb = state / "heartbeat"
         published = hb.stat().st_mtime_ns
         while hb.stat().st_mtime_ns == published and thread.is_alive() and time.monotonic() < deadline:
@@ -518,3 +525,61 @@ def test_safe_recovery_replaces_quiet_native_heartbeat(tmp_path, fake_sh, state_
         c._on_usr1()
         thread.join(5)
         c.close()
+
+
+def test_set_fast_waits_for_overlapping_native_heartbeat(tmp_path, refl):
+    """Hold the C thread inside pwrite while Python requests the fast handoff."""
+    from pathlib import Path
+
+    sentinel_source = Path(S.__file__).parent / "csrc" / "sentinel.c"
+    wrapper = tmp_path / "delayed.c"
+    library = tmp_path / "delayed.so"
+    wrapper.write_text(f"""
+#define pwrite delayed_pwrite
+#include "{sentinel_source}"
+#undef pwrite
+#include <stdatomic.h>
+
+static atomic_int delayed, release_write;
+int test_write_started(void) {{ return atomic_load(&delayed); }}
+void test_release_write(void) {{ atomic_store(&release_write, 1); }}
+
+ssize_t delayed_pwrite(int fd, const void *buf, size_t len, off_t offset) {{
+    atomic_store(&delayed, 1);
+    while (!atomic_load(&release_write)) usleep(1000);
+    return syscall(SYS_pwrite64, fd, buf, len, offset);
+}}
+""")
+    subprocess.run(["cc", "-shared", "-fPIC", "-pthread", str(wrapper), "-o", str(library), "-lm"], check=True)
+    hb = tmp_path / "heartbeat"
+    sent = S.Sentinel.load(["127.0.0.1"], "lo", str(hb), port=refl.port, path=str(library))
+    assert sent is not None
+    started, finished = threading.Event(), threading.Event()
+
+    def promote():
+        started.set()
+        sent.set_fast(.05, .4, True)
+        hb.write_text("new SAFE")
+        finished.set()
+
+    th = threading.Thread(target=promote)
+    try:
+        sent.arm(_params())
+        deadline = time.monotonic() + 2
+        while not sent.lib.test_write_started() and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert sent.lib.test_write_started()
+        th.start()
+        assert started.wait(1)
+        assert not finished.wait(.15), "Python took over before the native write completed"
+        sent.lib.test_release_write()
+        assert finished.wait(2)
+        for _ in range(4):
+            sent.bump()
+            time.sleep(.05)
+            assert hb.read_text() == "new SAFE"
+    finally:
+        sent.lib.test_release_write()
+        if th.ident:
+            th.join(2)
+        sent.stop()

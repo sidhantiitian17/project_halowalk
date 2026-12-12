@@ -918,7 +918,6 @@ def safe_state(dl, ul):
 
 
 def _safe_state(dl, ul):
-    invalidate_safe()
     errors = []
     nft_hung = False
     try:
@@ -943,8 +942,12 @@ def _safe_state(dl, ul):
         errors.append(str(ex))
     result = _result(closed, shaped, errors)
     rec = owner.read()
-    owner.write_json("safe.json", dict(t=time.time(), epoch=rec["epoch"] if rec else None,
-                                      rate_dl=dl, rate_ul=ul, **result))
+    try:
+        owner.write_json("safe.json", dict(t=time.time(), epoch=rec["epoch"] if rec else None,
+                                          rate_dl=dl, rate_ul=ul, **result))
+    except OSError as ex:
+        errors.append(str(ex))
+        return _result(closed, shaped, errors)
     return result
 
 

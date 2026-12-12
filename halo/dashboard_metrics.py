@@ -95,16 +95,28 @@ def controller_heartbeat(state_dir, record):
     }
 
 
-def _heartbeat(state_dir, now, gate):
-    record = owner.read()
-    _, timestamp, status = controller_heartbeat(state_dir, record)
-    if gate is False:
-        safe = _json_file(state_dir / "safe.json", 4096)
-        if isinstance(safe, dict) and safe.get("verified") is True:
-            safe_time = _number(safe.get("t"))
-            if (record and safe.get("epoch") == record["epoch"] and safe_time is not None
-                    and max(record["started"], timestamp or 0) <= safe_time <= now):
-                status["fsm"] = "SAFE"
+def recovery_status(state_dir, record):
+    """Resolve watchdog and controller state against the same ownership epoch."""
+    raw, _, status = controller_heartbeat(state_dir, record)
+    safe = _json_file(Path(state_dir) / "safe.json", 4096)
+    now = time.time()
+    if record and isinstance(safe, dict) and safe.get("epoch") == record["epoch"]:
+        safe_time = _number(safe.get("t"))
+        if (safe_time is not None and record["started"] <= safe_time <= now
+                and (safe.get("verified") is True or safe.get("gate_closed") is True)):
+            status["fsm"] = "SAFE"
+    active = status["heartbeat_status"] == "fresh" and owner.holds_lock(record)
+    if active and owner.safe_latched(state_dir):
+        status["fsm"] = "SAFE"
+    if status["heartbeat_status"] == "fresh" and not active:
+        status["heartbeat_status"] = "missing"
+        if status["fsm"] != "SAFE":
+            status["fsm"] = None
+    return raw, status, active
+
+
+def _heartbeat(state_dir, gate):
+    _, status, _ = recovery_status(state_dir, owner.read())
     return {**status, "enforcing": gate}
 
 
@@ -352,7 +364,7 @@ class DashboardMetrics:
         devices, fairness = _devices(self.state_dir / "flows.json", now)
         return {
             "sampled_at": now,
-            "link": {**_heartbeat(self.state_dir, now, gate), **link},
+            "link": {**_heartbeat(self.state_dir, gate), **link},
             "latency": latency if latency is not None else legacy_latency,
             "tins": tins,
             "devices": devices,

@@ -22,6 +22,7 @@ def write_json(path, contents):
 
 @pytest.fixture
 def sources(fake_sh, state_dir, tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard_metrics.owner, "holds_lock", lambda record: record is not None)
     state = Path(state_dir)
     out = tmp_path / "ctl"
     out.mkdir()
@@ -313,3 +314,31 @@ def test_estimator_expiry_is_independent_of_heartbeat(client, sources, age, avai
     assert link["dl"]["estimator_state"] == ("DRAIN" if available else None)
     assert link["ul"]["capacity_mbit"] == (4 if available else None)
     assert link["ul"]["estimator_state"] == ("STEADY" if available else None)
+
+
+def test_watchdog_safe_refuses_rollback_with_fresh_residual_beat(client, sources, monkeypatch):
+    from halo import api
+
+    # Simulate the watchdog taking over after the recorded controller released its flock.
+    monkeypatch.setattr(api.owner, "holds_lock", lambda record: False)
+    monkeypatch.setattr(api, "ADMIN_TOKEN", "recovery-admin")
+    write_heartbeat(sources.state, NOW - .25)
+    write_json(sources.state / "safe.json", {"epoch": "current", "t": NOW - .1, "verified": True})
+    write_json(sources.state / "lkg.json", {"hash": "checkpoint"})
+    pending = sources.state / "txn_request.json"
+    pending.write_text('{"rate_dl":20}')
+    sources.kernel.gate = []
+    before = client.get("/v1/state", headers=AUTH).json()
+    assert before["fsm"] == "SAFE" and before["heartbeat_age_s"] == .25
+    assert before["heartbeat_status"] != "fresh"
+    assert client.get("/v1/metrics", headers=AUTH).json()["link"]["fsm"] == "SAFE"
+    admin = {"Authorization": "Bearer recovery-admin"}
+    refusal = client.post("/v1/rollback", headers=admin)
+    assert refusal.status_code == 409 and refusal.json()["detail"] == "controller_safe_restart_required"
+    assert pending.read_text() == '{"rate_dl":20}'
+    assert not (sources.state / "recovery_request.json").exists()
+
+    # With no SAFE record the residual heartbeat still cannot authorize changes.
+    (sources.state / "safe.json").unlink()
+    refusal = client.post("/v1/rollback", headers=admin)
+    assert refusal.status_code == 409 and refusal.json()["detail"] == "controller_unavailable"

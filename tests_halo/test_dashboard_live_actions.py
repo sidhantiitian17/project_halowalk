@@ -17,7 +17,8 @@ USER = {"Authorization": "Bearer test-user"}
 
 
 @pytest.fixture
-def live(state_dir, monkeypatch):
+def live(state_dir, monkeypatch, fake_sh):
+    monkeypatch.setattr(api.owner, "holds_lock", lambda record: record is not None)
     monkeypatch.setattr(api, "PRINCIPALS", {"test-admin": "admin", "test-user": "user"})
     monkeypatch.setattr(api, "ADMINS", {"admin"})
     monkeypatch.setattr(api, "OVR", str(Path(state_dir, "overrides.json")))
@@ -220,9 +221,8 @@ def test_committed_recovery_record_handles_deferred_policy_unlink(live, monkeypa
     path = Path(state_dir, "txn_request.json")
     assert live.post("/v1/policy", headers=ADMIN, json={"rate_dl": 40}).status_code == 202
     revision = api.owner.file_revision(path)
-    with monkeypatch.context() as fault:
-        fault.setattr(Path, "unlink", Mock(side_effect=PermissionError("deferred unlink")))
-        assert live.post("/v1/rollback", headers=ADMIN).status_code == 202
+    assert live.post("/v1/rollback", headers=ADMIN).status_code == 202
+    assert json.loads(path.read_text()) == {"rate_dl": 40.0}
     request = Path(state_dir, "recovery_request.json")
     assert json.loads(request.read_text())["supersedes_policy"] == revision
     if later:
@@ -231,6 +231,12 @@ def test_committed_recovery_record_handles_deferred_policy_unlink(live, monkeypa
                                                    rate={api.LAN: 20, api.WAN: 10}),
                                fsm="STEADY", event=Mock(),
                                est={"dl": SimpleNamespace(rate=50), "ul": SimpleNamespace(rate=30)})
+    if not later:
+        with monkeypatch.context() as fault:
+            fault.setattr(controller.os, "unlink", Mock(side_effect=PermissionError("deferred unlink")))
+            controller.Ctl.recover_from_dashboard(instance, request, time.time())
+        assert request.exists() and path.exists()
+        instance.enf.rollback.assert_not_called()
     controller.Ctl.recover_from_dashboard(instance, request, time.time())
     assert not request.exists()
     if later:
@@ -273,3 +279,19 @@ def test_experiment_status_reads_cli_namespace_identity(live, tmp_path, monkeypa
     assert live.get(endpoint, headers=USER).json()["state"] == "unavailable"
     assert manifest.read_bytes() == stale
     popen.assert_not_called()
+
+
+def test_rollback_queued_before_safe_cannot_consume_policy(live, state_dir):
+    publish_test_heartbeat(state_dir)
+    checkpoint = {"hash": "checkpoint"}
+    api.save(str(Path(state_dir, "lkg.json")), checkpoint)
+    assert live.post("/v1/policy", headers=ADMIN, json={"rate_dl": 40}).status_code == 202
+    policy = Path(state_dir, "txn_request.json")
+    original = policy.read_bytes()
+    assert live.post("/v1/rollback", headers=ADMIN).status_code == 202
+    path = Path(state_dir, "recovery_request.json")
+    instance = SimpleNamespace(fsm="SAFE", enf=SimpleNamespace(lkg=checkpoint, rollback=Mock()), event=Mock())
+    controller.Ctl.recover_from_dashboard(instance, path, time.time())
+    assert policy.read_bytes() == original and not path.exists()
+    instance.enf.rollback.assert_not_called()
+    instance.event.assert_called_once_with("recovery_rejected", why="checkpoint_unavailable_or_changed")

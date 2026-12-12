@@ -67,6 +67,40 @@ def heartbeat_age(rec):
     return None
 
 
+def open_safe_latch(state_dir):
+    return os.open(os.path.join(state_dir, "safe.lock"), os.O_CREAT | os.O_RDONLY | os.O_CLOEXEC, 0o600)
+
+
+def latch_safe(fd):
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def safe_latched(state_dir):
+    """Observe the live controller's SAFE latch without waiting for it."""
+    try:
+        with open(os.path.join(state_dir, "safe.lock"), "rb") as latch:
+            fcntl.flock(latch, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except OSError:
+        pass
+    return False
+
+
+def holds_lock(rec):
+    """Check that the recorded process still holds the current owner inode."""
+    try:
+        if rec is None or start_ticks(rec["pid"]) != rec["start_ticks"]:
+            return False
+        st = os.stat(os.path.join(STATE_DIR, "owner.lock"))
+        lock_id = "%02x:%02x:%d" % (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino)
+        with open("/proc/locks") as f:
+            return any(line.split()[1:6] == ["FLOCK", "ADVISORY", "WRITE", str(rec["pid"]), lock_id]
+                       for line in f) and read() == rec
+    except (OSError, ValueError, KeyError, IndexError):
+        return False
+
+
 def fence(rec):
     """Signal only the recorded controller, using its pinned process identity."""
     if rec is None:
