@@ -93,8 +93,8 @@ def verify_uplink(run, uplink):
 def discover_uplink(run):
     radio = channel(run, WIFI_STA, "managed")
     ch, freq = radio[:2]
-    if not 5000 < freq < 5900:
-        raise RuntimeError(f"{WIFI_STA} must be associated on 5 GHz")
+    if not (5000 < freq < 5900 or 2400 < freq < 2500):
+        raise RuntimeError(f"{WIFI_STA} must be associated on 2.4 or 5 GHz")
     routes = state.json_cmd(run, "ip", "-j", "-4", "route", "get", INTERNET)
     gateway = "192.0.2.1" if run.dry else (routes[0].get("gateway") if routes else None)
     if not gateway:
@@ -166,7 +166,7 @@ def sta_resolvers(run):
 def hostapd_config(uplink, control, password):
     config = [
         f"interface={WIFI_AP}", "driver=nl80211", f"ctrl_interface={control}",
-        f"ssid={SSID}", "hw_mode=a", f"channel={uplink.channel}", "auth_algs=1",
+        f"ssid={SSID}", "hw_mode=g" if uplink.frequency < 2500 else "hw_mode=a", f"channel={uplink.channel}", "auth_algs=1",
         "wpa=2", "wpa_key_mgmt=WPA-PSK", "rsn_pairwise=CCMP",
     ]
     width = uplink.width
