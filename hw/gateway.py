@@ -17,6 +17,7 @@ Failure, signals, the stop file and HALO_GATEWAY_MAX_S (default 4 hours) all end
 IPv4 only: the reviewed AP, NAT and forwarding code has no IPv6 path.
 """
 
+import subprocess
 import argparse
 from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
@@ -256,6 +257,10 @@ class Gateway:
             if site_dir := os.environ.get("HALO_SITE_DIR"):
                 api_env["HALO_SITE_DIR"] = site_dir
             processes.enter_context(children.service(PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
+            # A fresh controller only learns flows from new conntrack entries; drop the household's
+            # existing entries so ongoing calls and streams re-register (NAT re-creates them on the next packet).
+            if not run.dry:
+                subprocess.run(["conntrack", "-D", "-s", network.subnet], capture_output=True, check=False)
             if not self.announced and not run.dry:
                 self.announced = True
                 emit(ready_line(network, self.passphrase))
