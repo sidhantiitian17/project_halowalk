@@ -199,7 +199,8 @@ def password_file(run, owner):
         print(f"# Generate a fresh WPA2 passphrase in a 0600 file under {folder}.", flush=True)
         return folder / "wifi-passphrase-<random>", "<generated>"
     run.call("runuser", "-u", owner.pw_name, "--", "mkdir", "-p", "-m", "700", folder)
-    password = secrets.token_urlsafe(24)
+    # Short, easy to type on a TV remote: 10 characters, no look-alikes (0/o, 1/l), about 50 bits.
+    password = "".join(secrets.choice("abcdefghijkmnpqrstuvwxyz23456789") for _ in range(10))
     fd, name = tempfile.mkstemp(prefix="wifi-passphrase-", dir=folder, text=True)
     with os.fdopen(fd, "w") as stream:
         os.fchown(stream.fileno(), owner.pw_uid, owner.pw_gid)
