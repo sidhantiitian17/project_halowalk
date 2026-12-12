@@ -125,7 +125,7 @@ export default function Dashboard({ page }: { page: string }) {
 
   const Page = { overview: OverviewPage, link: LinkPage, queues: QueuesPage, devices: DevicesPage, intents: IntentsPage, classifier: ClassifierPage, safety: SafetyPage, experiments: ExperimentsPage, requirements: RequirementsPage }[current.id]
   return (
-    <div className={`dash min-h-screen ${mode === "live" ? "dash-glass" : ""}`}>
+    <div className="dash dash-glass min-h-screen">
       <div className="relative mx-auto grid max-w-[1500px] gap-4 p-3 md:p-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-5">
         <a href="#dashboard-content" onClick={event => {
           event.preventDefault()
