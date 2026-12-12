@@ -245,6 +245,7 @@ class AccessPoint:
         self.receipt = {} if receipt is None else receipt
         self.host = host
         self.processes = {}
+        self.passphrase_path = None
 
     def save(self, **fields):
         self.receipt.update(fields)
@@ -297,6 +298,7 @@ class AccessPoint:
         forwarding = run.call("sysctl", "-n", FORWARD, capture=True).strip()
         owner = pwd.getpwuid(ROOT.stat().st_uid)
         path, password = password_file(run, owner)
+        self.passphrase_path = path
         ident = str(uuid4()) if not run.dry else "<temporary-uuid>"
         self.save(uuid=ident, uplink=asdict(self.uplink), ifindex=None, host=self.host,
                   original_forwarding=forwarding)

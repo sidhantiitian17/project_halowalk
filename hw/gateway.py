@@ -1,0 +1,307 @@
+"""Hold HALO-Walk up as the household gateway for a live product demonstration.
+
+Every device that joins the same-radio access point (SSID HALO-Walk-WiFi) reaches the real ISP only through HALO:
+hostapd and dnsmasq (DHCP for any number of clients) and NAT come from the reviewed hw.wifi_ap code, the unchanged
+HALO engine shapes the AP interface (download) and the Wi-Fi uplink (upload), and the intent API serves /ui/ on the
+AP gateway address. No client is singled out: there is no MAC or address guard.
+
+    sudo env HALO_PYTHON=... python -B -m hw.gateway            # or add --dry-run to print the plan only
+    echo 20      | sudo tee /run/halo-gateway/rate              # plan rate in Mbit/s, 1..1000
+    echo static  | sudo tee /run/halo-gateway/mode              # static CAKE at the plan rate (or: halo)
+    sudo touch /run/halo-gateway/stop                           # tear down; restore is verified against the snapshot
+
+The plan rate is a deliberate setting: CAKE shapes the line to that rate so a 100 -> 20 Mbit/s plan change can be
+shown on a faster real line. It is not a measurement of the ISP. A rate or mode change restarts the arm (verified
+restore of the previous arm, then a fresh install), so the dashboard reconnects for a few seconds.
+Failure, signals, the stop file and HALO_GATEWAY_MAX_S (default 4 hours) all end in the same verified restore.
+IPv4 only: the reviewed AP, NAT and forwarding code has no IPv6 path.
+"""
+
+import argparse
+from contextlib import ExitStack, contextmanager
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import secrets
+import signal
+import stat
+import sys
+import time
+import traceback
+
+from hw import run as hw, state, wifi_ap
+from hw.common import (
+    PYTHON, STOP_SIGNALS, WIFI_AP, WIFI_STA, Runner, cleanup_signals, on_signal, root_only, write_json,
+)
+
+CTL = Path("/run/halo-gateway")
+RATE_MIN, RATE_MAX = 1, 1000
+MODES = ("static", "halo")
+DEFAULT_RATE, DEFAULT_MODE = 100, "halo"
+DEFAULT_MAX_S = 4 * 3600
+POLL_S = 0.5
+CLASS = "gateway (all access-point clients, real ISP via the Wi-Fi uplink)"
+
+
+def parse_rate(text):
+    """Integer Mbit/s in RATE_MIN..RATE_MAX, nothing else."""
+    text = text.strip()
+    if not (text.isascii() and text.isdigit()) or not RATE_MIN <= int(text) <= RATE_MAX:
+        raise ValueError(f"rate must be an integer from {RATE_MIN} to {RATE_MAX} Mbit/s")
+    return int(text)
+
+
+def parse_mode(text):
+    text = text.strip().lower()
+    if text not in MODES:
+        raise ValueError(f"mode must be one of {', '.join(MODES)}")
+    return text
+
+
+def max_seconds(environ=os.environ):
+    raw = environ.get("HALO_GATEWAY_MAX_S", "")
+    if not raw:
+        return float(DEFAULT_MAX_S)
+    try:
+        value = float(raw)
+    except ValueError:
+        value = 0.0
+    if not 0 < value < float("inf"):
+        raise ValueError("HALO_GATEWAY_MAX_S must be a positive number of seconds")
+    return value
+
+
+def initial(environ=os.environ):
+    rate = parse_rate(environ.get("HALO_GATEWAY_RATE", str(DEFAULT_RATE)))
+    mode = parse_mode(environ.get("HALO_GATEWAY_MODE", DEFAULT_MODE))
+    return mode, rate
+
+
+def prepare_control(ctl=CTL):
+    """Create the root-only control folder and the two credential files; return (dashboard, admin) tokens."""
+    ctl.mkdir(mode=0o700, exist_ok=True)
+    info = ctl.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
+        raise RuntimeError(f"{ctl} must be a directory owned by the current user")
+    ctl.chmod(0o700)
+    for name in ("stop", "rate", "mode"):
+        (ctl / name).unlink(missing_ok=True)
+    tokens = []
+    for name in ("token", "admin-token"):
+        token = secrets.token_hex(16)
+        fd = os.open(ctl / name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w") as stream:
+            os.fchmod(stream.fileno(), 0o600)
+            stream.write(token + "\n")
+        tokens.append(token)
+    return tuple(tokens)
+
+
+def clear_control(ctl=CTL):
+    for name in ("token", "admin-token", "stop", "rate", "mode"):
+        (ctl / name).unlink(missing_ok=True)
+    try:
+        ctl.rmdir()
+    except OSError:
+        pass
+
+
+def take_control(ctl, name, parse, log):
+    """Consume one control file; return the parsed value or None. Bad input is logged and discarded."""
+    path = ctl / name
+    try:
+        if not stat.S_ISREG(path.lstat().st_mode):
+            path.unlink()
+            log("rejected", control=name, value="<not a regular file>")
+            return None
+        with path.open() as stream:
+            text = stream.read(64)
+        path.unlink(missing_ok=True)
+    except FileNotFoundError:
+        return None
+    try:
+        return parse(text)
+    except ValueError as error:
+        log("rejected", control=name, value=repr(text.strip()[:32]), reason=str(error))
+        return None
+
+
+def make_log(path, *, echo=True):
+    def log(event, **fields):
+        now = time.time()
+        stamp = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        line = f"{stamp} {now:.3f} {event} " + " ".join(f"{key}={value}" for key, value in fields.items())
+        line = line.rstrip()
+        if path is not None:
+            with path.open("a") as stream:
+                stream.write(line + "\n")
+        if echo:
+            print(f"GATEWAY {line}", flush=True)
+    return log
+
+
+def serve(ctl, open_session, log, *, mode, rate, max_s, now=time.monotonic, sleep=time.sleep, poll=POLL_S):
+    """Run one arm at a time until the stop file, the deadline, a signal or an error.
+
+    open_session(mode, rate) returns a context manager; leaving it restores that arm and verifies the restore.
+    """
+    stack = ExitStack()
+    deadline = now() + max_s
+    reason = "stop file"
+    try:
+        stack.enter_context(open_session(mode, rate))
+        log("arm", mode=mode, plan_rate_mbit=rate, note="deliberate plan-rate setting, not an ISP measurement")
+        while not (ctl / "stop").exists():
+            if now() >= deadline:
+                reason = f"maximum duration {max_s:g} s"
+                break
+            new_rate = take_control(ctl, "rate", parse_rate, log)
+            new_mode = take_control(ctl, "mode", parse_mode, log)
+            target = (new_mode or mode, new_rate or rate)
+            if target != (mode, rate):
+                with cleanup_signals():
+                    stack.close()
+                stack = ExitStack()
+                mode, rate = target
+                stack.enter_context(open_session(mode, rate))
+                log("arm", mode=mode, plan_rate_mbit=rate,
+                    note="deliberate plan-rate setting, not an ISP measurement")
+            elif new_rate or new_mode:
+                log("unchanged", mode=mode, plan_rate_mbit=rate)
+            sleep(poll)
+        log("stopping", reason=reason)
+    finally:
+        with cleanup_signals():
+            stack.close()
+
+
+class Gateway:
+    def __init__(self, run, out, uplink, network, tokens):
+        self.run, self.out, self.uplink, self.network = run, out, uplink, network
+        self.token, self.admin = tokens
+        self.count = 0
+        self.passphrase = None
+        self.announced = False
+        hw.mkdir(run, out / "api-data")
+
+    @contextmanager
+    def session(self, mode, rate):
+        """One arm (static CAKE or the HALO controller) plus the API, under its own verified checkpoint."""
+        run, network = self.run, self.network
+        self.count += 1
+        folder = self.out / f"arm-{self.count:03d}-{mode}-{rate}mbit"
+        upload = float(os.environ.get("HALO_GATEWAY_UL_MBIT", rate))
+        wifi_ap.verify_uplink(run, self.uplink)
+        hw.mkdir(run, folder)
+        hw.describe(run, folder, "physical", **{"class": CLASS}, arm=mode, plan_mbit=[rate, upload],
+                    lan=network.lan, wan=WIFI_STA, subnet=network.subnet, gateway=True,
+                    plan_note="deliberate plan-rate setting")
+        with hw.checkpoint(run, folder / "host") as (baseline, journal), hw.services() as processes:
+            if not run.dry:
+                state.check_original(baseline, wan=WIFI_STA, lan=network.lan, wifi=True)
+            journal.claim(modules=True)
+            hw.start_arm(run, folder, "physical", mode, WIFI_STA, journal, processes, network=network,
+                         rates=(float(rate), upload))
+            api_env = {"HALO_LAN": network.lan, "HALO_WAN": WIFI_STA, "HALO_LAN_CIDRS": network.subnet,
+                       "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
+                       "HALO_DATA_DIR": str(self.out / "api-data"), "HALO_API_TOKEN": self.token,
+                       "HALO_DASHBOARD_AUTOLOGIN": "1", "HALO_API_BIND": network.host_source,
+                       "HALO_API_ADMIN_TOKEN": self.admin}
+            if site_dir := os.environ.get("HALO_SITE_DIR"):
+                api_env["HALO_SITE_DIR"] = site_dir
+            processes.enter_context(run.service(PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
+            if not self.announced and not run.dry:
+                self.announced = True
+                print(ready_line(network, self.passphrase), flush=True)
+            yield folder
+
+
+def ready_line(network, passphrase, ctl=CTL):
+    return (f"GATEWAY READY: http://{network.host_source}:8080/ui/  wifi: {wifi_ap.SSID}  "
+            f"passphrase: {passphrase}  token: {ctl / 'token'}  admin: {ctl / 'admin-token'}")
+
+
+def failure(run, folder, error, *, filename="failure.json"):
+    print(f"{folder.name}: {error}", file=sys.stderr, flush=True)
+    if not run.dry:
+        folder.mkdir(mode=0o700, exist_ok=True)
+        write_json(folder / filename, {"error": str(error), "traceback": traceback.format_exc()})
+
+
+def hold(run, out, mode, rate, max_s):
+    wifi_ap.check_tools(run)
+    hw.preflight_tools(run, out, "physical")
+    wifi_ap.check_available(run)
+    wifi_ap.check_radio(run)
+    uplink = wifi_ap.discover_uplink(run)
+    host = out / "host"
+    hw.mkdir(run, host)
+    print("Pin the host snapshot (nft, tc, routes, sysctls, NetworkManager) before adding the AP.", flush=True)
+    baseline = state.collect(run, host / "before")
+    if not run.dry:
+        state.check_original(baseline, lan=WIFI_STA, wan=WIFI_STA, wifi=True)
+    tokens = ("dry-run-token", "dry-run-admin-token") if run.dry else prepare_control()
+    ap = wifi_ap.AccessPoint(run, out, uplink)
+    log = make_log(None if run.dry else out / "gateway-changes.log", echo=not run.dry)
+    try:
+        with hw.active_checkpoints(), wifi_ap.guard(run, uplink, out):
+            try:
+                ap.up()
+                address = wifi_ap.shared_address(run)
+                network = hw.PhoneNetwork(WIFI_AP, str(address.ip), str(address.network), str(address.ip),
+                                          uplink.gateway, wifi=True, host_source=str(address.ip))
+                gateway = Gateway(run, out, uplink, network, tokens)
+                gateway.passphrase = ap.passphrase_path
+                with hw.checkpoint(run, out / "ap-host"):
+                    if run.dry:
+                        print(ready_line(network, ap.passphrase_path), flush=True)
+                        # Show the command plan of a rate change and of a static/halo switch.
+                        for plan in ((mode, rate), ("static", rate), ("halo", 20)):
+                            print(f"# arm {plan[0]} at plan rate {plan[1]} Mbit/s", flush=True)
+                            with gateway.session(*plan):
+                                pass
+                    else:
+                        serve(CTL, gateway.session, log, mode=mode, rate=rate, max_s=max_s)
+            finally:
+                with cleanup_signals():
+                    try:
+                        wifi_ap.teardown(ap, host, baseline)
+                    except Exception as error:
+                        failure(run, out, error, filename="restore-failure.json")
+                        raise
+        log("restored", note="host verified against the pre-AP snapshot")
+    finally:
+        if not run.dry:
+            clear_control()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dry-run", action="store_true", help="print every command without executing")
+    args = parser.parse_args(argv)
+    try:
+        mode, rate = initial()
+        max_s = max_seconds()
+    except ValueError as error:
+        parser.error(str(error))
+    run = Runner(args.dry_run)
+    run.expanded_forwarding = True
+    try:
+        if not run.dry:
+            root_only()
+        for sig in STOP_SIGNALS:
+            signal.signal(sig, on_signal)
+        with hw.locked_results(run, label="GATEWAY") as out, wifi_ap.ap_lock(run):
+            try:
+                hold(run, out, mode, rate, max_s)
+            except (Exception, SystemExit, KeyboardInterrupt) as error:
+                failure(run, out, error)
+                if isinstance(error, (SystemExit, KeyboardInterrupt)):
+                    raise
+                sys.exit(1)
+    except (OSError, RuntimeError, ValueError) as error:
+        sys.exit(str(error))
+
+
+if __name__ == "__main__":
+    main()

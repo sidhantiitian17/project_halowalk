@@ -677,3 +677,83 @@ which is why this guide does not use one.
   Laya on request) and applies the confirmed proposal through the same safety-checked `/v1/intents` and
   `/v1/overrides` endpoints.
 - Unit suite on a fresh clone on 2026-12-08 at `313ffd4`: 1078 passed, 1 skipped, 1 xfailed.
+
+## Live gateway demo
+
+`hw/gateway.py` runs HALO-Walk as the household gateway for a live demonstration. Every device that joins the
+**HALO-Walk-WiFi** network reaches the real internet only through HALO: the laptop's Wi-Fi radio hosts the access point
+(same-radio method of `hw/wifi_ap.py`), serves DHCP to any number of devices, translates addresses (IPv4) towards the
+real ISP over the laptop's Wi-Fi uplink (`wlo1`), and shapes that traffic with the unchanged HALO engine (controller,
+classifier, estimator, watchdog, CAKE on the access-point interface and on the uplink). There is no single-device guard.
+
+**Honesty notes.**
+
+- The **plan rate is a deliberate setting**. CAKE shapes the line to the rate you choose, so the case study's
+  100 -> 20 Mbit/s drop can be shown on a faster real line. It does not measure the ISP and is not an emulated ISP fault.
+- The real Wi-Fi uplink and radio are shared and vary; do not quote demo numbers as benchmark results.
+- IPv4 only: the reviewed access-point, NAT and forwarding code has no IPv6 path.
+- A rate or mode change restarts the active arm (the previous arm is removed and verified, then the new one is installed),
+  so the dashboard reconnects for a few seconds. Leases and intents held in the marking table do not survive a restart.
+- This needs root and the laptop's network. It was dry-run and unit-tested without privileges; the live behaviour has to be
+  checked on the testbed (see "Verify the restore").
+
+### 1. Start
+
+Preview the exact command plan without changing anything:
+
+```
+/home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -B -m hw.gateway --dry-run
+```
+
+Start the gateway (set `HALO_VENUE_SSID` as for the other Wi-Fi runs; optional `HALO_SITE_DIR`, `HALO_GATEWAY_RATE`
+(default 100), `HALO_GATEWAY_MODE` (`halo` or `static`, default `halo`) and `HALO_GATEWAY_MAX_S` (default 14400)):
+
+```
+sudo env HALO_PYTHON=/home/prashast-sidhant/halowalk/Codebase/.venv/bin/python \
+  /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -B -m hw.gateway
+```
+
+It prints `GATEWAY READY: http://<ap-address>:8080/ui/  wifi: HALO-Walk-WiFi  passphrase: <path>  token: <path>  admin: <path>`.
+The Wi-Fi passphrase file is created fresh for each run (owner read only); the dashboard and admin tokens are separate
+root-only files under `/run/halo-gateway`. Secrets are never printed. Every change is logged with a timestamp in
+`hw/results/<timestamp>/gateway-changes.log`.
+
+### 2. Join devices and open the dashboard
+
+1. Read the passphrase (`802-11-wireless-security.psk:<passphrase>`) from the printed file and join the TV, phones and other
+   devices to **HALO-Walk-WiFi**. Each gets an address from 10.43.0.10 - 10.43.0.50.
+2. On the laptop open `http://10.43.0.1:8080/ui/` (signs in automatically on that machine). On another device, paste the
+   token from `sudo cat /run/halo-gateway/token`.
+3. Start a video call, a stream and a download on different devices.
+
+### 3. Set the plan rate, then switch static / HALO
+
+```
+echo 100 | sudo tee /run/halo-gateway/rate     # integer Mbit/s, 1..1000: the shaped plan rate
+echo 20  | sudo tee /run/halo-gateway/rate     # the 100 -> 20 Mbit/s drop of the case study
+echo static | sudo tee /run/halo-gateway/mode  # static CAKE at the plan rate (baseline)
+echo halo   | sudo tee /run/halo-gateway/mode  # adaptive HALO controller
+```
+
+Invalid values are rejected and logged; the previous setting stays. Compare the call and stream quality at 20 Mbit/s in
+`static` and `halo` mode, with the same devices doing the same things.
+
+### 4. Stop and verify the restore
+
+```
+sudo touch /run/halo-gateway/stop
+```
+
+Stop, `Ctrl-C`, `SIGTERM`, any error, loss of the venue uplink for more than 10 seconds, and `HALO_GATEWAY_MAX_S` all run
+the same teardown: the engine, the access point, NAT and forwarding are removed and the host is compared with the
+snapshot taken before start (nft ruleset, tc qdiscs, routes, sysctls, NetworkManager state). The process prints
+`GATEWAY ... restored` on success and exits non-zero with `restore-failure.json` otherwise. Afterwards confirm:
+
+```
+ip -br link show halo_ap          # must not exist
+sudo nft list tables              # no halo, halo_wifi_nat
+tc qdisc show dev wlo1            # as before the run
+ping -c 2 1.1.1.1                 # the laptop is online
+```
+
+If a run was interrupted hard, follow [hw/RECOVERY.md](hw/RECOVERY.md) (`sudo hw/restore.sh hw/results/<id>/host`).
