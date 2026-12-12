@@ -756,4 +756,22 @@ tc qdisc show dev wlo1            # as before the run
 ping -c 2 1.1.1.1                 # the laptop is online
 ```
 
-If a run was interrupted hard, follow [hw/RECOVERY.md](hw/RECOVERY.md) (`sudo hw/restore.sh hw/results/<id>/host`).
+Run the gateway inside `tmux` (or `screen`) so closing the terminal cannot interrupt it. If the terminal dies anyway,
+the process still tears down and writes its console output to `console-fallback.log` in the results folder.
+
+### 5. If the process was killed hard
+
+The checkpoints of a run are, under `hw/results/<timestamp>/`: `host` (before the AP), `ap-host` (with the AP up) and
+`arm-NNN-<mode>-<rate>mbit/host` (one per arm). `sudo hw/restore.sh hw/results/<timestamp>/host` only **compares** the
+current host with the original snapshot and writes `after-*/restore.diff`; it removes nothing. See
+[hw/RECOVERY.md](hw/RECOVERY.md) for the full procedure.
+
+Plain fallbacks, in order:
+
+1. If the process is still alive, `sudo touch /run/halo-gateway/stop` (or `SIGTERM` it) and let it clean up.
+2. Otherwise remove the leftovers by hand after checking each exists and is yours:
+   `sudo pkill -f 'hw.controller|halo.watchdog|halo.api'`, `sudo pkill hostapd; sudo pkill dnsmasq` (only the ones
+   started by this run), `sudo nft delete table inet halo`, `sudo nft delete table inet halo_wifi_nat`,
+   `sudo tc qdisc del dev wlo1 root` (the CAKE root; the kernel default returns), `sudo tc qdisc del dev halo_ap root`,
+   `sudo iw dev halo_ap del`, and `sudo sysctl -w net.ipv4.ip_forward=<value in host/before>`.
+3. If the host still differs from the snapshot (`restore.sh` diff), reboot, then reconnect Wi-Fi and compare again.

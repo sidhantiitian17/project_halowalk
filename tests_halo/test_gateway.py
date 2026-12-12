@@ -184,3 +184,140 @@ def test_change_log_lines_carry_timestamps(tmp_path):
     gateway.make_log(path, echo=False)("arm", mode="halo", plan_rate_mbit=20)
     stamp, epoch, event, *rest = path.read_text().split()
     assert stamp.endswith("Z") and float(epoch) > 1e9 and event == "arm" and rest == ["mode=halo", "plan_rate_mbit=20"]
+
+
+def test_emit_survives_dead_terminal_and_falls_back_to_file(tmp_path, monkeypatch):
+    from hw import common
+
+    class Dead:
+        def write(self, *_):
+            raise OSError(5, "Input/output error")
+        flush = write
+
+    monkeypatch.setattr(common, "FALLBACK_LOG", tmp_path / "fallback.log")
+    common.emit("line one", file=Dead())
+    monkeypatch.setattr(sys, "stdout", Dead())
+    common.emit("line two")
+    assert (tmp_path / "fallback.log").read_text() == "line one\nline two\n"
+    monkeypatch.setattr(common, "FALLBACK_LOG", None)
+    common.emit("dropped", file=Dead())          # no fallback configured: still no exception
+
+
+def test_runner_commands_still_execute_when_console_is_gone(monkeypatch, tmp_path):
+    from hw import common
+
+    class Dead:
+        def write(self, *_):
+            raise OSError(5, "Input/output error")
+        flush = write
+
+    monkeypatch.setattr(sys, "stderr", Dead())
+    monkeypatch.setattr(sys, "stdout", Dead())
+    monkeypatch.setattr(common, "FALLBACK_LOG", tmp_path / "fb.log")
+    marker = tmp_path / "ran"
+    run = common.Runner()
+    assert run.call("touch", str(marker), capture=True) == "" and marker.exists()
+    assert "+ touch" in (tmp_path / "fb.log").read_text()
+
+
+def test_teardown_commands_all_issued_when_console_write_fails(monkeypatch, tmp_path):
+    from hw import common
+
+    class Dead:
+        def write(self, *_):
+            raise OSError(5, "Input/output error")
+        flush = write
+
+    issued = []
+
+    class Rec(common.Runner):
+        def call(self, *command, **kw):
+            self.log(command)
+            issued.append(command[0])
+            return ""
+
+    monkeypatch.setattr(sys, "stderr", Dead())
+    monkeypatch.setattr(sys, "stdout", Dead())
+    run = Rec()
+    for step in ("hostapd-stop", "nft-delete", "tc-restore"):
+        run.call(step)
+    assert issued == ["hostapd-stop", "nft-delete", "tc-restore"]
+
+
+def test_upload_rate_validated():
+    assert gateway.upload_rate(40, {}) == 40.0
+    assert gateway.upload_rate(40, {"HALO_GATEWAY_UL_MBIT": "10"}) == 10.0
+    for bad in ("0", "x", "5000", "1.5"):
+        with pytest.raises(ValueError):
+            gateway.upload_rate(40, {"HALO_GATEWAY_UL_MBIT": bad})
+    with pytest.raises(ValueError):
+        gateway.initial({"HALO_GATEWAY_UL_MBIT": "abc"})
+
+
+def test_uplink_retry_is_bounded(monkeypatch):
+    calls, naps = [], []
+
+    def flaky(_run, _uplink):
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("ping lost")
+    monkeypatch.setattr(gateway.wifi_ap, "verify_uplink", flaky)
+    gateway.verify_uplink_retry(None, None, sleep=naps.append)
+    assert len(calls) == 3 and naps == [2.0, 2.0]
+    calls.clear()
+    monkeypatch.setattr(gateway.wifi_ap, "verify_uplink", lambda *_: calls.append(1) or (_ for _ in ()).throw(RuntimeError("down")))
+    with pytest.raises(RuntimeError, match="down"):
+        gateway.verify_uplink_retry(None, None, sleep=naps.append)
+    assert len(calls) == 3
+
+
+def test_serve_tears_down_when_a_child_process_exits(tmp_path):
+    class Session:
+        def __init__(self):
+            self.dead = []
+
+        def exited(self):
+            return self.dead
+
+    session = Session()
+    events, logs, clock = [], [], [0.0]
+
+    @contextmanager
+    def open_session(mode, rate):
+        events.append("open")
+        try:
+            yield session
+        finally:
+            events.append("restore")
+
+    def sleep(seconds):
+        clock[0] += seconds
+        if clock[0] >= 2:
+            session.dead = ["halo.watchdog"]
+    with pytest.raises(RuntimeError, match="halo.watchdog"):
+        gateway.serve(tmp_path, open_session, lambda e, **f: logs.append((e, f)), mode="halo", rate=100,
+                      max_s=1000, now=lambda: clock[0], sleep=sleep, poll=1.0)
+    assert events == ["open", "restore"]
+    assert ("child-exited", {"processes": "halo.watchdog", "action": "tearing down"}) in logs
+
+
+def test_children_recorder_reports_exited_processes():
+    class Proc:
+        def __init__(self, code):
+            self.code = code
+
+        def poll(self):
+            return self.code
+
+    class Fake:
+        dry = False
+
+        @contextmanager
+        def service(self, *command, log, env=None):
+            yield Proc(1 if "halo.watchdog" in command else None)
+
+    children = gateway.Children(Fake())
+    for name in ("hw.controller", "halo.watchdog", "halo.api"):
+        with children.service("python", "-m", name, log=None):
+            pass
+    assert children.exited() == ["halo.watchdog"]

@@ -29,9 +29,9 @@ import sys
 import time
 import traceback
 
-from hw import run as hw, state, wifi_ap
+from hw import common, run as hw, state, wifi_ap
 from hw.common import (
-    PYTHON, STOP_SIGNALS, WIFI_AP, WIFI_STA, Runner, cleanup_signals, on_signal, root_only, write_json,
+    PYTHON, STOP_SIGNALS, WIFI_AP, WIFI_STA, Runner, cleanup_signals, emit, on_signal, root_only, write_json,
 )
 
 CTL = Path("/run/halo-gateway")
@@ -74,7 +74,25 @@ def max_seconds(environ=os.environ):
 def initial(environ=os.environ):
     rate = parse_rate(environ.get("HALO_GATEWAY_RATE", str(DEFAULT_RATE)))
     mode = parse_mode(environ.get("HALO_GATEWAY_MODE", DEFAULT_MODE))
+    upload_rate(rate, environ)
     return mode, rate
+
+
+def upload_rate(rate, environ=os.environ):
+    """Upload plan rate: the plan rate unless HALO_GATEWAY_UL_MBIT (validated like the rate) says otherwise."""
+    raw = environ.get("HALO_GATEWAY_UL_MBIT")
+    return float(rate if raw is None else parse_rate(raw))
+
+
+def verify_uplink_retry(run, uplink, *, tries=3, wait=2.0, sleep=time.sleep):
+    """One lost ping while a rate or mode switch reconfigures the radio is not an outage: retry, bounded."""
+    for attempt in range(tries):
+        try:
+            return wifi_ap.verify_uplink(run, uplink)
+        except (OSError, RuntimeError):
+            if attempt == tries - 1:
+                raise
+            sleep(wait)
 
 
 def prepare_control(ctl=CTL):
@@ -136,7 +154,7 @@ def make_log(path, *, echo=True):
             with path.open("a") as stream:
                 stream.write(line + "\n")
         if echo:
-            print(f"GATEWAY {line}", flush=True)
+            emit(f"GATEWAY {line}")
     return log
 
 
@@ -149,9 +167,13 @@ def serve(ctl, open_session, log, *, mode, rate, max_s, now=time.monotonic, slee
     deadline = now() + max_s
     reason = "stop file"
     try:
-        stack.enter_context(open_session(mode, rate))
+        session = stack.enter_context(open_session(mode, rate))
         log("arm", mode=mode, plan_rate_mbit=rate, note="deliberate plan-rate setting, not an ISP measurement")
         while not (ctl / "stop").exists():
+            exited = getattr(session, "exited", lambda: [])()
+            if exited:
+                log("child-exited", processes=",".join(exited), action="tearing down")
+                raise RuntimeError(f"HALO process exited: {', '.join(exited)}")
             if now() >= deadline:
                 reason = f"maximum duration {max_s:g} s"
                 break
@@ -163,7 +185,7 @@ def serve(ctl, open_session, log, *, mode, rate, max_s, now=time.monotonic, slee
                     stack.close()
                 stack = ExitStack()
                 mode, rate = target
-                stack.enter_context(open_session(mode, rate))
+                session = stack.enter_context(open_session(mode, rate))
                 log("arm", mode=mode, plan_rate_mbit=rate,
                     note="deliberate plan-rate setting, not an ISP measurement")
             elif new_rate or new_mode:
@@ -173,6 +195,29 @@ def serve(ctl, open_session, log, *, mode, rate, max_s, now=time.monotonic, slee
     finally:
         with cleanup_signals():
             stack.close()
+
+
+class Children:
+    """Delegates to the Runner and remembers the service processes started through it."""
+
+    def __init__(self, run):
+        self._run = run
+        self.procs = {}
+
+    def __getattr__(self, name):
+        return getattr(self._run, name)
+
+    @contextmanager
+    def service(self, *command, log, env=None):
+        with self._run.service(*command, log=log, env=env) as proc:
+            if proc is not None:
+                words = [str(word) for word in command]
+                name = words[words.index("-m") + 1] if "-m" in words else words[0]
+                self.procs[name] = proc
+            yield proc
+
+    def exited(self):
+        return [name for name, proc in self.procs.items() if proc.poll() is not None]
 
 
 class Gateway:
@@ -190,8 +235,8 @@ class Gateway:
         run, network = self.run, self.network
         self.count += 1
         folder = self.out / f"arm-{self.count:03d}-{mode}-{rate}mbit"
-        upload = float(os.environ.get("HALO_GATEWAY_UL_MBIT", rate))
-        wifi_ap.verify_uplink(run, self.uplink)
+        upload = upload_rate(rate)
+        verify_uplink_retry(run, self.uplink)
         hw.mkdir(run, folder)
         hw.describe(run, folder, "physical", **{"class": CLASS}, arm=mode, plan_mbit=[rate, upload],
                     lan=network.lan, wan=WIFI_STA, subnet=network.subnet, gateway=True,
@@ -200,7 +245,8 @@ class Gateway:
             if not run.dry:
                 state.check_original(baseline, wan=WIFI_STA, lan=network.lan, wifi=True)
             journal.claim(modules=True)
-            hw.start_arm(run, folder, "physical", mode, WIFI_STA, journal, processes, network=network,
+            children = Children(run)
+            hw.start_arm(children, folder, "physical", mode, WIFI_STA, journal, processes, network=network,
                          rates=(float(rate), upload))
             api_env = {"HALO_LAN": network.lan, "HALO_WAN": WIFI_STA, "HALO_LAN_CIDRS": network.subnet,
                        "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
@@ -209,11 +255,11 @@ class Gateway:
                        "HALO_API_ADMIN_TOKEN": self.admin}
             if site_dir := os.environ.get("HALO_SITE_DIR"):
                 api_env["HALO_SITE_DIR"] = site_dir
-            processes.enter_context(run.service(PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
+            processes.enter_context(children.service(PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
             if not self.announced and not run.dry:
                 self.announced = True
-                print(ready_line(network, self.passphrase), flush=True)
-            yield folder
+                emit(ready_line(network, self.passphrase))
+            yield children
 
 
 def ready_line(network, passphrase, ctl=CTL):
@@ -222,7 +268,7 @@ def ready_line(network, passphrase, ctl=CTL):
 
 
 def failure(run, folder, error, *, filename="failure.json"):
-    print(f"{folder.name}: {error}", file=sys.stderr, flush=True)
+    emit(f"{folder.name}: {error}", file=sys.stderr)
     if not run.dry:
         folder.mkdir(mode=0o700, exist_ok=True)
         write_json(folder / filename, {"error": str(error), "traceback": traceback.format_exc()})
@@ -240,10 +286,12 @@ def hold(run, out, mode, rate, max_s):
     baseline = state.collect(run, host / "before")
     if not run.dry:
         state.check_original(baseline, lan=WIFI_STA, wan=WIFI_STA, wifi=True)
-    tokens = ("dry-run-token", "dry-run-admin-token") if run.dry else prepare_control()
+    if not run.dry:
+        common.FALLBACK_LOG = out / "console-fallback.log"
     ap = wifi_ap.AccessPoint(run, out, uplink)
     log = make_log(None if run.dry else out / "gateway-changes.log", echo=not run.dry)
     try:
+        tokens = ("dry-run-token", "dry-run-admin-token") if run.dry else prepare_control()
         with hw.active_checkpoints(), wifi_ap.guard(run, uplink, out):
             try:
                 ap.up()

@@ -20,7 +20,7 @@ from halo.enforcer import cake_matches
 from hw import path_evidence
 
 from hw.common import (
-    LAN, NS, ROOT, STOP_SIGNALS, VETH, VETH_ADDR, WAN, WIFI_AP, WIFI_STA, Runner, defer_signals, on_signal,
+    LAN, NS, ROOT, STOP_SIGNALS, VETH, VETH_ADDR, WAN, WIFI_AP, WIFI_STA, Runner, defer_signals, emit, on_signal,
     read_json, root_only, write_json,
 )
 
@@ -609,7 +609,7 @@ def restore(run, path, *, active=False):
     if errors:
         raise RuntimeError(f"host restore differs from snapshot. See {after / 'restore.diff'}")
     status = "restored and verified" if active else "verified"
-    print(f"Host configuration {status} against {path / 'before'}.", flush=True)
+    emit(f"Host configuration {status} against {path / 'before'}.")
 
 
 def remove_monitor(run, index):

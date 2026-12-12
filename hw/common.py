@@ -31,6 +31,25 @@ W19_NATIVE = (
 CLASSES = {"native": "native emulation", "hybrid": "hybrid (physical client)", "physical": "physical"}
 
 
+FALLBACK_LOG = None   # set by long-running holds: where console text goes when stdout/stderr are gone
+
+
+def emit(text, *, file=None, end="\n"):
+    """Print, but never let a dead terminal (SIGHUP then EIO/EPIPE) abort cleanup; fall back to a log file."""
+    stream = file or sys.stdout
+    try:
+        print(text, file=stream, end=end, flush=True)
+        return
+    except (OSError, ValueError):
+        pass
+    if FALLBACK_LOG is not None:
+        try:
+            with open(FALLBACK_LOG, "a") as fallback:
+                fallback.write(str(text) + end)
+        except OSError:
+            pass
+
+
 def read_json(path):
     return json.loads(path.read_text())
 
@@ -94,7 +113,7 @@ def cleanup_signals():
         if not interrupted:
             raise
         # Keep the original interrupt propagating so the campaign cannot resume.
-        print(f"Cleanup during shutdown failed: {error}", file=sys.stderr, flush=True)
+        emit(f"Cleanup during shutdown failed: {error}", file=sys.stderr)
 
 
 class Runner:
@@ -117,7 +136,7 @@ class Runner:
             line += f" < {shlex.quote(str(stdin))}"
         if out:
             line += f" > {shlex.quote(str(out))}"
-        print("+ " + line, file=sys.stdout if self.dry else sys.stderr, flush=True)
+        emit("+ " + line, file=sys.stdout if self.dry else sys.stderr)
 
     def call(self, *command, env=None, payload=None, stdin=None, out=None, timeout=15, capture=False, check=None):
         self.log(command, env=env, out=out, stdin=stdin)
@@ -153,9 +172,9 @@ class Runner:
             if proc.returncode:
                 raise RuntimeError(f"{shlex.join(map(str, command))} exited {proc.returncode}\n{stderr.strip()}")
             if stderr and not out:
-                print(stderr, file=sys.stderr, end="")
+                emit(stderr, file=sys.stderr, end="")
             if stdout and not (capture or out):
-                print(stdout, end="")
+                emit(stdout, end="")
             return stdout
 
     @contextmanager
