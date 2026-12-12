@@ -28,6 +28,10 @@ def test_dry_run_plan_has_ap_nat_cake_and_serves_every_client(dry_plan):
     assert "HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1" in dry_plan
     assert "--plan-dl 20.0" in dry_plan                                  # the 100 -> 20 plan change is planned
     assert "hostapd_cli" in dry_plan and "Restore active ownership" in dry_plan
+    assert dry_plan.index("iw dev wlo1 interface add halo_ap") < dry_plan.index(
+        "nmcli device set halo_ap managed no"
+    ) < dry_plan.index("+ hostapd ")
+    assert "ip link set halo_ap up" not in dry_plan
 
 
 def test_dry_run_has_no_single_client_guard_or_phone(dry_plan):

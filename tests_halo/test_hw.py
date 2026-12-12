@@ -1237,8 +1237,9 @@ def test_hw_wifi_guard_on_uplink_loss_removes_ap_and_owned_cake(monkeypatch, tmp
             return ""
         if args == ("iw", "dev", "halo_ap", "info"):
             return "\ttype AP\n\tchannel 161 (5805 MHz), width: 80 MHz, center1: 5775 MHz\n"
-        if args == ("ip", "link", "set", "halo_ap", "up"):
+        if args == ("nmcli", "device", "set", "halo_ap", "managed", "no"):
             assert nat and forwarding == "0"
+            assert "halo_ap" in hw_runner.roots and not started
             return ""
         if args == ("ip", "-4", "addr", "add", "10.43.0.1/24", "dev", "halo_ap"):
             assert started == ["hostapd"]

@@ -126,7 +126,7 @@ def check_radio(run):
 
 
 def check_tools(run):
-    for command in ("iw", "ping", "hostapd", "hostapd_cli", "dnsmasq"):
+    for command in ("iw", "ping", "nmcli", "hostapd", "hostapd_cli", "dnsmasq"):
         if run.dry:
             run.log(("command", "-v", command))
         elif not shutil.which(command):
@@ -346,7 +346,9 @@ class AccessPoint:
                 if link is None:
                     raise RuntimeError(f"new interface {WIFI_AP} is missing")
                 self.save(ifindex=link["ifindex"])
-        self.run.call("ip", "link", "set", WIFI_AP, "up")   # rtw89: the HT/VHT coexistence scan needs the vif up
+        # NetworkManager can claim a new Wi-Fi interface and switch it to station mode.
+        # Release only the temporary interface and let hostapd set AP mode before bringing it up.
+        run.call("nmcli", "device", "set", WIFI_AP, "managed", "no", timeout=5)
         self.start_daemon("hostapd", ("hostapd", config))
         self.wait_ready("hostapd", lambda: self.hostapd_ready(control))
         if channel(run, WIFI_AP, "AP")[:2] != (self.uplink.channel, self.uplink.frequency):
