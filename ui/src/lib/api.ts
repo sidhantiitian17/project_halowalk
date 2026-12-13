@@ -94,7 +94,7 @@ const set = (patch: Partial<Session>) => {
 export let apiAvailable = import.meta.env.MODE === "router"
 
 export async function detectGateway(): Promise<void> {
-  if (apiAvailable) return
+  if (apiAvailable || window.location.hostname.endsWith(".vercel.app")) return
   try {
     const ctl = new AbortController()
     const t = window.setTimeout(() => ctl.abort(), 1500)

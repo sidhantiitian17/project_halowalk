@@ -12,8 +12,13 @@ export function IllustrationVideo({ name, className = "" }: { name: string; clas
   useEffect(() => {
     const v = video.current
     if (!v) return
-    if (inView && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {})
-    else v.pause()
+    if (inView && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(error => {
+      if (error.name !== "AbortError" && v.isConnected && v.paused && !v.error) v.controls = true
+    })
+    else {
+      v.pause()
+      if (inView) v.controls = true
+    }
   }, [inView])
   return (
     <div ref={ref} className={`relative overflow-hidden rounded-[1.25rem] border border-white/10 bg-black ${className}`}>
@@ -25,7 +30,7 @@ export function IllustrationVideo({ name, className = "" }: { name: string; clas
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label="AI-generated illustration (no data)"
       />
       <span className="ai-label">AI-generated illustration · not evidence</span>

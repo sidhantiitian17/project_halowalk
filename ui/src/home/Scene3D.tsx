@@ -124,16 +124,17 @@ export default function Scene3D({ placements, streams, height = 460, initialSele
   camera?: [number, number, number]
 }) {
   const [ref, inView] = useInView<HTMLDivElement>({ once: true, rootMargin: "200px" })
+  const [viewport, visible] = useInView<HTMLDivElement>({ once: false, rootMargin: "0px" })
   const [selected, setSelected] = useState(initialSelected ?? placements[0].id)
   const sel = placements.find(p => p.id === selected)!
   const router = placements.find(p => p.model === "router")
   const at = (id: string) => placements.find(p => p.id === id)!.position
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+    <div ref={viewport} className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
       <div ref={ref} className="relative overflow-hidden rounded-[1.25rem] border border-white/10 bg-[radial-gradient(ellipse_at_center,#0d1b22_0%,#05070a_70%)]" style={{ height }}>
         {inView && (
           <SceneBoundary>
-          <Canvas camera={{ position: camera, fov: 42 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
+          <Canvas frameloop={visible ? "always" : "demand"} camera={{ position: camera, fov: 42 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
             <ambientLight intensity={0.55} />
             <directionalLight position={[4, 6, 3]} intensity={1.4} />
             <pointLight position={[-4, 2, -2]} intensity={18} color="#2ee6d6" />
@@ -146,9 +147,9 @@ export default function Scene3D({ placements, streams, height = 460, initialSele
                   <Stream key={s.from + s.color} from={[at(s.from)[0], 0.4, at(s.from)[2]]} to={[router.position[0], 0.4, router.position[2]]}
                           color={s.color} speed={s.speed} size={s.size} />
                 ))}
-              <ContactShadows position={[0, 0, 0]} opacity={0.6} scale={14} blur={2.4} far={4} />
+              <ContactShadows frames={1} position={[0, 0, 0]} opacity={0.6} scale={14} blur={2.4} far={4} />
             </Suspense>
-            <OrbitControls target={[0, 0.5, 0]} enablePan={false} minDistance={4} maxDistance={12} maxPolarAngle={Math.PI / 2.1} autoRotate autoRotateSpeed={0.35} />
+            <OrbitControls target={[0, 0.5, 0]} enablePan={false} minDistance={4} maxDistance={12} maxPolarAngle={Math.PI / 2.1} autoRotate={visible} autoRotateSpeed={0.35} />
           </Canvas>
           </SceneBoundary>
         )}

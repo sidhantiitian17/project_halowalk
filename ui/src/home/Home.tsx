@@ -1,13 +1,24 @@
-import { useEffect, useRef, useState } from "react"
+import { lazy, Suspense, type ComponentProps, useEffect, useRef, useState } from "react"
 import { claim, fact } from "../lib/evidence"
 import { dashHref } from "../lib/route"
-import { useScrollProgress } from "./hooks"
+import { useInView, useScrollProgress } from "./hooks"
 import { Chapter, FactLine, IllustrationVideo, Reveal, Stat } from "./parts"
-import Scene3D, { type Placement } from "./Scene3D"
+import type { Placement } from "./Scene3D"
 import { CapacityDrop, CapacityReplay, FlowReplay, HeaderOnly, LeaseDemo, OwnTheQueue, SafetyMachine, Tins } from "./diagrams"
 import { ArmToggle } from "./parts"
 import { ClaimValue } from "../components/Badges"
 import { Architecture, Checklist, Limits, Reproduce, Results } from "./closing"
+
+const LazyScene = lazy(() => import("./Scene3D"))
+
+function Scene3D(props: ComponentProps<typeof LazyScene>) {
+  const [ref, nearby] = useInView<HTMLDivElement>({ rootMargin: "600px" })
+  return (
+    <div ref={ref} style={{ minHeight: props.height ?? 460 }}>
+      {nearby && <Suspense fallback={null}><LazyScene {...props} /></Suspense>}
+    </div>
+  )
+}
 
 const NAV = [
   ["story", "Story"],
@@ -47,8 +58,20 @@ function Hero() {
   const video = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const v = video.current
-    if (!v || !v.duration || Number.isNaN(v.duration)) return
-    v.currentTime = Math.min(v.duration - 0.05, p * v.duration)
+    if (!v) return
+    // Keep only the latest scroll target while a frame is being decoded.
+    const sync = () => {
+      if (v.seeking || !Number.isFinite(v.duration)) return
+      const target = Math.max(0, Math.min(v.duration - 0.05, p * v.duration))
+      if (Math.abs(v.currentTime - target) >= 1 / 60) v.currentTime = target
+    }
+    sync()
+    v.addEventListener("loadedmetadata", sync)
+    v.addEventListener("seeked", sync)
+    return () => {
+      v.removeEventListener("loadedmetadata", sync)
+      v.removeEventListener("seeked", sync)
+    }
   }, [p])
   const titleOut = Math.min(1, p * 2.2)
   return (
