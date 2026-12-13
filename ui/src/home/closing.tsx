@@ -235,7 +235,7 @@ export function Reproduce() {
   const link = (p: string, t: string) => <a className="text-halo underline" href={evidence.repo + p} target="_blank" rel="noreferrer">{t}</a>
   return (
     <Section id="reproduce" kicker="Reproduce it" title="Setup, scripted demo, licences, secrets.">
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="glass p-6">
           <p className="font-semibold text-white">Run it (Linux)</p>
           <pre className="mt-3 overflow-x-auto rounded-xl bg-black/60 p-4 font-mono text-[12.5px] leading-relaxed text-white/80">{`python3.12 -m venv .venv
