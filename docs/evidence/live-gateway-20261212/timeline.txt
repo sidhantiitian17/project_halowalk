@@ -1,0 +1,42 @@
+    9.1s  $ TVFIX=1 /tmp/claude-1000/s/840784539270/scratchpad/prep2.sh halo 100 -> override 200
+bandwidth 95Mbit diffserv4
+   13.1s  recording started
+   13.1s  PANEL:  HALO-Walk  Intent-aware adaptive QoS engine for mixed home broadband Running  live  as the household Wi-Fi gateway (Linux CAKE + nftables) 📺 Kodak Android TV — 4K YouTube 📱 OPPO phone — WhatsApp vide
+   22.1s  PANEL: 
+   22.1s  CAPTION: Live topology: every device on HALO-Walk-WiFi, classified from packet sizes and timing only
+   46.5s  CAPTION: Zero payload decryption: no packet contents are read, only headers, sizes, timing and conntrack statistics
+   55.2s  CAPTION: WhatsApp and Zoom detected as CALL automatically, with a confidence score per flow
+   78.8s  CAPTION: YouTube on the TV uses QUIC: the classifier abstains instead of guessing, / and the user corrected it to STREAMING
+   86.4s  CAPTION: Per-device throughput, class and fairness (Jain index), live
+   94.9s  CAPTION: Test 1 — WITHOUT HALO-Walk: plain static CAKE, broadband limited to 10 Mbit/s
+  103.1s  $ TVFIX=0 /tmp/claude-1000/s/840784539270/scratchpad/prep2.sh static 10 -> bandwidth 9500Kbit diffserv4
+  112.2s  CAPTION: Six large downloads start on the OPPO phone while the calls and the 4K stream run
+  112.5s  $ /tmp/claude-1000/s/840784539270/scratchpad/load.sh 45 -> load-started
+  118.5s  CAPTION: Measuring the call path: 30 probes through the congested gateway…
+  134.0s  $ /tmp/claude-1000/s/840784539270/scratchpad/probe.sh 30 -> 30 packets transmitted, 28 received, 6% packet loss, time 14566ms
+rtt min/avg/max/mdev = 6.215/10.272/27.431/4.398 ms
+  163.2s  CAPTION: Test 2 — WITH HALO-Walk: same 10 Mbit/s line, same six downloads
+  171.4s  $ TVFIX=1 /tmp/claude-1000/s/840784539270/scratchpad/prep2.sh halo 10 -> override 200
+bandwidth 9500Kbit diffserv4
+  185.3s  CAPTION: Calls re-detected instantly → VOICE tin; TV video → VIDEO tin; downloads → BEST EFFORT
+  185.8s  $ /tmp/claude-1000/s/840784539270/scratchpad/load.sh 45 -> load-started
+  208.6s  CAPTION: Measuring the call path again: 30 probes…
+  223.6s  $ /tmp/claude-1000/s/840784539270/scratchpad/probe.sh 30 -> 30 packets transmitted, 30 received, 0% packet loss, time 14535ms
+rtt min/avg/max/mdev = 5.867/15.684/64.108/12.516 ms
+  225.2s  CAPTION: CAKE diffserv4 tins under load: the VOICE tin keeps a tiny queue while bulk traffic absorbs the delay
+  259.1s  PANEL:  Measured live on this gateway  10 Mbit/s line · 6 parallel downloads · 4K stream + 2 video calls running · 30 probes each      Static CAKE  HALO-Walk    Average delay  10.3 ms  15.7 ms    Worst delay
+  271.1s  PANEL: 
+  271.1s  $ curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "Authorization: Bearer $(sud -> 200
+  272.7s  CAPTION: Laya: ask for priority in plain English, Hindi or Hinglish
+  294.9s  CAPTION: Laya proposes the action, device and timer. The user reviews it before applying
+  298.9s  clicked Apply
+  301.9s  CAPTION: Granted as a bounded 30-minute lease: it counts down and expires automatically
+  301.9s  LAYA GRANTED
+  313.9s  CAPTION: Safety: watchdog heartbeat, verify-then-commit, last-known-good rollback, SAFE defaults / Every change is bounded, observable and reversible
+  330.8s  CAPTION: Every line of the Case Study 3 problem statement mapped to evidence
+  375.6s  CAPTION: Reproducible experiments against static-CAKE baselines
+  385.4s  CAPTION: 
+  385.4s  PANEL:  HALO-Walk ✔ Understands household traffic without reading it ✔ Protects calls and video when the line is congested ✔ Plain-language intents with limits and expiry ✔ Safe, reversible, open Linux enfor
+  396.4s  PANEL: 
+  397.4s  recording finished
+  397.6s  saved
