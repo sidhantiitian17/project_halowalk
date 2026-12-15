@@ -1,6 +1,60 @@
-# HALO-Walk
+<p align="center"><img src="docs/images/halo-gateway-icon.png" width="112" alt="Halo Gateway logo"></p>
 
-**An adaptive QoS engine for a home broadband gateway (Tata Elxsi Case Study 3).**
+<h1 align="center">Halo Gateway</h1>
+
+<p align="center"><b>Turn an Ubuntu laptop into a Wi-Fi gateway that keeps calls and games smooth while everyone else downloads.</b><br>
+Built on HALO-Walk, an adaptive QoS engine for home broadband (Tata Elxsi Case Study 3).</p>
+
+<p align="center">
+  <a href="https://github.com/sidhantiitian17/project_halowalk/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sidhantiitian17/project_halowalk?label=release"></a>
+  <img alt="Platform" src="https://img.shields.io/badge/Ubuntu-24.04%20LTS-E95420?logo=ubuntu&logoColor=white">
+</p>
+
+## Install on Ubuntu 24.04
+
+**One command** (downloads the latest release, checks its checksum and installs it):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sidhantiitian17/project_halowalk/main/install.sh | bash
+```
+
+**Or without a terminal:** download `halo-gateway_amd64.deb` from the
+[latest release](https://github.com/sidhantiitian17/project_halowalk/releases/latest), double-click it, and press
+**Install** in App Center.
+
+Installing changes nothing on your network. Halo Gateway only starts when you run its setup, and never at boot.
+
+**You need:** a laptop running Ubuntu 24.04 LTS (amd64) with an administrator password, internet over Wi-Fi or
+Ethernet, and a Wi-Fi card that can host a network. The setup's first step checks all of this for you.
+
+## Use it
+
+1. Open **Halo Gateway** from the app grid and enter your password.
+2. The setup page opens in your browser and walks you through five steps: it checks the laptop, picks your internet
+   connection, asks for your plan speed, lists every temporary change for your approval, and starts the gateway.
+3. Join the new **HALO-Walk-WiFi** network from your phone, TV or another laptop. The dashboard shows the password
+   and a QR code to scan.
+4. Open the dashboard at `http://10.43.0.1:8080/ui/`. Every joined device appears by itself, with its live traffic,
+   the kind of traffic it is (call, game, video, download) with a confidence score, and the queue and latency views.
+5. Prioritise a device or a call for a few minutes, switch between **Static** shaping and **HALO** to compare, change
+   the plan speed, and export the results.
+6. Press **Stop gateway** (or run `sudo halo-gateway stop`). Your original network settings are restored and checked.
+
+<p align="center">
+  <img src="docs/images/setup-check.png" width="49%" alt="Setup, step 1: every compatibility check passed">
+  <img src="docs/images/setup-running.png" width="49%" alt="Setup, step 5: Halo Gateway is running">
+</p>
+
+New to the idea? The gateway also serves an interactive 3D explainer at `http://10.43.0.1:8080/`, linked from the
+setup page and the dashboard sidebar ("How Halo works").
+
+**No compatible Wi-Fi card?** Try Demo Mode in an Ubuntu 24.04 virtual machine: it runs the same engine on an emulated
+home network ([guide](docs/setup/DEMO_MODE.md)). Everything in Demo Mode is labelled as emulated.
+
+**Uninstall:** `sudo halo-gateway stop; sudo apt remove halo-gateway` (use `purge` to also delete saved runs).
+
+See [QUICKSTART.md](QUICKSTART.md) for a one-page walkthrough and [RELEASE_NOTES.md](RELEASE_NOTES.md) for what is in
+this release.
 
 ## The problem
 
@@ -31,7 +85,7 @@ decryption), and makes every policy change reversible, with automatic rollback a
 
 ![Real phone over real Wi-Fi: echo tail latency and goodput with no shaping, static CAKE and HALO](docs/images/readme-v4-hybrid.svg)
 
-## Run the demo
+## For developers: build and test from source
 
 On Linux, from the repository root:
 
@@ -48,6 +102,12 @@ The live demo changes kernel networking, so run it only in a throwaway VM ([setu
 dashboard is served at `/ui` by the gateway API.
 
 ## Limitations
+
+- **Platform:** the installable gateway supports Ubuntu 24.04 LTS on amd64 only. It manages only devices joined to
+  HALO-Walk-WiFi; the rest of the household stays on your router.
+- **Live capacity estimation** (round-trip probes to public servers) is validated in emulation only; on a real ISP the
+  plan speed you enter is the ceiling. The Ethernet-uplink and IPv6 live paths are implemented but not yet tested on
+  hardware. Same-radio Wi-Fi hosting shares airtime, so live numbers are demonstrations, not benchmarks.
 
 - **Adaptation is slower at low rates:** in the registered runs the median time to adapt was 1.6 s at 100→20 Mbit/s
   and 2.4 s at 50→10 Mbit/s (Team-defined target: 2 s). Later follow-up runs at 50→10 adapted in 1.7–1.9 s in 5 of 6

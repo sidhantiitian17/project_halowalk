@@ -12,7 +12,7 @@ bash packaging/build_deb.sh
 
 Pass `--allow-dirty` to build with uncommitted working-tree edits. Outputs:
 
-- `dist/halo-gateway_0.9.0_amd64.deb`
+- `dist/halo-gateway_<version>_amd64.deb`
 - `dist/SHA256SUMS`
 
 ## Package contents
@@ -20,13 +20,13 @@ Pass `--allow-dirty` to build with uncommitted working-tree edits. Outputs:
 - `/opt/halo-gateway/app/`: runtime code (`halo/`, including `ui_dist/`, `model.pkl`, `csrc/`, and prebuilt `libhalo_sentinel.so`; `hw/` without `hw/results/`; `halo_gateway/`; `rig/` including `vendor/`; `scenarios/`; `analysis/`; `client/laya_intent/`; `scripts/demo.sh` and `scripts/demo_report.py`; `Makefile`, `VERSION`, `LICENSE.md`, `THIRD_PARTY_LICENSES.md`). Tests, docs, experiments, research, raw results, `ui/` sources, `node_modules`, and `.venv` are excluded.
 - `/opt/halo-gateway/requirements-runtime.txt` and `/opt/halo-gateway/wheels/`: pinned runtime wheels for offline installation in `postinst`.
 - `/usr/bin/halo-gateway`: wrapper executing `/opt/halo-gateway/venv/bin/python -B -m halo_gateway "$@"` from `/opt/halo-gateway/app`.
-- `/usr/share/applications/halo-gateway.desktop`: desktop launcher ("Halo Gateway") that runs `halo-gateway doctor` in a terminal.
+- `/usr/share/applications/halo-gateway.desktop`: desktop launcher ("Halo Gateway", with the logo from `/usr/share/icons/hicolor/*/apps/halo-gateway.png`) that runs `sudo halo-gateway setup` in a terminal.
 - No systemd unit is installed and nothing starts at boot; the gateway runs on demand via `sudo halo-gateway start`.
 
 ## Install
 
 ```sh
-sudo apt install ./dist/halo-gateway_0.9.0_amd64.deb
+sudo apt install ./dist/halo-gateway_<version>_amd64.deb
 ```
 
 During installation, `postinst` creates `/opt/halo-gateway/venv` and installs the vendored wheels offline (`pip install --no-index --find-links /opt/halo-gateway/wheels -r /opt/halo-gateway/requirements-runtime.txt`).

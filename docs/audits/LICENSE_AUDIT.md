@@ -82,12 +82,13 @@ The repository redistributes the unmodified v3.2.2 source at upstream revision `
 
 ## Fonts and media
 
-The tracked media inventory contains 37 project images, 3 upstream baseline illustrations and 0 checked-in visualizer assets. The HALO-Walk dashboard and deck use system fonts. The dependency notices retain the historical IBM Plex Sans and Mono (OFL-1.1) and Chart.js (MIT) references.
+The tracked media inventory contains 45 project images, 3 upstream baseline illustrations and 0 checked-in visualizer assets. The HALO-Walk dashboard and deck use system fonts. The dependency notices retain the historical IBM Plex Sans and Mono (OFL-1.1) and Chart.js (MIT) references.
 
 | Project image | Generator or source |
 |---|---|
 | [docs/images/dashboard-guest-s6.png](../../docs/images/dashboard-guest-s6.png) | Chrome capture of the halo/ui_dist dashboard with the archived final-w28 S6/C3/r971 metrics |
 | [docs/images/evidence-traceability.png](../../docs/images/evidence-traceability.png) | scripts/make_readme_figures.py: render_traceability_excerpt |
+| [docs/images/halo-gateway-icon.png](../../docs/images/halo-gateway-icon.png) | Copy of packaging/icons/halo-gateway-256.png (team-supplied logo) |
 | [docs/images/kvm-follow-ups.png](../../docs/images/kvm-follow-ups.png) | scripts/make_readme_figures.py: plot_follow_up |
 | [docs/images/kvm-registered.png](../../docs/images/kvm-registered.png) | scripts/make_readme_figures.py: plot_registered |
 | [docs/images/module-architecture.svg](../../docs/images/module-architecture.svg) | Direct SVG module and data-flow diagram of the emulated rig |
@@ -97,6 +98,8 @@ The tracked media inventory contains 37 project images, 3 upstream baseline illu
 | [docs/images/readme-v4-hybrid.svg](../../docs/images/readme-v4-hybrid.svg) | Direct SVG chart from docs/evidence/hardware/w23_hybrid_summary.txt (e63251b) |
 | [docs/images/readme-v4-kvm.svg](../../docs/images/readme-v4-kvm.svg) | Direct SVG chart from the registered S1 and M4 evidence in docs/evidence/EVIDENCE.md (e63251b) |
 | [docs/images/readme-v4-physical.svg](../../docs/images/readme-v4-physical.svg) | Direct SVG chart from docs/evidence/hardware/w23_physical_summary.txt (e63251b) |
+| [docs/images/setup-check.png](../../docs/images/setup-check.png) | Chrome capture of halo_gateway/wizard_static step 1 with this laptop's real doctor report |
+| [docs/images/setup-running.png](../../docs/images/setup-running.png) | Chrome capture of halo_gateway/wizard_static step 5 with sample ready-line text |
 | [docs/images/visualizer.png](../../docs/images/visualizer.png) | Chrome capture of the 3D scene in the ui/ explainer site build |
 | [docs/images/w23-hybrid.png](../../docs/images/w23-hybrid.png) | scripts/make_readme_figures.py: plot_hardware (hybrid) |
 | [docs/images/w23-physical.png](../../docs/images/w23-physical.png) | scripts/make_readme_figures.py: plot_hardware (physical) |
@@ -105,6 +108,11 @@ The tracked media inventory contains 37 project images, 3 upstream baseline illu
 | [halo/ui_dist/assets/03-secondary-circles-DJQMkss5.png](../../halo/ui_dist/assets/03-secondary-circles-DJQMkss5.png) | Vite copy of ui/src/assets/loading/03-secondary-circles.png |
 | [halo/ui_dist/assets/04-central-module-lzow_Iod.png](../../halo/ui_dist/assets/04-central-module-lzow_Iod.png) | Vite copy of ui/src/assets/loading/04-central-module.png |
 | [halo/ui_dist/assets/earth-bg-BXKXtHPs.jpg](../../halo/ui_dist/assets/earth-bg-BXKXtHPs.jpg) | Vite copy of ui/src/assets/earth-bg.jpg |
+| [packaging/icons/halo-gateway-128.png](../../packaging/icons/halo-gateway-128.png) | Halo Gateway logo supplied by the team, resized to 128 px with Pillow |
+| [packaging/icons/halo-gateway-256.png](../../packaging/icons/halo-gateway-256.png) | Halo Gateway logo supplied by the team, resized to 256 px with Pillow |
+| [packaging/icons/halo-gateway-48.png](../../packaging/icons/halo-gateway-48.png) | Halo Gateway logo supplied by the team, resized to 48 px with Pillow |
+| [packaging/icons/halo-gateway-512.png](../../packaging/icons/halo-gateway-512.png) | Halo Gateway logo supplied by the team, resized to 512 px with Pillow |
+| [packaging/icons/halo-gateway-64.png](../../packaging/icons/halo-gateway-64.png) | Halo Gateway logo supplied by the team, resized to 64 px with Pillow |
 | [ui/public-site/media/architecture.jpg](../../ui/public-site/media/architecture.jpg) | Team-drawn system architecture diagram (Eraser), supplied by the team |
 | [ui/public-site/media/assembly-end.jpg](../../ui/public-site/media/assembly-end.jpg) | Poster frame (end) extracted with ffmpeg from ui/public-site/media/assembly.mp4 |
 | [ui/public-site/media/assembly-start.jpg](../../ui/public-site/media/assembly-start.jpg) | Poster frame (start) extracted with ffmpeg from ui/public-site/media/assembly.mp4 |
