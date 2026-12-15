@@ -498,3 +498,28 @@ h2 { font-weight: 700; letter-spacing: -0.015em; }
   .rail-wave { display: none; }
 }
 body { overflow-x: hidden; }
+
+/* Landscape panel: the card takes the width, the illustrations shrink to a slim column,
+   and the check list flows into two columns so the card is wider than it is tall. */
+@media (min-width: 1240px) {
+  .frame { grid-template-columns: 320px minmax(0, 1fr) 220px; }
+  .stage { max-width: none; }
+  .art { padding: 40px 24px 40px 0; gap: 22px; }
+  .art-router { width: 170px; }
+  .art-laptop { width: 190px; }
+  .art-pad { width: 110px; }
+  .art-phone { width: 70px; }
+  .checks, .checks tbody { display: block; }
+  .checks tbody { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .checks tr { display: grid; grid-template-columns: minmax(0, 1.1fr) 84px minmax(0, 1fr); align-items: start; border-top: 1px solid var(--line); }
+  .checks tr:nth-child(-n+2) { border-top: 0; }
+  .checks td, .checks td:nth-child(1), .checks td:nth-child(2) { width: auto; border-top: 0; }
+  .changes { columns: 2; column-gap: 40px; }
+  .changes li { break-inside: avoid; }
+}
+@media (min-width: 1240px) {
+  .checks tbody { column-gap: 32px; }
+  .checks tr { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1.15fr); }
+  .checks td { padding-top: 12px; padding-bottom: 12px; }
+  .changes li { border-top: 0; padding-top: 6px; padding-bottom: 6px; }
+}
