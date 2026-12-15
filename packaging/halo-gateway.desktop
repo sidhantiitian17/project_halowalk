@@ -5,3 +5,4 @@ Comment=Launch the HALO-Walk guided gateway setup
 Exec=sh -c 'sudo halo-gateway setup; read -r -p "Press Enter to close" _'
 Terminal=true
 Categories=Network;System;
+Icon=halo-gateway

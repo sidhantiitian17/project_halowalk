@@ -31,4 +31,9 @@ case "${1:-}" in
         ;;
 esac
 
+# Refresh the app-grid icon cache (harmless if the tool is absent).
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
+fi
+
 exit 0

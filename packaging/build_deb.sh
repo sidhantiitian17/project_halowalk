@@ -94,6 +94,10 @@ HALO_SITE_OUT="$stage/opt/halo-gateway/halowalk-site" npm --prefix ui run -s bui
 
 install -m 0755 packaging/halo-gateway "$stage/usr/bin/halo-gateway"
 install -m 0644 packaging/halo-gateway.desktop "$stage/usr/share/applications/halo-gateway.desktop"
+for size in 48 64 128 256 512; do
+    install -D -m 0644 "packaging/icons/halo-gateway-$size.png" \
+        "$stage/usr/share/icons/hicolor/${size}x${size}/apps/halo-gateway.png"
+done
 
 installed_size=$(du -sk "$stage" | cut -f1)
 
