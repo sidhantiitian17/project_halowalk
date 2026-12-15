@@ -111,7 +111,8 @@ def test_build_deb_has_no_sudo_and_wrapper_targets_opt():
 
     desktop = (ROOT / "packaging/halo-gateway.desktop").read_text(encoding="utf-8")
     assert "Name=Halo Gateway" in desktop
-    assert "halo-gateway doctor" in desktop
+    assert "sudo halo-gateway setup" in desktop
+    assert "Terminal=true" in desktop
 
 
 def test_packaging_scripts_are_executable():

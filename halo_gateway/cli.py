@@ -4,72 +4,25 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import shlex
 import subprocess
 import sys
 import time
 
-from halo_gateway import doctor
-from hw import common, gateway, wifi_ap
+from halo_gateway import doctor, launcher
+from halo_gateway.launcher import (
+    ACTIVE_STATES,
+    DASHBOARD_URL,
+    POLL_INTERVAL_S,
+    START_TIMEOUT_S,
+    UNIT_NAME,
+    build_systemd_run_cmd,
+    journal_lines as _journal_lines,
+    unit_state,
+)
+from hw import common, gateway
 
-UNIT_NAME = "halo-gateway"
-DASHBOARD_URL = "http://10.43.0.1:8080/ui/"
-ACTIVE_STATES = {"active", "activating", "reloading", "deactivating"}
-START_TIMEOUT_S = 120.0
 STOP_TIMEOUT_S = 90.0
-POLL_INTERVAL_S = 0.5
-
-
-def build_systemd_run_cmd(repo_root, python_exe, *, rate=None, mode=None, environ=os.environ):
-    """Build the transient systemd-run argv for hw.gateway."""
-    cmd = [
-        "systemd-run",
-        f"--unit={UNIT_NAME}",
-        "--collect",
-        f"--working-directory={repo_root}",
-        "--property=KillSignal=SIGTERM",
-        "--property=TimeoutStopSec=90",
-        f"--setenv=HALO_PYTHON={python_exe}",
-    ]
-    if rate is not None:
-        cmd.append(f"--setenv=HALO_GATEWAY_RATE={rate}")
-    if mode is not None:
-        cmd.append(f"--setenv=HALO_GATEWAY_MODE={mode}")
-    for key in ("HALO_WIFI_IF", "HALO_VENUE_SSID"):
-        value = environ.get(key)
-        if value:
-            cmd.append(f"--setenv={key}={value}")
-    cmd.extend([str(python_exe), "-B", "-m", "hw.gateway"])
-    return cmd
-
-
-def unit_state(run_cmd=subprocess.run):
-    """Return the trimmed `systemctl is-active halo-gateway` state."""
-    try:
-        proc = run_cmd(
-            ["systemctl", "is-active", UNIT_NAME],
-            capture_output=True, text=True, timeout=5, check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return "unknown"
-    return (proc.stdout or "").strip() or "unknown"
-
-
-def _journal_lines(run_cmd=subprocess.run, *, since=None):
-    cmd = ["journalctl", "-u", UNIT_NAME, "-o", "cat", "--no-pager"]
-    if since is not None:
-        cmd.extend(["--since", f"@{since:.6f}"])
-    try:
-        proc = run_cmd(cmd, capture_output=True, text=True, timeout=5, check=False)
-    except (OSError, subprocess.SubprocessError):
-        return []
-    return (proc.stdout or "").splitlines()
-
-
-def _extract_dashboard_url(ready_line):
-    match = re.search(r"https?://\S+", ready_line)
-    return match.group(0) if match else DASHBOARD_URL
 
 
 def _read_optional_file(path):
@@ -117,62 +70,51 @@ def cmd_start(
         return proc.returncode
 
     root_check()
-    report = doctor_fn()
-    if report["verdict"] != doctor.VERDICT_LIVE:
-        print(doctor.format_report(report), file=sys.stderr)
-        print(f"Refusing to start: host verdict is {report['verdict']} (need {doctor.VERDICT_LIVE}).", file=sys.stderr)
-        return 1
 
-    state = unit_state(run_cmd)
-    if state in ACTIVE_STATES:
-        print(f"Refusing to start: {UNIT_NAME} is already {state}.", file=sys.stderr)
-        return 1
-
-    uplink_detail = next((c["detail"] for c in report["checks"] if c["id"] == "uplink"), "")
-    print("The following host networking changes will be made while the gateway runs:")
-    print(f"  - Create Wi-Fi AP interface {common.WIFI_AP} with SSID {wifi_ap.SSID} on the uplink channel ({uplink_detail})")
-    print("  - Install nftables tables 'halo' and 'halo_wifi_nat'")
-    print("  - Enable IPv4 forwarding sysctl (net.ipv4.ip_forward=1)")
-    print(f"  - Install CAKE qdiscs on {common.WIFI_AP} and the Wi-Fi uplink")
-    print("  - All host changes are snapshotted before start and restored/verified on stop.")
-
-    if not args.yes:
+    def _confirm(report):
+        print("The following host networking changes will be made while the gateway runs:")
+        for item in launcher.change_list(report):
+            print(f"  - {item}")
+        if args.yes:
+            return True
         try:
             answer = input_fn("Type 'yes' to start the gateway: ").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nAborted.", file=sys.stderr)
-            return 1
+            return False
         if answer != "yes":
             print("Aborted.", file=sys.stderr)
-            return 1
+            return False
+        return True
 
-    started_at = wall_now()
-    proc = run_cmd(systemd_cmd, capture_output=True, text=True, check=False)
-    if proc.returncode != 0:
-        detail = (proc.stderr or proc.stdout or "").strip()
-        print(f"Failed to start {UNIT_NAME}: {detail}", file=sys.stderr)
-        return proc.returncode or 1
-
-    deadline = now() + START_TIMEOUT_S
-    while True:
-        lines = _journal_lines(run_cmd, since=started_at)
-        ready = next((line for line in lines if line.startswith("GATEWAY READY:")), None)
-        if ready is not None:
-            print(ready)
-            print(f"Dashboard: {_extract_dashboard_url(ready)}")
-            return 0
-        state = unit_state(run_cmd)
-        if state in ("failed", "inactive"):
-            print(f"{UNIT_NAME} failed to start (state: {state}). Last 30 journal lines:", file=sys.stderr)
-            for line in lines[-30:]:
-                print(line, file=sys.stderr)
-            return 1
-        if now() >= deadline:
-            print(f"Timed out waiting for {UNIT_NAME} readiness. Last 30 journal lines:", file=sys.stderr)
-            for line in lines[-30:]:
-                print(line, file=sys.stderr)
-            return 1
-        sleep(POLL_INTERVAL_S)
+    result = launcher.launch(
+        args.rate,
+        args.mode,
+        doctor_fn=doctor_fn,
+        run_cmd=run_cmd,
+        repo_root=repo_root,
+        python_exe=python_exe,
+        environ=environ,
+        now=now,
+        wall_now=wall_now,
+        sleep=sleep,
+        confirm=_confirm,
+    )
+    if result.ok:
+        print(result.ready_line)
+        print(f"Dashboard: {result.dashboard_url or DASHBOARD_URL}")
+        return 0
+    if result.aborted:
+        return 1
+    if result.unit_failed or result.journal_tail:
+        print(f"{result.error} Last 30 journal lines:", file=sys.stderr)
+        for line in result.journal_tail:
+            print(line, file=sys.stderr)
+        return 1
+    if result.report is not None and result.report.get("verdict") != doctor.VERDICT_LIVE:
+        print(doctor.format_report(result.report), file=sys.stderr)
+    print(result.error, file=sys.stderr)
+    return result.returncode or 1
 
 
 def cmd_stop(
@@ -244,6 +186,12 @@ def cmd_demo(args, *, root_check=common.root_only, repo_root=common.ROOT, exec_f
     return 0
 
 
+def cmd_setup(_args, **deps):
+    from halo_gateway import wizard
+
+    return wizard.serve_wizard(**deps)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="halo-gateway", description="Manage the HALO-Walk gateway.")
     subparsers = parser.add_subparsers(dest="subcommand", required=True)
@@ -268,6 +216,9 @@ def build_parser():
     demo_p = subparsers.add_parser("demo", add_help=False, help="Run scripts/demo.sh with passed-through arguments.")
     demo_p.add_argument("args", nargs=argparse.REMAINDER)
     demo_p.set_defaults(handler=cmd_demo)
+
+    setup_p = subparsers.add_parser("setup", help="Open a guided local setup wizard in your browser.")
+    setup_p.set_defaults(handler=cmd_setup)
 
     return parser
 

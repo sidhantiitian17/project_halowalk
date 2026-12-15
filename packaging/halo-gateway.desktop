@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Halo Gateway
-Comment=Check HALO-Walk adaptive QoS gateway readiness
-Exec=sh -c 'halo-gateway doctor; printf "\nPress Enter to close..."; read -r _'
+Comment=Launch the HALO-Walk guided gateway setup
+Exec=sh -c 'sudo halo-gateway setup; read -r -p "Press Enter to close" _'
 Terminal=true
 Categories=Network;System;

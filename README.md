@@ -533,12 +533,31 @@ Run the unified gateway wrapper as `python -m halo_gateway <subcommand>`:
 
 ```sh
 .venv/bin/python -m halo_gateway doctor [--json]                  # read-only checks (no root; exit 0=LIVE_CAPABLE, 10=DEMO_ONLY, 20=NOT_READY)
+sudo .venv/bin/python -m halo_gateway setup                       # open the 5-step guided setup wizard on 127.0.0.1:8090
 .venv/bin/python -m halo_gateway start --dry-run                  # print systemd-run command and dry-run plan (no root)
 sudo .venv/bin/python -m halo_gateway start [--rate 100] [--mode halo] [--yes]
 sudo .venv/bin/python -m halo_gateway stop                        # touch /run/halo-gateway/stop and wait for verified restore
 .venv/bin/python -m halo_gateway status                           # show systemd unit state, control files and dashboard URL
 sudo .venv/bin/python -m halo_gateway demo [--stages S1:C3]       # wrapper around scripts/demo.sh (--dry-run needs no root)
 ```
+
+### Guided setup
+
+For a step-by-step browser flow on the gateway laptop (or via the **Halo Gateway** desktop entry), run:
+
+```sh
+sudo halo-gateway setup        # or: sudo .venv/bin/python -m halo_gateway setup
+```
+
+It binds a token-protected server to `127.0.0.1:8090` only, prints `Open this address in your browser: http://127.0.0.1:8090/?t=<token>`, and opens your browser as the invoking desktop user:
+
+1. **Compatibility check**: runs `doctor` read-only checks (`LIVE_CAPABLE`, `DEMO_ONLY`, `NOT_READY`) with fix hints and `Re-check` (blocks launch unless `LIVE_CAPABLE`).
+2. **Internet connection**: confirms the detected Wi-Fi uplink (Ethernet uplink is shown disabled as available in a later version).
+3. **Settings**: chooses plan rate (`1..1000` Mbit/s, default `100`, quick presets `100` / `50` / `20`) and mode (`HALO` or `Static CAKE (baseline)`).
+4. **Review & approve**: shows the exact host change list, snapshot/restore guarantee, and requires your approval checkbox before starting.
+5. **Starting**: launches the same `halo-gateway` systemd unit, waits for `GATEWAY READY:`, links to the Gateway dashboard (`http://10.43.0.1:8080/ui/#/dashboard/gateway`), and exits the wizard automatically 60 s after completion (never stopping the gateway).
+
+The CLI path (`halo-gateway start`, `stop`, `status`, `/run/halo-gateway/*`, and `hw.gateway`) continues to work unchanged.
 
 ### 1. Start
 
