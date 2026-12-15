@@ -522,7 +522,12 @@ lease and a verified host restore. [Live gateway test record](docs/evidence/live
 - The **plan rate is a deliberate setting**. CAKE shapes the line to the rate you choose, so the case study's
   100 -> 20 Mbit/s drop can be shown on a faster real line. It does not measure the ISP and is not an emulated ISP fault.
 - The real Wi-Fi uplink and radio are shared and vary; do not quote demo numbers as benchmark results.
-- IPv4 only: the reviewed access-point, NAT and forwarding code has no IPv6 path.
+- IPv4 by default. `HALO_IPV6=on` (opt-in, **not yet tested live**) also gives AP clients IPv6: a unique-local
+  `fd43:4841:4c4f::/64` announced by router advertisements (SLAAC; DNS stays on DHCPv4) and masqueraded out of the
+  uplink, so it works behind a home router that hands out one /64. It refuses to start unless the uplink has an IPv6
+  default route and `accept_ra` 0 (NetworkManager handles router advertisements) or 2, so turning on IPv6 forwarding
+  cannot silently drop the laptop's own IPv6. Stop and crash recovery restore the original IPv6 forwarding setting.
+  Capacity probes stay IPv4.
 - A rate or mode change restarts the active arm (the previous arm is removed and verified, then the new one is installed),
   so the dashboard reconnects for a few seconds. Leases and intents held in the marking table do not survive a restart.
 - This needs root and the laptop's network. Check the restore after every run (see "Verify the restore").

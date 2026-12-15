@@ -14,7 +14,7 @@ The plan rate is a deliberate setting: CAKE shapes the line to that rate so a 10
 shown on a faster real line. It is not a measurement of the ISP. A rate or mode change restarts the arm (verified
 restore of the previous arm, then a fresh install), so the dashboard reconnects for a few seconds.
 Failure, signals, the stop file and HALO_GATEWAY_MAX_S (default 4 hours) all end in the same verified restore.
-IPv4 only: the reviewed AP, NAT and forwarding code has no IPv6 path.
+IPv4 by default; HALO_IPV6=on adds a masqueraded unique-local IPv6 /64 on the AP (see hw/wifi_ap.py).
 """
 
 import subprocess
@@ -61,7 +61,7 @@ def rtt_hosts(env=None):
     hosts = tuple(raw) or RTT_DEFAULT_HOSTS
     for h in hosts:
         if ipaddress.ip_address(h).version != 4:
-            raise ValueError(f"HALO_RTT_REFLECTORS: IPv4 addresses only (live AP is IPv4-only): {h}")
+            raise ValueError(f"HALO_RTT_REFLECTORS: IPv4 addresses only (probes use IPv4): {h}")
     if len(hosts) < 2:
         raise ValueError("HALO_RTT_REFLECTORS: at least 2 hosts (the estimator needs 2 healthy reflectors)")
     return hosts
@@ -276,7 +276,8 @@ class Gateway:
             children = Children(run)
             hw.start_arm(children, folder, "physical", mode, self.uplink.dev, journal, processes, network=network,
                          rates=(float(rate), upload), rtt_reflectors=rtt_hosts())
-            api_env = {"HALO_LAN": network.lan, "HALO_WAN": self.uplink.dev, "HALO_LAN_CIDRS": network.subnet,
+            api_env = {"HALO_LAN": network.lan, "HALO_WAN": self.uplink.dev,
+                       "HALO_LAN_CIDRS": " ".join(filter(None, (network.subnet, network.subnet6))),
                        "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
                        "HALO_DATA_DIR": str(self.out / "api-data"), "HALO_API_TOKEN": self.token,
                        "HALO_DASHBOARD_AUTOLOGIN": "1", "HALO_API_BIND": network.host_source,
@@ -294,7 +295,8 @@ class Gateway:
             # A fresh controller only learns flows from new conntrack entries; drop the household's
             # existing entries so ongoing calls and streams re-register (NAT re-creates them on the next packet).
             if not run.dry:
-                subprocess.run(["conntrack", "-D", "-s", network.subnet], capture_output=True, check=False)
+                for net in filter(None, (network.subnet, network.subnet6)):
+                    subprocess.run(["conntrack", "-D", "-s", net], capture_output=True, check=False)
             if not self.announced and not run.dry:
                 self.announced = True
                 emit(ready_line(network, self.passphrase))
@@ -342,7 +344,8 @@ def hold(run, out, mode, rate, max_s):
                 ap.up()
                 address = wifi_ap.shared_address(run)
                 network = hw.PhoneNetwork(WIFI_AP, str(address.ip), str(address.network), str(address.ip),
-                                          uplink.gateway, wifi=True, host_source=str(address.ip))
+                                          uplink.gateway, wifi=True, host_source=str(address.ip),
+                                          subnet6=str(wifi_ap.AP_ADDRESS6.network) if ap.ipv6 else None)
                 gateway = Gateway(run, out, uplink, network, tokens)
                 gateway.passphrase = ap.passphrase_path
                 with hw.checkpoint(run, out / "ap-host") as (_, ap_journal):

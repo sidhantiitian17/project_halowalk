@@ -83,6 +83,28 @@ AP_ADDRESS = ipaddress.IPv4Interface("10.43.0.1/24")
 DHCP_FIRST, DHCP_LAST = "10.43.0.10", "10.43.0.50"
 NAT_TABLE = "halo_wifi_nat"
 FORWARD = "net.ipv4.ip_forward"
+# Optional IPv6 on the AP (HALO_IPV6=on): a unique-local /64 announced by dnsmasq (SLAAC, no DHCPv6, no RDNSS: clients
+# keep the DHCPv4 resolvers) and masqueraded out of the uplink, so it works behind a home router's single /64.
+AP_ADDRESS6 = ipaddress.IPv6Interface("fd43:4841:4c4f::1/64")
+FORWARD6 = "net.ipv6.conf.all.forwarding"
+
+
+def ipv6_enabled(env=None):
+    value = (os.environ if env is None else env).get("HALO_IPV6", "off").strip().lower()
+    if value not in ("on", "off"):
+        raise ValueError("HALO_IPV6 must be on or off")
+    return value == "on"
+
+
+def check_ipv6_uplink(run, dev):
+    """IPv6 forwarding makes the kernel ignore router advertisements on interfaces with accept_ra=1, which would let
+    the laptop's own IPv6 route expire. Allowed: accept_ra=0 (NetworkManager handles RAs itself) or 2."""
+    accept = run.call("sysctl", "-n", f"net.ipv6.conf.{dev}.accept_ra", capture=True).strip()
+    if not run.dry and accept not in ("0", "2"):
+        raise RuntimeError(f"HALO_IPV6=on needs net.ipv6.conf.{dev}.accept_ra 0 or 2, found {accept}")
+    route = run.call("ip", "-6", "route", "show", "default", "dev", dev, capture=True).strip()
+    if not run.dry and not route:
+        raise RuntimeError(f"HALO_IPV6=on but {dev} has no IPv6 default route")
 PING_INTERVAL = 2
 LOSS_LIMIT = 10
 UPLINK_MODES = ("auto", "wifi", "ethernet")
@@ -483,6 +505,7 @@ class AccessPoint:
         self.folder = folder
         self.uplink = uplink
         self.receipt = {} if receipt is None else receipt
+        self.ipv6 = False
         self.host = host
         self.processes = {}
         self.passphrase_path = None
@@ -536,19 +559,28 @@ class AccessPoint:
         verify_uplink(run, self.uplink)
         resolvers = sta_resolvers(run, self.uplink.dev)
         forwarding = run.call("sysctl", "-n", FORWARD, capture=True).strip()
+        self.ipv6 = ipv6_enabled()
+        forwarding6 = None
+        if self.ipv6:
+            check_ipv6_uplink(run, self.uplink.dev)
+            forwarding6 = run.call("sysctl", "-n", FORWARD6, capture=True).strip()
         owner = pwd.getpwuid(ROOT.stat().st_uid)
         path, password = password_file(run, owner)
         self.passphrase_path = path
         ident = str(uuid4()) if not run.dry else "<temporary-uuid>"
         self.save(uuid=ident, uplink=asdict(self.uplink), ifindex=None, host=self.host,
-                  original_forwarding=forwarding)
+                  original_forwarding=forwarding, original_forwarding6=forwarding6)
         rules = (
             f"create table inet {NAT_TABLE}\n"
             + pair_rules("inet", NAT_TABLE, WIFI_AP, self.uplink.dev, AP_ADDRESS.network,
-                         baseline_forwarding=forwarding == "1")
+                         baseline_forwarding=forwarding == "1",
+                         subnet6=AP_ADDRESS6.network if self.ipv6 else None,
+                         baseline_forwarding6=forwarding6 == "1")
             + f"add chain inet {NAT_TABLE} postrouting {{ type nat hook postrouting priority srcnat; }}\n"
             + f'add rule inet {NAT_TABLE} postrouting iifname "{WIFI_AP}" oifname "{self.uplink.dev}" '
             f"ip saddr {AP_ADDRESS.network} masquerade\n"
+            + (f'add rule inet {NAT_TABLE} postrouting iifname "{WIFI_AP}" oifname "{self.uplink.dev}" '
+               f"ip6 saddr {AP_ADDRESS6.network} masquerade\n" if self.ipv6 else "")
         )
         if run.dry:
             print(rules, end="", flush=True)
@@ -597,6 +629,10 @@ class AccessPoint:
         run.call("ip", "-4", "addr", "add", str(AP_ADDRESS), "dev", WIFI_AP)
         if run.dry or forwarding != "1":
             run.call("sysctl", "-qw", f"{FORWARD}=1")
+        if self.ipv6:
+            run.call("ip", "-6", "addr", "add", str(AP_ADDRESS6), "dev", WIFI_AP, "nodad")
+            if run.dry or forwarding6 != "1":
+                run.call("sysctl", "-qw", f"{FORWARD6}=1")
 
         lease_file = self.folder / (self.host or "") / LEASES
         self.start_daemon("dnsmasq", (
@@ -604,6 +640,8 @@ class AccessPoint:
             f"--interface={WIFI_AP}", "--bind-interfaces", "--except-interface=lo", "--port=0",
             f"--dhcp-range={DHCP_FIRST},{DHCP_LAST},255.255.255.0,1h", f"--dhcp-leasefile={lease_file}",
             f"--dhcp-option=option:router,{AP_ADDRESS.ip}", f"--dhcp-option=option:dns-server,{resolvers}",
+            *((f"--dhcp-range={AP_ADDRESS6.network.network_address},ra-stateless,64,1h", "--enable-ra")
+              if self.ipv6 else ()),
         ))
         self.wait_ready("dnsmasq", lease_file.is_file)
         verify_uplink(run, self.uplink)
@@ -628,6 +666,9 @@ class AccessPoint:
                 prior = self.receipt.get("original_forwarding", "<pinned-value>")
                 if run.dry or run.call("sysctl", "-n", FORWARD, capture=True).strip() != prior:
                     run.call("sysctl", "-qw", f"{FORWARD}={prior}")
+                prior6 = self.receipt.get("original_forwarding6")
+                if prior6 is not None and (run.dry or run.call("sysctl", "-n", FORWARD6, capture=True).strip() != prior6):
+                    run.call("sysctl", "-qw", f"{FORWARD6}={prior6}")
                 run.call("nft", "delete", "table", "inet" if run.dry else self.receipt.get("nat_family", "ip"),
                          NAT_TABLE)
         except (OSError, RuntimeError) as error:
@@ -639,6 +680,8 @@ class AccessPoint:
             if link is not None or run.dry:
                 try:
                     run.call("ip", "-4", "addr", "flush", "dev", WIFI_AP)
+                    if self.receipt.get("original_forwarding6") is not None:
+                        run.call("ip", "-6", "addr", "flush", "dev", WIFI_AP, "scope", "global")
                 finally:
                     run.call("iw", "dev", WIFI_AP, "del")
         except (OSError, RuntimeError) as error:
@@ -666,7 +709,9 @@ class AccessPoint:
 def restore_forwarding(run, original):
     # Restore that switch first because the kernel changes per-interface settings with it.
     keys = original["sysctls"]
-    names = [FORWARD, *(name for name in keys if name.startswith("net.ipv4.conf."))]
+    names = [FORWARD, FORWARD6, *(name for name in keys if name.startswith("net.ipv4.conf.")),
+             *(name for name in keys if name.startswith("net.ipv6.conf.") and name.endswith(".forwarding")
+               and name != FORWARD6)]
     for key in names:
         if key not in keys:
             continue

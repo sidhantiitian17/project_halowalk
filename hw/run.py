@@ -49,6 +49,7 @@ class PhoneNetwork:
     router: str = ROUTER
     wifi: bool = False
     host_source: str | None = None
+    subnet6: str | None = None
 
     @property
     def targets(self):
@@ -284,7 +285,8 @@ def start_arm(run, out, mode, arm, wan, journal, processes, *, proof_flow=None,
               network=DEFAULT_NETWORK, rates=None, rtt_reflectors=()):
     shaping, marked = arm != "off", arm == "halo"
     rates = PLAN[mode] if rates is None else rates
-    cfg = {"HALO_LAN": network.lan, "HALO_WAN": wan, "HALO_LAN_CIDRS": network.subnet,
+    cfg = {"HALO_LAN": network.lan, "HALO_WAN": wan,
+           "HALO_LAN_CIDRS": " ".join(filter(None, (network.subnet, network.subnet6))),
            "HALO_STATE": str(out / "halo-state")}
     if not marked:
         if shaping:
