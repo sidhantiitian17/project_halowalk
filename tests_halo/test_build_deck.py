@@ -48,8 +48,8 @@ def test_deck_without_evidence_is_offline_and_deterministic(tmp_path):
     assert "@media print" in html
     assert "ArrowRight" in html
     assert markdown.count("**Speaker notes**") == len(deck.slides)
-    assert "Confirmatory M4 (S2) is pending." in html
-    assert "Confirmatory M4 (S2) is pending." in markdown
+    assert "Registered S2 (50→10) median adaptation (s): pending." in html
+    assert "Registered S2 (50→10) median adaptation (s): pending." in markdown
 
 
 def test_deck_reads_a_partial_evidence_packet(tmp_path):
@@ -78,7 +78,8 @@ def test_deck_reads_a_partial_evidence_packet(tmp_path):
                     },
                 },
             },
-            "acceptance": [{"id": "M4", "scope": "S2", "arm": "C3", "pass": False}],
+            "acceptance": [{"id": "M4", "scope": "S2", "arm": "C3", "pass": False,
+                            "summaries": {"t_adapt_s": {"median": 2.4}}}],
         },
         "m4_decomposition": {"profiles": [{
             "source": "vmlab/m4diag1",
@@ -97,7 +98,7 @@ def test_deck_reads_a_partial_evidence_packet(tmp_path):
         for literal in (
             "41.72 (n=8)", "71.23 (n=8)", "1/128", "[-120.7, -84.6]",
             "withheld (incomplete planned blocks)", "synthetic-confirm",
-            "Confirmatory M4 (S2) is FAIL.", "134721", "0.8123",
+            "Registered S2 (50→10) median adaptation (s): 2.4.", "134721", "0.8123",
             "The evidence packet records 1 exploratory entry.", "Confirmatory M6 is pending.",
         ):
             assert literal in page

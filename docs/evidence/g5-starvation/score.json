@@ -1,6 +1,6 @@
 [
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1401",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1401",
   "family": "ipv4",
   "link": [
    40.0,
@@ -70,7 +70,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1402",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1402",
   "family": "ipv4",
   "link": [
    40.0,
@@ -140,7 +140,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1403",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1403",
   "family": "ipv4",
   "link": [
    40.0,
@@ -210,7 +210,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1404",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1404",
   "family": "ipv6",
   "link": [
    40.0,
@@ -280,7 +280,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1405",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1405",
   "family": "ipv6",
   "link": [
    40.0,
@@ -350,7 +350,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1406",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g5-2/cb/results/raw/G5S/C3/r1406",
   "family": "ipv6",
   "link": [
    40.0,

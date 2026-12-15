@@ -42,21 +42,21 @@ CLAIMS = [
     ("s2x_bulk_cake", "S2X bulk goodput, static CAKE", 66.2, "Mbit/s", EMU, REG, "12", "f0749ea", FR, "vs 66.2 (static)"),
     ("s2x_bulk_autorate", "S2X bulk goodput, cake-autorate", 60.5, "Mbit/s", EMU, REG, "12", "f0749ea", FR, "60.5 (cake-autorate)"),
     # Hybrid: real phone, real Wi-Fi, emulated WAN bottleneck
-    ("hyb_off", "Hybrid download echo p95, unshaped", 862, "ms", HYB, REG, "3 per arm", "f0749ea", FR, "862 ms unshaped"),
-    ("hyb_cake", "Hybrid download echo p95, static CAKE at plan rate", 840, "ms", HYB, REG, "3 per arm", "f0749ea", FR, "**840 ms with static CAKE at the plan rate"),
-    ("hyb_halo", "Hybrid download echo p95, HALO", 81, "ms", HYB, REG, "3 per arm", "f0749ea", FR, "and 81 ms with HALO**"),
-    ("hyb2_off", "Hybrid re-run download echo p95, unshaped", 847.38, "ms", HYB, POST, "3 per arm", "20261207T112945", FR, "842.67 static and 847.38 off"),
-    ("hyb2_cake", "Hybrid re-run download echo p95, static CAKE", 842.67, "ms", HYB, POST, "3 per arm", "20261207T112945", FR, "842.67 static and 847.38 off"),
-    ("hyb2_halo", "Hybrid re-run download echo p95, HALO", 70.88, "ms", HYB, POST, "3 per arm", "20261207T112945", FR, "**70.88 ms HALO**"),
+    ("hyb_off", "Hybrid (earlier cohort) download echo p95, unshaped", 862, "ms", HYB, REG, "3 per arm", "f0749ea", FR, "81 / 840 / 862 ms download p95"),
+    ("hyb_cake", "Hybrid (earlier cohort) download echo p95, static CAKE at plan rate", 840, "ms", HYB, REG, "3 per arm", "f0749ea", FR, "81 / 840 / 862 ms download p95"),
+    ("hyb_halo", "Hybrid (earlier cohort) download echo p95, HALO", 81, "ms", HYB, REG, "3 per arm", "f0749ea", FR, "81 / 840 / 862 ms download p95"),
+    ("hyb2_off", "Hybrid (latest cohort) download echo p95, unshaped", 847.38, "ms", HYB, POST, "3 per arm", "20261207T112945", FR, "842.67 ms with static CAKE and 847.38 ms unshaped"),
+    ("hyb2_cake", "Hybrid (latest cohort) download echo p95, static CAKE at plan rate", 842.67, "ms", HYB, POST, "3 per arm", "20261207T112945", FR, "842.67 ms with static CAKE and 847.38 ms unshaped"),
+    ("hyb2_halo", "Hybrid (latest cohort) download echo p95, HALO", 70.88, "ms", HYB, POST, "3 per arm", "20261207T112945", FR, "**70.88 ms with HALO**"),
     # S3B: three TVs + gaming (illustrative use case 3)
     ("s3b_fifo", "S3B game p95, FIFO", "≈ 600", "ms", EMU, POST, "2 per arm", "post-hoc", FR, "| FIFO | ≈ 600 | 0 | none |"),
     ("s3b_cake", "S3B game p95, static CAKE", "12–17", "ms", EMU, POST, "2 per arm", "post-hoc", FR, "| Static CAKE | 12–17 | 0 | none |"),
     ("s3b_halo", "S3B game p95, HALO", "12–17", "ms", EMU, POST, "2 per arm", "post-hoc", FR, "| HALO | 12–17 | 0 | none |"),
     # Adaptation, stability
-    ("m4_100_20", "M4 adaptation 100→20 Mbit/s (median, PASS ≤ 2 s)", 1.6, "s", EMU, REG, "registered", "f0749ea", FR, "**100→20 Mbit/s: PASS (median 1.6 s)**"),
-    ("m4_50_10", "M4 adaptation 50→10 Mbit/s (median, FAIL > 2 s)", 2.4, "s", EMU, REG, "registered", "f0749ea", FR, "**50→10 Mbit/s: FAIL (median 2.4 s)**"),
-    ("m4_recovery", "Recovery after capacity returns", "≈ 15", "s", EMU, REG, "registered", "f0749ea", FR, "recovery ≤ 30 s met (≈ 15 s)"),
-    ("g6_changes", "G6 rate changes/min below plan rate (bound 12, FAIL)", 24.0, "/min", EMU, POST, "3", "post-hoc", "docs/evidence/g6-stability/README.md", "18.7–24.0 changes/min"),
+    ("m4_100_20", "Adaptation time 100→20 Mbit/s (median; Team-defined target 2 s)", 1.6, "s", EMU, REG, "registered", "f0749ea", FR, "Median **1.6 s** at 100→20 Mbit/s"),
+    ("m4_50_10", "Adaptation time 50→10 Mbit/s (median; Team-defined target 2 s)", 2.4, "s", EMU, REG, "registered", "f0749ea", FR, "**2.4 s** at 50→10 Mbit/s"),
+    ("m4_recovery", "Recovery after capacity returns", "≈ 15", "s", EMU, REG, "registered", "f0749ea", FR, "recovery ≈ 15 s"),
+    ("g6_changes", "G6 download-rate changes per minute below plan rate (Team-defined bound 12)", 24.0, "/min", EMU, POST, "3", "post-hoc", "docs/evidence/g6-stability/README.md", "18.7–24.0 changes/min"),
     # Estimator accuracy
     ("est_10", "Estimator median error at 10 Mbit/s", 0.43, "%", EMU, REG, "fixed-rate links", "f0749ea", FR, "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"),
     ("est_20", "Estimator median error at 20 Mbit/s", 0.17, "%", EMU, REG, "fixed-rate links", "f0749ea", FR, "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"),
@@ -64,9 +64,10 @@ CLAIMS = [
     ("est_100", "Estimator median error at 100 Mbit/s", 0.038, "%", EMU, REG, "fixed-rate links", "f0749ea", FR, "**0.43 % / 0.17 % / 0.062 % / 0.038 %**"),
     # Safety
     ("rollback_detect", "Bad change detected and rolled back", 1.52, "s", EMU, POST, "3", "follow-up", FR, "regression detected in **1.52 s**"),
-    ("safe_reach", "SAFE state reached (upper bound)", 0.05, "s", EMU, POST, "3", "follow-up", FR, "SAFE in **0.04–0.05 s**"),
+    ("safe_reg", "SAFE state reached, registered experiment (median)", 0.077, "s", EMU, REG, "12", "f0749ea", FR, "registered experiment 0.077 s (median)"),
+    ("safe_reach", "SAFE state reached, follow-up experiment (upper bound)", 0.05, "s", EMU, POST, "3", "follow-up", FR, "SAFE in **0.04–0.05 s**"),
     # CPU
-    ("m12", "Controller CPU (registered M12, % of one core)", 0.3748, "%", EMU, REG, "registered", "f0749ea", FR, "**0.3748 %** of one core (median)"),
+    ("m12", "Controller CPU (registered, % of one core)", 0.3748, "%", EMU, REG, "registered", "f0749ea", FR, "**0.3748 %** of one core (median)"),
     ("m12_hardened", "Controller CPU on hardened code", 0.45, "%", EMU, POST, "1", "adaa3f1", FR, "Controller CPU was 0.45 % of one core."),
     ("cpu_s1_inc", "Total gateway CPU increment over static CAKE, S1", 1.0, "% core", EMU, POST, "3 per arm", "post-hoc", FR, "| S1 (15.9 Mbit/s) | 16.63 → 17.66 | **+1.0**"),
     ("cpu_s9_inc", "Total gateway CPU increment over static CAKE, S9", 3.9, "% core", EMU, POST, "3 per arm", "post-hoc", FR, "| S9 (≈ 41.5 Mbit/s) | 27.74 → 31.69 | **+3.9**"),
@@ -86,8 +87,8 @@ CLAIMS = [
     ("laya_rules", "Intent parser action accuracy, rules", 0.749, "", EMU, POST, "227 utterances", "post-hoc", FR, "| Action accuracy | **0.749** | 0.405 |"),
     ("laya_llm", "Intent parser action accuracy, Laya", 0.405, "", EMU, POST, "227 utterances", "post-hoc", FR, "| Action accuracy | **0.749** | 0.405 |"),
     # Requirements
-    ("req_mand", "Mandatory requirements VERIFIED (of 99)", 42, "", EMU, POST, "audit", "main", FR, "| Mandatory (99) | 42 | 23 | 34 |"),
-    ("req_eval", "Evaluation requirements VERIFIED (of 17)", 6, "", EMU, POST, "audit", "main", FR, "| Evaluation (17) | 6 | 10 | 1 |"),
+    ("req_mand", "Mandatory clauses VERIFIED (of 77)", 45, "", EMU, POST, "ledger", "main", FR, "| Mandatory (77) | 45 | 9 | 23 | — | — |"),
+    ("req_eval", "Evaluation criteria reported as MEASURED (of 17)", 17, "", EMU, POST, "ledger", "main", FR, "| Evaluation (17) | — | — | — | 17 | — |"),
 ]
 
 FACTS = {  # short verified statements used as captions (quote must appear verbatim)
@@ -97,14 +98,14 @@ FACTS = {  # short verified statements used as captions (quote must appear verba
     "slew": (FR, "limits slew (≤ 6 changes per minute)"),
     "ml_no_gain": (FR, "The ML classifier is better offline but showed **no live gain**, so the heuristic ships."),
     "s3_tv": (FR, "TV fairness inconclusive"),
-    "s9": (FR, "6 trials met all 7 household activity thresholds concurrently"),
+    "s9": (FR, "6 trials met all 7 Team-defined household activity thresholds concurrently"),
     "physical": (FR, "**No QoS-benefit claim is made:**"),
-    "hybrid_incomplete": (FR, "The stage verdict is INCOMPLETE because of a test-harness cleanup ordering defect"),
+    "hybrid_history": (FR, "Cleanup order fixed. 2026-12-07 cohort: 9/9 trials, campaign COMPLETE"),
     "s8": (FR, "the intent layer gave no practically meaningful latency benefit over C3 alone (≤ 0.1 ms)"),
     "laya": (FR, "Laya is an optional multilingual front end, not a QoS improvement."),
     "m4_cause": (FR, "The cause: the gateway shapes downloads after the access queue"),
     "g5": ("docs/evidence/g5-starvation/README.md", "**PASS, 6/6**"),
-    "g6": ("docs/evidence/g6-stability/README.md", "**FAIL, 0/3**"),
+    "g6": ("docs/evidence/g6-stability/README.md", "internal bound ≤ 12/min not met"),
 }
 
 

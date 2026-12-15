@@ -1,6 +1,6 @@
 [
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g45-1/cb/results/raw/G4C/C3/r1401",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g45-1/cb/results/raw/G4C/C3/r1401",
   "heur_size_acts": "default",
   "flow": [
    "tcp",
@@ -39,7 +39,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g45-1/cb/results/raw/G4C/C3/r1402",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g45-1/cb/results/raw/G4C/C3/r1402",
   "heur_size_acts": "default",
   "flow": [
    "tcp",
@@ -78,7 +78,7 @@
   "overall": "PASS"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g45-1/cb/results/raw/G4C/C3/r1403",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g45-1/cb/results/raw/G4C/C3/r1403",
   "heur_size_acts": "default",
   "flow": [
    "tcp",

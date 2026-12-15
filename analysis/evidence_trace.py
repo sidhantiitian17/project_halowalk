@@ -435,7 +435,7 @@ def trace(registry, repo, runs, report):
     observed("CN-05.2", f"halo/api.py halo/controller.py {cov_files}", override + current_override,
              override_reason, verified=override_verified)
     notices = "THIRD_PARTY_LICENSES.md"
-    audit = "docs/LICENSE_AUDIT.md"
+    audit = "docs/audits/LICENSE_AUDIT.md"
     doc("CN-06.1", notices, "The project publishes third-party license notices.")
     for suffix in ("", ".2"):
         if (repo / audit).is_file():

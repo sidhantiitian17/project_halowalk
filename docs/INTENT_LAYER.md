@@ -230,12 +230,12 @@ checks.
 
 ## 9. Limits and open items
 
-* A live KVM or Wi-Fi run of any of this is pending (section 10 for the S8 plan).
+* S8 ran in KVM with N = 6 per arm ([S8 results](../experiments/s8-posthoc/RESULTS.md)), and a plain-language lease ran live on real devices in the [2026-12-12 live gateway test](evidence/live-gateway-20261212/README.md).
 * Auto-intent keeps one lease per principal (`leases_per_owner = 1`): two simultaneous calls on two devices
   need two auto principals. That is the existing shield, not changed here.
 * Device identity for IPv6 privacy addresses relies on the neighbour table; a device that has not spoken
   recently is not listed.
-* The NL benchmark file is a starter set; the brief's target of at least 200 labelled utterances is pending.
+* The NL benchmark has 227 labelled utterances. They were written by the implementer, so the set is not independent.
 * Cancelling another principal's auto lease is allowed to any authenticated principal. Flagged for review.
 
 ## 10. S8 sudden-call plan (post-hoc, emulation, not part of the pre-registered matrix)
@@ -249,12 +249,10 @@ simulated; no model is used in the rig). Config is always C3.
 
 ## 11. Demo results (post-hoc, demo, not experiments)
 
-Unit tests: `python3 -m pytest tests_halo -q -p no:cacheprovider` gave `875 passed, 1 skipped, 1 xfailed` on the
-S8 wiring state (the skip and xfail are pre-existing). Fake kernel only; no root.
-
-NL benchmark demo (post-hoc, 39 hand-written utterances in `client/laya_intent/data/nl_utterances.jsonl`, English,
-Hindi, Hinglish, misspellings, ambiguous and adversarial; the labels were written before the first run and the rule
-parser was not tuned afterwards; the brief's target of at least 200 is pending; the set is not independent).
+First NL benchmark demo (post-hoc, the first 39 hand-written utterances of `client/laya_intent/data/nl_utterances.jsonl`,
+English, Hindi, Hinglish, misspellings, ambiguous and adversarial; the labels were written before the first run and the
+rule parser was not tuned afterwards; the set is not independent). The set was later extended to 227 utterances; on the
+full set the rule parser reached 0.749 action accuracy against 0.405 for Laya 0.5.12 ([FINAL_REPORT §6A](../FINAL_REPORT.md#6a-results-on-the-final-code-post-registration)).
 Command: `python3 -m client.laya_intent.bench --parser rules`. Output: `client/laya_intent/data/nl_demo_rules.json`.
 
 | Parser | action | exact (all fields) | class | duration | target | applied without confirm | silently wrong | applied on non-requests | sent to confirm |

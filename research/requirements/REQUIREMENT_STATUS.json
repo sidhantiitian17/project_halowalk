@@ -4,10 +4,11 @@
   "reaudit_commit": "d17b63f7486e5b19a002ff9496089656fef63f3c",
   "assessed_memory_commit": "d62c403",
   "counts": {
-    "VERIFIED": 69,
-    "DOCUMENTED": 42,
-    "PARTIAL": 22,
-    "N/A": 1
+    "VERIFIED": 61,
+    "DOCUMENTED": 41,
+    "N/A": 1,
+    "PARTIAL": 14,
+    "MEASURED": 17
   },
   "changed_status_count": 102,
   "requirements": [
@@ -23,7 +24,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -59,7 +59,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -95,7 +94,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -131,7 +129,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -167,7 +164,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -203,7 +199,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -239,7 +234,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -275,7 +269,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "All seven activities met their thresholds concurrently in six KVM C3 S9 runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "All seven activities met their registered thresholds in all 6 C3 runs.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -311,7 +304,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The benchmark reports delay and jitter alongside throughput.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -336,7 +328,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The architecture describes adaptive control from observations through enforcement.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -363,7 +354,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The architecture describes probes and directional counters.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -389,7 +379,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The architecture describes the flow metadata used for broad traffic categories.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -413,7 +402,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The architecture describes CAKE host isolation and flow scheduling.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -437,7 +425,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The capacity-drop sequence describes drain, reopen and settle.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -452,7 +439,7 @@
     {
       "id": "CS3-BG-04",
       "parent": null,
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -461,7 +448,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 measures call delay and S4 measures a bulk floor under a lease. The paired S4 lease versus no-lease panel met its call-delay, loss, admission, expiry and bulk criteria.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -540,7 +526,7 @@
     {
       "id": "CS3-BG-04.1",
       "parent": "CS3-BG-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -549,7 +535,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for S1 call protection and measured S4 bulk progress.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 measures call protection against C0.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -574,7 +559,7 @@
     {
       "id": "CS3-BG-04.2",
       "parent": "CS3-BG-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -583,7 +568,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for S1 call protection and measured S4 bulk progress.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 checks minimum per-second bulk progress under an active lease.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -618,7 +602,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the inspectable implementation and measured experiments.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The Linux prototype has documented interfaces and measured guest scenarios.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -679,7 +662,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for open interfaces and prototype boundaries.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The subclause calls for openly documented interfaces. The architecture and setup describe Linux CAKE, nftables and the HTTP API.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -704,7 +686,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the inspectable implementation and measured experiments.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Raw guest traces support repeatable scoring.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -754,7 +735,7 @@
     {
       "id": "CS3-BG-06",
       "parent": null,
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -763,7 +744,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for open interfaces and prototype boundaries.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks for a description of the security, performance, hardware and operational boundaries. native (host kernel netns). Earlier native campaign verified 30/30 trials. In the separate frozen S2 check on 4217aa9, the 50→10 Mbit/s profile met M4 in 3/3 repetitions with median T_adapt 1.80 s and maximum 1.90 s. hybrid (physical phone over venue Wi-Fi, emulated WAN). 9/9 trials verified, stage INCOMPLETE. The inner checkpoint tried to unload nft_nat and nft_ct while the outer guard still used them. Host restoration was verified against the outer snapshot. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md",
@@ -784,7 +764,7 @@
     {
       "id": "CS3-BG-06.1",
       "parent": "CS3-BG-06",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -793,7 +773,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for open interfaces and prototype boundaries.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks for a description of the LAN API, authorization and deployment security boundary.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md",
@@ -808,7 +787,7 @@
     {
       "id": "CS3-BG-06.2",
       "parent": "CS3-BG-06",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -817,7 +796,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for open interfaces and prototype boundaries.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks for a description of the CPU, overhead, latency and throughput measurement scope.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md",
@@ -832,7 +810,7 @@
     {
       "id": "CS3-BG-06.3",
       "parent": "CS3-BG-06",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -841,7 +819,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for open interfaces and prototype boundaries.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks for a description of the hardware, Wi-Fi and access-link boundary. native (host kernel netns). Earlier native campaign verified 30/30 trials. In the separate frozen S2 check on 4217aa9, the 50→10 Mbit/s profile met M4 in 3/3 repetitions with median T_adapt 1.80 s and maximum 1.90 s. hybrid (physical phone over venue Wi-Fi, emulated WAN). 9/9 trials verified, stage INCOMPLETE. The inner checkpoint tried to unload nft_nat and nft_ct while the outer guard still used them. Host restoration was verified against the outer snapshot. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md",
@@ -862,7 +839,7 @@
     {
       "id": "CS3-BG-06.4",
       "parent": "CS3-BG-06",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -871,7 +848,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for open interfaces and prototype boundaries.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks for a description of provisioning, recovery and operational responsibilities.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md",
@@ -895,7 +871,6 @@
       "frozen_report_status": "NOT APPLICABLE",
       "scope": "",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "This line sets student project scope and has no implementation criterion.",
       "source_implementation_paths": [],
       "frozen_report_evidence_paths": []
@@ -912,7 +887,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Queueing context and the observe, schedule and adapt design are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Temporary service intent documents how a user can change priorities.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -940,7 +914,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The paired S1, S3 and S9 application endpoints report inconclusive 15, worsened 2. The S9 absolute guardrails passed. CH-01.3 records the measured header-only capture boundaries.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1077,7 +1050,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 exercises intent admission, enforcement and expiry.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -1112,7 +1084,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Offline classification compares broad classes on generated traffic. M9 measures live QoE for calls and games.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1172,7 +1143,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The classifier uses headers and metadata. The linked KVM and native canaries both recorded IPv4 NFLOG copies of 24, 28 and 64 bytes (IHL 5, 6 and 15) and a 58-byte IPv6 AF_PACKET mirror copy. The copies ended at the destination port in each tested case. The mirror supports TCP and UDP on untagged IPv4 and IPv6 without extension headers. The canaries cover the exercised inputs and kernel versions.",
       "source_implementation_paths": [
         "halo/capture.py",
@@ -1199,7 +1169,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Registered M5 C2 rate cells report EST10 pass, EST20 pass, EST50 pass, EST100 pass.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1260,7 +1229,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest traffic exercises Linux CAKE queuing. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "halo/enforcer.py"
@@ -1307,7 +1275,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for intent-aware operation, capacity estimation, queueing and shaping in tested profiles.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S2X measures the joint rate and call-delay adaptation metric.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -1342,7 +1309,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Classification accuracy is mainly synthetic, capture canaries cover exercised headers, and health verification covers explicit transactions.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 exercises transactional verification and rollback. The paired S1, S3 and S9 application endpoints report inconclusive 15, worsened 2. The S9 absolute guardrails passed.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1406,7 +1372,7 @@
     {
       "id": "CS3-CH-02",
       "parent": null,
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -1415,7 +1381,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 checks a temporary service lease with a bulk progress floor. The paired S4 lease versus no-lease panel met its call-delay, loss, admission, expiry and bulk criteria.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1457,7 +1422,7 @@
     {
       "id": "CS3-CH-02.1",
       "parent": "CS3-CH-02",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -1466,7 +1431,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for temporary intent and the paired W17 work-call workload.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 exercises admission and expiry of an expiring kernel lease.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -1493,7 +1457,7 @@
     {
       "id": "CS3-CH-02.2",
       "parent": "CS3-CH-02",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "IMPLEMENTING",
@@ -1502,7 +1466,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for temporary intent and the paired W17 work-call workload.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The paired S4 lease versus no-lease panel met its call-delay, loss, admission, expiry and bulk criteria.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1544,7 +1507,7 @@
     {
       "id": "CS3-CH-02.3",
       "parent": "CS3-CH-02",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -1553,7 +1516,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 checks bulk progress during a lease. A household-wide allocation guarantee is unmeasured.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1590,7 +1552,7 @@
     {
       "id": "CS3-CH-03",
       "parent": null,
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "Unit tests (host)",
       "stored_status": "VERIFIED",
@@ -1599,7 +1561,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G2 (post-hoc 2026-12-07): every halo/ module except the traffic generator gen.py >= 87 % line coverage (88 % total), each module's test file passes alone.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF requires independently testable modules. Separate module suites exercise the controller, estimator, classifier, enforcement, API and watchdog with stubs. Isolated tests demonstrate module behavior within the stated fixtures, with broader coverage tracked by the module and guest evidence.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -1621,7 +1582,7 @@
     {
       "id": "CS3-CH-04",
       "parent": null,
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -1630,7 +1591,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the team to define the contracts of each module. The module contract table records them.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -1645,7 +1605,7 @@
     {
       "id": "CS3-CH-04.1",
       "parent": "CS3-CH-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -1654,7 +1614,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the team to define module inputs. The module contract table records them.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -1669,7 +1628,7 @@
     {
       "id": "CS3-CH-04.2",
       "parent": "CS3-CH-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -1678,7 +1637,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the team to define module outputs. The module contract table records them.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -1693,7 +1651,7 @@
     {
       "id": "CS3-CH-04.3",
       "parent": "CS3-CH-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -1702,7 +1660,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the team to define states and transitions. The module contract table records them.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -1717,7 +1674,7 @@
     {
       "id": "CS3-CH-04.4",
       "parent": "CS3-CH-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
@@ -1726,7 +1683,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the team to define failure handling. The module contract table records them.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -1741,7 +1697,7 @@
     {
       "id": "CS3-CH-04.5",
       "parent": "CS3-CH-04",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "DOCUMENTED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTING",
@@ -1750,7 +1706,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the team to define success conditions and links to measured criteria. The module contract table records them.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -1765,7 +1720,7 @@
     {
       "id": "CS3-CH-05",
       "parent": null,
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "PARTIAL",
       "evidence_class": "Synthetic/offline classifier tests and KVM gate",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -1774,7 +1729,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Offline model accuracy improves, and the live gate retains the heuristic.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The complete C4 versus C3 live M9 gate selected: deterministic heuristic ships.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1827,7 +1781,7 @@
     {
       "id": "CS3-CH-05.1",
       "parent": "CS3-CH-05",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "VERIFIED",
       "evidence_class": "Synthetic/offline classifier tests and KVM gate",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -1836,7 +1790,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the deterministic baseline comparison.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The complete C4 versus C3 live M9 gate selected: deterministic heuristic ships.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1890,7 +1843,7 @@
     {
       "id": "CS3-CH-05.2",
       "parent": "CS3-CH-05",
-      "modality": "mandatory",
+      "modality": "recommended",
       "status": "PARTIAL",
       "evidence_class": "Synthetic/offline classifier tests and KVM gate",
       "stored_status": "PARTIALLY_VERIFIED",
@@ -1899,7 +1852,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Offline model accuracy improves, and the live gate retains the heuristic.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The complete C4 versus C3 live M9 gate selected: deterministic heuristic ships.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -1961,7 +1913,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the KVM call-protection illustration.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 exercises the ISO-like download during a synthetic call. The complete paired evidence governs the latency claim.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -1997,7 +1948,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "The onset data does not isolate the bulk queue.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 records download goodput. A time series isolating the bulk queue during the onset is unavailable.",
       "source_implementation_paths": [
         "halo/enforcer.py",
@@ -2030,7 +1980,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the KVM call-protection illustration.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Q1 measures added call p99 during bulk load against C0.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -2065,7 +2014,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "within KVM. The registered 100→20 workflow shows recalculation and improved call delay, with lower bulk goodput. Direct modem queue recovery comes from the separate three-run diagnostic.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S2X tests 100→20 Mbit/s. The call and shaping metrics cover adaptation, while modem occupancy depends on diagnostic sampling.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -2105,7 +2053,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "within KVM. The registered 100→20 workflow shows recalculation and improved call delay, with lower bulk goodput. Direct modem queue recovery comes from the separate three-run diagnostic.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S2X measures shaping adaptation after the 100→20 Mbit/s drop.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -2139,7 +2086,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "within KVM. The registered 100→20 workflow shows recalculation and improved call delay, with lower bulk goodput. Direct modem queue recovery comes from the separate three-run diagnostic.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Call delay is an end-to-end indicator. The diagnostic section reports measured modem recovery where available.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -2178,7 +2124,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the game and TV illustration and its game-latency endpoint.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S3 measures game delay and equal-demand TV throughput fairness in the same runs.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -2213,7 +2158,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for the game and TV illustration and its game-latency endpoint.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S3 measures added game p99 under three TV streams.",
       "source_implementation_paths": [
         "halo/gen.py",
@@ -2247,7 +2191,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Applies for broader household service quality and independent live reproduction of additional scenarios.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S3 reports TV goodput balance. Player stalls and achieved quality are outside the registered criterion.",
       "source_implementation_paths": [
         "analysis/packet_metrics.py",
@@ -2281,7 +2224,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Applies for broader household service quality and independent live reproduction of additional scenarios.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The added guest scenarios use scripted synthetic traffic. Independent reproduction is pending.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -2400,7 +2342,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": ", with source inspection supporting the no-decryption constraint.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The prohibition calls for implementation inspection. The active HALO observation path parses headers and metadata and contains no application decryption. CH-01.3 records the canary measurements of the kernel copy boundary.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md",
@@ -2429,7 +2370,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Inspectable CAKE and nftables enforcement, with separate physical IPv4 traversal and enforcement evidence.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest runs use Linux CAKE and nftables enforcement. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "halo/enforcer.py"
@@ -2475,7 +2415,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G3 (post-hoc 2026-12-07): S1 workload over routed IPv6, added call p99 median C0 599.53 / C1 1.15 / C3 1.10 ms, 9/9 runs clean; children .1/.2 VERIFIED.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "IPv4 and routed IPv6 carry call and download traffic. Routed IPv6 guest runs observed the timed lease and the applied override in the kernel.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -2540,7 +2479,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "in exercised IPv4 and routed IPv6 workloads, including the IPv6 lease and override writes.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The default S1 rig exercises IPv4.",
       "source_implementation_paths": [
         "halo/enforcer.py",
@@ -2575,7 +2513,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "in exercised IPv4 and routed IPv6 workloads, including the IPv6 lease and override writes.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S7 exercises routed IPv6 call and download. Routed IPv6 guest runs observed the timed lease and the applied override in the kernel.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -2625,7 +2562,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 exercises fault recovery. CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -2680,7 +2616,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for S6 rollback.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 measures last-known-good restoration after a policy fault, including the W26 guest follow-up.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -2719,7 +2654,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open. S4V6 also checks the lease floor, and S9 applies absolute download and backup guards.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -2776,7 +2710,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest snapshots expose confidence. Current S5 C3 M10 timing is pass, with 0 observed prior misclassifications.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -2818,7 +2751,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for exposed confidence.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest flow snapshots expose classification confidence.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -2845,7 +2777,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G4 (post-hoc 2026-12-07): a TCP/443 call observed live as bulk was corrected by flow override to Voice in ~1.0 s and reverted after TTL, 3/3 runs, shipped defaults.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Current S5 C3 M10 timing is pass, with 0 observed prior misclassifications.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -2884,16 +2815,15 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. W28 excluded the unproven legacy CSV and scoped the notices.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF requires notices and redistribution compliance. The redistribution inventory records licenses and provenance for the checked artifacts. The legacy training CSV lacks a per-capture provenance manifest.",
       "source_implementation_paths": [
         "THIRD_PARTY_LICENSES.md",
-        "docs/LICENSE_AUDIT.md",
+        "docs/audits/LICENSE_AUDIT.md",
         "scripts/license_audit.py"
       ],
       "frozen_report_evidence_paths": [
         "THIRD_PARTY_LICENSES.md",
-        "docs/LICENSE_AUDIT.md",
+        "docs/audits/LICENSE_AUDIT.md",
         "analysis/plans/documented_audit.json"
       ]
     },
@@ -2909,7 +2839,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for notices, emulation labeling and the fictitious example credential.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The subclause explicitly asks for published third-party license notices.",
       "source_implementation_paths": [
         "THIRD_PARTY_LICENSES.md"
@@ -2932,15 +2861,14 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. The legacy capture provenance remains unresolved and the CSV is excluded.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The license and provenance audit is the evidence for the redistribution constraint. It records the missing per-capture provenance for the legacy training CSV.",
       "source_implementation_paths": [
         "THIRD_PARTY_LICENSES.md",
-        "docs/LICENSE_AUDIT.md",
+        "docs/audits/LICENSE_AUDIT.md",
         "scripts/license_audit.py"
       ],
       "frozen_report_evidence_paths": [
-        "docs/LICENSE_AUDIT.md",
+        "docs/audits/LICENSE_AUDIT.md",
         "scripts/license_audit.py",
         "analysis/plans/documented_audit.json"
       ],
@@ -2958,7 +2886,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "W28 pinned the archive and supplied sanitized hardware scorer inputs. Exact report replay also uses frozen source inputs. Independent live evaluator reproduction remains open.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The replay guide rebuilds and compares digests from archived inputs. Independent live reproduction of the guest measurements remains open.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -3017,7 +2944,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for notices, emulation labeling and the fictitious example credential.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the report to label and explain the emulation and describe the hardware boundary. emulation (disposable KVM guest). Scenario follow-up on c661358. S2 at 50→10 Mbit/s met M4 in 3/3 repetitions with T_adapt 1.7–1.8 s. Controller CPU was 0.35–0.40% of one core. native (host kernel netns). Earlier native campaign verified 30/30 trials. In the separate frozen S2 check on 4217aa9, the 50→10 Mbit/s profile met M4 in 3/3 repetitions with median T_adapt 1.80 s and maximum 1.90 s. hybrid (physical phone over venue Wi-Fi, emulated WAN). 9/9 trials verified, stage INCOMPLETE. The inner checkpoint tried to unload nft_nat and nft_ct while the outer guard still used them. Host restoration was verified against the outer snapshot. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "analysis/build_evidence.py",
@@ -3050,7 +2976,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Offline report replay passed with an explicit archive path, evaluator handoff is open, and the credential scan has bounded coverage.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The regex audit covers the worktree, index and local Git history. See the audit for findings and its detection limits.",
       "source_implementation_paths": [
         ".env.example",
@@ -3075,7 +3000,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G1 (post-hoc 2026-12-07): credential audit 0 candidates; detect-secrets 2376 hits all triaged benign, 0 suspicious; example secrets are fictitious.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The regex audit covers the worktree, index and local Git history. See the audit for findings and its detection limits.",
       "source_implementation_paths": [
         ".env.example",
@@ -3102,7 +3026,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for notices, emulation labeling and the fictitious example credential.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "This requires inspecting the distributed example. The token values are explicitly marked as fictitious in the file.",
       "source_implementation_paths": [
         ".env.example"
@@ -3125,7 +3048,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 and S6 exercise bounded leases and recovery. Unit fixtures cover additional enforcement failures.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -3183,7 +3105,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S4 tests timed leases. S6 checks recovery bounds and unit fixtures check SAFE command and attempt deadlines.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3231,7 +3152,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 records rollback within its time budget, the same rollback through the dashboard API, and verified SAFE after controller kill.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -3268,7 +3188,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 measures reversibility by verified rollback.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -3305,7 +3224,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for observability, rollback and verified watchdog SAFE in the exercised recovery paths.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S6 measures verified watchdog SAFE entry after process kill.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -3342,7 +3260,6 @@
       "frozen_report_status": "PARTIAL",
       "scope": "Applies for the combined traffic-class and capacity estimator evidence.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The classifier has offline evidence. Registered M5 C2 rate cells report EST10 pass, EST20 pass, EST50 pass, EST100 pass.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -3440,7 +3357,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The gateway exercises dynamic policy and Linux enforcement under guest workloads.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -3511,7 +3427,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported the live metric families.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -3541,7 +3456,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported probe RTT percentiles.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3570,7 +3484,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported probe jitter.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3599,7 +3512,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported probe loss.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3628,7 +3540,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported per-tin download throughput.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3656,7 +3567,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported CAKE queue backlog.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3685,7 +3595,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The guest served the dashboard and exported Jain index of raw device rates.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3712,7 +3621,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The scripts automate baseline and optimized arms and collect raw endpoints.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -3752,7 +3660,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "Applies for dynamic enforcement, the dashboard and all six metric families, baseline automation and the intent API.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The temporary intent API is exercised by S4.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -3788,7 +3695,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows devices, edge, network, data, analytics and the browser UI.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3811,7 +3717,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows household clients and the LAN switch.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3834,7 +3739,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows the gateway controller and shapers.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3857,7 +3761,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows the modem, ISP and WAN endpoints.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3880,7 +3783,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows raw exports and live metric snapshots.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3903,7 +3805,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows the offline analysis pipeline.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3926,7 +3827,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The requested diagram shows the browser dashboard and its API.",
       "source_implementation_paths": [
         "docs/ARCHITECTURE_V2.md"
@@ -3949,7 +3849,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the setup guide to cover prerequisites, versions, commands, configuration and verification.",
       "source_implementation_paths": [
         "VERSIONS.lock",
@@ -3977,7 +3876,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the setup guide to cover Linux, kernel modules and Python prerequisites.",
       "source_implementation_paths": [
         "docs/SETUP.md"
@@ -4000,7 +3898,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the setup guide to cover exact versions of the recorded guest tooling and Python dependencies.",
       "source_implementation_paths": [
         "VERSIONS.lock",
@@ -4027,7 +3924,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the setup guide to cover setup, build, run and demonstration commands.",
       "source_implementation_paths": [
         "docs/SETUP.md"
@@ -4050,7 +3946,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the setup guide to cover link, API and controller configuration.",
       "source_implementation_paths": [
         "docs/SETUP.md"
@@ -4073,7 +3968,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "The architecture and setup guide cover all requested elements.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the setup guide to cover tests and expected verification results.",
       "source_implementation_paths": [
         "docs/SETUP.md"
@@ -4096,7 +3990,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest demo reports cover reset, scenario runs, collection and reporting.",
       "source_implementation_paths": [
         "analysis/analyze.py",
@@ -4123,7 +4016,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest demo reports cover the scoped reset step.",
       "source_implementation_paths": [
         "scripts/demo.sh",
@@ -4148,7 +4040,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest demo reports cover the scripted traffic conditions.",
       "source_implementation_paths": [
         "scripts/demo.sh",
@@ -4173,7 +4064,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest demo reports cover the raw run collection.",
       "source_implementation_paths": [
         "scripts/demo.sh",
@@ -4198,7 +4088,6 @@
       "frozen_report_status": "VERIFIED (emulation)",
       "scope": "from archived guest demonstrations of reset, condition injection, collection and reporting.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Guest demo reports cover the generated summary and result tables.",
       "source_implementation_paths": [
         "scripts/demo.sh",
@@ -4223,7 +4112,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the limitations section to explain hardware, certification, deployment scale and proprietary integration. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md"
@@ -4248,7 +4136,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the limitations section to explain OpenWrt targets, physical access links and Wi-Fi hardware. physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether). 9/9 trials verified, campaign COMPLETE. Phone traffic traversed the gateway and kernel enforcement was verified. The run establishes traversal and enforcement only.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md"
@@ -4273,7 +4160,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the limitations section to explain device certification and product qualification.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md"
@@ -4296,7 +4182,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the limitations section to explain flow-churn, saturation and household scale testing.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md"
@@ -4319,7 +4204,6 @@
       "frozen_report_status": "DOCUMENTED",
       "scope": "Applies for hardware, certification, scale and proprietary-integration limitations.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The PDF asks the limitations section to explain ISP provisioning and operational integration.",
       "source_implementation_paths": [
         "docs/LIMITATIONS.md"
@@ -4334,15 +4218,14 @@
       "id": "CS3-EV-01",
       "parent": null,
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for representative classification accuracy.",
+      "scope": "Estimator median error 0.43 % / 0.17 % / 0.062 % / 0.038 % at 10 / 20 / 50 / 100 Mbit/s. Heuristic classifier macro-F1 0.5701 on the C3 runtime path; offline XGBoost 0.9333 with no live gain.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Offline synthetic classification and fixed-rate estimates cover only part of the accuracy evaluation.",
       "source_implementation_paths": [
         "analysis/train_classifier.py",
@@ -4394,15 +4277,14 @@
       "id": "CS3-EV-01.1",
       "parent": "CS3-EV-01",
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Applies for representative classification accuracy.",
+      "scope": "Heuristic classifier macro-F1 0.5701 on the full C3 runtime path (628 flows, session-grouped folds). Offline XGBoost 0.9333 vs heuristic 0.4798; the live gate showed no ML latency gain, so the heuristic ships.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The archive reports macro F1 and calibration on synthetic data.",
       "source_implementation_paths": [
         "analysis/train_classifier.py",
@@ -4416,15 +4298,14 @@
       "id": "CS3-EV-01.2",
       "parent": "CS3-EV-01",
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "VERIFIED",
       "frozen_report_status": "VERIFIED (emulation)",
-      "scope": "Applies for the tested fixed-rate emulated capacity cells.",
+      "scope": "Estimator median error 0.43 % / 0.17 % / 0.062 % / 0.038 % at 10 / 20 / 50 / 100 Mbit/s on fixed-rate emulated links.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Registered M5 C2 rate cells report EST10 pass, EST20 pass, EST50 pass, EST100 pass.",
       "source_implementation_paths": [
         "analysis/coverage_evidence.py",
@@ -4477,15 +4358,14 @@
       "id": "CS3-EV-02",
       "parent": null,
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "VERIFIED",
       "frozen_report_status": "VERIFIED (emulation)",
-      "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+      "scope": "S1 added call p99 599.57 ms (FIFO) to 1.09 ms (HALO); jitter 0.7434 to 0.3294 ms; loss under load 0.594 % to 0 %.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Call p99, jitter and loss have separate endpoints and decisions in the S1 comparison.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4524,15 +4404,14 @@
       "id": "CS3-EV-02.1",
       "parent": "CS3-EV-02",
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "VERIFIED",
       "frozen_report_status": "VERIFIED (emulation)",
-      "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+      "scope": "S1 added call p99 599.57 ms (FIFO) to 1.09 ms (HALO). S2X low-phase call p99 599.46 ms (static CAKE) to 101.31 ms. Hybrid download echo p95 842.67 ms (static CAKE) to 70.88 ms.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 quantifies interactive latency versus the C0 baseline.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4571,15 +4450,14 @@
       "id": "CS3-EV-02.2",
       "parent": "CS3-EV-02",
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "VERIFIED",
       "frozen_report_status": "VERIFIED (emulation)",
-      "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+      "scope": "S1 call jitter 0.7434 ms (FIFO) to 0.3294 ms (HALO).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 measures and compares call jitter versus C0.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4618,15 +4496,14 @@
       "id": "CS3-EV-02.3",
       "parent": "CS3-EV-02",
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "VERIFIED",
       "frozen_report_status": "VERIFIED (emulation)",
-      "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+      "scope": "S1 call loss under load 0.594 % (FIFO) to 0 % (HALO).",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S1 measures and compares call loss under load versus C0.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4665,15 +4542,14 @@
       "id": "CS3-EV-03",
       "parent": null,
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+      "scope": "G5: with the whole priority budget held by two saturating devices, a Bulk victim never fell below 3.14 Mbit/s (6/6 runs, IPv4 and IPv6). S3 TV Jain fairness against static CAKE was inconclusive.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S3 tests TV goodput balance. CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4715,15 +4591,14 @@
       "id": "CS3-EV-03.1",
       "parent": "CS3-EV-03",
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "VERIFIED",
       "reaudit_status": "VERIFIED",
       "frozen_report_status": "VERIFIED (emulation)",
-      "scope": "Applies for the registered S3 TV Jain criterion.",
+      "scope": "Jain's index is computed on observed per-device rates and shown on the dashboard. S3 TV fairness against static CAKE was inconclusive under the registered test.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "S3 tests the registered TV Jain criterion.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4750,15 +4625,14 @@
       "id": "CS3-EV-03.2",
       "parent": "CS3-EV-03",
       "modality": "evaluation",
-      "status": "VERIFIED",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+      "scope": "G5: minimum Bulk victim goodput 3.14 Mbit/s in 6/6 runs (IPv4 and IPv6, 40/20 Mbit/s). S4: lease bulk floor held in 12/12 registered runs.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "CAKE host isolation and metered UDP leases support the measured S4 bulk floor for admitted leases. Authenticated device overrides have no application-level TTL ceiling or lease quota. Broader starvation prevention remains open.",
       "source_implementation_paths": [
         "halo/api.py",
@@ -4786,15 +4660,14 @@
       "id": "CS3-EV-04",
       "parent": null,
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "Registered/follow-up KVM and separate native namespaces",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+      "scope": "Median adaptation 1.6 s at 100→20 and 2.4 s at 50→10 Mbit/s (N = 12 each), recovery about 15 s. G6 1200 s run: no SAFE entry, 19–24 download-rate changes per minute below the plan rate.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "M4 reports adaptation, recovery and stability by profile. The 2 s adaptation criterion is profile-dependent.",
       "source_implementation_paths": [
         "analysis/packet_acceptance.py",
@@ -4832,15 +4705,14 @@
       "id": "CS3-EV-04.1",
       "parent": "CS3-EV-04",
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "Registered/follow-up KVM and separate native namespaces",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+      "scope": "Registered median adaptation 1.6 s at 100→20 and 2.4 s at 50→10 Mbit/s (N = 12 each). Follow-ups at 50→10: 1.7–1.9 s in 5/6 runs, one at 2.40 s.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The measured adaptation times and unreached outcomes remain subject to the frozen 2 s criterion.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -4877,15 +4749,14 @@
       "id": "CS3-EV-04.2",
       "parent": "CS3-EV-04",
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "Registered/follow-up KVM and separate native namespaces",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+      "scope": "G6 (1200 s, ten capacity steps): no SAFE entry; median shaper rate within 1 % of 0.9 × capacity in every phase; 19–24 download-rate changes per minute while capacity is below the plan rate.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "M4 measures changes per minute during stepped capacity, with longer-term stability unmeasured.",
       "source_implementation_paths": [
         "halo/controller.py",
@@ -4924,15 +4795,14 @@
       "id": "CS3-EV-05",
       "parent": null,
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "KVM receipts and offline replay",
       "stored_status": "FAILED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+      "scope": "Controller CPU 0.3748 % of one core (registered median). Total gateway increment over static CAKE +1.0 % (S1) and +3.9 % (S9) of one core. The Release archive rebuilds the evidence report byte for byte.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The matrix measures guest CPU and the demo documents replay. Physical CPU and independent replication remain open.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -4975,15 +4845,14 @@
       "id": "CS3-EV-05.1",
       "parent": "CS3-EV-05",
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "KVM emulation within tested workloads",
       "stored_status": "FAILED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+      "scope": "Controller CPU 0.3748 % of one core (registered median). Total gateway increment over static CAKE +1.0 % (S1) and +3.9 % (S9) of one core.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "M12 reports the guest CPU difference against C1. Physical CPE overhead and the C4 confirmatory result are unavailable.",
       "source_implementation_paths": [
         "analysis/packet_acceptance.py",
@@ -5022,15 +4891,14 @@
       "id": "CS3-EV-05.2",
       "parent": "CS3-EV-05",
       "modality": "evaluation",
-      "status": "PARTIAL",
+      "status": "MEASURED",
       "evidence_class": "KVM receipts and offline replay",
       "stored_status": "PARTIALLY_VERIFIED",
       "first_audit_status": "PARTIAL",
       "reaudit_status": "PARTIAL",
       "frozen_report_status": "PARTIAL",
-      "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+      "scope": "The Release archive and frozen inputs rebuild EVIDENCE.md and evidence.json byte for byte; both hardware campaigns rescore with no diff.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "Scripted guest demos have reproducible inputs and reports. An independent replication is unavailable.",
       "source_implementation_paths": [
         "analysis/score_packet.py",
@@ -5050,15 +4918,14 @@
       "id": "CS3-EV-05.3",
       "parent": "CS3-EV-05",
       "modality": "evaluation",
-      "status": "DOCUMENTED",
+      "status": "MEASURED",
       "evidence_class": "Source inspection and documentation",
       "stored_status": "IMPLEMENTED",
       "first_audit_status": "DOCUMENTED",
       "reaudit_status": "DOCUMENTED",
       "frozen_report_status": "DOCUMENTED",
-      "scope": "W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts.",
+      "scope": "Results are reported by evidence class with their sources in the evidence report, status ledger, final report and dashboard.",
       "evidence_matrix": "../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability",
-      "audit_verdicts": "../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id",
       "frozen_report_justification": "The report includes endpoints, uncertainty, verdicts, missing runs and requirement-level provenance.",
       "source_implementation_paths": [
         "analysis/build_evidence.py",

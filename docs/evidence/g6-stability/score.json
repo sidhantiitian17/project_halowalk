@@ -1,6 +1,6 @@
 [
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1501",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1501",
   "errors": [],
   "a": {
    "safe_state_events": 0,
@@ -164,7 +164,7 @@
   "overall": "FAIL"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1502",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1502",
   "errors": [],
   "a": {
    "safe_state_events": 0,
@@ -336,7 +336,7 @@
   "overall": "FAIL"
  },
  {
-  "run": "/home/prashast-sidhant/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1503",
+  "run": "$HOME/halowalk/.orchestra/runs/vmlab/g6-1/cb/results/raw/G6L/C3/r1503",
   "errors": [],
   "a": {
    "safe_state_events": 0,

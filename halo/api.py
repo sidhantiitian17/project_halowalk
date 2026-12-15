@@ -279,6 +279,9 @@ def _restore_lease(lease, ips, replaced_ips=()):
     enf.del_lease(mac, installed)
     if deadline - time.time() >= 1:
         raise RuntimeError("could not restore kernel lease within its original deadline")
+    # Under 1 s was left: the original grant cannot be reinstalled, so it is removed (fail closed)
+    # and the caller must hear that the previous lease was not restored.
+    raise RuntimeError("original lease had under 1 s left; removed instead of restored")
 
 
 _LEASE_TTL_DESCRIPTION = (

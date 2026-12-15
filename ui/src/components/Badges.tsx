@@ -27,7 +27,7 @@ export function StatusBadge({ status, dark = false }: { status: Status; dark?: b
   const reg = status === "registered"
   return (
     <span
-      title={reg ? "Pre-registered: metric and threshold fixed before the run" : "Post-hoc: run after the submission tag, not part of the pre-registered matrix"}
+      title={reg ? "Pre-registered: metric and Team-defined threshold fixed before the run" : "Post-hoc: run on the final code, not part of the pre-registered matrix"}
       className={`badge ring-1 ${reg ? "bg-violet-500/15 text-violet-600 ring-violet-500/30" : "bg-zinc-500/15 text-zinc-600 ring-zinc-500/30"} ${dark ? "!text-white/85" : ""}`}
     >
       {status}

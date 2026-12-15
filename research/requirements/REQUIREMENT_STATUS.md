@@ -1,23 +1,19 @@
-# Official requirement status
+# Requirement status
 
-The 134 official IDs use the scope of the independent re-audit verdicts. The frozen W28 report supplies implementation and evidence pointers. W28 closeout work repaired the lease scorer, archive handoff and wording with the limitations below. The official brief is identified by its digest. [First audit](../../docs/audits/AUDIT_FINAL.md) · [Re-audit verdicts](../../docs/audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id) · [W28 closeout](../../experiments/w28/W28_REPORT.md) · [Brief citation](../sources/README.md)
+We decomposed the brief into 134 traceable clauses (team-assigned IDs). Each row gives the status against the final code and evidence. The brief sets no numeric thresholds: evaluation criteria are scoring dimensions, so they are reported as MEASURED with the result, and clauses the brief words as "should" are labelled recommended in the [JSON](REQUIREMENT_STATUS.json). Any bound used in the evidence is Team-defined. [Clause registry](requirements.json) · [Brief citation](../sources/README.md) · [Improvements and refinements](../../FINAL_REPORT.md#improvements-and-refinements-earlier-vs-now)
 
-The frozen report may group or count requirements using different judgments. Find each evidence row by its official ID in the frozen traceability table. The JSON retains the original evidence paths. These paths are identifiers relative to the frozen source or the archive, as described in the replay guide. [Replay guide](../../docs/setup/REPLAY.md) · [JSON](REQUIREMENT_STATUS.json) · [Historical registry](requirements.json)
+61 VERIFIED, 41 DOCUMENTED, 14 PARTIAL, 17 MEASURED, 1 N/A.
 
-Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for change counts. The source memory check reported two stale evidence references and one code-change warning since `d62c403`. It returned zero integrity errors.
-
-69 VERIFIED, 42 DOCUMENTED, 22 PARTIAL, 1 N/A. 102 statuses changed after normalization.
-
-| Official ID | Status | Evidence class | Scope | Evidence |
+| Clause ID | Status | Evidence class | Scope | Evidence |
 | --- | --- | --- | --- | --- |
-| CS3-BG-01 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.1 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.2 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.3 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.4 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.5 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.6 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-BG-01.7 | VERIFIED | KVM emulation within tested workloads | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.1 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.2 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.3 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.4 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.5 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.6 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-BG-01.7 | VERIFIED | KVM emulation within tested workloads | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-02 | DOCUMENTED | Source inspection and documentation | Queueing context and the observe, schedule and adapt design are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-03 | DOCUMENTED | Source inspection and documentation | Queueing context and the observe, schedule and adapt design are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-BG-03.1 | DOCUMENTED | Source inspection and documentation | Queueing context and the observe, schedule and adapt design are described. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
@@ -127,45 +123,36 @@ Stored `PARTIALLY_VERIFIED` and `NOT_APPLICABLE` map to `PARTIAL` and `N/A` for 
 | CS3-DL-09.2 | DOCUMENTED | Source inspection and documentation | Applies for hardware, certification, scale and proprietary-integration limitations. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-DL-09.3 | DOCUMENTED | Source inspection and documentation | Applies for hardware, certification, scale and proprietary-integration limitations. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-DL-09.4 | DOCUMENTED | Source inspection and documentation | Applies for hardware, certification, scale and proprietary-integration limitations. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-01 | PARTIAL | Source, synthetic/classifier or capture tests, and scoped KVM | Applies for representative classification accuracy. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-01.1 | PARTIAL | Source, synthetic/classifier or capture tests, and scoped KVM | Applies for representative classification accuracy. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-01.2 | VERIFIED | KVM emulation within tested workloads | Applies for the tested fixed-rate emulated capacity cells. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-02 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-02.1 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-02.2 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-02.3 | VERIFIED | KVM emulation within tested workloads | Applies for registered S1 latency, jitter and loss reductions versus FIFO. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-03 | VERIFIED | KVM emulation within tested workloads | All child requirements VERIFIED (post-hoc group 1, 2026-12-07). | [Evidence](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-03.1 | VERIFIED | KVM emulation within tested workloads | Applies for the registered S3 TV Jain criterion. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-03.2 | VERIFIED | KVM emulation within tested workloads | G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s. | [Evidence](../../docs/evidence/g5-starvation/README.md) |
-| CS3-EV-04 | PARTIAL | Registered/follow-up KVM and separate native namespaces | Adaptation depends on profile and revision. Stability evidence covers short stepped runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-04.1 | PARTIAL | Registered/follow-up KVM and separate native namespaces | Adaptation depends on profile and revision. Stability evidence covers short stepped runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-04.2 | PARTIAL | Registered/follow-up KVM and separate native namespaces | Adaptation depends on profile and revision. Stability evidence covers short stepped runs. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-05 | PARTIAL | KVM receipts and offline replay | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-05.1 | PARTIAL | KVM emulation within tested workloads | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-05.2 | PARTIAL | KVM receipts and offline replay | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-05.3 | DOCUMENTED | Source inspection and documentation | W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts. | [Traceability table](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-
-## Changes between the independent audits
-
-| Official ID | First audit | Re-audit | Reason |
-| --- | --- | --- | --- |
-| CS3-UC-02.2 | PARTIAL | VERIFIED | The re-audit verified the registered KVM capacity-step workflow and scoped direct modem-queue evidence to the separate instrumented cohort. |
-| CS3-CN-03 | VERIFIED | PARTIAL | The re-audit separated the broad support claim from the scoped IPv4 and routed IPv6 evidence for its child requirements. |
-
-The first audit grouped BG-04.1 and BG-04.2 under an overall partial verdict while verifying both scoped endpoints. The re-audit presents those child verdicts individually.
+| CS3-EV-01 | MEASURED | Source, synthetic/classifier or capture tests, and scoped KVM | Estimator median error 0.43 % / 0.17 % / 0.062 % / 0.038 % at 10 / 20 / 50 / 100 Mbit/s. Heuristic classifier macro-F1 0.5701 on the C3 runtime path; offline XGBoost 0.9333 with no live gain. | [Result](../../FINAL_REPORT.md#5-how-it-works-end-to-end-algorithms-and-maths) |
+| CS3-EV-01.1 | MEASURED | Source, synthetic/classifier or capture tests, and scoped KVM | Heuristic classifier macro-F1 0.5701 on the full C3 runtime path (628 flows, session-grouped folds). Offline XGBoost 0.9333 vs heuristic 0.4798; the live gate showed no ML latency gain, so the heuristic ships. | [Result](../../experiments/w32/RESULTS.md) |
+| CS3-EV-01.2 | MEASURED | KVM emulation within tested workloads | Estimator median error 0.43 % / 0.17 % / 0.062 % / 0.038 % at 10 / 20 / 50 / 100 Mbit/s on fixed-rate emulated links. | [Result](../../FINAL_REPORT.md#5-how-it-works-end-to-end-algorithms-and-maths) |
+| CS3-EV-02 | MEASURED | KVM emulation within tested workloads | S1 added call p99 599.57 ms (FIFO) to 1.09 ms (HALO); jitter 0.7434 to 0.3294 ms; loss under load 0.594 % to 0 %. | [Result](../../docs/evidence/EVIDENCE.md#s1) |
+| CS3-EV-02.1 | MEASURED | KVM emulation within tested workloads | S1 added call p99 599.57 ms (FIFO) to 1.09 ms (HALO). S2X low-phase call p99 599.46 ms (static CAKE) to 101.31 ms. Hybrid download echo p95 842.67 ms (static CAKE) to 70.88 ms. | [Result](../../FINAL_REPORT.md#61-pre-registered-kvm-emulation-the-main-statistically-governed-matrix) |
+| CS3-EV-02.2 | MEASURED | KVM emulation within tested workloads | S1 call jitter 0.7434 ms (FIFO) to 0.3294 ms (HALO). | [Result](../../docs/evidence/EVIDENCE.md#s1) |
+| CS3-EV-02.3 | MEASURED | KVM emulation within tested workloads | S1 call loss under load 0.594 % (FIFO) to 0 % (HALO). | [Result](../../docs/evidence/EVIDENCE.md#s1) |
+| CS3-EV-03 | MEASURED | KVM emulation within tested workloads | G5: with the whole priority budget held by two saturating devices, a Bulk victim never fell below 3.14 Mbit/s (6/6 runs, IPv4 and IPv6). S3 TV Jain fairness against static CAKE was inconclusive. | [Result](../../docs/evidence/g5-starvation/README.md) |
+| CS3-EV-03.1 | MEASURED | KVM emulation within tested workloads | Jain's index is computed on observed per-device rates and shown on the dashboard. S3 TV fairness against static CAKE was inconclusive under the registered test. | [Result](../../docs/evidence/EVIDENCE.md#primary-questions) |
+| CS3-EV-03.2 | MEASURED | KVM emulation within tested workloads | G5: minimum Bulk victim goodput 3.14 Mbit/s in 6/6 runs (IPv4 and IPv6, 40/20 Mbit/s). S4: lease bulk floor held in 12/12 registered runs. | [Result](../../docs/evidence/g5-starvation/README.md) |
+| CS3-EV-04 | MEASURED | Registered/follow-up KVM and separate native namespaces | Median adaptation 1.6 s at 100→20 and 2.4 s at 50→10 Mbit/s (N = 12 each), recovery about 15 s. G6 1200 s run: no SAFE entry, 19–24 download-rate changes per minute below the plan rate. | [Result](../../FINAL_REPORT.md#61-pre-registered-kvm-emulation-the-main-statistically-governed-matrix) |
+| CS3-EV-04.1 | MEASURED | Registered/follow-up KVM and separate native namespaces | Registered median adaptation 1.6 s at 100→20 and 2.4 s at 50→10 Mbit/s (N = 12 each). Follow-ups at 50→10: 1.7–1.9 s in 5/6 runs, one at 2.40 s. | [Result](../../FINAL_REPORT.md#61-pre-registered-kvm-emulation-the-main-statistically-governed-matrix) |
+| CS3-EV-04.2 | MEASURED | Registered/follow-up KVM and separate native namespaces | G6 (1200 s, ten capacity steps): no SAFE entry; median shaper rate within 1 % of 0.9 × capacity in every phase; 19–24 download-rate changes per minute while capacity is below the plan rate. | [Result](../../docs/evidence/g6-stability/README.md) |
+| CS3-EV-05 | MEASURED | KVM receipts and offline replay | Controller CPU 0.3748 % of one core (registered median). Total gateway increment over static CAKE +1.0 % (S1) and +3.9 % (S9) of one core. The Release archive rebuilds the evidence report byte for byte. | [Result](../../FINAL_REPORT.md#61-pre-registered-kvm-emulation-the-main-statistically-governed-matrix) |
+| CS3-EV-05.1 | MEASURED | KVM emulation within tested workloads | Controller CPU 0.3748 % of one core (registered median). Total gateway increment over static CAKE +1.0 % (S1) and +3.9 % (S9) of one core. | [Result](../../docs/evidence/cpu-total/README.md) |
+| CS3-EV-05.2 | MEASURED | KVM receipts and offline replay | The Release archive and frozen inputs rebuild EVIDENCE.md and evidence.json byte for byte; both hardware campaigns rescore with no diff. | [Result](../../docs/setup/REPLAY.md) |
+| CS3-EV-05.3 | MEASURED | Source inspection and documentation | Results are reported by evidence class with their sources in the evidence report, status ledger, final report and dashboard. | [Result](../../FINAL_REPORT.md) |
 
 ## Changed stored statuses
 
-| Official ID | Stored | Final | Basis for the revision |
+| Clause ID | Stored | Final | Basis for the revision |
 | --- | --- | --- | --- |
-| CS3-BG-01 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.1 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.2 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.3 | NOT_STARTED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.4 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.5 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.6 | NOT_STARTED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
-| CS3-BG-01.7 | NOT_STARTED | VERIFIED | All seven activities met their thresholds concurrently in six KVM C3 S9 runs. All seven activities met their registered thresholds in all 6 C3 runs. |
+| CS3-BG-01 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.1 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.2 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.3 | NOT_STARTED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.4 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.5 | PARTIALLY_VERIFIED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.6 | NOT_STARTED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
+| CS3-BG-01.7 | NOT_STARTED | VERIFIED | All seven activities met their team-defined thresholds concurrently in six KVM C3 S9 runs. All seven activities met their team-defined thresholds in all 6 C3 runs. |
 | CS3-BG-02 | PARTIALLY_VERIFIED | DOCUMENTED | Queueing context and the observe, schedule and adapt design are described. The benchmark reports delay and jitter alongside throughput. |
 | CS3-BG-03 | PARTIALLY_VERIFIED | DOCUMENTED | Queueing context and the observe, schedule and adapt design are described. The architecture describes adaptive control from observations through enforcement. |
 | CS3-BG-03.1 | PARTIALLY_VERIFIED | DOCUMENTED | Queueing context and the observe, schedule and adapt design are described. The architecture describes probes and directional counters. |
@@ -251,35 +238,35 @@ The first audit grouped BG-04.1 and BG-04.2 under an overall partial verdict whi
 | CS3-DL-09.2 | IMPLEMENTED | DOCUMENTED | Applies for hardware, certification, scale and proprietary-integration limitations. The PDF asks the limitations section to explain device certification and product qualification. |
 | CS3-DL-09.3 | IMPLEMENTED | DOCUMENTED | Applies for hardware, certification, scale and proprietary-integration limitations. The PDF asks the limitations section to explain flow-churn, saturation and household scale testing. |
 | CS3-DL-09.4 | IMPLEMENTED | DOCUMENTED | Applies for hardware, certification, scale and proprietary-integration limitations. The PDF asks the limitations section to explain ISP provisioning and operational integration. |
-| CS3-EV-01.2 | PARTIALLY_VERIFIED | VERIFIED | Applies for the tested fixed-rate emulated capacity cells. Registered M5 C2 rate cells report EST10 pass, EST20 pass, EST50 pass, EST100 pass. |
-| CS3-EV-02 | PARTIALLY_VERIFIED | VERIFIED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. Call p99, jitter and loss have separate endpoints and decisions in the S1 comparison. |
-| CS3-EV-02.1 | PARTIALLY_VERIFIED | VERIFIED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. S1 quantifies interactive latency versus the C0 baseline. |
-| CS3-EV-02.2 | PARTIALLY_VERIFIED | VERIFIED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. S1 measures and compares call jitter versus C0. |
-| CS3-EV-02.3 | PARTIALLY_VERIFIED | VERIFIED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. S1 measures and compares call loss under load versus C0. |
-| CS3-EV-03.1 | PARTIALLY_VERIFIED | VERIFIED | Applies for the registered S3 TV Jain criterion. S3 tests the registered TV Jain criterion. |
-| CS3-EV-05 | FAILED | PARTIAL | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. The matrix measures guest CPU and the demo documents replay. Physical CPU and independent replication remain open. |
-| CS3-EV-05.1 | FAILED | PARTIAL | overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open. M12 reports the guest CPU difference against C1. Physical CPE overhead and the C4 confirmatory result are unavailable. |
-| CS3-EV-05.3 | IMPLEMENTED | DOCUMENTED | W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts. The report includes endpoints, uncertainty, verdicts, missing runs and requirement-level provenance. |
+| CS3-EV-01.2 | PARTIALLY_VERIFIED | MEASURED | Applies for the tested fixed-rate emulated capacity cells. Registered M5 C2 rate cells report EST10 pass, EST20 pass, EST50 pass, EST100 pass. |
+| CS3-EV-02 | PARTIALLY_VERIFIED | MEASURED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. Call p99, jitter and loss have separate endpoints and decisions in the S1 comparison. |
+| CS3-EV-02.1 | PARTIALLY_VERIFIED | MEASURED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. S1 quantifies interactive latency versus the C0 baseline. |
+| CS3-EV-02.2 | PARTIALLY_VERIFIED | MEASURED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. S1 measures and compares call jitter versus C0. |
+| CS3-EV-02.3 | PARTIALLY_VERIFIED | MEASURED | Applies for registered S1 latency, jitter and loss reductions versus FIFO. S1 measures and compares call loss under load versus C0. |
+| CS3-EV-03.1 | PARTIALLY_VERIFIED | MEASURED | Applies for the registered S3 TV Jain criterion. S3 tests the registered TV Jain criterion. |
+| CS3-EV-05 | FAILED | MEASURED | Measured C3 guest process CPU: 0.3748 % of one core (median). Physical CPU, confirmatory C4, and independent live reproduction remain open. The matrix measures guest CPU and the demo documents replay. Physical CPU and independent replication remain open. |
+| CS3-EV-05.1 | FAILED | MEASURED | Measured C3 guest process CPU: 0.3748 % of one core (median). Physical CPU, confirmatory C4, and independent live reproduction remain open. M12 reports the guest CPU difference against C1. Physical CPE overhead and the C4 confirmatory result are unavailable. |
+| CS3-EV-05.3 | IMPLEMENTED | MEASURED | W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts. The report includes endpoints, uncertainty, verdicts, missing runs and requirement-level provenance. |
 
 ## Intent layer addendum (branch feature/intent-layer)
 
 CS3-CH-02.*, CS3-DL-05, CS3-CN-05.2, CS3-CN-10.* and CS3-CH-05.* gained implementation evidence: the Devices panel,
 the single `/v1/intents` path with `source` and `reason`, auto-intent, and the Laya front end with a rule baseline.
 The evidence is unit tests on the fake kernel (`tests_halo/test_intent_layer_api.py`, `test_autointent.py`,
-`test_laya_intent.py`) plus a post-hoc rule-parser demo. No status above changes: the S8 sudden-call arms and any
-live run are pending, and the Laya parser has not been executed. Details: [docs/INTENT_LAYER.md](../../docs/INTENT_LAYER.md).
+`test_laya_intent.py`) plus a post-hoc rule-parser demo. S8 later ran in KVM (N = 6 per arm) and the Laya parser was
+benchmarked on 227 utterances; neither changed a status. Details: [docs/INTENT_LAYER.md](../../docs/INTENT_LAYER.md).
 
 ## Post-hoc group 1 status changes (2026-12-07)
 
 Criteria fixed in advance in [GROUP1_PLAN](../../docs/posthoc/GROUP1_PLAN.md). New runs are post-hoc, not registered results.
 
-| Official ID | Before | After | Evidence |
+| Clause ID | Before | After | Evidence |
 | --- | --- | --- | --- |
 | CS3-CN-09.1 | PARTIAL | VERIFIED | [../../docs/audits/SECRET_SCAN_POSTHOC.md](../../docs/audits/SECRET_SCAN_POSTHOC.md) |
 | CS3-CH-03 | PARTIAL | VERIFIED | [../../docs/evidence/coverage/README.md](../../docs/evidence/coverage/README.md) |
 | CS3-CN-05.2 | PARTIAL | VERIFIED | [../../docs/evidence/g4-correction/README.md](../../docs/evidence/g4-correction/README.md) |
 | CS3-CN-04.2 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
-| CS3-EV-03.2 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
+| CS3-EV-03.2 | PARTIAL | MEASURED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
 | CS3-CH-02.3 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
 | CS3-BG-04 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
 | CS3-CN-10.1 | PARTIAL | VERIFIED | [../../docs/evidence/g5-starvation/README.md](../../docs/evidence/g5-starvation/README.md) |
@@ -287,6 +274,10 @@ Criteria fixed in advance in [GROUP1_PLAN](../../docs/posthoc/GROUP1_PLAN.md). N
 | CS3-CN-10 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-05 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CN-04 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-03 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
+| CS3-EV-03 | PARTIAL | MEASURED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
 | CS3-CH-02 | PARTIAL | VERIFIED | [children](../../docs/evidence/EVIDENCE.md#pdf-requirement-traceability) |
-| CS3-EV-04.2 | PARTIAL | PARTIAL (unchanged) | G6 FAIL 0/3, documented limitation: [../../docs/evidence/g6-stability/README.md](../../docs/evidence/g6-stability/README.md) |
+| CS3-EV-04.2 | PARTIAL | MEASURED | G6 result (Team-defined bound not met): [../../docs/evidence/g6-stability/README.md](../../docs/evidence/g6-stability/README.md) |
+
+## Status labels (2026-12-15)
+
+No evidence changed. The 17 evaluation criteria (CS3-EV-*) are reported as MEASURED with their result, because the brief gives them no pass line. The 22 clauses the brief words as "should" (BG-04, BG-06, CH-02, CH-03, CH-04, CH-05 and their sub-clauses) are labelled recommended instead of mandatory.

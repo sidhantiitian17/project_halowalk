@@ -1,7 +1,7 @@
 # December 6, 2026 hardware failure and restoration notes
 
 The December 6 campaign log records these attempts and restorations. Original paths are relative
-to the HALO-Walk workspace. [PLAN.md](../../../experiments/PLAN.md)
+to the HALO-Walk workspace.
 
 | Evidence class | Attempt or investigation | Observation and restoration |
 | --- | --- | --- |

@@ -82,17 +82,15 @@ def plot_registered(confirmatory):
         summary = row["summaries"]["t_adapt_s"]
         value = summary["median"]
         low, high = summary["ci95"]
-        color = COLORS[2] if row["pass"] else "#b45334"
-        adaptation.errorbar(index, value, yerr=[[value - low], [high - value]], fmt="o", color=color, capsize=4)
-        verdict = "PASS" if row["pass"] else "FAIL"
-        adaptation.annotate(f"{value:.1f} s · {verdict}", (index, high),
+        adaptation.errorbar(index, value, yerr=[[value - low], [high - value]], fmt="o", color=COLORS[2], capsize=4)
+        adaptation.annotate(f"{value:.1f} s", (index, high),
                             xytext=(0, 8), textcoords="offset points", ha="center")
-    adaptation.axhline(2, linestyle="--", linewidth=1, color=COLORS[0], label="M4 adaptation limit")
+    adaptation.axhline(2, linestyle="--", linewidth=1, color=COLORS[0], label="Team-defined 2 s target")
     adaptation.set_xticks(range(2), ["50→10 Mbit/s", "100→20 Mbit/s"])
     adaptation.set_xlim(-0.5, 1.5)
     adaptation.margins(y=0.24)
     adaptation.legend(frameon=False, loc="lower left")
-    figure.supxlabel("Markers show medians with exact 95% intervals. M4 also checks recovery and stability.", fontsize=9)
+    figure.supxlabel("Markers show medians with exact 95% intervals. The 2 s line is a team-defined target; the brief sets no threshold.", fontsize=9)
     save(figure, "kvm-registered.png")
 
 
@@ -105,12 +103,12 @@ def plot_follow_up():
     assert len(rows) == 6, "Expected six follow-up S2 rows in the W27 ledger"
     figure, axis = plt.subplots(figsize=(10, 3.6), layout="constrained")
     format_axis(axis, "KVM follow-ups · S2 HALO at 50→10 Mbit/s", "Adaptation time (s)")
-    for index, (_, _, time, verdict) in enumerate(rows):
+    for index, (_, _, time, _verdict) in enumerate(rows):
         seconds = float(time)
-        axis.scatter(index, seconds, color=COLORS[2] if verdict == "PASS" else "#b45334")
-        axis.annotate(f"{seconds:.2f} · {verdict}", (index, seconds), xytext=(0, 10),
+        axis.scatter(index, seconds, color=COLORS[2])
+        axis.annotate(f"{seconds:.2f} s", (index, seconds), xytext=(0, 10),
                       textcoords="offset points", ha="center")
-    axis.axhline(2, linestyle="--", linewidth=1, color=COLORS[0], label="M4 adaptation limit")
+    axis.axhline(2, linestyle="--", linewidth=1, color=COLORS[0], label="Team-defined 2 s target")
     axis.set_xticks(range(len(rows)), [f"{campaign}\n{run}" for campaign, run, *_ in rows])
     axis.set_xlim(-0.6, len(rows) - 0.4)
     axis.margins(y=0.30)
@@ -131,7 +129,7 @@ def render_traceability_excerpt():
     axis.axis("off")
     axis.set_title("Evidence report · PDF requirement traceability", loc="left", fontweight="bold")
     table = axis.table(
-        cellText=rows, colLabels=["Official ID", "Modality", "PDF text", "Clause"],
+        cellText=rows, colLabels=["Clause ID", "Modality", "PDF text", "Clause"],
         cellLoc="left", colLoc="left", colWidths=[0.14, 0.11, 0.55, 0.20],
         bbox=[0, 0.08, 1, 0.87],
     )

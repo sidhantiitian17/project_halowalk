@@ -97,7 +97,7 @@ The later guest CPU pass and physical IPv4 NAT evidence are documented in the
 The current filter boundaries are in the [packet observation audit](../../docs/audits/CAPTURE_AUDIT.md).
 The **December 6, 2026** USB aborts, regulatory-domain **98** deviation and `rtw89` concurrent
 STA/AP failures now link from the hardware archive to the [restoration notes](../../docs/evidence/hardware/FAILURE_RESTORATION.md),
-with original campaign paths and [PLAN.md source](../PLAN.md).
+with original campaign paths.
 
 ## Replay archive and tests
 

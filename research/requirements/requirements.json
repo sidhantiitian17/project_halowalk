@@ -442,6 +442,7 @@
    "commit": "2ccd61c"
   }
  },
+ "team_criteria_note": "Historical snapshot of the team-defined engineering criteria M1\u2013M12 and their early recorded outcomes. The brief specifies no thresholds. Frozen verdicts: docs/evidence/EVIDENCE.md; current status: research/requirements/REQUIREMENT_STATUS.json.",
  "team_criteria": [
   {
    "id": "M1",
@@ -1087,7 +1088,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "M2/M6 delay limits and M7 bulk floor (team criteria).",
@@ -1126,7 +1127,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1163,7 +1164,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1311,7 +1312,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1347,7 +1348,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1381,7 +1382,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1415,7 +1416,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1449,7 +1450,7 @@
     "section": "Background"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1909,7 +1910,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1951,7 +1952,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -1990,7 +1991,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "Official text sets no number. For this investigation: each question (timing of delay/loss in all reps; tin, mark and shaper rate in C3 and C4; role of policy, lease budget, controller kill, harness) answered with a file and number, or declared undecidable. Requirement-level acceptance (call protected under an active lease, with vs without lease) is to be pre-registered before any change.",
@@ -2033,7 +2034,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2069,7 +2070,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "Modules are separate files with unit tests that run without the rig.",
@@ -2108,7 +2109,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2142,7 +2143,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2176,7 +2177,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2210,7 +2211,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2244,7 +2245,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2278,7 +2279,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2312,7 +2313,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "Does offline F1 gain count as 'a measurable outcome' when the live loop shows no latency gain and the heuristic ships?",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2351,7 +2352,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",
@@ -2386,7 +2387,7 @@
     "section": "Challenge"
    },
    "interpretation": "",
-   "obligation": "mandatory",
+   "obligation": "recommended",
    "basis": "explicit-should",
    "ambiguity": "",
    "acceptance": "NOT YET DEFINED (no official threshold; define before changing this area).",

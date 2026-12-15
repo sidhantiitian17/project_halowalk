@@ -1,5 +1,5 @@
-GATEWAY results in /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z
-+ /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -c 'import halo.controller'
+GATEWAY results in $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z
++ $HOME/halowalk/Codebase/.venv/bin/python -c 'import halo.controller'
 + ip -j -d link show
 + iw dev wlo1 info
 + iw phy phy0 info
@@ -79,23 +79,23 @@ Pin the host snapshot (nft, tc, routes, sysctls, NetworkManager) before adding t
 + ping -n -I wlo1 -c 1 -W 1 -w 1 192.168.1.1
 + nmcli -g IP4.DNS device show wlo1
 + sysctl -n net.ipv4.ip_forward
-+ runuser -u prashast-sidhant -- mkdir -p -m 700 /home/prashast-sidhant/halowalk/.orchestra/runs/hw
++ runuser -u prashast-sidhant -- mkdir -p -m 700 $HOME/halowalk/.orchestra/runs/hw
 + nft -f -
 + ip -j -d link show
 + iw dev wlo1 interface add halo_ap type __ap addr 2e:3b:70:63:ab:10
 + ip -j -d link show
 + nmcli device set halo_ap managed no
-+ hostapd /run/halo-wifi-ywxp1bhr/hostapd.conf > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/hostapd.log
++ hostapd /run/halo-wifi-ywxp1bhr/hostapd.conf > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/hostapd.log
 + hostapd_cli -p /run/halo-wifi-ywxp1bhr/ctrl -i halo_ap status
 + iw dev halo_ap info
 + ip -4 addr add 10.43.0.1/24 dev halo_ap
 + sysctl -qw net.ipv4.ip_forward=1
-+ dnsmasq --keep-in-foreground --conf-file=/dev/null --pid-file --log-facility=- --interface=halo_ap --bind-interfaces --except-interface=lo --port=0 --dhcp-range=10.43.0.10,10.43.0.50,255.255.255.0,1h --dhcp-leasefile=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/dnsmasq.leases --dhcp-option=option:router,10.43.0.1 --dhcp-option=option:dns-server,192.168.1.1 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/dnsmasq.log
++ dnsmasq --keep-in-foreground --conf-file=/dev/null --pid-file --log-facility=- --interface=halo_ap --bind-interfaces --except-interface=lo --port=0 --dhcp-range=10.43.0.10,10.43.0.50,255.255.255.0,1h --dhcp-leasefile=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/dnsmasq.leases --dhcp-option=option:router,10.43.0.1 --dhcp-option=option:dns-server,192.168.1.1 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/dnsmasq.log
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
 + ping -n -I wlo1 -c 1 -W 1 -w 1 192.168.1.1
-SSID HALO-Walk-WiFi. Passphrase file /home/prashast-sidhant/halowalk/.orchestra/runs/hw/wifi-passphrase-ab8puk5f
+SSID HALO-Walk-WiFi. Passphrase file $HOME/halowalk/.orchestra/runs/hw/wifi-passphrase-ab8puk5f
 + ip -j -4 addr show dev halo_ap
 + cat /proc/modules
 + ip -j -d link show
@@ -248,13 +248,13 @@ SSID HALO-Walk-WiFi. Passphrase file /home/prashast-sidhant/halowalk/.orchestra/
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_0bd1059038e745c8b87490f2fc4a8351 214 --plan-dl 100.0 --plan-ul 100.0 --safe-dl 40.0 --safe-ul 40.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_0bd1059038e745c8b87490f2fc4a8351 214 --plan-dl 100.0 --plan-ul 100.0 --safe-dl 40.0 --safe-ul 40.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 40.0 40.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/api.log
-GATEWAY READY: http://10.43.0.1:8080/ui/  wifi: HALO-Walk-WiFi  passphrase: /home/prashast-sidhant/halowalk/.orchestra/runs/hw/wifi-passphrase-ab8puk5f  token: /run/halo-gateway/token  admin: /run/halo-gateway/admin-token
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 40.0 40.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/api.log
+GATEWAY READY: http://10.43.0.1:8080/ui/  wifi: HALO-Walk-WiFi  passphrase: $HOME/halowalk/.orchestra/runs/hw/wifi-passphrase-ab8puk5f  token: /run/halo-gateway/token  admin: /run/halo-gateway/admin-token
 GATEWAY 2026-12-12T07:34:06.030452Z 1797060846.030 arm mode=halo plan_rate_mbit=100 note=deliberate plan-rate setting, not an ISP measurement
 + nft -j -a list tables
 + nft -j -a list table inet halo
@@ -361,7 +361,7 @@ GATEWAY 2026-12-12T07:34:06.030452Z 1797060846.030 arm mode=halo plan_rate_mbit=
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-001-halo-100mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -442,12 +442,12 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_211a855963fa43a1bfc93280a4bd2ec9 220 --plan-dl 20.0 --plan-ul 20.0 --safe-dl 8.0 --safe-ul 8.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_211a855963fa43a1bfc93280a4bd2ec9 220 --plan-dl 20.0 --plan-ul 20.0 --safe-dl 8.0 --safe-ul 8.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 8.0 8.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 8.0 8.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/api.log
 GATEWAY 2026-12-12T08:10:02.955681Z 1797063002.956 arm mode=halo plan_rate_mbit=20 note=deliberate plan-rate setting, not an ISP measurement
 + nft -j -a list tables
 + nft -j -a list table inet halo
@@ -554,7 +554,7 @@ GATEWAY 2026-12-12T08:10:02.955681Z 1797063002.956 arm mode=halo plan_rate_mbit=
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-002-halo-20mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -635,12 +635,12 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_50a1e99b042c43e1889a1101a74189bd 226 --plan-dl 100.0 --plan-ul 100.0 --safe-dl 40.0 --safe-ul 40.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_50a1e99b042c43e1889a1101a74189bd 226 --plan-dl 100.0 --plan-ul 100.0 --safe-dl 40.0 --safe-ul 40.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 40.0 40.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 40.0 40.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/api.log
 GATEWAY 2026-12-12T08:40:27.529523Z 1797064827.530 arm mode=halo plan_rate_mbit=100 note=deliberate plan-rate setting, not an ISP measurement
 + nft -j -a list tables
 + nft -j -a list table inet halo
@@ -747,7 +747,7 @@ GATEWAY 2026-12-12T08:40:27.529523Z 1797064827.530 arm mode=halo plan_rate_mbit=
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-003-halo-100mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -828,12 +828,12 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_988ed65bb20040f1a78c9e341ad90bfc 232 --plan-dl 20.0 --plan-ul 20.0 --safe-dl 8.0 --safe-ul 8.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_988ed65bb20040f1a78c9e341ad90bfc 232 --plan-dl 20.0 --plan-ul 20.0 --safe-dl 8.0 --safe-ul 8.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 8.0 8.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 8.0 8.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/api.log
 GATEWAY 2026-12-12T08:44:59.240072Z 1797065099.240 arm mode=halo plan_rate_mbit=20 note=deliberate plan-rate setting, not an ISP measurement
 + nft -j -a list tables
 + nft -j -a list table inet halo
@@ -940,7 +940,7 @@ GATEWAY 2026-12-12T08:44:59.240072Z 1797065099.240 arm mode=halo plan_rate_mbit=
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-004-halo-20mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -1110,7 +1110,7 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + tc -j -d filter show dev wlo1 root
 + tc qdisc add dev wlo1 root handle 4953: cake bandwidth 19000kbit diffserv4 dual-srchost nat ack-filter fwmark 0x0f
 + tc -j -d qdisc show dev wlo1
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/api.log
 GATEWAY 2026-12-12T08:56:35.365575Z 1797065795.366 arm mode=static plan_rate_mbit=20 note=deliberate plan-rate setting, not an ISP measurement
 + ip -j -d link show
 + ip -j -d link show
@@ -1294,7 +1294,7 @@ GATEWAY 2026-12-12T08:56:35.365575Z 1797065795.366 arm mode=static plan_rate_mbi
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-005-static-20mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -1464,7 +1464,7 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + tc -j -d filter show dev wlo1 root
 + tc qdisc add dev wlo1 root handle 1ef6: cake bandwidth 9500kbit diffserv4 dual-srchost nat ack-filter fwmark 0x0f
 + tc -j -d qdisc show dev wlo1
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/api.log
 GATEWAY 2026-12-12T08:56:37.123227Z 1797065797.123 arm mode=static plan_rate_mbit=10 note=deliberate plan-rate setting, not an ISP measurement
 + ip -j -d link show
 + ip -j -d link show
@@ -1649,7 +1649,7 @@ GATEWAY 2026-12-12T08:56:37.123227Z 1797065797.123 arm mode=static plan_rate_mbi
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-006-static-10mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -1730,12 +1730,12 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_6a51ac39c2594922914c9689070cbd47 238 --plan-dl 10.0 --plan-ul 10.0 --safe-dl 4.0 --safe-ul 4.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_6a51ac39c2594922914c9689070cbd47 238 --plan-dl 10.0 --plan-ul 10.0 --safe-dl 4.0 --safe-ul 4.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 4.0 4.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 4.0 4.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/api.log
 GATEWAY 2026-12-12T08:57:18.523952Z 1797065838.524 arm mode=halo plan_rate_mbit=10 note=deliberate plan-rate setting, not an ISP measurement
 GATEWAY 2026-12-12T08:57:19.024629Z 1797065839.025 unchanged mode=halo plan_rate_mbit=10
 GATEWAY 2026-12-12T08:58:54.100628Z 1797065934.101 unchanged mode=halo plan_rate_mbit=10
@@ -1844,7 +1844,7 @@ GATEWAY 2026-12-12T08:58:54.100628Z 1797065934.101 unchanged mode=halo plan_rate
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-007-halo-10mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -1925,12 +1925,12 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_c0aef90a5dff446bb9d0266620b1c499 244 --plan-dl 100.0 --plan-ul 100.0 --safe-dl 40.0 --safe-ul 40.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_c0aef90a5dff446bb9d0266620b1c499 244 --plan-dl 100.0 --plan-ul 100.0 --safe-dl 40.0 --safe-ul 40.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 40.0 40.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 40.0 40.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/api.log
 GATEWAY 2026-12-12T08:58:57.964843Z 1797065937.965 arm mode=halo plan_rate_mbit=100 note=deliberate plan-rate setting, not an ISP measurement
 + nft -j -a list tables
 + nft -j -a list table inet halo
@@ -2037,7 +2037,7 @@ GATEWAY 2026-12-12T08:58:57.964843Z 1797065937.965 arm mode=halo plan_rate_mbit=
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-008-halo-100mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -2207,7 +2207,7 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + tc -j -d filter show dev wlo1 root
 + tc qdisc add dev wlo1 root handle 13a2: cake bandwidth 95000kbit diffserv4 dual-srchost nat ack-filter fwmark 0x0f
 + tc -j -d qdisc show dev wlo1
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/api.log
 GATEWAY 2026-12-12T09:00:29.577793Z 1797066029.578 arm mode=static plan_rate_mbit=100 note=deliberate plan-rate setting, not an ISP measurement
 + ip -j -d link show
 + ip -j -d link show
@@ -2391,7 +2391,7 @@ GATEWAY 2026-12-12T09:00:29.577793Z 1797066029.578 arm mode=static plan_rate_mbi
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-009-static-100mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -2561,7 +2561,7 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + tc -j -d filter show dev wlo1 root
 + tc qdisc add dev wlo1 root handle 5313: cake bandwidth 9500kbit diffserv4 dual-srchost nat ack-filter fwmark 0x0f
 + tc -j -d qdisc show dev wlo1
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/api.log
 GATEWAY 2026-12-12T09:00:31.254696Z 1797066031.255 arm mode=static plan_rate_mbit=10 note=deliberate plan-rate setting, not an ISP measurement
 + ip -j -d link show
 + ip -j -d link show
@@ -2746,7 +2746,7 @@ GATEWAY 2026-12-12T09:00:31.254696Z 1797066031.255 arm mode=static plan_rate_mbi
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-010-static-10mbit/host/before.
 + ip -j -4 route show default
 + ip -j -4 route get 1.1.1.1
 + iw dev wlo1 link
@@ -2827,12 +2827,12 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + nft -e -a -f -
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_b19f30d11dad4e5d9720941f238e2cc9 250 --plan-dl 10.0 --plan-ul 10.0 --safe-dl 4.0 --safe-ul 4.0 --classifier heur --out /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/controller --reflectors > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/controller.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m hw.controller hw_owner_b19f30d11dad4e5d9720941f238e2cc9 250 --plan-dl 10.0 --plan-ul 10.0 --safe-dl 4.0 --safe-ul 4.0 --classifier heur --out $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/controller --reflectors > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/controller.log
 + nft -j list map inet halo gate
 + nft -j -a list tables
 + nft -j -a list table inet halo
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/halo-state /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 4.0 4.0 > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/watchdog.log
-+ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/halo-state HALO_CTL_OUT=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/controller HALO_DATA_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=/home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/halowalk-site /home/prashast-sidhant/halowalk/Codebase/.venv/bin/python -m halo.api > /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/api.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/halo-state $HOME/halowalk/Codebase/.venv/bin/python -m halo.watchdog 2.0 4.0 4.0 > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/watchdog.log
++ env HALO_LAN=halo_ap HALO_WAN=wlo1 HALO_LAN_CIDRS=10.43.0.0/24 HALO_STATE=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/halo-state HALO_CTL_OUT=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/controller HALO_DATA_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/api-data 'HALO_API_TOKEN=[redacted]' HALO_DASHBOARD_AUTOLOGIN=1 HALO_API_BIND=10.43.0.1 'HALO_API_ADMIN_TOKEN=[redacted]' HALO_SITE_DIR=$HOME/halowalk/.orchestra/runs/gateway-20261212/halowalk-site $HOME/halowalk/Codebase/.venv/bin/python -m halo.api > $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/api.log
 GATEWAY 2026-12-12T09:01:38.185745Z 1797066098.186 arm mode=halo plan_rate_mbit=10 note=deliberate plan-rate setting, not an ISP measurement
 GATEWAY 2026-12-12T09:01:38.686306Z 1797066098.686 unchanged mode=halo plan_rate_mbit=10
 GATEWAY 2026-12-12T09:32:56.420161Z 1797067976.420 stopping reason=stop file
@@ -2941,7 +2941,7 @@ GATEWAY 2026-12-12T09:32:56.420161Z 1797067976.420 stopping reason=stop file
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/arm-011-halo-10mbit/host/before.
 + cat /proc/modules
 + ip -j -d link show
 + ip -4 -j -d addr show
@@ -3013,7 +3013,7 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/ap-host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/ap-host/before.
 + nft -j list tables
 + sysctl -n net.ipv4.ip_forward
 + sysctl -qw net.ipv4.ip_forward=0
@@ -3115,5 +3115,5 @@ Host configuration restored and verified against /home/prashast-sidhant/halowalk
 + sysctl -n net.ipv4.conf.lo.send_redirects
 + nmcli -t -f NAME,UUID,TYPE,DEVICE connection show --active
 + ip netns list
-Host configuration restored and verified against /home/prashast-sidhant/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/host/before.
+Host configuration restored and verified against $HOME/halowalk/.orchestra/runs/gateway-20261212/repo/hw/results/20261212T073403.523333Z/host/before.
 GATEWAY 2026-12-12T09:33:00.614559Z 1797067980.615 restored note=host verified against the pre-AP snapshot

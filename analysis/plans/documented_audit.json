@@ -152,7 +152,7 @@
       "status": "DOCUMENTED",
       "evidence": [
         "THIRD_PARTY_LICENSES.md",
-        "docs/LICENSE_AUDIT.md"
+        "docs/audits/LICENSE_AUDIT.md"
       ],
       "rationale": "The PDF requires notices and redistribution compliance. The redistribution inventory records licenses and provenance for the checked artifacts. The legacy training CSV lacks a per-capture provenance manifest."
     },
@@ -172,7 +172,7 @@
       "decision": "source_audit",
       "status": "DOCUMENTED",
       "evidence": [
-        "docs/LICENSE_AUDIT.md",
+        "docs/audits/LICENSE_AUDIT.md",
         "scripts/license_audit.py"
       ],
       "rationale": "The license and provenance audit is the evidence for the redistribution constraint. It records the missing per-capture provenance for the legacy training CSV."

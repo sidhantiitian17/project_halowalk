@@ -1,5 +1,9 @@
 # HALO-Walk v2 architecture
 
+![HALO-Walk module and data-flow view of the emulated test rig](images/module-architecture.svg)
+
+*Module and data-flow view of the emulated test rig: user interface, analytics and control, emulated devices, gateway, emulated network, and data and evidence. Labels name modules, not the M1–M12 criteria.*
+
 ## Devices, gateway and network
 
 ```mermaid
@@ -300,3 +304,34 @@ includes `per_run.csv`, `report.json`, `report.md` and `report_digest.txt` with 
 | Transaction verifier | Candidate policy, shadow result, read-back, pre/post delay, loss and throughput | Rejection, commit, rollback or SAFE result | Bounded shadow check, tentative apply, health window, commit or rollback | Retain the checkpoint if the shadow check cannot finish. Restore and verify the checkpoint on regression or insufficient post-apply evidence, then enter SAFE if restoration fails | Commit on measured neutral or improved health, or verify recovery within the registered budget |
 | Watchdog | Heartbeat, ownership epoch and configured fallback rates | Fencing and verified SAFE receipt | Initial grace, monitor, fence, apply and verify SAFE, recheck or repair | Abort stale epochs and retry bounded SAFE attempts | Current ownership is fenced, the gate is closed and both SAFE shaper rates read back |
 | API and dashboard | Authenticated requests, lease registry, controller and kernel metrics | Admission and correction receipts, confidence, metrics and recovery events | Validate, apply or enqueue, return receipt, refresh dashboard snapshots | Reject invalid authentication, input or ownership and expose stale or unavailable measurements | Requests report the actual enforcing state and recovery observations agree with raw artifacts |
+
+## Test topologies
+
+The following topologies describe the current HALO-Walk validation campaign.
+### No-Ethernet physical path
+
+**physical (real phone Wi-Fi, real gateway, real cellular ISP via USB tether)**
+
+```text
+Android workload bound to wlan0
+  ↕ Wi-Fi LAN (HALO-Walk-Test)
+Linux gateway (HALO marks, CAKE and forwarding/NAT)
+  ↕ USB tether (gateway WAN)
+Same handset's tether service
+  ↕ mobile radio
+Cellular ISP ↔ Internet test endpoint
+```
+
+The handset plays two roles. The workload uses the hotspot as its Wi-Fi LAN, while the handset's USB
+tether service supplies cellular upstream to the gateway. The harness checks that the USB public path
+differs from the venue path, then uses Wi-Fi-bound probes and gateway/USB counters to verify traversal.
+The gateway returns to its original venue Wi-Fi profile during cleanup.
+[Harness](../hw/run_w23.py) · [Physical trial report](evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md)
+
+| Result class | Traffic path |
+| --- | --- |
+| hybrid (physical phone over venue Wi-Fi, emulated WAN) | Phone → venue access point → Linux gateway station interface → namespace link, modeled bottleneck and traffic endpoint. |
+| native (host kernel netns) | Local workload namespaces → gateway namespace → modeled WAN and upstream service, all on the host kernel. |
+| emulation (disposable KVM guest) | Workload, gateway, modeled modem and ISP namespaces inside a disposable guest. |
+
+[Validation archive](evidence/hardware/README.md)

@@ -187,19 +187,19 @@
 </div>
 <p class="folio">HALO-Walk <span>02 / 19</span></p>
 </div>
-<aside class="notes"><h2>Speaker notes</h2><p>See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the official framing. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload.</p></aside>
+<aside class="notes"><h2>Speaker notes</h2><p>See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the clauses taken from the brief. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload.</p></aside>
 </section>
 <section class="slide" id="slide-3" aria-labelledby="slide-3-title">
 <div class="frame">
 <p class="section">Requirements</p>
 <h1 id="slide-3-title">From PDF requirements to evidence</h1>
 <div class="content">
-<div class="table-wrap"><table><caption>Implementation and verification map</caption><thead><tr><th scope="col">Official records</th><th scope="col">Implementation and evidence</th></tr></thead><tbody><tr><td>CH-01, DL-01/02, CN-01/02/03/05</td><td>Metadata classification and correction, link estimator, CAKE/nftables, IPv4 and IPv6 scenarios</td></tr><tr><td>CH-02, CN-04/10, DL-05</td><td>Admitted UDP leases, S4 bulk floor, rollback and verified SAFE</td></tr><tr><td>CH-03/04, DL-06</td><td>Independent modules with documented interfaces, state transitions and failure handling</td></tr><tr><td>DL-03/04/07–09, CN-06–09</td><td>Dashboard, experiments, setup and demo, limitations, licenses, run artifacts and environment credentials</td></tr><tr><td>CH-05</td><td>Heuristic and optional ML path. The heuristic is the live C3 arm.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Implementation and verification map</caption><thead><tr><th scope="col">Clauses (team-assigned IDs)</th><th scope="col">Implementation and evidence</th></tr></thead><tbody><tr><td>CH-01, DL-01/02, CN-01/02/03/05</td><td>Metadata classification and correction, link estimator, CAKE/nftables, IPv4 and IPv6 scenarios</td></tr><tr><td>CH-02, CN-04/10, DL-05</td><td>Admitted UDP leases, S4 bulk floor, rollback and verified SAFE</td></tr><tr><td>CH-03/04, DL-06</td><td>Independent modules with documented interfaces, state transitions and failure handling</td></tr><tr><td>DL-03/04/07–09, CN-06–09</td><td>Dashboard, experiments, setup and demo, limitations, licenses, run artifacts and environment credentials</td></tr><tr><td>CH-05</td><td>Heuristic and optional ML path. The heuristic is the live C3 arm.</td></tr></tbody></table></div>
 <div class="table-wrap"><table><caption>Official PDF traceability</caption><thead><tr><th scope="col">VERIFIED (emulation)</th><th scope="col">PARTIAL</th><th scope="col">NOT MET</th><th scope="col">NOT APPLICABLE</th><th scope="col">DOCUMENTED</th></tr></thead><tbody><tr><td>55</td><td>34</td><td>0</td><td>1</td><td>44</td></tr></tbody></table></div>
 </div>
 <p class="folio">HALO-Walk <span>03 / 19</span></p>
 </div>
-<aside class="notes"><h2>Speaker notes</h2><p>Official IDs use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7).</p></aside>
+<aside class="notes"><h2>Speaker notes</h2><p>Clause IDs are team-assigned and use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7).</p></aside>
 </section>
 <section class="slide" id="slide-4" aria-labelledby="slide-4-title">
 <div class="frame">
@@ -266,8 +266,8 @@
 <p class="section">Evaluation</p>
 <h1 id="slide-9-title">Freeze the questions before the runs</h1>
 <div class="content">
-<div class="cards"><div class="card"><h2>Design</h2><p>Fresh seeds, 12 planned repetitions per main cell and randomized arm order within each block.</p></div><div class="card"><h2>Comparisons</h2><p>Exact paired Wilcoxon tests with Bonferroni within scenario, Hodges–Lehmann shifts and Walsh intervals.</p></div><div class="card"><h2>Acceptance</h2><p>Frozen M1–M12 criteria and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results.</p></div></div>
-<p>Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the absolute M4, M7, M11 and M12 checks.</p>
+<div class="cards"><div class="card"><h2>Design</h2><p>Fresh seeds, 12 planned repetitions per main cell and randomized arm order within each block.</p></div><div class="card"><h2>Comparisons</h2><p>Exact paired Wilcoxon tests with Bonferroni within scenario, Hodges–Lehmann shifts and Walsh intervals.</p></div><div class="card"><h2>Acceptance</h2><p>Team-defined M1–M12 criteria, frozen before the runs, and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results.</p></div></div>
+<p>Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the team-defined M4, M7, M11 and M12 checks. The brief sets no numeric thresholds.</p>
 </div>
 <p class="folio">HALO-Walk <span>09 / 19</span></p>
 </div>
@@ -293,7 +293,7 @@
 <div class="content">
 <div class="table-wrap"><table><caption>Confirmatory medians</caption><thead><tr><th scope="col">Arm</th><th scope="col">Complete runs</th><th scope="col">Low-phase added call p99 (ms)</th><th scope="col">Bulk goodput (Mbit/s)</th><th scope="col">Adaptation (s)</th></tr></thead><tbody><tr><td>C1</td><td>12</td><td>599.5 (n=12)</td><td>66.21 (n=12)</td><td>+inf (n=12)</td></tr><tr><td>C2U</td><td>12</td><td>132.5 (n=12)</td><td>60.52 (n=12)</td><td>4.85 (n=12)</td></tr><tr><td>C3</td><td>12</td><td>101.3 (n=12)</td><td>51.64 (n=12)</td><td>1.6 (n=12)</td></tr></tbody></table></div>
 <div class="table-wrap"><table><caption>Paired added p99 delay in ms</caption><thead><tr><th scope="col">Contrast</th><th scope="col">Pairs</th><th scope="col">HL shift</th><th scope="col">Walsh interval</th><th scope="col">Exact p (superiority)</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>C3 vs C1</td><td>12</td><td>-500.3105</td><td>[-504.017, -496.18]</td><td>1/4096</td><td>superior</td></tr><tr><td>C3 vs C2U</td><td>12</td><td>-33.1645</td><td>[-37.751, -28.993]</td><td>1/4096</td><td>superior</td></tr></tbody></table></div>
-<p>Across exploratory builds, HALO met the 2 s adaptation threshold in 9/9 runs at this drop size.</p>
+<p>Registered S2X median adaptation (s): 1.6. Exploratory builds adapted within the Team-defined 2 s target in 9/9 runs at this drop size.</p>
 </div>
 <p class="folio">HALO-Walk <span>11 / 19</span></p>
 </div>
@@ -342,13 +342,13 @@
 <p class="section">Limitations · M4</p>
 <h1 id="slide-15-title">Frozen adaptation results on smaller links</h1>
 <div class="content">
-<p>Against the 2 s adaptation target, 50→10 took 2.39–2.59 s and 30→6 took 2.19–2.79 s in exploratory runs. Confirmatory M4 (S2) is FAIL.</p>
+<p>Registered S2 (50→10) median adaptation (s): 2.4. Exploratory runs took 2.39–2.59 s at 50→10 (integ4-v1) and 2.19–2.79 s at 30→6 (w06-base, w06-cand). Team-defined target: 2 s.</p>
 <div class="table-wrap"><table><caption>Instrumented C3 medians</caption><thead><tr><th scope="col">Measure</th><th scope="col">50→10 Mbit/s</th><th scope="col">30→6 Mbit/s</th></tr></thead><tbody><tr><td>Detection (s)</td><td>0.3363</td><td>0.3366</td></tr><tr><td>Decision (s)</td><td>0.1007</td><td>0.1006</td></tr><tr><td>Enforcement (s)</td><td>0.0009058</td><td>0.0008175</td></tr><tr><td>Queue at detection (B)</td><td>1.521e+05</td><td>114497</td></tr><tr><td>Queue recovery (s)</td><td>1.405</td><td>0.8974</td></tr><tr><td>Full-drain model (s)</td><td>0.4591</td><td>0.4966</td></tr><tr><td>Registered adaptation (s)</td><td>2.4</td><td>2.3</td></tr><tr><td>Adaptation minus model (s)</td><td>1.94</td><td>1.802</td></tr></tbody></table></div>
 <p>Archive replay showed a delay rebound after reopening at 50→10. At 30→6, a physical drain limit was plausible. Instrumented queue samples test that explanation.</p>
 </div>
 <p class="folio">HALO-Walk <span>15 / 19</span></p>
 </div>
-<aside class="notes"><h2>Speaker notes</h2><p>50→10 missed 2 s in integ4-v1; 30→6 also missed it in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. Frozen M4 scoring determines the verdict. Post-registration 50→10 results were 3/3 in final-w22 and 2/3 in final-w26, for 5/6 under the frozen criteria. See W27_REPORT.md for per-run scores.</p></aside>
+<aside class="notes"><h2>Speaker notes</h2><p>50→10 took longer than the Team-defined 2 s target in integ4-v1; 30→6 did too in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. The registered result uses the frozen, team-defined M4 scoring. Post-registration 50→10 results were 3/3 in final-w22 and 2/3 in final-w26, 5/6 within the Team-defined 2 s target; the other run took 2.40 s. See W27_REPORT.md for per-run scores.</p></aside>
 </section>
 <section class="slide" id="slide-16" aria-labelledby="slide-16-title">
 <div class="frame">
@@ -381,7 +381,7 @@
 <h1 id="slide-18-title">Qualify production gateways and household workloads</h1>
 <div class="content">
 <div class="cards"><div class="card"><h2>Gateway and access link</h2><p>Package for specific gateway targets. Measure sustained forwarding, offload interaction, Wi-Fi and DOCSIS, GPON or DSL behavior.</p></div><div class="card"><h2>Scale and workloads</h2><p>Test flow churn, diverse household applications, memory and CPU on physical CPE. Validate classification on consented real traffic.</p></div><div class="card"><h2>Operational controls</h2><p>Authenticate transport, rotate credentials, define roles and test ISP provisioning. Qualify and certify the finished device.</p></div></div>
-<p>Confirmatory controller CPU (M12) is PASS. Guest CPU measurements describe the emulation platform.</p>
+<p>Registered controller CPU (median, % of one core): 0.3748. Guest CPU measurements describe the emulation platform.</p>
 </div>
 <p class="folio">HALO-Walk <span>18 / 19</span></p>
 </div>

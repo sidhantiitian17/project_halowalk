@@ -165,7 +165,6 @@ def test_f4_c_steady_at_6_5_clears_drain_and_restores_voice(monkeypatch, state_d
     assert flow["tin"] == 4
 
 
-@pytest.mark.xfail(strict=True, reason="F5 known limit (round 5): <1 s window, fails closed; not fixed")
 def test_f5_restore_lease_under_1s_reports_rollback_failed(client, fake_sh, monkeypatch):
     clock = SimpleNamespace(now=100.0)
     monkeypatch.setattr(api, "time", SimpleNamespace(time=lambda: clock.now))
