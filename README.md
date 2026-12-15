@@ -510,7 +510,7 @@ which is why this guide does not use one.
 `hw/gateway.py` runs HALO-Walk as the household gateway for a live demonstration. Every device that joins the
 **HALO-Walk-WiFi** network reaches the real internet only through HALO: the laptop's Wi-Fi radio hosts the access point
 (same-radio method of `hw/wifi_ap.py`), serves DHCP to any number of devices, translates addresses (IPv4) towards the
-real ISP over the laptop's Wi-Fi uplink (`wlo1`), and shapes that traffic with the unchanged HALO engine (controller,
+real ISP over the laptop's Wi-Fi uplink (auto-detected, e.g. `wlo1`; optional override `HALO_WIFI_IF`), and shapes that traffic with the unchanged HALO engine (controller,
 classifier, estimator, watchdog, CAKE on the access-point interface and on the uplink). There is no single-device guard.
 
 **Test record.** This mode was run live on 2026-12-12 as the household Wi-Fi gateway for an Android TV, a phone and a
@@ -535,7 +535,7 @@ Preview the exact command plan without changing anything:
 "$PWD/.venv/bin/python" -B -m hw.gateway --dry-run
 ```
 
-Start the gateway (set `HALO_VENUE_SSID` as for the other Wi-Fi runs; optional `HALO_SITE_DIR`, `HALO_GATEWAY_RATE`
+Start the gateway (`HALO_VENUE_SSID` and `HALO_WIFI_IF` are optional overrides — when unset, the connected venue SSID and uplink Wi-Fi interface are auto-detected — along with optional `HALO_SITE_DIR`, `HALO_GATEWAY_RATE`
 (default 100), `HALO_GATEWAY_MODE` (`halo` or `static`, default `halo`) and `HALO_GATEWAY_MAX_S` (default 14400)):
 
 ```

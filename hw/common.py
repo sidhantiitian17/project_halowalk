@@ -13,8 +13,73 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = sys.executable
+DEFAULT_WIFI_IF = "wlo1"
+
+
+def _default_route_devs():
+    try:
+        proc = subprocess.run(
+            ["ip", "-j", "-4", "route", "show", "default"],
+            capture_output=True, text=True, timeout=2, check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return ()
+        rows = json.loads(proc.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return ()
+    if not isinstance(rows, list):
+        return ()
+    devs = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if isinstance(row.get("dev"), str):
+            devs.append(row["dev"])
+        for nh in row.get("nexthops") or ():
+            if isinstance(nh, dict) and isinstance(nh.get("dev"), str):
+                devs.append(nh["dev"])
+    return tuple(devs)
+
+
+def detect_wifi_if(environ=None, sysfs_net=Path("/sys/class/net"), route_lookup=None):
+    """Return the uplink Wi-Fi interface: HALO_WIFI_IF, default-route wireless, first wireless, or wlo1."""
+    env = os.environ if environ is None else environ
+    override = str(env.get("HALO_WIFI_IF") or "").strip()
+    if override:
+        return override
+    try:
+        entries = sorted(Path(sysfs_net).iterdir(), key=lambda entry: entry.name)
+    except OSError:
+        return DEFAULT_WIFI_IF
+    wireless = []
+    for entry in entries:
+        try:
+            if (entry / "wireless").exists():
+                wireless.append(entry.name)
+        except OSError:
+            continue
+    if not wireless:
+        return DEFAULT_WIFI_IF
+    lookup = _default_route_devs if route_lookup is None else route_lookup
+    try:
+        routed = lookup()
+    except Exception:
+        routed = ()
+    if isinstance(routed, str):
+        candidates = (routed,) if routed else ()
+    elif routed is None:
+        candidates = ()
+    else:
+        candidates = tuple(dev for dev in routed if isinstance(dev, str) and dev)
+    wireless_set = set(wireless)
+    for dev in candidates:
+        if dev in wireless_set:
+            return dev
+    return wireless[0]
+
+
 LAN, WAN = "wlo1", "eno1"
-WIFI_AP, WIFI_STA = "halo_ap", "wlo1"
+WIFI_AP, WIFI_STA = "halo_ap", detect_wifi_if()
 WIFI_PHYSICAL = "physical (Wi-Fi uplink, real gateway, real ISP)"
 PHONE, PHONE_NET = "10.42.0.104", "10.42.0.0/24"
 GATEWAY = "10.42.0.1"

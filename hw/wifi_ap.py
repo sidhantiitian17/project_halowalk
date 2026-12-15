@@ -28,9 +28,52 @@ from hw.common import (
 )
 
 SSID = "HALO-Walk-WiFi"
-# Venue Wi-Fi SSID the laptop station must stay associated with (personal network detail: set via environment,
-# see .env.example and docs/setup; empty means "not configured" and the uplink probe fails closed).
-VENUE = os.environ.get("HALO_VENUE_SSID", "")
+
+
+def parse_iw_link_ssid(text):
+    """Extract the connected SSID from `iw dev <if> link` output, or '' if disconnected/missing."""
+    if not text:
+        return ""
+    for line in text.splitlines():
+        if line.strip() == "Not connected.":
+            return ""
+        stripped = line.lstrip(" \t")
+        if stripped.startswith("SSID: "):
+            return stripped[len("SSID: "):]
+    return ""
+
+
+def _read_iw_link(wifi_if):
+    try:
+        proc = subprocess.run(
+            ["iw", "dev", wifi_if, "link"],
+            capture_output=True, text=True, timeout=2, check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return proc.stdout if proc.returncode == 0 else ""
+
+
+def detect_venue_ssid(environ=None, wifi_if=WIFI_STA, link_lookup=None):
+    """Return the venue SSID: HALO_VENUE_SSID override, `iw dev <if> link` SSID, or ''."""
+    env = os.environ if environ is None else environ
+    override = env.get("HALO_VENUE_SSID") or ""
+    if override.strip():
+        return override
+    if not wifi_if:
+        return ""
+    lookup = _read_iw_link if link_lookup is None else link_lookup
+    try:
+        raw = lookup(wifi_if)
+    except Exception:
+        return ""
+    return parse_iw_link_ssid(raw)
+
+
+# Venue Wi-Fi SSID the laptop station must stay associated with (optional HALO_VENUE_SSID override;
+# when unset, derived from `iw dev <WIFI_STA> link`; empty fails the uplink probe closed).
+VENUE = detect_venue_ssid()
 RESULTS = ROOT / "hw/results"
 STANDALONE = RESULTS / ".wifi-ap"
 RUNTIME = Path("/run")
