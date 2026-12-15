@@ -1,6 +1,9 @@
 # Halo Gateway 1.0.0
 
-The first installable release of Halo Gateway for **Ubuntu 24.04 LTS (amd64)**.
+The first installable release of Halo Gateway for **Ubuntu 24.04 LTS (amd64)**. It packages HALO (Household Adaptive
+Link Orchestration), an intent-aware adaptive QoS engine for mixed home broadband traffic (Tata Elxsi Case Study 3):
+it classifies traffic without reading payloads, follows the link capacity, shapes and schedules fairly with Linux
+CAKE, verifies and rolls back its own changes, and lets you prioritise a call for a while without starving bulk traffic.
 
 ## Install
 

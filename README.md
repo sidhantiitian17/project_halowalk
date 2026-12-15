@@ -2,13 +2,52 @@
 
 <h1 align="center">Halo Gateway</h1>
 
-<p align="center"><b>Turn an Ubuntu laptop into a Wi-Fi gateway that keeps calls and games smooth while everyone else downloads.</b><br>
-Built on HALO-Walk, an adaptive QoS engine for home broadband (Tata Elxsi Case Study 3).</p>
+<p align="center"><b>HALO: Household Adaptive Link Orchestration</b></p>
+
+<p align="center">An intent-aware adaptive QoS engine for mixed home broadband traffic (Tata Elxsi TELIPORT Season 4, Case Study 3),
+packaged so anyone can run it on an Ubuntu laptop: the laptop becomes a Wi-Fi gateway that keeps calls and games
+smooth while the rest of the household downloads, streams and backs up.</p>
 
 <p align="center">
   <a href="https://github.com/sidhantiitian17/project_halowalk/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sidhantiitian17/project_halowalk?label=release"></a>
   <img alt="Platform" src="https://img.shields.io/badge/Ubuntu-24.04%20LTS-E95420?logo=ubuntu&logoColor=white">
 </p>
+
+## Why Halo: the Case Study 3 problem, on your own devices
+
+A home connection carries calls, games, video, downloads, updates and backups at once. Static priority rules cannot
+know which activity matters right now, and high throughput is no help if a large queue adds delay and jitter. Case
+Study 3 asks for an intent-aware controller that classifies traffic without reading payloads, estimates link
+capacity, shapes and schedules fairly, verifies that the policy helped, and lets the user prioritise a work call
+for a while without starving anything else.
+
+HALO is that controller, and Halo Gateway puts it on a real network in a few clicks:
+
+| The brief asks for | What Halo does |
+|---|---|
+| Classify broad traffic without reading private payloads | Uses only packet sizes, timing and header counters; every flow shows a class and a confidence, and you can correct it |
+| Estimate link capacity and change policy as it moves | Keeps the shaper just below the estimated capacity and recalculates when the link drops |
+| Queueing and shaping with fairness, no starvation | Linux CAKE through `tc` and nftables, fair by traffic class and by device; bulk traffic keeps a minimum rate floor |
+| Verify that the policy improved the experience | Checks every change after applying it and rolls back automatically; a watchdog returns to a known safe state |
+| A temporary user intent, such as a work call | Prioritise a device or call for a set time from the dashboard; it expires by itself |
+| A dashboard for latency, jitter, loss, throughput, queue depth and fairness | The dashboard on the laptop, with a Live/Emulated label on every page |
+| Baseline-versus-optimised experiments | One switch compares static CAKE with HALO live; the scripted Demo Mode reruns the emulated experiments |
+
+How the brief's three example scenarios came out (evidence classes are explained in the
+[requirement mapping](docs/REQUIREMENTS_MAPPING.md)):
+
+- **An ISO download during a video conference:** HALO limits the bulk queue and keeps call latency low. Verified in
+  KVM emulation; with a real phone on real Wi-Fi (emulated WAN), echo latency p95 under a download was 71 ms with HALO and 843 ms
+  with static CAKE.
+- **The WAN drops from 100 to 20 Mbit/s:** HALO recalculates shaping instead of building a queue. Verified in KVM
+  emulation: call latency p99 in the low phase was 101 ms with HALO and 599 ms with static CAKE.
+- **Three TVs streaming while a console games:** game latency stays low and the TVs share bandwidth evenly. Verified
+  in KVM emulation; balancing wider service quality is partial.
+
+AI is held to the brief's bar: an ML classifier was compared with the deterministic heuristic baseline, did better
+offline but gave no live gain, so the heuristic ships. Halo Gateway is a reference implementation on a laptop, not a
+production router; the [limitations](#limitations) say where real gateway hardware, certification and scale testing
+would be needed.
 
 ## Install on Ubuntu 24.04
 

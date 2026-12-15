@@ -1,6 +1,6 @@
 # Halo Gateway quick start
 
-Halo Gateway turns an Ubuntu laptop into a Wi-Fi gateway. Phones, TVs and other laptops join its network, and Halo
+Halo Gateway runs HALO (Household Adaptive Link Orchestration), the adaptive QoS engine built for Case Study 3, on an Ubuntu laptop that becomes a Wi-Fi gateway. Phones, TVs and other laptops join its network, and Halo
 keeps calls and games smooth while downloads run, using Linux CAKE shaping and an adaptive controller.
 
 ## What you need
