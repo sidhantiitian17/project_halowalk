@@ -190,13 +190,28 @@ def realtime_step(st: dict, win: tuple, now: float) -> bool:
 
 
 # ----------------------------------------------------------------------------- ML model
+def _have_numpy():
+    try:
+        import numpy  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 class Model:
     """two calibrated XGBoost models (stage 1 / stage 2). Calibration = temperature or isotonic,
     whichever gave the lower ECE on the held-out calibration fold (stored in the bundle)."""
 
     def __init__(self, path):
-        with open(path, "rb") as f:
-            b = pickle.load(f)
+        path = str(path)
+        if not path.endswith(".json") and not _have_numpy():
+            path = os.path.splitext(path)[0] + ".json"  # router build: no numpy/xgboost, use the exported trees
+        if path.endswith(".json"):
+            from halo import treemodel
+            b = treemodel.load(path)
+        else:
+            with open(path, "rb") as f:
+                b = pickle.load(f)
         self.b = b
         self.version = b.get("version", "?")
 
@@ -210,9 +225,12 @@ class Model:
         return [x / s for x in q]
 
     def _predict(self, stage, x):
-        import numpy as np
         m = self.b["m%d" % stage]
-        p = m.predict_proba(np.asarray([x], dtype=float))[0].tolist()
+        if hasattr(m, "trees"):  # halo.treemodel.Booster
+            p = m.predict_proba(x)
+        else:
+            import numpy as np
+            p = m.predict_proba(np.asarray([x], dtype=float))[0].tolist()
         p = self._cal(p, self.b["cal%d" % stage])
         i = max(range(len(p)), key=lambda k: p[k])
         return CLASSES[i], p[i], p
