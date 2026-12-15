@@ -219,7 +219,7 @@ def fq_codel_command(dev, qdisc):
     return tuple(args)
 
 
-def check_original(state, *, host=False, wan=WAN, lan=LAN, wifi=False):
+def check_original(state, *, host=False, wan=WAN, lan=LAN, wifi=False, uplink=None):
     links = {link["ifname"]: link for link in state["links"]}
     if host and any(dev in links for dev in (VETH, "mon0")):
         raise RuntimeError(f"{VETH} and mon0 must be free before hardware tests")
@@ -235,15 +235,16 @@ def check_original(state, *, host=False, wan=WAN, lan=LAN, wifi=False):
                               obj["table"].get("family") == "inet" for obj in state["nft_tables"]):
         raise RuntimeError("a HALO monitor or nft table already exists")
     for dev in dict.fromkeys((lan, wan)):
-        check_original_tc(state, dev, wifi=wifi)
+        check_original_tc(state, dev, wifi=wifi, uplink=uplink)
 
 
-def check_original_tc(state, dev, *, wifi=False):
+def check_original_tc(state, dev, *, wifi=False, uplink=None):
     tc = state["tc"][dev]
     qdisc = root_qdisc(tc)
-    expected = "fq_codel" if dev == WAN else "noqueue"
-    # mac80211 devices can have a kernel-created multiqueue root with default leaves.
-    if wifi and dev in (WIFI_AP, WIFI_STA) and qdisc["kind"] == "mq":
+    expected = "fq_codel" if dev in (WAN, uplink) else "noqueue"
+    is_uplink = bool(uplink and dev == uplink)
+    # mac80211 and multi-queue Ethernet devices can have a kernel-created mq root with default leaves.
+    if ((wifi and dev in (WIFI_AP, WIFI_STA)) or is_uplink) and qdisc["kind"] == "mq":
         default = state["sysctls"].get("net.core.default_qdisc")
         if (qdisc["handle"] == "0:" and not any(tc["filter"].values())
                 and all(row.get("kind") == "mq" for row in tc["class"])
@@ -251,7 +252,7 @@ def check_original_tc(state, dev, *, wifi=False):
                         and row.get("parent") for row in tc["qdisc"] if row != qdisc)):
             return
         raise RuntimeError(f"{dev} must have a default mq root and leaves with no filters")
-    if wifi and (dev in (WIFI_AP, WIFI_STA) or usb_device_name(dev)) and qdisc["kind"] in ("fq_codel", "noqueue"):
+    if ((wifi and (dev in (WIFI_AP, WIFI_STA) or usb_device_name(dev))) or is_uplink) and qdisc["kind"] in ("fq_codel", "noqueue"):
         expected = qdisc["kind"]
     if (len(tc["qdisc"]) != 1 or tc["class"] or any(tc["filter"].values())
             or qdisc["kind"] != expected or set(qdisc) - {"kind", "handle", "dev", "root", "options"}):
@@ -319,8 +320,8 @@ def link_identity(link):
     return tuple(link.get(key) for key in keys) + (link.get("linkinfo", {}).get("info_kind"),)
 
 
-def check_static_baseline(run, before, dev, *, wifi=False):
-    check_original_tc(before, dev, wifi=wifi)
+def check_static_baseline(run, before, dev, *, wifi=False, uplink=None):
+    check_original_tc(before, dev, wifi=wifi, uplink=uplink)
     if root_qdisc(before["tc"][dev])["handle"] != "0:":
         raise RuntimeError(f"exclusive STATIC installation requires the default root on {dev}")
     expected = next(link for link in before["links"] if link["ifname"] == dev)
@@ -331,9 +332,9 @@ def check_static_baseline(run, before, dev, *, wifi=False):
         raise RuntimeError("default qdisc configuration changed")
 
 
-def install_static_root(run, journal, dev, handle, rate, command, *, wifi=False, download=None):
+def install_static_root(run, journal, dev, handle, rate, command, *, wifi=False, download=None, uplink=None):
     before = journal.before
-    check_static_baseline(run, before, dev, wifi=wifi)
+    check_static_baseline(run, before, dev, wifi=wifi, uplink=uplink)
     if tc_state(run, dev) != before["tc"][dev]:
         raise RuntimeError(f"traffic control changed before STATIC installation on {dev}")
     boot, netns = recovery_epoch()
@@ -342,6 +343,8 @@ def install_static_root(run, journal, dev, handle, rate, command, *, wifi=False,
         receipt["wifi"] = True
     if download is not None:
         receipt["download"] = download
+    if uplink is not None:
+        receipt["uplink"] = uplink
     roots = journal.record.get("static_cake", {}) | {dev: receipt}
     journal.claim(static_cake=roots)
     run.call(*command)
@@ -355,12 +358,14 @@ def install_static_root(run, journal, dev, handle, rate, command, *, wifi=False,
 
 
 def static_root_to_remove(run, path, before, dev, receipt, *, installed_rate=None):
-    if (not (dev in HOST_DEVS or usb_device_name(dev))
+    recorded_uplink = receipt.get("uplink")
+    allowed_uplink = isinstance(recorded_uplink, str) and dev == recorded_uplink and recorded_uplink in before.get("tc", {})
+    if (not (dev in HOST_DEVS or usb_device_name(dev) or allowed_uplink)
             or recovery_epoch() != (receipt["boot"], receipt["netns"])
             or baseline_digest(path) != receipt["baseline"]):
         raise RuntimeError(f"STATIC recovery identity or baseline changed on {dev}")
     wifi = receipt.get("wifi") is True
-    check_static_baseline(run, before, dev, wifi=wifi)
+    check_static_baseline(run, before, dev, wifi=wifi, uplink=recorded_uplink if allowed_uplink else None)
     current = [without_refcnt(row) for row in read_qdiscs(run, dev)]
     if current == before["tc"][dev]["qdisc"]:
         if tc_state(run, dev) != before["tc"][dev]:
@@ -504,7 +509,21 @@ def tether_ra_route(route, dev):
     return dst == "default" or ("/" in dst and "gateway" not in route)
 
 
-def normalize_usb_restore(original, restored, dev):
+def normalize_dhcp_metric(original, restored, dev):
+    # Match the full DHCP default route before accepting the connectivity penalty.
+    old_routes = original.get("ip-4-route", [])
+    routes = restored.get("ip-4-route", [])
+    for route in routes:
+        metric = route.get("metric")
+        if (route.get("dev") == dev and route.get("dst") == "default" and route.get("protocol") == "dhcp"
+                and route.get("table") == "main" and route.get("type") == "unicast"
+                and isinstance(metric, int) and metric >= 20_000 and route not in old_routes
+                and dict(route, metric=metric - 20_000) in old_routes):
+            route["metric"] = metric - 20_000
+    routes.sort(key=lambda route: json.dumps(route, sort_keys=True))
+
+
+def normalize_usb_restore(original, restored, dev, *, uplink=None):
     old_ra = {route["dst"] for route in original.get("ip-6-route", []) if tether_ra_route(route, dev)}
     new_ra = {route["dst"] for route in restored.get("ip-6-route", []) if tether_ra_route(route, dev)}
     renewed = old_ra ^ new_ra
@@ -522,17 +541,7 @@ def normalize_usb_restore(original, restored, dev):
             snapshot["ip-6-route"] = [route for route in snapshot["ip-6-route"]
                                       if not (route.get("dst") in renewed and tether_ra_route(route, dev))]
 
-    # Match the full DHCP default route before accepting the connectivity penalty.
-    old_routes = original.get("ip-4-route", [])
-    routes = restored.get("ip-4-route", [])
-    for route in routes:
-        metric = route.get("metric")
-        if (route.get("dev") == WIFI_STA and route.get("dst") == "default" and route.get("protocol") == "dhcp"
-                and route.get("table") == "main" and route.get("type") == "unicast"
-                and isinstance(metric, int) and metric >= 20_000 and route not in old_routes
-                and dict(route, metric=metric - 20_000) in old_routes):
-            route["metric"] = metric - 20_000
-    routes.sort(key=lambda route: json.dumps(route, sort_keys=True))
+    normalize_dhcp_metric(original, restored, uplink or WIFI_STA)
 
 
 def restore(run, path, *, active=False):
@@ -570,6 +579,11 @@ def restore(run, path, *, active=False):
             errors.append(f"{fn.__name__}: {error}")
             return False
 
+    journal = path / "owned.json"
+    journal_data = read_json(journal) if journal.is_file() else {}
+    tether = journal_data.get("usb_tether")
+    uplink_dev = journal_data.get("uplink")
+
     if active:
         checkpoints = list(ACTIVE_CHECKPOINTS.get() or ())
         # Roll back only this checkpoint and those opened after it (nested inside it). A sibling path in the
@@ -594,13 +608,14 @@ def restore(run, path, *, active=False):
     finally:
         run.expanded_forwarding = expanded
     if collected:
-        journal = path / "owned.json"
-        tether = read_json(journal).get("usb_tether") if journal.is_file() else None
         for name, old in baseline.items():
             new = (after / name).read_text().splitlines(keepends=True)
-            if name == "state.json" and tether:
+            if name == "state.json" and (tether or uplink_dev):
                 restored = json.loads("".join(new))
-                normalize_usb_restore(original, restored, tether)
+                if tether:
+                    normalize_usb_restore(original, restored, tether, uplink=uplink_dev or WIFI_STA)
+                elif uplink_dev:
+                    normalize_dhcp_metric(original, restored, uplink_dev)
                 old, new = [(json.dumps(snapshot, indent=2, sort_keys=True) + "\n").splitlines(keepends=True)
                             for snapshot in (original, restored)]
             errors.extend(difflib.unified_diff(old, new, fromfile=f"before/{name}", tofile=f"{after.name}/{name}"))
@@ -662,8 +677,9 @@ def rollback(checkpoint, attempt):
             checkpoint.installed_static_rates.pop(dev, None)
             remaining["static_cake"] = {name: record for name, record in remaining["static_cake"].items()
                                         if name != dev}
+    recorded_uplink = owned.get("uplink")
     for dev in owned.get("qdiscs", ()):
-        if (dev in HOST_DEVS or usb_device_name(dev)) and attempt(
+        if (dev in HOST_DEVS or usb_device_name(dev) or dev == recorded_uplink) and attempt(
             restore_tc, run, before, dev, owned.get("clsact", False)
         ):
             remaining["qdiscs"] = [item for item in remaining["qdiscs"] if item != dev]
@@ -679,7 +695,10 @@ def rollback(checkpoint, attempt):
         remaining.pop("netns")
     if owned.get("modules") and attempt(unload, run, before["modules"]):
         remaining.pop("modules")
-    checkpoint.record = {key: value for key, value in remaining.items() if value or key in ("monitor", "netns")}
+    checkpoint.record = {
+        key: value for key, value in remaining.items()
+        if (value or key in ("monitor", "netns")) and key != "uplink"
+    }
     write_json(checkpoint.path / "owned.json", remaining)
 
 

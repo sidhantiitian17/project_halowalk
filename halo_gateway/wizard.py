@@ -1,9 +1,9 @@
 """Local browser-based guided setup wizard for HALO-Walk gateway."""
 
 import hmac
+import inspect
 import os
 from pathlib import Path
-import re
 import secrets
 import subprocess
 import threading
@@ -26,13 +26,13 @@ IDLE_TIMEOUT_S = 20 * 60.0
 TERMINAL_EXIT_DELAY_S = 60.0
 FALLBACK_DASHBOARD_URL = "http://10.43.0.1:8080/ui/#/dashboard/gateway"
 STATIC_DIR = Path(__file__).with_name("wizard_static")
-UPLINK_DETAIL_RE = re.compile(r"^if=(?P<iface>[^,]*), ssid=(?P<ssid>.*), default_route=(?P<route>yes|no)$")
 
 
 class StartRequest(BaseModel):
     rate: StrictInt = Field(ge=gateway.RATE_MIN, le=gateway.RATE_MAX)
     mode: Literal["halo", "static"]
     approve: bool = False
+    uplink: Literal["auto", "wifi", "ethernet"] = "auto"
 
 
 class WizardSession:
@@ -140,14 +140,7 @@ def build_plan(report):
     checks = {c["id"]: c for c in report.get("checks", ())}
     uplink_check = checks.get("uplink", {})
     detail = uplink_check.get("detail", "")
-    match = UPLINK_DETAIL_RE.match(detail)
-    if match:
-        iface = match.group("iface")
-        raw_ssid = match.group("ssid")
-        ssid = "" if raw_ssid == "<none>" else raw_ssid
-        has_default = match.group("route") == "yes"
-    else:
-        iface, ssid, has_default = "", "", False
+    parsed = doctor.parse_uplink_detail(detail)
 
     eth_check = checks.get("ethernet", {})
     eth_present = bool(eth_check.get("ok"))
@@ -160,9 +153,13 @@ def build_plan(report):
     return {
         "verdict": report.get("verdict", doctor.VERDICT_NOT_READY),
         "uplink": {
-            "interface": iface,
-            "ssid": ssid,
-            "has_default_route": has_default,
+            "kind": parsed["kind"],
+            "interface": parsed["interface"],
+            "ssid": parsed["ssid"],
+            "has_default_route": parsed["has_default_route"],
+            "carrier": parsed["carrier"],
+            "dns": parsed["dns"],
+            "sta_associated": parsed["sta_associated"],
             "ok": bool(uplink_check.get("ok")),
             "detail": detail,
         },
@@ -170,8 +167,8 @@ def build_plan(report):
             "present": eth_present,
             "interfaces": eth_ifaces,
             "detail": eth_detail,
-            "supported": False,
-            "note": "available in a later version",
+            "supported": parsed["kind"] == "ethernet",
+            "note": "" if parsed["kind"] == "ethernet" else "available when Ethernet carries the IPv4 default route",
         },
         "changes": launcher.change_list(report),
         "defaults": {
@@ -182,10 +179,19 @@ def build_plan(report):
 
 
 def _default_launch(doctor_fn):
-    def _run(rate, mode):
-        return launcher.launch(rate, mode, doctor_fn=doctor_fn)
+    def _run(rate, mode, uplink="auto"):
+        return launcher.launch(rate, mode, uplink=uplink, doctor_fn=doctor_fn)
 
     return _run
+
+
+def _call_launch(runner, rate, mode, uplink):
+    sig = inspect.signature(runner)
+    if "uplink" in sig.parameters or any(
+        param.kind == inspect.Parameter.VAR_KEYWORD for param in sig.parameters.values()
+    ):
+        return runner(rate, mode, uplink=uplink)
+    return runner(rate, mode)
 
 
 def create_app(
@@ -274,7 +280,7 @@ def create_app(
 
         def _worker():
             try:
-                result = runner(body.rate, body.mode)
+                result = _call_launch(runner, body.rate, body.mode, body.uplink)
             except Exception as error:
                 result = launcher.LaunchResult(ok=False, error=str(error))
             state.finish(result)

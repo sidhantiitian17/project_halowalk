@@ -79,23 +79,23 @@
       <section class="card is-hidden" id="step-2">
         <div class="card-head">
           <h2>2. Internet connection</h2>
-          <p class="hint">Your laptop stays connected to your existing Wi-Fi network for internet access and opens a temporary hotspot (<strong>HALO-Walk-WiFi</strong>) for the phones or laptops you want to shape.</p>
+          <p class="hint" id="uplink-step-hint">Your laptop stays connected to your upstream internet link and opens a temporary hotspot (<strong>HALO-Walk-WiFi</strong>) for the phones or laptops you want to shape.</p>
         </div>
 
         <div class="option-list">
-          <label class="option-card is-selected" for="uplink-wifi">
-            <input type="radio" id="uplink-wifi" name="uplink" value="wifi" checked>
-            <div>
-              <div class="option-title">Wi-Fi uplink (active)</div>
-              <div class="option-meta" id="wifi-uplink-detail">Detecting Wi-Fi uplink…</div>
-            </div>
-          </label>
-
           <label class="option-card is-disabled is-hidden" id="eth-option" for="uplink-ethernet">
             <input type="radio" id="uplink-ethernet" name="uplink" value="ethernet" disabled>
             <div>
-              <div class="option-title">Ethernet uplink <span class="badge badge-muted">available in a later version</span></div>
+              <div class="option-title" id="eth-title">Ethernet</div>
               <div class="option-meta" id="eth-uplink-detail"></div>
+            </div>
+          </label>
+
+          <label class="option-card is-selected" id="wifi-option" for="uplink-wifi">
+            <input type="radio" id="uplink-wifi" name="uplink" value="wifi" checked>
+            <div>
+              <div class="option-title" id="wifi-title">Wi-Fi (detected)</div>
+              <div class="option-meta" id="wifi-uplink-detail">Detecting Wi-Fi uplink…</div>
             </div>
           </label>
         </div>

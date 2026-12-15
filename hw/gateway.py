@@ -42,6 +42,14 @@ DEFAULT_RATE, DEFAULT_MODE = 100, "halo"
 DEFAULT_MAX_S = 4 * 3600
 POLL_S = 0.5
 CLASS = "gateway (all access-point clients, real ISP via the Wi-Fi uplink)"
+CLASSES = {
+    "wifi": CLASS,
+    "ethernet": "gateway (all access-point clients, real ISP via the Ethernet uplink)",
+}
+
+
+def class_description(kind):
+    return CLASSES.get(kind, CLASS)
 
 
 def parse_rate(text):
@@ -239,17 +247,17 @@ class Gateway:
         upload = upload_rate(rate)
         verify_uplink_retry(run, self.uplink)
         hw.mkdir(run, folder)
-        hw.describe(run, folder, "physical", **{"class": CLASS}, arm=mode, plan_mbit=[rate, upload],
-                    lan=network.lan, wan=WIFI_STA, subnet=network.subnet, gateway=True,
-                    plan_note="deliberate plan-rate setting")
+        hw.describe(run, folder, "physical", **{"class": class_description(self.uplink.kind)}, arm=mode,
+                    plan_mbit=[rate, upload], lan=network.lan, wan=self.uplink.dev, subnet=network.subnet,
+                    gateway=True, uplink=self.uplink.kind, plan_note="deliberate plan-rate setting")
         with hw.checkpoint(run, folder / "host") as (baseline, journal), hw.services() as processes:
             if not run.dry:
-                state.check_original(baseline, wan=WIFI_STA, lan=network.lan, wifi=True)
-            journal.claim(modules=True)
+                state.check_original(baseline, wan=self.uplink.dev, lan=network.lan, wifi=True, uplink=self.uplink.dev)
+            journal.claim(modules=True, uplink=self.uplink.dev)
             children = Children(run)
-            hw.start_arm(children, folder, "physical", mode, WIFI_STA, journal, processes, network=network,
+            hw.start_arm(children, folder, "physical", mode, self.uplink.dev, journal, processes, network=network,
                          rates=(float(rate), upload))
-            api_env = {"HALO_LAN": network.lan, "HALO_WAN": WIFI_STA, "HALO_LAN_CIDRS": network.subnet,
+            api_env = {"HALO_LAN": network.lan, "HALO_WAN": self.uplink.dev, "HALO_LAN_CIDRS": network.subnet,
                        "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
                        "HALO_DATA_DIR": str(self.out / "api-data"), "HALO_API_TOKEN": self.token,
                        "HALO_DASHBOARD_AUTOLOGIN": "1", "HALO_API_BIND": network.host_source,
@@ -290,14 +298,20 @@ def hold(run, out, mode, rate, max_s):
     wifi_ap.check_tools(run)
     hw.preflight_tools(run, out, "physical")
     wifi_ap.check_available(run)
-    wifi_ap.check_radio(run)
-    uplink = wifi_ap.discover_uplink(run)
+    kind = wifi_ap.detect_uplink_kind(dry=run.dry)
+    if kind == "wifi":
+        wifi_ap.check_radio(run)
+        uplink = wifi_ap.discover_uplink(run, kind=kind)
+    else:
+        uplink = wifi_ap.discover_uplink(run, kind=kind)
+        wifi_ap.check_radio(run, need_concurrency=uplink.sta_associated)
     host = out / "host"
     hw.mkdir(run, host)
     print("Pin the host snapshot (nft, tc, routes, sysctls, NetworkManager) before adding the AP.", flush=True)
     baseline = state.collect(run, host / "before")
     if not run.dry:
-        state.check_original(baseline, lan=WIFI_STA, wan=WIFI_STA, wifi=True)
+        state.check_original(baseline, lan=WIFI_STA, wan=uplink.dev, wifi=True, uplink=uplink.dev)
+        write_json(host / "owned.json", {"uplink": uplink.dev}, durable=True)
     if not run.dry:
         common.FALLBACK_LOG = out / "console-fallback.log"
     ap = wifi_ap.AccessPoint(run, out, uplink)
@@ -312,7 +326,9 @@ def hold(run, out, mode, rate, max_s):
                                           uplink.gateway, wifi=True, host_source=str(address.ip))
                 gateway = Gateway(run, out, uplink, network, tokens)
                 gateway.passphrase = ap.passphrase_path
-                with hw.checkpoint(run, out / "ap-host"):
+                with hw.checkpoint(run, out / "ap-host") as (_, ap_journal):
+                    if not run.dry:
+                        ap_journal.claim(uplink=uplink.dev)
                     if run.dry:
                         print(ready_line(network, ap.passphrase_path), flush=True)
                         # Show the command plan of a rate change and of a static/halo switch.

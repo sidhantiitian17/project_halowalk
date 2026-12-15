@@ -143,17 +143,45 @@
   function renderPlan(plan) {
     planData = plan;
     const uplink = plan.uplink || {};
+    const kind = uplink.kind || "wifi";
     const iface = uplink.interface || "unknown";
     const ssid = uplink.ssid || "<not connected>";
-    byId("wifi-uplink-detail").textContent = `Interface ${iface} connected to "${ssid}"`;
-
     const eth = plan.ethernet || {};
     const ethOption = byId("eth-option");
-    if (eth.present) {
-      byId("eth-uplink-detail").textContent = eth.detail || "Detected Ethernet adapter";
+    const ethRadio = byId("uplink-ethernet");
+    const wifiOption = byId("wifi-option");
+    const wifiRadio = byId("uplink-wifi");
+
+    if (kind === "ethernet") {
+      byId("uplink-step-hint").textContent = "Your laptop uses its wired Ethernet connection for internet access and opens a temporary Wi-Fi hotspot (HALO-Walk-WiFi) on the Wi-Fi radio.";
+      byId("eth-title").textContent = "Ethernet (detected)";
+      byId("eth-uplink-detail").textContent = `Interface ${iface} (wired link active, IPv4 default route and DNS verified)`;
+      ethRadio.disabled = false;
+      ethRadio.checked = true;
+      wifiRadio.checked = false;
+      ethOption.classList.remove("is-disabled");
+      ethOption.classList.add("is-selected");
+      wifiOption.classList.remove("is-selected");
       setVisible(ethOption, true);
+      byId("wifi-title").textContent = "Wi-Fi";
+      byId("wifi-uplink-detail").textContent = "Use the Wi-Fi station interface as the uplink instead (requires a connected Wi-Fi uplink).";
     } else {
-      setVisible(ethOption, false);
+      byId("uplink-step-hint").textContent = "Your laptop stays connected to your existing Wi-Fi network for internet access and opens a temporary hotspot (HALO-Walk-WiFi) for the phones or laptops you want to shape.";
+      byId("wifi-title").textContent = "Wi-Fi (detected)";
+      byId("wifi-uplink-detail").textContent = `Interface ${iface} connected to "${ssid}"`;
+      wifiRadio.checked = true;
+      ethRadio.checked = false;
+      ethRadio.disabled = true;
+      wifiOption.classList.add("is-selected");
+      ethOption.classList.remove("is-selected");
+      ethOption.classList.add("is-disabled");
+      if (eth.present) {
+        byId("eth-title").textContent = "Ethernet (not active default route)";
+        byId("eth-uplink-detail").textContent = eth.detail || "Detected Ethernet adapter";
+        setVisible(ethOption, true);
+      } else {
+        setVisible(ethOption, false);
+      }
     }
 
     const defaults = plan.defaults || {};
@@ -187,11 +215,20 @@
     return byId("mode-static").checked ? "static" : "halo";
   }
 
+  function selectedUplink() {
+    return byId("uplink-ethernet").checked ? "ethernet" : "wifi";
+  }
+
   function updateSummary() {
     const uplink = (planData && planData.uplink) || {};
-    const iface = uplink.interface || "wlo1";
-    const ssid = uplink.ssid ? ` (${uplink.ssid})` : "";
-    byId("summary-uplink").textContent = `${iface}${ssid}`;
+    const kind = selectedUplink();
+    const iface = uplink.interface || (kind === "ethernet" ? "ethernet" : "wlo1");
+    if (kind === "ethernet") {
+      byId("summary-uplink").textContent = uplink.kind === "ethernet" ? `Ethernet (${iface})` : "Ethernet";
+    } else {
+      const ssid = uplink.ssid ? ` (${uplink.ssid})` : "";
+      byId("summary-uplink").textContent = uplink.kind === "wifi" ? `Wi-Fi (${iface}${ssid})` : "Wi-Fi";
+    }
     const rate = selectedRate() || 100;
     byId("summary-rate").textContent = `${rate} Mbit/s`;
     byId("summary-mode").textContent = selectedMode() === "static" ? "Static CAKE (baseline)" : "HALO";
@@ -282,6 +319,14 @@
       showStep(2);
     }
   });
+  byId("uplink-wifi").addEventListener("change", () => {
+    byId("wifi-option").classList.toggle("is-selected", byId("uplink-wifi").checked);
+    byId("eth-option").classList.toggle("is-selected", byId("uplink-ethernet").checked);
+  });
+  byId("uplink-ethernet").addEventListener("change", () => {
+    byId("wifi-option").classList.toggle("is-selected", byId("uplink-wifi").checked);
+    byId("eth-option").classList.toggle("is-selected", byId("uplink-ethernet").checked);
+  });
   byId("step2-back").addEventListener("click", () => showStep(1));
   byId("step2-next").addEventListener("click", () => showStep(3));
   byId("step3-back").addEventListener("click", () => showStep(2));
@@ -324,7 +369,7 @@
     try {
       await apiFetch("/api/start", {
         method: "POST",
-        body: JSON.stringify({ rate: rate, mode: selectedMode(), approve: true }),
+        body: JSON.stringify({ rate: rate, mode: selectedMode(), uplink: selectedUplink(), approve: true }),
       });
       showStep(5);
       renderProgress({ state: "starting" });

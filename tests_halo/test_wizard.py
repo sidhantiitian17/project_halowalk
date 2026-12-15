@@ -339,3 +339,32 @@ def test_create_server_disables_lifespan_and_binds_loopback():
     assert server.config.host == "127.0.0.1"
     assert server.config.port == 8090
     assert server.config.lifespan == "off"
+
+
+def test_wizard_ethernet_plan_and_uplink_validation():
+    eth_report = _fake_report("LIVE_CAPABLE", ethernet=True, ssid="")
+    for check in eth_report["checks"]:
+        if check["id"] == "uplink":
+            check["ok"] = True
+            check["detail"] = "kind=ethernet, if=enp3s0, carrier=yes, default_route=yes, dns=yes, sta_associated=no"
+
+    seen = []
+    workers = []
+
+    def fake_launch(rate, mode, *, uplink="auto"):
+        seen.append((rate, mode, uplink))
+        return launcher.LaunchResult(ok=True, ready_line="GATEWAY READY: http://10.43.0.1:8080/ui/")
+
+    client = _client(eth_report, launch_fn=fake_launch, start_thread=lambda fn: workers.append(fn))
+    plan = client.get("/api/plan", headers=HDR).json()
+    assert plan["uplink"]["kind"] == "ethernet"
+    assert plan["uplink"]["interface"] == "enp3s0"
+    assert plan["ethernet"]["supported"] is True
+
+    bad = client.post("/api/start", headers=HDR, json={"rate": 100, "mode": "halo", "uplink": "usb", "approve": True})
+    assert bad.status_code == 422
+
+    ok = client.post("/api/start", headers=HDR, json={"rate": 100, "mode": "halo", "uplink": "ethernet", "approve": True})
+    assert ok.status_code == 202
+    workers[0]()
+    assert seen == [(100, "halo", "ethernet")]

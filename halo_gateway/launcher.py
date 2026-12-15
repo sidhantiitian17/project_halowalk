@@ -32,7 +32,7 @@ class LaunchResult:
     report: dict | None = None
 
 
-def build_systemd_run_cmd(repo_root, python_exe, *, rate=None, mode=None, environ=os.environ):
+def build_systemd_run_cmd(repo_root, python_exe, *, rate=None, mode=None, uplink=None, environ=os.environ):
     """Build the transient systemd-run argv for hw.gateway."""
     cmd = [
         "systemd-run",
@@ -47,7 +47,12 @@ def build_systemd_run_cmd(repo_root, python_exe, *, rate=None, mode=None, enviro
         cmd.append(f"--setenv=HALO_GATEWAY_RATE={rate}")
     if mode is not None:
         cmd.append(f"--setenv=HALO_GATEWAY_MODE={mode}")
-    for key in ("HALO_WIFI_IF", "HALO_VENUE_SSID"):
+    if uplink is not None:
+        cmd.append(f"--setenv=HALO_UPLINK={uplink}")
+    pass_keys = ("HALO_WIFI_IF", "HALO_VENUE_SSID", "HALO_AP_CHANNEL") if uplink is not None else (
+        "HALO_WIFI_IF", "HALO_VENUE_SSID", "HALO_UPLINK", "HALO_AP_CHANNEL"
+    )
+    for key in pass_keys:
         value = environ.get(key)
         if value:
             cmd.append(f"--setenv={key}={value}")
@@ -85,14 +90,28 @@ def extract_dashboard_url(ready_line, *, default=None):
     return match.group(0) if match else default
 
 
-def change_list(report):
+def change_list(report, *, uplink=None, environ=None):
     """Return the list of temporary host networking changes displayed before launch."""
     uplink_detail = next((c["detail"] for c in report.get("checks", ()) if c.get("id") == "uplink"), "")
+    parsed = doctor.parse_uplink_detail(uplink_detail)
+    kind = parsed["kind"] if uplink in (None, "auto") else uplink
+    if kind == "ethernet":
+        eth_dev = parsed["interface"] if parsed["kind"] == "ethernet" and parsed["interface"] else "<ethernet>"
+        uplink_label = f"Ethernet uplink {eth_dev}"
+        if parsed["sta_associated"]:
+            channel_note = f"on the associated Wi-Fi station channel ({uplink_detail})"
+        else:
+            ch, freq, *_ = wifi_ap.ap_channel_from_env(environ)
+            channel_note = f"on channel {ch} ({freq} MHz)"
+    else:
+        wifi_dev = (parsed["interface"] if parsed["kind"] == "wifi" else "") or common.WIFI_STA
+        uplink_label = f"Wi-Fi uplink {wifi_dev}"
+        channel_note = f"on the uplink channel ({uplink_detail})"
     return [
-        f"Create Wi-Fi AP interface {common.WIFI_AP} with SSID {wifi_ap.SSID} on the uplink channel ({uplink_detail})",
+        f"Create Wi-Fi AP interface {common.WIFI_AP} with SSID {wifi_ap.SSID} {channel_note}",
         "Install nftables tables 'halo' and 'halo_wifi_nat'",
         "Enable IPv4 forwarding sysctl (net.ipv4.ip_forward=1)",
-        f"Install CAKE qdiscs on {common.WIFI_AP} and the Wi-Fi uplink",
+        f"Install CAKE qdiscs on {common.WIFI_AP} and {uplink_label}",
         "All host changes are snapshotted before start and restored/verified on stop.",
     ]
 
@@ -101,6 +120,7 @@ def launch(
     rate=None,
     mode=None,
     *,
+    uplink=None,
     doctor_fn=doctor.run_doctor,
     run_cmd=subprocess.run,
     repo_root=common.ROOT,
@@ -136,7 +156,7 @@ def launch(
         return LaunchResult(ok=False, aborted=True, returncode=1, report=report)
 
     systemd_cmd = build_systemd_run_cmd(
-        repo_root, python_exe, rate=rate, mode=mode, environ=environ,
+        repo_root, python_exe, rate=rate, mode=mode, uplink=uplink, environ=environ,
     )
     started_at = wall_now()
     proc = run_cmd(systemd_cmd, capture_output=True, text=True, check=False)

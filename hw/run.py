@@ -276,7 +276,7 @@ def install_static(run, journal, wan, rates, *, network=DEFAULT_NETWORK):
             run.call(*command)
             continue
         with defer_signals():
-            options = {"download": dev == network.lan} if network.host_source else {}
+            options = {"download": dev == network.lan, "uplink": wan} if network.host_source else {}
             state.install_static_root(run, journal, dev, handle, rate, command, wifi=network.wifi, **options)
 
 

@@ -535,7 +535,7 @@ Run the unified gateway wrapper as `python -m halo_gateway <subcommand>`:
 .venv/bin/python -m halo_gateway doctor [--json]                  # read-only checks (no root; exit 0=LIVE_CAPABLE, 10=DEMO_ONLY, 20=NOT_READY)
 sudo .venv/bin/python -m halo_gateway setup                       # open the 5-step guided setup wizard on 127.0.0.1:8090
 .venv/bin/python -m halo_gateway start --dry-run                  # print systemd-run command and dry-run plan (no root)
-sudo .venv/bin/python -m halo_gateway start [--rate 100] [--mode halo] [--yes]
+sudo .venv/bin/python -m halo_gateway start [--rate 100] [--mode halo] [--uplink auto|wifi|ethernet] [--yes]
 sudo .venv/bin/python -m halo_gateway stop                        # touch /run/halo-gateway/stop and wait for verified restore
 .venv/bin/python -m halo_gateway status                           # show systemd unit state, control files and dashboard URL
 sudo .venv/bin/python -m halo_gateway demo [--stages S1:C3]       # wrapper around scripts/demo.sh (--dry-run needs no root)
@@ -552,7 +552,7 @@ sudo halo-gateway setup        # or: sudo .venv/bin/python -m halo_gateway setup
 It binds a token-protected server to `127.0.0.1:8090` only, prints `Open this address in your browser: http://127.0.0.1:8090/?t=<token>`, and opens your browser as the invoking desktop user:
 
 1. **Compatibility check**: runs `doctor` read-only checks (`LIVE_CAPABLE`, `DEMO_ONLY`, `NOT_READY`) with fix hints and `Re-check` (blocks launch unless `LIVE_CAPABLE`).
-2. **Internet connection**: confirms the detected Wi-Fi uplink (Ethernet uplink is shown disabled as available in a later version).
+2. **Internet connection**: confirms the detected uplink (`Wi-Fi` or `Ethernet` when Ethernet carries the default route, letting you choose).
 3. **Settings**: chooses plan rate (`1..1000` Mbit/s, default `100`, quick presets `100` / `50` / `20`) and mode (`HALO` or `Static CAKE (baseline)`).
 4. **Review & approve**: shows the exact host change list, snapshot/restore guarantee, and requires your approval checkbox before starting.
 5. **Starting**: launches the same `halo-gateway` systemd unit, waits for `GATEWAY READY:`, links to the Gateway dashboard (`http://10.43.0.1:8080/ui/#/dashboard/gateway`), and exits the wizard automatically 60 s after completion (never stopping the gateway).
@@ -567,13 +567,19 @@ Preview the exact command plan without changing anything:
 "$PWD/.venv/bin/python" -B -m hw.gateway --dry-run
 ```
 
-Start the gateway (`HALO_VENUE_SSID` and `HALO_WIFI_IF` are optional overrides — when unset, the connected venue SSID and uplink Wi-Fi interface are auto-detected — along with optional `HALO_SITE_DIR`, `HALO_GATEWAY_RATE`
+Start the gateway (`HALO_UPLINK` selects `auto` [default], `wifi`, or `ethernet`; `HALO_VENUE_SSID` and `HALO_WIFI_IF` are optional overrides — when unset, the connected venue SSID and uplink Wi-Fi interface are auto-detected — along with optional `HALO_AP_CHANNEL` for Ethernet uplink when Wi-Fi STA is not associated [default `6` on 2.4 GHz; `1..13` or `36/40/44/48`], `HALO_SITE_DIR`, `HALO_GATEWAY_RATE`
 (default 100), `HALO_GATEWAY_MODE` (`halo` or `static`, default `halo`) and `HALO_GATEWAY_MAX_S` (default 14400)):
 
 ```
 sudo env HALO_PYTHON="$PWD/.venv/bin/python" \
   "$PWD/.venv/bin/python" -B -m hw.gateway
 ```
+
+> **Ethernet uplink (`HALO_UPLINK=ethernet` or `auto` with wired default route).** When Ethernet carries the default route,
+> NAT and CAKE run between `halo_ap` and the wired interface, and the Wi-Fi radio only hosts `HALO-Walk-WiFi` (unless
+> `wlo1` is also associated, in which case the AP shares the station's channel; otherwise `HALO_AP_CHANNEL` sets the AP
+> channel, defaulting to channel 6 / 2437 MHz). **Note:** Ethernet uplink mode has **not been tested live on hardware yet**
+> (covered by dry-runs and unit tests with mocked kernel/network inputs only).
 
 It prints `GATEWAY READY: http://<ap-address>:8080/ui/  wifi: HALO-Walk-WiFi  passphrase: <path>  token: <path>  admin: <path>`.
 The Wi-Fi passphrase file is created fresh for each run (owner read only); the dashboard and admin tokens are separate

@@ -424,3 +424,52 @@ def test_demo_wrapper_passes_args_and_gates_root(tmp_path):
     assert code == 0
     assert roots == [True]
     assert execs == [(str(tmp_path / "scripts/demo.sh"), [str(tmp_path / "scripts/demo.sh"), "--stages", "S1:C3"])]
+
+
+def test_doctor_ethernet_uplink_live_and_demo_verdicts(tmp_path):
+    kwargs = _fake_doctor_kwargs(tmp_path / "eth_ok", ssid="", routed=("enp3s0",))
+    ((tmp_path / "eth_ok") / "sys_net/enp3s0/carrier").write_text("1\n")
+    seen_radio = []
+
+    def radio_check(*, need_concurrency=True):
+        seen_radio.append(need_concurrency)
+
+    kwargs["radio_check"] = radio_check
+    kwargs["dns_lookup"] = lambda dev: "192.0.2.53" if dev == "enp3s0" else ""
+
+    report = doctor.run_doctor(**kwargs)
+    assert report["verdict"] == "LIVE_CAPABLE"
+    assert report["exit_code"] == 0
+    assert seen_radio == [False]
+    by_id = {c["id"]: c for c in report["checks"]}
+    assert "kind=ethernet" in by_id["uplink"]["detail"]
+    assert "if=enp3s0" in by_id["uplink"]["detail"]
+    assert "AP mode supported" in by_id["radio_ap"]["detail"]
+
+    # Missing carrier or missing DNS drops ethernet host to DEMO_ONLY.
+    ((tmp_path / "eth_ok") / "sys_net/enp3s0/carrier").write_text("0\n")
+    assert doctor.run_doctor(**kwargs)["verdict"] == "DEMO_ONLY"
+    ((tmp_path / "eth_ok") / "sys_net/enp3s0/carrier").write_text("1\n")
+    kwargs["dns_lookup"] = lambda _dev: ""
+    assert doctor.run_doctor(**kwargs)["verdict"] == "DEMO_ONLY"
+
+
+def test_start_uplink_flag_and_change_list_for_ethernet(tmp_path):
+    from halo_gateway import launcher
+
+    cmd = cli.build_systemd_run_cmd(
+        tmp_path, "/opt/py", rate=100, mode="halo", uplink="ethernet", environ={},
+    )
+    assert "--setenv=HALO_UPLINK=ethernet" in cmd
+
+    kwargs = _fake_doctor_kwargs(tmp_path / "cl_eth", ssid="", routed=("enp3s0",))
+    ((tmp_path / "cl_eth") / "sys_net/enp3s0/carrier").write_text("1\n")
+    kwargs["dns_lookup"] = lambda _dev: "192.0.2.53"
+    eth_report = doctor.run_doctor(**kwargs)
+    eth_changes = launcher.change_list(eth_report, environ={"HALO_AP_CHANNEL": "36"})
+    assert any("Ethernet uplink enp3s0" in line for line in eth_changes)
+    assert any("channel 36 (5180 MHz)" in line for line in eth_changes)
+
+    wifi_report = doctor.run_doctor(**_fake_doctor_kwargs(tmp_path / "cl_wifi"))
+    wifi_changes = launcher.change_list(wifi_report)
+    assert any("Wi-Fi uplink wlo1" in line for line in wifi_changes)

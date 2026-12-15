@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import fcntl
 import ipaddress
+import json
 import os
 from pathlib import Path
 import pwd
@@ -84,6 +85,10 @@ NAT_TABLE = "halo_wifi_nat"
 FORWARD = "net.ipv4.ip_forward"
 PING_INTERVAL = 2
 LOSS_LIMIT = 10
+UPLINK_MODES = ("auto", "wifi", "ethernet")
+DEFAULT_AP_CHANNEL = 6
+AP_CHANNELS_2G = frozenset(range(1, 14))
+AP_CHANNELS_5G = frozenset((36, 40, 44, 48))
 
 
 @dataclass(frozen=True)
@@ -94,6 +99,108 @@ class Uplink:
     width: str = "20"
     center1: int | None = None
     center2: int | None = None
+    kind: str = "wifi"
+    dev: str = WIFI_STA
+    sta_associated: bool = True
+
+
+def parse_uplink_mode(text):
+    """Parse HALO_UPLINK mode: auto, wifi, or ethernet."""
+    value = (text or "").strip().lower()
+    if not value:
+        return "auto"
+    if value not in UPLINK_MODES:
+        raise ValueError(f"HALO_UPLINK must be one of {', '.join(UPLINK_MODES)}")
+    return value
+
+
+def _default_internet_route_dev():
+    try:
+        proc = subprocess.run(
+            ["ip", "-j", "-4", "route", "get", INTERNET],
+            capture_output=True, text=True, timeout=2, check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return ""
+        rows = json.loads(proc.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return ""
+    if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+        dev = rows[0].get("dev")
+        return dev if isinstance(dev, str) else ""
+    return ""
+
+
+def is_ethernet_dev(dev, sysfs_net=Path("/sys/class/net")):
+    """True when dev is a physical non-wireless interface under sysfs_net."""
+    if not dev:
+        return False
+    entry = Path(sysfs_net) / dev
+    try:
+        return entry.is_dir() and not (entry / "wireless").exists() and (entry / "device").exists()
+    except OSError:
+        return False
+
+
+def first_ethernet_dev(sysfs_net=Path("/sys/class/net")):
+    """Return the first physical non-wireless interface under sysfs_net, or ''."""
+    try:
+        entries = sorted(Path(sysfs_net).iterdir(), key=lambda entry: entry.name)
+    except OSError:
+        return ""
+    for entry in entries:
+        if is_ethernet_dev(entry.name, sysfs_net):
+            return entry.name
+    return ""
+
+
+def read_carrier(dev, *, sysfs_net=Path("/sys/class/net")):
+    """Return True iff /sys/class/net/<dev>/carrier reads '1'."""
+    if not dev:
+        return False
+    try:
+        return (Path(sysfs_net) / dev / "carrier").read_text(encoding="utf-8").strip() == "1"
+    except OSError:
+        return False
+
+
+def detect_uplink_kind(environ=None, sysfs_net=Path("/sys/class/net"), route_lookup=None, *, dry=False):
+    """Select uplink kind ('wifi' or 'ethernet') via HALO_UPLINK or default route to INTERNET."""
+    env = os.environ if environ is None else environ
+    mode = parse_uplink_mode(env.get("HALO_UPLINK", ""))
+    if mode in ("wifi", "ethernet"):
+        return mode
+    if dry:
+        return "wifi"
+    lookup = _default_internet_route_dev if route_lookup is None else route_lookup
+    try:
+        raw = lookup()
+    except Exception:
+        return "wifi"
+    if isinstance(raw, str):
+        dev = raw
+    elif raw:
+        dev = next((item for item in raw if isinstance(item, str) and item), "")
+    else:
+        dev = ""
+    return "ethernet" if is_ethernet_dev(dev, sysfs_net) else "wifi"
+
+
+def ap_channel_from_env(environ=None):
+    """Return (channel, frequency, width, center1, center2) for HALO_AP_CHANNEL (default 6)."""
+    env = os.environ if environ is None else environ
+    raw = str(env.get("HALO_AP_CHANNEL") or "").strip()
+    if not raw:
+        ch = DEFAULT_AP_CHANNEL
+    else:
+        if not (raw.isascii() and raw.isdigit()):
+            raise ValueError(f"invalid HALO_AP_CHANNEL {raw!r}: allowed 1..13 (2.4 GHz) or 36/40/44/48 (5 GHz)")
+        ch = int(raw)
+    if ch in AP_CHANNELS_2G:
+        return ch, 2407 + 5 * ch, "20", None, None
+    if ch in AP_CHANNELS_5G:
+        return ch, 5000 + 5 * ch, "20", None, None
+    raise ValueError(f"unsupported HALO_AP_CHANNEL {ch}: allowed 1..13 (2.4 GHz) or 36/40/44/48 (5 GHz)")
 
 
 def channel(run, dev, mode):
@@ -110,7 +217,32 @@ def channel(run, dev, mode):
     return int(ch), int(freq), "no HT" if no_ht else width, int(center1), int(center2) if center2 else None
 
 
-def probe(run, uplink):
+def _check_uplink_route(run, uplink):
+    defaults = state.json_cmd(run, "ip", "-j", "-4", "route", "show", "default")
+    route = state.json_cmd(run, "ip", "-j", "-4", "route", "get", INTERNET)
+    if not run.dry and (
+        not any((row.get("dev"), row.get("gateway")) == (uplink.dev, uplink.gateway) for row in defaults)
+        or not route or (route[0].get("dev"), route[0].get("gateway")) != (uplink.dev, uplink.gateway)
+    ):
+        raise RuntimeError(f"{uplink.dev} must still carry the IPv4 default route through {uplink.gateway}")
+
+
+def probe(run, uplink, *, sysfs_net=Path("/sys/class/net")):
+    if uplink.kind == "ethernet":
+        if not run.dry and not read_carrier(uplink.dev, sysfs_net=sysfs_net):
+            raise RuntimeError(f"ethernet uplink {uplink.dev} has no carrier")
+        _check_uplink_route(run, uplink)
+        if uplink.sta_associated:
+            link = run.call("iw", "dev", WIFI_STA, "link", capture=True, timeout=1.5)
+            if not run.dry and (
+                not link.startswith("Connected to ")
+                or not re.search(rf"^\s*freq: {uplink.frequency}(?:\.0+)?\s*$", link, re.M)
+            ):
+                raise RuntimeError(f"{WIFI_STA} lost association on channel {uplink.channel}")
+        run.call("ping", "-n", "-I", uplink.dev, "-c", "1", "-W", "1", "-w", "1",
+                 uplink.gateway, capture=True, timeout=1.5)
+        return
+
     link = run.call("iw", "dev", WIFI_STA, "link", capture=True, timeout=1.5)
     if not run.dry and (
         not link.startswith("Connected to ")
@@ -122,18 +254,52 @@ def probe(run, uplink):
              uplink.gateway, capture=True, timeout=1.5)
 
 
-def verify_uplink(run, uplink):
-    defaults = state.json_cmd(run, "ip", "-j", "-4", "route", "show", "default")
-    route = state.json_cmd(run, "ip", "-j", "-4", "route", "get", INTERNET)
-    if not run.dry and (
-        not any((row.get("dev"), row.get("gateway")) == (WIFI_STA, uplink.gateway) for row in defaults)
-        or not route or (route[0].get("dev"), route[0].get("gateway")) != (WIFI_STA, uplink.gateway)
-    ):
-        raise RuntimeError(f"{WIFI_STA} must still carry the IPv4 default route through {uplink.gateway}")
-    probe(run, uplink)
+def verify_uplink(run, uplink, *, sysfs_net=Path("/sys/class/net")):
+    if uplink.kind == "ethernet":
+        probe(run, uplink, sysfs_net=sysfs_net)
+        return
+    _check_uplink_route(run, uplink)
+    probe(run, uplink, sysfs_net=sysfs_net)
 
 
-def discover_uplink(run):
+def discover_uplink(run, *, kind=None, environ=None, sysfs_net=Path("/sys/class/net"), route_lookup=None):
+    selected = detect_uplink_kind(environ=environ, sysfs_net=sysfs_net, route_lookup=route_lookup, dry=run.dry) if kind is None else kind
+    if selected == "ethernet":
+        routes = state.json_cmd(run, "ip", "-j", "-4", "route", "get", INTERNET)
+        if run.dry:
+            dev = (routes[0].get("dev") if routes and isinstance(routes[0], dict) else None) or first_ethernet_dev(sysfs_net) or "eth0"
+            gateway = "192.0.2.1"
+            link = run.call("iw", "dev", WIFI_STA, "link", capture=True, timeout=1.5)
+            sta_associated = False
+            radio = ap_channel_from_env(environ)
+        else:
+            dev = routes[0].get("dev") if routes and isinstance(routes[0], dict) else None
+            if not dev or not is_ethernet_dev(dev, sysfs_net):
+                raise RuntimeError(f"expected wired Ethernet default route interface, got {dev or '<none>'}")
+            if not read_carrier(dev, sysfs_net=sysfs_net):
+                raise RuntimeError(f"ethernet uplink {dev} has no carrier")
+            gateway = routes[0].get("gateway") if routes else None
+            if not gateway:
+                raise RuntimeError(f"no IPv4 default gateway found on {dev}")
+            link = run.call("iw", "dev", WIFI_STA, "link", capture=True, timeout=1.5)
+            sta_associated = link.startswith("Connected to ")
+            if sta_associated:
+                radio = channel(run, WIFI_STA, "managed")
+                ch, freq = radio[:2]
+                if not (5000 < freq < 5900 or 2400 < freq < 2500):
+                    raise RuntimeError(f"{WIFI_STA} must be associated on 2.4 or 5 GHz")
+            else:
+                radio = ap_channel_from_env(environ)
+        uplink = Uplink(
+            str(ipaddress.IPv4Address(gateway)),
+            *radio,
+            kind="ethernet",
+            dev=dev,
+            sta_associated=sta_associated,
+        )
+        verify_uplink(run, uplink, sysfs_net=sysfs_net)
+        return uplink
+
     radio = channel(run, WIFI_STA, "managed")
     ch, freq = radio[:2]
     if not (5000 < freq < 5900 or 2400 < freq < 2500):
@@ -142,12 +308,29 @@ def discover_uplink(run):
     gateway = "192.0.2.1" if run.dry else (routes[0].get("gateway") if routes else None)
     if not gateway:
         raise RuntimeError(f"no IPv4 default gateway found on {WIFI_STA}")
-    uplink = Uplink(str(ipaddress.IPv4Address(gateway)), *radio)
-    verify_uplink(run, uplink)
+    uplink = Uplink(str(ipaddress.IPv4Address(gateway)), *radio, kind="wifi", dev=WIFI_STA, sta_associated=True)
+    verify_uplink(run, uplink, sysfs_net=sysfs_net)
     return uplink
 
 
-def check_radio(run):
+def _phy_supports_ap(capabilities):
+    in_modes = False
+    for line in capabilities.splitlines():
+        if re.match(r"^\s*Supported interface modes:\s*$", line):
+            in_modes = True
+            continue
+        if in_modes:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if not stripped.startswith("*"):
+                break
+            if stripped[1:].strip() == "AP":
+                return True
+    return False
+
+
+def check_radio(run, *, need_concurrency=True):
     info = run.call("iw", "dev", WIFI_STA, "info", capture=True, timeout=2)
     phy = re.search(r"^\s*wiphy (\d+)\s*$", info, re.M)
     if not run.dry and not phy:
@@ -156,6 +339,10 @@ def check_radio(run):
                             capture=True, timeout=3)
     if run.dry:
         return
+    if not need_concurrency:
+        if _phy_supports_ap(capabilities):
+            return
+        raise RuntimeError(f"the {WIFI_STA} radio does not advertise AP support")
     for combo in re.findall(r"^\s*\*\s*(#\{[^*]+?#channels\s*<=\s*\d+)", capabilities, re.M):
         groups = [(set(re.split(r"\s*,\s*", modes)), int(limit))
                   for modes, limit in re.findall(r"#\{\s*(.*?)\s*\}\s*<=\s*(\d+)", combo)]
@@ -192,21 +379,27 @@ def check_available(run):
         raise RuntimeError(f"{WIFI_AP} already exists")
 
 
-def sta_resolvers(run):
-    rows = run.call("nmcli", "-g", "IP4.DNS", "device", "show", WIFI_STA, capture=True)
-    if run.dry:
-        return "192.0.2.53"
+def parse_dns_resolvers(rows):
+    """Extract unique valid IPv4 DNS resolver addresses from `nmcli -g IP4.DNS` output."""
     resolvers = []
-    for row in rows.splitlines():
+    for row in (rows or "").splitlines():
         try:
             address = ipaddress.IPv4Address(row.strip())
         except ValueError:
             continue
         if not (address.is_loopback or address.is_unspecified or address.is_multicast):
             resolvers.append(str(address))
-    if not resolvers:
-        raise RuntimeError(f"no IPv4 DNS resolver found on {WIFI_STA}")
     return ",".join(dict.fromkeys(resolvers))
+
+
+def sta_resolvers(run, dev=WIFI_STA):
+    rows = run.call("nmcli", "-g", "IP4.DNS", "device", "show", dev, capture=True)
+    if run.dry:
+        return "192.0.2.53"
+    joined = parse_dns_resolvers(rows)
+    if not joined:
+        raise RuntimeError(f"no IPv4 DNS resolver found on {dev}")
+    return joined
 
 
 def hostapd_config(uplink, control, password):
@@ -341,7 +534,7 @@ class AccessPoint:
         if not run.dry and nat_exists(run):
             raise RuntimeError(f"nft table {NAT_TABLE} already exists")
         verify_uplink(run, self.uplink)
-        resolvers = sta_resolvers(run)
+        resolvers = sta_resolvers(run, self.uplink.dev)
         forwarding = run.call("sysctl", "-n", FORWARD, capture=True).strip()
         owner = pwd.getpwuid(ROOT.stat().st_uid)
         path, password = password_file(run, owner)
@@ -351,10 +544,10 @@ class AccessPoint:
                   original_forwarding=forwarding)
         rules = (
             f"create table inet {NAT_TABLE}\n"
-            + pair_rules("inet", NAT_TABLE, WIFI_AP, WIFI_STA, AP_ADDRESS.network,
+            + pair_rules("inet", NAT_TABLE, WIFI_AP, self.uplink.dev, AP_ADDRESS.network,
                          baseline_forwarding=forwarding == "1")
             + f"add chain inet {NAT_TABLE} postrouting {{ type nat hook postrouting priority srcnat; }}\n"
-            + f'add rule inet {NAT_TABLE} postrouting iifname "{WIFI_AP}" oifname "{WIFI_STA}" '
+            + f'add rule inet {NAT_TABLE} postrouting iifname "{WIFI_AP}" oifname "{self.uplink.dev}" '
             f"ip saddr {AP_ADDRESS.network} masquerade\n"
         )
         if run.dry:
@@ -398,7 +591,8 @@ class AccessPoint:
         run.call("nmcli", "device", "set", WIFI_AP, "managed", "no", timeout=5)
         self.start_daemon("hostapd", ("hostapd", config))
         self.wait_ready("hostapd", lambda: self.hostapd_ready(control))
-        if channel(run, WIFI_AP, "AP")[:2] != (self.uplink.channel, self.uplink.frequency):
+        ap_chan = channel(run, WIFI_AP, "AP")[:2]
+        if not run.dry and ap_chan != (self.uplink.channel, self.uplink.frequency):
             raise RuntimeError(f"{WIFI_AP} did not start on the venue channel")
         run.call("ip", "-4", "addr", "add", str(AP_ADDRESS), "dev", WIFI_AP)
         if run.dry or forwarding != "1":

@@ -20,7 +20,7 @@ from halo_gateway.launcher import (
     journal_lines as _journal_lines,
     unit_state,
 )
-from hw import common, gateway
+from hw import common, gateway, wifi_ap
 
 STOP_TIMEOUT_S = 90.0
 
@@ -57,7 +57,7 @@ def cmd_start(
     **_,
 ):
     systemd_cmd = build_systemd_run_cmd(
-        repo_root, python_exe, rate=args.rate, mode=args.mode, environ=environ,
+        repo_root, python_exe, rate=args.rate, mode=args.mode, uplink=args.uplink, environ=environ,
     )
     if args.dry_run:
         print(shlex.join(systemd_cmd), flush=True)
@@ -66,6 +66,8 @@ def cmd_start(
             dry_env["HALO_GATEWAY_RATE"] = str(args.rate)
         if args.mode is not None:
             dry_env["HALO_GATEWAY_MODE"] = args.mode
+        if args.uplink is not None:
+            dry_env["HALO_UPLINK"] = args.uplink
         proc = run_cmd([str(python_exe), "-B", "-m", "hw.gateway", "--dry-run"], env=dry_env, check=False)
         return proc.returncode
 
@@ -73,7 +75,7 @@ def cmd_start(
 
     def _confirm(report):
         print("The following host networking changes will be made while the gateway runs:")
-        for item in launcher.change_list(report):
+        for item in launcher.change_list(report, uplink=args.uplink, environ=environ):
             print(f"  - {item}")
         if args.yes:
             return True
@@ -90,6 +92,7 @@ def cmd_start(
     result = launcher.launch(
         args.rate,
         args.mode,
+        uplink=args.uplink,
         doctor_fn=doctor_fn,
         run_cmd=run_cmd,
         repo_root=repo_root,
@@ -205,6 +208,7 @@ def build_parser():
     start_p.add_argument("--dry-run", action="store_true", help="Print systemd-run command and run dry-run plan.")
     start_p.add_argument("--rate", type=gateway.parse_rate, default=None, help="Initial plan rate in Mbit/s (1..1000).")
     start_p.add_argument("--mode", type=gateway.parse_mode, default=None, help="Initial mode: halo or static.")
+    start_p.add_argument("--uplink", choices=wifi_ap.UPLINK_MODES, default=None, help="Uplink mode: auto, wifi, or ethernet.")
     start_p.set_defaults(handler=cmd_start)
 
     stop_p = subparsers.add_parser("stop", help="Stop the running gateway cleanly and verify host restore.")

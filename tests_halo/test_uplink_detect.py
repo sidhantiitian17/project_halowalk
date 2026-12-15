@@ -110,3 +110,33 @@ def test_probe_fails_closed_when_venue_empty(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="lost association"):
         wifi_ap.probe(run, wifi_ap.Uplink("192.0.2.1", 161, 5805))
+
+
+def test_detect_uplink_kind_auto_and_overrides(tmp_path):
+    sysfs = _make_sysfs(tmp_path, ["lo", "eth0", "virbr0", "wlo1"], wireless=["wlo1"])
+    (sysfs / "eth0" / "device").mkdir()
+
+    assert wifi_ap.detect_uplink_kind({}, sysfs, lambda: "eth0") == "ethernet"
+    assert wifi_ap.detect_uplink_kind({}, sysfs, lambda: "wlo1") == "wifi"
+    # Virtual non-wireless bridge (no /device) is not treated as physical Ethernet.
+    assert wifi_ap.detect_uplink_kind({}, sysfs, lambda: "virbr0") == "wifi"
+    assert wifi_ap.detect_uplink_kind({}, sysfs, lambda: "") == "wifi"
+
+    assert wifi_ap.detect_uplink_kind({"HALO_UPLINK": "ethernet"}, sysfs, lambda: "wlo1") == "ethernet"
+    assert wifi_ap.detect_uplink_kind({"HALO_UPLINK": "wifi"}, sysfs, lambda: "eth0") == "wifi"
+    assert wifi_ap.detect_uplink_kind({"HALO_UPLINK": "auto"}, sysfs, lambda: "eth0", dry=True) == "wifi"
+
+    with pytest.raises(ValueError, match="HALO_UPLINK"):
+        wifi_ap.detect_uplink_kind({"HALO_UPLINK": "usb"}, sysfs, lambda: "eth0")
+
+
+def test_ap_channel_from_env_defaults_and_validation():
+    assert wifi_ap.ap_channel_from_env({}) == (6, 2437, "20", None, None)
+    assert wifi_ap.ap_channel_from_env({"HALO_AP_CHANNEL": "1"}) == (1, 2412, "20", None, None)
+    assert wifi_ap.ap_channel_from_env({"HALO_AP_CHANNEL": "13"}) == (13, 2472, "20", None, None)
+    assert wifi_ap.ap_channel_from_env({"HALO_AP_CHANNEL": "36"}) == (36, 5180, "20", None, None)
+    assert wifi_ap.ap_channel_from_env({"HALO_AP_CHANNEL": "48"}) == (48, 5240, "20", None, None)
+
+    for bad in ("0", "14", "35", "52", "149", "abc", "-1"):
+        with pytest.raises(ValueError, match="HALO_AP_CHANNEL"):
+            wifi_ap.ap_channel_from_env({"HALO_AP_CHANNEL": bad})

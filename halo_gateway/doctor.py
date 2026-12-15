@@ -1,8 +1,10 @@
 """Read-only host readiness checks for HALO-Walk live gateway and demo modes."""
 
 import importlib
+import inspect
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -145,35 +147,142 @@ def _normalize_devs(value):
     return tuple(dev for dev in value if isinstance(dev, str) and dev)
 
 
-def _check_uplink(environ, sysfs_net, route_lookup, link_lookup):
-    wifi_if = common.detect_wifi_if(environ=environ, sysfs_net=sysfs_net, route_lookup=route_lookup)
-    ssid = wifi_ap.detect_venue_ssid(environ=environ, wifi_if=wifi_if, link_lookup=link_lookup)
+WIFI_DETAIL_RE = re.compile(r"^(?:kind=wifi, )?if=(?P<iface>[^,]*), ssid=(?P<ssid>.*), default_route=(?P<route>yes|no)$")
+ETH_DETAIL_RE = re.compile(
+    r"^kind=ethernet, if=(?P<iface>[^,]*), carrier=(?P<carrier>yes|no), "
+    r"default_route=(?P<route>yes|no), dns=(?P<dns>yes|no), sta_associated=(?P<sta>yes|no)$"
+)
+
+
+def parse_uplink_detail(detail):
+    """Parse structured fields from the doctor 'uplink' check detail string."""
+    text = detail or ""
+    eth = ETH_DETAIL_RE.match(text)
+    if eth:
+        iface = eth.group("iface")
+        return {
+            "kind": "ethernet",
+            "interface": "" if iface == "<none>" else iface,
+            "ssid": "",
+            "carrier": eth.group("carrier") == "yes",
+            "has_default_route": eth.group("route") == "yes",
+            "dns": eth.group("dns") == "yes",
+            "sta_associated": eth.group("sta") == "yes",
+        }
+    wifi = WIFI_DETAIL_RE.match(text)
+    if wifi:
+        raw_ssid = wifi.group("ssid")
+        return {
+            "kind": "wifi",
+            "interface": wifi.group("iface"),
+            "ssid": "" if raw_ssid == "<none>" else raw_ssid,
+            "carrier": None,
+            "has_default_route": wifi.group("route") == "yes",
+            "dns": None,
+            "sta_associated": True,
+        }
+    return {
+        "kind": "wifi",
+        "interface": "",
+        "ssid": "",
+        "carrier": None,
+        "has_default_route": False,
+        "dns": None,
+        "sta_associated": True,
+    }
+
+
+def _default_dns_lookup(dev):
+    if not dev:
+        return ""
+    try:
+        proc = subprocess.run(
+            ["nmcli", "-g", "IP4.DNS", "device", "show", dev],
+            capture_output=True, text=True, timeout=2, check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return wifi_ap.parse_dns_resolvers(proc.stdout) if proc.returncode == 0 else ""
+
+
+def _check_uplink(environ, sysfs_net, route_lookup, link_lookup, dns_lookup):
     lookup = common._default_route_devs if route_lookup is None else route_lookup
     try:
         route_devs = _normalize_devs(lookup())
     except Exception:
         route_devs = ()
+
+    inet_lookup = None if route_lookup is None else (lambda: route_devs[0] if route_devs else "")
+    try:
+        kind = wifi_ap.detect_uplink_kind(environ=environ, sysfs_net=sysfs_net, route_lookup=inet_lookup)
+    except ValueError as error:
+        return _result("uplink", False, "required", str(error), "Set HALO_UPLINK to auto, wifi, or ethernet."), "wifi", True
+
+    wifi_if = common.detect_wifi_if(environ=environ, sysfs_net=sysfs_net, route_lookup=route_lookup)
+    read_link = wifi_ap._read_iw_link if link_lookup is None else link_lookup
+    try:
+        link_text = read_link(wifi_if) if wifi_if else ""
+    except Exception:
+        link_text = ""
+    sta_associated = str(link_text or "").startswith("Connected to ")
+
+    if kind == "ethernet":
+        eth_if = next((dev for dev in route_devs if wifi_ap.is_ethernet_dev(dev, sysfs_net)), "")
+        if not eth_if:
+            eth_if = wifi_ap.first_ethernet_dev(sysfs_net)
+        has_carrier = bool(eth_if) and wifi_ap.read_carrier(eth_if, sysfs_net=sysfs_net)
+        has_default = bool(eth_if) and eth_if in route_devs
+        dns_fn = _default_dns_lookup if dns_lookup is None else dns_lookup
+        try:
+            dns_raw = dns_fn(eth_if) if eth_if else ""
+        except Exception:
+            dns_raw = ""
+        if isinstance(dns_raw, (list, tuple, set)):
+            dns_ok = any(bool(wifi_ap.parse_dns_resolvers(str(item))) for item in dns_raw)
+        elif isinstance(dns_raw, bool):
+            dns_ok = dns_raw
+        else:
+            dns_ok = bool(wifi_ap.parse_dns_resolvers(str(dns_raw or "")))
+        ok = bool(eth_if and has_carrier and has_default and dns_ok)
+        detail = (
+            f"kind=ethernet, if={eth_if or '<none>'}, carrier={'yes' if has_carrier else 'no'}, "
+            f"default_route={'yes' if has_default else 'no'}, dns={'yes' if dns_ok else 'no'}, "
+            f"sta_associated={'yes' if sta_associated else 'no'}"
+        )
+        hint = "" if ok else "Plug in Ethernet with carrier, an IPv4 default route, and IPv4 DNS (or set HALO_UPLINK=wifi)."
+        return _result("uplink", ok, "required", detail, hint), "ethernet", sta_associated
+
+    ssid = wifi_ap.detect_venue_ssid(environ=environ, wifi_if=wifi_if, link_lookup=lambda _dev: link_text)
     has_default = wifi_if in route_devs
     ok = bool(wifi_if and ssid and has_default)
-    detail = f"if={wifi_if}, ssid={ssid or '<none>'}, default_route={'yes' if has_default else 'no'}"
+    detail = f"kind=wifi, if={wifi_if}, ssid={ssid or '<none>'}, default_route={'yes' if has_default else 'no'}"
     hint = "" if ok else "Connect the Wi-Fi uplink with an IPv4 default route (or set HALO_WIFI_IF / HALO_VENUE_SSID)."
-    return _result("uplink", ok, "required", detail, hint)
+    return _result("uplink", ok, "required", detail, hint), "wifi", True
 
 
-def _default_radio_check():
-    wifi_ap.check_radio(common.Runner(quiet=True))
+def _default_radio_check(need_concurrency=True):
+    wifi_ap.check_radio(common.Runner(quiet=True), need_concurrency=need_concurrency)
 
 
-def _check_radio(radio_check):
+def _check_radio(radio_check, *, need_concurrency=True):
     try:
-        radio_check()
-        return _result("radio_ap", True, "required", "simultaneous managed + AP supported")
+        sig = inspect.signature(radio_check)
+        if "need_concurrency" in sig.parameters or any(
+            param.kind == inspect.Parameter.VAR_KEYWORD for param in sig.parameters.values()
+        ):
+            radio_check(need_concurrency=need_concurrency)
+        else:
+            radio_check()
+        detail = "simultaneous managed + AP supported" if need_concurrency else "AP mode supported (Wi-Fi uplink not used)"
+        return _result("radio_ap", True, "required", detail)
     except (RuntimeError, OSError) as error:
-        return _result(
-            "radio_ap", False, "required",
-            str(error),
-            "Wi-Fi adapter must support simultaneous managed and AP modes (VM demo remains available).",
+        hint = (
+            "Wi-Fi adapter must support simultaneous managed and AP modes (VM demo remains available)."
+            if need_concurrency
+            else "Wi-Fi adapter must support AP mode (VM demo remains available)."
         )
+        return _result("radio_ap", False, "required", str(error), hint)
 
 
 def _check_ethernet(sysfs_net):
@@ -242,18 +351,20 @@ def run_doctor(
     nm_running=None,
     route_lookup=None,
     link_lookup=None,
+    dns_lookup=None,
     radio_check=None,
     import_check=None,
 ):
     """Run all read-only host readiness checks and return structured report with verdict and exit_code."""
     env = os.environ if environ is None else environ
+    uplink_check, _kind, need_concurrency = _check_uplink(env, sysfs_net, route_lookup, link_lookup, dns_lookup)
     checks = [
         _check_os(os_release_path),
         _check_modules(_default_module_exists if module_exists is None else module_exists),
         _check_commands(shutil.which if which is None else which),
         _check_network_manager(_default_nm_running if nm_running is None else nm_running),
-        _check_uplink(env, sysfs_net, route_lookup, link_lookup),
-        _check_radio(_default_radio_check if radio_check is None else radio_check),
+        uplink_check,
+        _check_radio(_default_radio_check if radio_check is None else radio_check, need_concurrency=need_concurrency),
         _check_ethernet(sysfs_net),
         _check_python_runtime(_default_import_check if import_check is None else import_check, repo_root),
     ]
