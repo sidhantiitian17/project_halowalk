@@ -527,6 +527,19 @@ lease and a verified host restore. [Live gateway test record](docs/evidence/live
   so the dashboard reconnects for a few seconds. Leases and intents held in the marking table do not survive a restart.
 - This needs root and the laptop's network. Check the restore after every run (see "Verify the restore").
 
+### `halo-gateway` command
+
+Run the unified gateway wrapper as `python -m halo_gateway <subcommand>`:
+
+```sh
+.venv/bin/python -m halo_gateway doctor [--json]                  # read-only checks (no root; exit 0=LIVE_CAPABLE, 10=DEMO_ONLY, 20=NOT_READY)
+.venv/bin/python -m halo_gateway start --dry-run                  # print systemd-run command and dry-run plan (no root)
+sudo .venv/bin/python -m halo_gateway start [--rate 100] [--mode halo] [--yes]
+sudo .venv/bin/python -m halo_gateway stop                        # touch /run/halo-gateway/stop and wait for verified restore
+.venv/bin/python -m halo_gateway status                           # show systemd unit state, control files and dashboard URL
+sudo .venv/bin/python -m halo_gateway demo [--stages S1:C3]       # wrapper around scripts/demo.sh (--dry-run needs no root)
+```
+
 ### 1. Start
 
 Preview the exact command plan without changing anything:

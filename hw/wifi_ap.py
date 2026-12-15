@@ -168,8 +168,11 @@ def check_radio(run):
     raise RuntimeError(f"the {WIFI_STA} radio does not advertise a simultaneous managed interface and AP")
 
 
+TOOLS = ("iw", "ping", "nmcli", "hostapd", "hostapd_cli", "dnsmasq")
+
+
 def check_tools(run):
-    for command in ("iw", "ping", "nmcli", "hostapd", "hostapd_cli", "dnsmasq"):
+    for command in TOOLS:
         if run.dry:
             run.log(("command", "-v", command))
         elif not shutil.which(command):
