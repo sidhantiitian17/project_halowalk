@@ -3,13 +3,14 @@
 Auth uses bearer tokens from the environment. HALO_API_TOKENS (name:token,...) binds
 lease owners to authenticated principals. HALO_API_ADMINS lists privileged principal
 names. With HALO_API_TOKEN alone, owner is a label."""
-import functools, hmac, ipaddress, json, os, re, signal, socket, sys, threading, time
+import functools, hmac, ipaddress, json, os, re, signal, socket, sys, tempfile, threading, time, zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
+from pydantic import BaseModel, Field, StrictInt
 from halo import intent_log, owner, policy
 from halo.dashboard_metrics import DashboardMetrics, recovery_status
 from halo.experiment_status import rig_status
@@ -1170,6 +1171,248 @@ def dashboard(rel: str = ""):
         return HTMLResponse("<!doctype html><title>HALO</title><p>Dashboard not built. Run <code>npm run build:router</code> in ui/.</p>",
                             status_code=503, headers=_UI_HEADERS)
     return FileResponse(path, media_type=UI_TYPES[path.suffix], headers=_UI_HEADERS)
+
+
+class GatewayMode(BaseModel):
+    mode: str
+
+
+class GatewayRate(BaseModel):
+    mbit: StrictInt
+
+
+EXPORT_MAX_BYTES = 200 * 1024 * 1024
+_EXPORT_EXCLUDED_WORDS = ("token", "passphrase", "psk", "secret", "key")
+
+
+def _same_host_direct(request: Request) -> bool:
+    return not any(h in request.headers for h in ("forwarded", "x-forwarded-for", "x-real-ip")) and _same_host(request)
+
+
+def _is_admin_request(authorization: str) -> bool:
+    if (ADMIN_TOKEN and authorization.startswith("Bearer ")
+            and hmac.compare_digest(authorization[7:].encode(), ADMIN_TOKEN.encode())):
+        return True
+    if PRINCIPALS and authorization.startswith("Bearer ") and authorization[7:] in PRINCIPALS:
+        return _named_admin(authorization, PRINCIPALS[authorization[7:]])
+    return False
+
+
+def gateway_operator(request: Request, authorization: str = Header(default="")):
+    """Require normal bearer auth plus either admin credential or direct same-host request."""
+    if _is_admin_request(authorization):
+        return "admin"
+    principal = auth(authorization)
+    if _same_host_direct(request):
+        return principal or "local"
+    raise HTTPException(403, "gateway_operator_required")
+
+
+def _gateway_ctl() -> Path | None:
+    raw = os.environ.get("HALO_GATEWAY_CTL", "").strip()
+    return Path(raw) if raw else None
+
+
+def _gateway_env(ctl: Path | None) -> str:
+    if ctl is not None:
+        return "live"
+    raw = os.environ.get("HALO_ENVIRONMENT", "").strip().lower()
+    return raw if raw in ("live", "emulated") else "none"
+
+
+def _parse_gateway_mode(text: str) -> str:
+    try:
+        from hw.gateway import parse_mode
+        return parse_mode(text)
+    except ImportError:
+        cleaned = text.strip().lower()
+        if cleaned not in ("halo", "static"):
+            raise ValueError("mode must be one of static, halo")
+        return cleaned
+
+
+def _parse_gateway_rate(value: int) -> int:
+    try:
+        from hw.gateway import parse_rate
+        return parse_rate(str(value))
+    except ImportError:
+        if not 1 <= value <= 1000:
+            raise ValueError("rate must be an integer from 1 to 1000 Mbit/s")
+        return value
+
+
+def _atomic_write_ctl(ctl_dir: Path, name: str, content: str) -> None:
+    ctl_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=f".{name}-", dir=ctl_dir, text=True)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(content)
+        os.replace(tmp_path, ctl_dir / name)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def _read_passphrase(path_str: str) -> str | None:
+    if not path_str:
+        return None
+    try:
+        text = Path(path_str).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        if line.startswith("802-11-wireless-security.psk:"):
+            psk = line.split(":", 1)[1]
+            return psk or None
+    return None
+
+
+def _is_excluded_export_path(parts: tuple[str, ...]) -> bool:
+    return any(word in part.lower() for part in parts for word in _EXPORT_EXCLUDED_WORDS)
+
+
+@app.get("/v1/gateway", dependencies=[Depends(auth)])
+def gateway_status(request: Request, authorization: str = Header(default="")):
+    ctl = _gateway_ctl()
+    env = _gateway_env(ctl)
+    if ctl is not None:
+        raw_rate = os.environ.get("HALO_GATEWAY_RATE_NOW", "").strip()
+        payload = {
+            "environment": env,
+            "mode": os.environ.get("HALO_GATEWAY_MODE_NOW") or None,
+            "rate_mbit": int(raw_rate) if raw_rate.isdigit() else None,
+            "capacity_estimation": "plan_rate_only",
+            "ssid": os.environ.get("HALO_WIFI_SSID") or None,
+        }
+    else:
+        payload = {
+            "environment": env,
+            "mode": None,
+            "rate_mbit": None,
+            "capacity_estimation": "probing" if env == "emulated" else None,
+            "ssid": None,
+        }
+    payload["can_operate"] = _same_host_direct(request) or _is_admin_request(authorization)
+    return JSONResponse(payload, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/v1/gateway/wifi", dependencies=[Depends(gateway_operator)])
+def gateway_wifi():
+    if _gateway_ctl() is None:
+        raise HTTPException(404, "gateway_not_live")
+    ssid = os.environ.get("HALO_WIFI_SSID", "").strip()
+    passphrase = _read_passphrase(os.environ.get("HALO_WIFI_PASSPHRASE_FILE", "").strip())
+    if not ssid or not passphrase:
+        raise HTTPException(404, "wifi_credentials_unavailable")
+    return JSONResponse(
+        {"ssid": ssid, "passphrase": passphrase},
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.post("/v1/gateway/mode", status_code=202, dependencies=[Depends(gateway_operator)])
+def set_gateway_mode(body: GatewayMode):
+    try:
+        mode = _parse_gateway_mode(body.mode)
+    except ValueError as error:
+        raise HTTPException(422, str(error))
+    ctl = _gateway_ctl()
+    if ctl is None:
+        raise HTTPException(409, "gateway_not_live")
+    _atomic_write_ctl(ctl, "mode", f"{mode}\n")
+    return {"accepted": True, "restarting": True}
+
+
+@app.post("/v1/gateway/rate", status_code=202, dependencies=[Depends(gateway_operator)])
+def set_gateway_rate(body: GatewayRate):
+    try:
+        mbit = _parse_gateway_rate(body.mbit)
+    except ValueError as error:
+        raise HTTPException(422, str(error))
+    ctl = _gateway_ctl()
+    if ctl is None:
+        raise HTTPException(409, "gateway_not_live")
+    _atomic_write_ctl(ctl, "rate", f"{mbit}\n")
+    return {"accepted": True, "restarting": True}
+
+
+@app.post("/v1/gateway/stop", status_code=202, dependencies=[Depends(gateway_operator)])
+def stop_gateway():
+    ctl = _gateway_ctl()
+    if ctl is None:
+        raise HTTPException(409, "gateway_not_live")
+    ctl.mkdir(mode=0o700, parents=True, exist_ok=True)
+    (ctl / "stop").touch()
+    return {"accepted": True}
+
+
+@app.get("/v1/gateway/export", dependencies=[Depends(gateway_operator)])
+def export_gateway():
+    if _gateway_ctl() is None:
+        raise HTTPException(409, "gateway_not_live")
+    raw_dir = os.environ.get("HALO_RESULTS_DIR", "").strip()
+    results_dir = Path(raw_dir) if raw_dir else None
+    if results_dir is None or not results_dir.is_dir():
+        raise HTTPException(409, "results_dir_unavailable")
+
+    tmp = tempfile.SpooledTemporaryFile(max_size=4 * 1024 * 1024)
+    try:
+        total_bytes = 0
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            metrics_bytes = (json.dumps(dashboard_metrics.snapshot(), indent=2) + "\n").encode("utf-8")
+            total_bytes += len(metrics_bytes)
+            if total_bytes > EXPORT_MAX_BYTES:
+                raise HTTPException(413, "export_too_large")
+            archive.writestr("metrics.json", metrics_bytes)
+            for root_str, dirs, files in os.walk(results_dir, followlinks=False):
+                root_path = Path(root_str)
+                rel_dir = root_path.relative_to(results_dir)
+                dirs[:] = sorted(
+                    d for d in dirs
+                    if not (root_path / d).is_symlink() and not _is_excluded_export_path((*rel_dir.parts, d))
+                )
+                for name in sorted(files):
+                    file_path = root_path / name
+                    rel_file = rel_dir / name
+                    if file_path.is_symlink() or _is_excluded_export_path(rel_file.parts) or rel_file.as_posix() == "metrics.json":
+                        continue
+                    try:
+                        size = file_path.stat().st_size
+                    except OSError:
+                        continue
+                    total_bytes += size
+                    if total_bytes > EXPORT_MAX_BYTES:
+                        raise HTTPException(413, "export_too_large")
+                    archive.write(file_path, arcname=rel_file.as_posix())
+        if tmp.tell() > EXPORT_MAX_BYTES:
+            raise HTTPException(413, "export_too_large")
+        tmp.seek(0)
+    except Exception:
+        tmp.close()
+        raise
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    filename = f"halo-gateway-results-{stamp}.zip"
+
+    def _iter_zip():
+        try:
+            while chunk := tmp.read(65536):
+                yield chunk
+        finally:
+            tmp.close()
+
+    return StreamingResponse(
+        _iter_zip(),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @app.get("/v1/metrics", dependencies=[Depends(auth)])

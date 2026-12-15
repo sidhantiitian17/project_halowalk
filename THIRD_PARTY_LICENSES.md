@@ -33,6 +33,7 @@
 | Uvicorn | BSD-3-Clause | ASGI server for `halo/api.py` |
 | pydantic | MIT | FastAPI dependency |
 | Starlette | BSD-3-Clause | FastAPI dependency |
+| qrcode-generator 1.4.4 | MIT | Kazuhiko Arase; Wi-Fi QR SVG generator in `ui/src/dash/GatewayPage.tsx` |
 | QEMU | GPLv2 | Software-emulated VM used to run the evidence matrix; system package, not redistributed |
 | conntrack-tools | GPLv2 | `conntrack -L` flow accounting in `halo/controller.py`; system package |
 | Ubuntu linux-image / linux-modules-extra 6.8.0-149 | GPLv2 | Kernel with sch_cake / sch_netem / act_ctinfo used inside the VM; downloaded from the Ubuntu archive, not redistributed |
@@ -49,7 +50,7 @@ of the repository pattern scan. The `HALO_API_TOKEN` value in `.env.example` is 
 
 The `ui/` app uses React, React DOM, Three.js, React Three Fiber and Drei (runtime) and Vite, Tailwind CSS, TypeScript
 and Vitest (build only), all under the MIT license (TypeScript: Apache-2.0). The package lock records the exact
-dependency tree. The gateway bundle in `halo/ui_dist/` contains React and React DOM only (MIT); their license notices
+dependency tree. The gateway bundle in `halo/ui_dist/` contains React, React DOM and `qrcode-generator` 1.4.4 (MIT, Kazuhiko Arase); their license notices
 are kept in the bundle by the build. No fonts are embedded (system fonts only).
 
 Media used only by the explainer site (`ui/public-site/`):

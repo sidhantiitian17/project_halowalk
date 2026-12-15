@@ -563,13 +563,20 @@ root-only files under `/run/halo-gateway`. Secrets are never printed. Every chan
 
 ### 2. Join devices and open the dashboard
 
-1. Read the passphrase (`802-11-wireless-security.psk:<passphrase>`) from the printed file and join the TV, phones and other
-   devices to **HALO-Walk-WiFi**. Each gets an address from 10.43.0.10 - 10.43.0.50.
+1. Read the passphrase (`802-11-wireless-security.psk:<passphrase>`) from the printed file, or open the **Gateway** page on the dashboard (`http://10.43.0.1:8080/ui/`) from the gateway laptop to reveal the passphrase and scan the Wi-Fi QR code. Each device gets an address from 10.43.0.10 - 10.43.0.50.
 2. On the laptop open `http://10.43.0.1:8080/ui/` (signs in automatically on that machine). On another device, paste the
    token from `sudo cat /run/halo-gateway/token`.
 3. Start a video call, a stream and a download on different devices.
 
-### 3. Set the plan rate, then switch static / HALO
+### 3. Set the plan rate, switch static / HALO, and export results
+
+From the **Gateway** dashboard page (available on the gateway host or with the admin token), you can:
+
+- Check the live environment banner (`LIVE` vs `EMULATED`), current mode/rate timer for A/B comparisons, and links to **Devices** and **Queues**.
+- Switch between **HALO** and **Static CAKE (baseline)**, set the plan rate (`1..1000` Mbit/s, with `100` and `20` quick buttons), and stop the gateway cleanly (the dashboard shows `Gateway restarting… reconnecting` during arm switches).
+- Export a sanitized `.zip` archive of the run results (excluding token/passphrase/secret files) including a live `metrics.json` snapshot.
+
+The CLI control files under `/run/halo-gateway` still work identically:
 
 ```
 echo 100 | sudo tee /run/halo-gateway/rate     # integer Mbit/s, 1..1000: the shaped plan rate

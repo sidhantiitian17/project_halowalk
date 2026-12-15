@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react"
-import { apiAvailable, autoConnect, connect, disconnect, useSession } from "../lib/api"
+import { apiAvailable, autoConnect, connect, disconnect, type GatewayStatus, usePolled, useSession } from "../lib/api"
 import { dashHref, type Page } from "../lib/route"
+import { EnvironmentBanner, GatewayPage } from "./GatewayPage"
 import { ClassifierPage, DevicesPage, ExperimentsPage, IntentsPage, LinkPage, OverviewPage, QueuesPage, RequirementsPage, SafetyPage } from "./pages"
 
 export type Mode = "live" | "recorded"
 
 const NAV: { id: Page; label: string; icon: string; ps: string }[] = [
+  { id: "gateway", label: "Gateway", icon: "M12 20h.01M8.5 16.5a5 5 0 017 0M5 13a10 10 0 0114 0M2 9.5a15 15 0 0120 0", ps: "live AP · plan rate · export" },
   { id: "overview", label: "Overview", icon: "M3 12l9-8 9 8M5 10v10h14V10", ps: "latency · jitter · loss · throughput · queue · fairness" },
   { id: "link", label: "Link & Capacity", icon: "M3 17l6-6 4 4 8-8M14 7h7v7", ps: "capacity estimator" },
   { id: "queues", label: "Queues (CAKE)", icon: "M4 6h16M4 10h12M4 14h8M4 18h4", ps: "queue depth per tin" },
@@ -64,7 +66,7 @@ function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) =>
         {(["live", "recorded"] as const).map(m => (
           <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={mode === m ? 0 : -1}
                   onClick={() => setMode(m)}
-                  className={`rounded-full px-3 py-1 ${mode === m ? "bg-white text-slate-800 shadow" : "text-slate-500"}`}>{m === "live" ? "Live" : "Recorded"}</button>
+                  className={`rounded-full px-3 py-1 ${mode === m ? "seg-on" : "seg-off"}`}>{m === "live" ? "Live" : "Recorded"}</button>
         ))}
       </div>
       {mode === "live" && (s.token && s.state !== "unauthorized" ? (
@@ -89,6 +91,7 @@ function ConnectBar({ mode, setMode, page }: { mode: Mode; setMode: (m: Mode) =>
 
 export default function Dashboard({ page }: { page: string }) {
   const [mode, setMode] = useState<Mode>(apiAvailable ? "live" : "recorded")
+  const gw = usePolled<GatewayStatus>(mode === "live" && apiAvailable ? "/v1/gateway" : null, 5000)
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const navigation = useRef<HTMLElement>(null)
@@ -123,7 +126,8 @@ export default function Dashboard({ page }: { page: string }) {
     toggle.current?.focus()
   }
 
-  const Page = { overview: OverviewPage, link: LinkPage, queues: QueuesPage, devices: DevicesPage, intents: IntentsPage, classifier: ClassifierPage, safety: SafetyPage, experiments: ExperimentsPage, requirements: RequirementsPage }[current.id]
+  const navItems = mode === "live" ? NAV : NAV.filter(n => n.id !== "gateway")
+  const PageComponent = { overview: OverviewPage, link: LinkPage, queues: QueuesPage, devices: DevicesPage, intents: IntentsPage, classifier: ClassifierPage, safety: SafetyPage, experiments: ExperimentsPage, requirements: RequirementsPage }[current.id === "gateway" ? "overview" : current.id]
   return (
     <div className="dash dash-glass min-h-screen">
       <div className="relative mx-auto grid max-w-[1500px] gap-4 p-3 md:p-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-5">
@@ -139,7 +143,10 @@ export default function Dashboard({ page }: { page: string }) {
               <Icon d={open ? "m6 6 12 12M18 6 6 18" : "M4 6h16M4 12h16M4 18h16"} />
             </button>
             <div className="min-w-0">
-              <h1 id="dashboard-title" ref={heading} tabIndex={-1} className="text-[20px] leading-snug font-semibold text-slate-800">{current.label}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 id="dashboard-title" ref={heading} tabIndex={-1} className="text-[20px] leading-snug font-semibold text-slate-800">{current.label}</h1>
+                {mode === "live" && <EnvironmentBanner status={gw.data} />}
+              </div>
               <p className="text-[12px] text-slate-500">{current.ps}</p>
             </div>
           </div>
@@ -154,7 +161,7 @@ export default function Dashboard({ page }: { page: string }) {
             <span className="text-[18px] font-bold tracking-tight text-slate-800">HALO-Walk</span>
           </a>
           <nav ref={navigation} aria-label="Dashboard" className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
-            {NAV.map(n => (
+            {navItems.map(n => (
               <a key={n.id} href={dashHref(n.id)} aria-current={n.id === current.id ? "page" : undefined}
                  onClick={event => navigate(event, n.id)}
                  className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[14px] ${n.id === current.id ? "bg-sky-100 font-semibold text-sky-700" : "text-slate-600 hover:bg-slate-50"}`}>
@@ -168,7 +175,9 @@ export default function Dashboard({ page }: { page: string }) {
         </aside>
 
         <main id="dashboard-content" ref={main} tabIndex={-1} aria-labelledby="dashboard-title" className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2">
-          <Page mode={mode} />
+          {current.id === "gateway"
+            ? <GatewayPage mode={mode} gateway={gw.data} reloadGateway={gw.reload} />
+            : <PageComponent mode={mode} />}
         </main>
       </div>
     </div>

@@ -68,6 +68,15 @@ export interface DevicesResponse {
   devices: LanDevice[]
 }
 
+export interface GatewayStatus {
+  environment: "live" | "emulated" | "none"
+  mode: "halo" | "static" | null
+  rate_mbit: number | null
+  capacity_estimation: "plan_rate_only" | "probing" | null
+  ssid: string | null
+  can_operate: boolean
+}
+
 export type ConnState = "disconnected" | "connecting" | "ok" | "error" | "unauthorized"
 
 interface Session {

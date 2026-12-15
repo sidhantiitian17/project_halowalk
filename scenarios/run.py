@@ -124,7 +124,7 @@ def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, me
         ns("gw", "%s -m halo.watchdog 2.0 %s %s" % (PY, safe[0], safe[1]), os.path.join(out, "watchdog.log"))
     ns("gw", "%s -m halo.api" % PY, os.path.join(out, "api.log"),
        env={"HALO_API_TOKEN": "EXAMPLE-NOT-A-SECRET-0000", "HALO_CTL_OUT": os.path.join(out, "ctl"),
-            "HALO_API_BIND": api_bind, **(api_env or {})})
+            "HALO_API_BIND": api_bind, "HALO_ENVIRONMENT": "emulated", **(api_env or {})})
     for _ in range(120):                       # wait for the first heartbeat (model load is slow in the emulated VM)
         if CTL[0].poll() is not None:
             raise RuntimeError("controller exited during startup; see %s" % os.path.join(out, "ctl.log"))

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react"
 // Hash routing: works on static hosting and keeps the in-memory token across page changes.
 export type Route = { view: "home" } | { view: "dashboard"; page: string }
 
-export const PAGES = ["overview", "link", "queues", "devices", "intents", "classifier", "safety", "experiments", "requirements"] as const
+export const PAGES = ["gateway", "overview", "link", "queues", "devices", "intents", "classifier", "safety", "experiments", "requirements"] as const
 export type Page = (typeof PAGES)[number]
 
 const isSite = import.meta.env.MODE !== "router"

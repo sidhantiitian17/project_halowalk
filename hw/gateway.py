@@ -253,7 +253,14 @@ class Gateway:
                        "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
                        "HALO_DATA_DIR": str(self.out / "api-data"), "HALO_API_TOKEN": self.token,
                        "HALO_DASHBOARD_AUTOLOGIN": "1", "HALO_API_BIND": network.host_source,
-                       "HALO_API_ADMIN_TOKEN": self.admin}
+                       "HALO_API_ADMIN_TOKEN": self.admin,
+                       "HALO_ENVIRONMENT": "live",
+                       "HALO_GATEWAY_CTL": str(CTL),
+                       "HALO_GATEWAY_MODE_NOW": str(mode),
+                       "HALO_GATEWAY_RATE_NOW": str(rate),
+                       "HALO_WIFI_SSID": wifi_ap.SSID,
+                       "HALO_WIFI_PASSPHRASE_FILE": str(self.passphrase or ""),
+                       "HALO_RESULTS_DIR": str(self.out)}
             if site_dir := os.environ.get("HALO_SITE_DIR"):
                 api_env["HALO_SITE_DIR"] = site_dir
             processes.enter_context(children.service(PYTHON, "-m", "halo.api", env=api_env, log=folder / "api.log"))
