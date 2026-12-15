@@ -16,6 +16,8 @@ os.environ["HALO_STATE"] = _STATE
 os.environ["HALO_API_TOKEN"] = "EXAMPLE-NOT-A-SECRET-0000"
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+if os.environ.get("HALO_COMPAT") == "1":  # run the API tests against the router's stdlib FastAPI/pydantic subset
+    sys.path.insert(0, os.path.join(ROOT, "halo", "compat"))
 
 import pytest  # noqa: E402
 
