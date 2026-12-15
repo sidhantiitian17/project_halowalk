@@ -54,7 +54,7 @@ dashboard is served at `/ui` by the gateway API.
   repetitions (one at 2.4 s).
 - **Downloads are shaped after the access link**, so bursts can briefly refill the modem queue when shaping reopens.
 - **Real hardware:** a real phone on real Wi-Fi with an emulated WAN showed the benefit above. A real cellular ISP run
-  proved that HALO enforces on real traffic, but made no benefit claim. There has been no test on a real ISP router or
+  proved that HALO enforces on real traffic. There has been no test on a real ISP router or
   embedded home-gateway hardware.
 - **The ML classifier** did better offline but gave no live gain, so the simple heuristic ships. The optional
   natural-language front end is a convenience and does not improve QoS.
