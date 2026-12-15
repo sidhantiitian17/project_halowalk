@@ -3,244 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HALO-Walk Gateway Setup</title>
+  <title>Set up Halo Gateway</title>
   <link rel="stylesheet" href="/wizard.css?t=__HALO_TOKEN__">
   <script src="/wizard.js?t=__HALO_TOKEN__" defer></script>
 </head>
 <body>
-  <div class="shell">
-    <header class="page-header">
-      <div>
-        <p class="eyebrow">HALO-Walk Live Gateway</p>
-        <h1>Guided Setup</h1>
-        <p class="subtitle">Check your laptop, choose how to connect, and start the temporary Wi-Fi gateway step by step.</p>
+  <div class="frame">
+    <aside class="rail">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Halo Gateway</span>
       </div>
-      <div class="step-counter" id="step-counter">Step 1 of 5</div>
-    </header>
+      <h1 class="rail-title">Set up your gateway</h1>
+      <p class="rail-text">This laptop will share its internet over a temporary Wi-Fi network and keep calls and games smooth for every device that joins it.</p>
 
-    <ol class="stepper" id="stepper" aria-label="Setup steps">
-      <li class="stepper-item is-active" data-step="1"><span class="step-num">1</span><span>Compatibility</span></li>
-      <li class="stepper-item" data-step="2"><span class="step-num">2</span><span>Internet</span></li>
-      <li class="stepper-item" data-step="3"><span class="step-num">3</span><span>Settings</span></li>
-      <li class="stepper-item" data-step="4"><span class="step-num">4</span><span>Review &amp; approve</span></li>
-      <li class="stepper-item" data-step="5"><span class="step-num">5</span><span>Starting</span></li>
-    </ol>
+      <ol class="stepper" id="stepper" aria-label="Setup steps">
+        <li class="stepper-item is-active" data-step="1"><span class="step-num">1</span><span class="step-name">Check this laptop</span></li>
+        <li class="stepper-item" data-step="2"><span class="step-num">2</span><span class="step-name">Internet connection</span></li>
+        <li class="stepper-item" data-step="3"><span class="step-num">3</span><span class="step-name">Speed and mode</span></li>
+        <li class="stepper-item" data-step="4"><span class="step-num">4</span><span class="step-name">Review changes</span></li>
+        <li class="stepper-item" data-step="5"><span class="step-num">5</span><span class="step-name">Start</span></li>
+      </ol>
 
-    <main>
+      <p class="rail-foot">Nothing on your network changes until you approve it in step 4. Stopping the gateway puts everything back.</p>
+    </aside>
+
+    <main class="stage">
+      <p class="step-counter" id="step-counter">Step 1 of 5</p>
+
       <!-- Step 1: Compatibility check -->
-      <section class="card" id="step-1">
-        <div class="card-head">
-          <h2>1. Compatibility check</h2>
-          <p class="hint">This step only inspects your system and changes nothing. Live gateway mode needs Ubuntu 24.04 tools and a Wi-Fi card that can run an access point while staying connected.</p>
-        </div>
+      <section class="panel" id="step-1" aria-labelledby="h-step-1">
+        <h2 id="h-step-1">Check this laptop</h2>
+        <p class="lede">Halo Gateway needs Ubuntu 24.04 and a Wi-Fi card that can host a network while staying online. This check only looks; it changes nothing.</p>
 
-        <div class="verdict-box" id="verdict-box">
-          <div class="verdict-row">
-            <span class="badge" id="verdict-badge">Checking…</span>
-            <strong id="verdict-title">Running host readiness checks…</strong>
+        <div class="verdict" id="verdict-box">
+          <span class="badge" id="verdict-badge">Checking</span>
+          <div>
+            <p class="verdict-title" id="verdict-title">Checking this laptop…</p>
+            <p class="verdict-desc" id="verdict-desc"></p>
+            <p class="verdict-desc is-hidden" id="verdict-demo-hint"></p>
           </div>
-          <p class="verdict-desc" id="verdict-desc"></p>
-          <p class="verdict-desc is-hidden" id="verdict-demo-hint"></p>
         </div>
 
-        <div class="callout callout-warn is-hidden" id="demo-callout">
-          <strong>Live mode is not possible on this laptop</strong>
+        <div class="note note-warn is-hidden" id="demo-callout">
+          <p class="note-title">Live mode can't run on this laptop</p>
           <p id="demo-callout-text">This machine has the core tools, but either the Wi-Fi radio cannot run a hotspot and client at the same time or the Wi-Fi uplink is not connected with an IPv4 route. You can still run Demo Mode in isolated network namespaces with:</p>
           <code>sudo halo-gateway demo</code>
         </div>
 
-        <div class="callout callout-error is-hidden" id="fix-hints-box">
-          <strong>How to fix the failing checks</strong>
+        <div class="note note-error is-hidden" id="fix-hints-box">
+          <p class="note-title">How to fix the failed checks</p>
           <ul id="fix-hints-list"></ul>
         </div>
 
-        <div class="table-wrap">
-          <table class="checks-table">
-            <thead>
-              <tr>
-                <th>Check</th>
-                <th>Status</th>
-                <th>Details</th>
-                <th>Fix hint</th>
-              </tr>
-            </thead>
-            <tbody id="checks-tbody"></tbody>
-          </table>
-        </div>
+        <table class="checks">
+          <caption class="sr-only">System checks</caption>
+          <thead>
+            <tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Details</th><th scope="col">Fix</th></tr>
+          </thead>
+          <tbody id="checks-tbody"></tbody>
+        </table>
 
-        <div class="callout callout-error is-hidden" id="doctor-error"></div>
+        <div class="note note-error is-hidden" id="doctor-error"></div>
 
         <div class="actions">
-          <button type="button" class="btn btn-secondary" id="recheck-btn">Re-check</button>
-          <button type="button" class="btn btn-primary" id="step1-next" disabled>Continue</button>
+          <button type="button" class="btn btn-quiet" id="recheck-btn">Check again</button>
+          <button type="button" class="btn btn-go" id="step1-next" disabled>Continue</button>
         </div>
       </section>
 
       <!-- Step 2: Internet connection -->
-      <section class="card is-hidden" id="step-2">
-        <div class="card-head">
-          <h2>2. Internet connection</h2>
-          <p class="hint" id="uplink-step-hint">Your laptop stays connected to your upstream internet link and opens a temporary hotspot (<strong>HALO-Walk-WiFi</strong>) for the phones or laptops you want to shape.</p>
-        </div>
+      <section class="panel is-hidden" id="step-2" aria-labelledby="h-step-2">
+        <h2 id="h-step-2">Internet connection</h2>
+        <p class="lede" id="uplink-step-hint">Your laptop stays connected to your upstream internet link and opens a temporary hotspot (<strong>HALO-Walk-WiFi</strong>) for the phones or laptops you want to shape.</p>
 
-        <div class="option-list">
+        <div class="choices">
           <label class="option-card is-disabled is-hidden" id="eth-option" for="uplink-ethernet">
             <input type="radio" id="uplink-ethernet" name="uplink" value="ethernet" disabled>
-            <div>
-              <div class="option-title" id="eth-title">Ethernet</div>
-              <div class="option-meta" id="eth-uplink-detail"></div>
-            </div>
+            <span class="option-body">
+              <span class="option-title" id="eth-title">Ethernet</span>
+              <span class="option-meta" id="eth-uplink-detail"></span>
+            </span>
           </label>
 
           <label class="option-card is-selected" id="wifi-option" for="uplink-wifi">
             <input type="radio" id="uplink-wifi" name="uplink" value="wifi" checked>
-            <div>
-              <div class="option-title" id="wifi-title">Wi-Fi (detected)</div>
-              <div class="option-meta" id="wifi-uplink-detail">Detecting Wi-Fi uplink…</div>
-            </div>
+            <span class="option-body">
+              <span class="option-title" id="wifi-title">Wi-Fi (detected)</span>
+              <span class="option-meta" id="wifi-uplink-detail">Detecting Wi-Fi uplink…</span>
+            </span>
           </label>
         </div>
 
         <div class="actions">
-          <button type="button" class="btn btn-secondary" id="step2-back">Back</button>
-          <button type="button" class="btn btn-primary" id="step2-next">Continue</button>
+          <button type="button" class="btn btn-quiet" id="step2-back">Back</button>
+          <button type="button" class="btn btn-go" id="step2-next">Continue</button>
         </div>
       </section>
 
       <!-- Step 3: Settings -->
-      <section class="card is-hidden" id="step-3">
-        <div class="card-head">
-          <h2>3. Settings</h2>
-          <p class="hint">Choose the shaped line speed and whether HALO classifies and prioritises traffic or runs static CAKE as a baseline.</p>
-        </div>
+      <section class="panel is-hidden" id="step-3" aria-labelledby="h-step-3">
+        <h2 id="h-step-3">Speed and mode</h2>
+        <p class="lede">Tell Halo how fast your internet plan is, and choose how it should share that speed.</p>
 
-        <div class="field-group">
-          <label class="field-label" for="rate-input">Plan rate (Mbit/s, 1–1000)</label>
-          <p class="hint">The plan rate is the speed HALO shapes to; set it a little below your real internet speed so HALO controls the queue.</p>
+        <div class="field">
+          <label class="field-label" for="rate-input">Internet plan speed</label>
+          <p class="field-help">Use your measured download speed or a little below it. In HALO mode the gateway also measures the real speed and adjusts.</p>
           <div class="rate-row">
-            <input type="number" class="input" id="rate-input" min="1" max="1000" step="1" value="100">
-            <button type="button" class="btn btn-secondary rate-preset" data-rate="100">100 Mbit/s</button>
-            <button type="button" class="btn btn-secondary rate-preset" data-rate="50">50 Mbit/s</button>
-            <button type="button" class="btn btn-secondary rate-preset" data-rate="20">20 Mbit/s</button>
+            <span class="rate-input-wrap">
+              <input type="number" class="input" id="rate-input" min="1" max="1000" step="1" value="100" aria-describedby="rate-error">
+              <span class="rate-unit">Mbit/s</span>
+            </span>
+            <span class="presets" role="group" aria-label="Common speeds">
+              <button type="button" class="chip rate-preset" data-rate="20">20</button>
+              <button type="button" class="chip rate-preset" data-rate="50">50</button>
+              <button type="button" class="chip rate-preset" data-rate="100">100</button>
+            </span>
           </div>
-          <p class="field-error is-hidden" id="rate-error">Enter a whole number between 1 and 1000 Mbit/s.</p>
+          <p class="field-error is-hidden" id="rate-error">Enter a whole number from 1 to 1000.</p>
         </div>
 
-        <div class="field-group">
-          <span class="field-label">Shaping mode</span>
-          <div class="option-list">
+        <fieldset class="field">
+          <legend class="field-label">Mode</legend>
+          <div class="choices">
             <label class="option-card" for="mode-halo">
               <input type="radio" id="mode-halo" name="mode" value="halo" checked>
-              <div>
-                <div class="option-title">HALO</div>
-                <div class="option-meta">Classifies flows by packet headers, prioritises calls, and runs CAKE at your plan rate.</div>
-              </div>
+              <span class="option-body">
+                <span class="option-title">HALO</span>
+                <span class="option-meta">Recognises calls, games, video and downloads from packet timing and sizes, gives the urgent ones priority, and follows your real internet speed.</span>
+              </span>
             </label>
             <label class="option-card" for="mode-static">
               <input type="radio" id="mode-static" name="mode" value="static">
-              <div>
-                <div class="option-title">Static CAKE (baseline)</div>
-                <div class="option-meta">Shapes traffic uniformly with CAKE at your plan rate without HALO classification or leases.</div>
-              </div>
+              <span class="option-body">
+                <span class="option-title">Static</span>
+                <span class="option-meta">Shares your plan speed evenly without recognising traffic. Useful as a comparison: you can switch modes later from the dashboard.</span>
+              </span>
             </label>
           </div>
-        </div>
+        </fieldset>
 
         <div class="actions">
-          <button type="button" class="btn btn-secondary" id="step3-back">Back</button>
-          <button type="button" class="btn btn-primary" id="step3-next">Continue</button>
+          <button type="button" class="btn btn-quiet" id="step3-back">Back</button>
+          <button type="button" class="btn btn-go" id="step3-next">Continue</button>
         </div>
       </section>
 
       <!-- Step 4: Review & approve -->
-      <section class="card is-hidden" id="step-4">
-        <div class="card-head">
-          <h2>4. Review &amp; approve</h2>
-          <p class="hint">Review every temporary network change that will be made before starting the gateway.</p>
-        </div>
+      <section class="panel is-hidden" id="step-4" aria-labelledby="h-step-4">
+        <h2 id="h-step-4">Review changes</h2>
+        <p class="lede">These are the temporary changes Halo makes to this laptop's networking while the gateway runs.</p>
 
-        <dl class="summary-grid">
-          <div>
-            <dt>Wi-Fi uplink</dt>
-            <dd id="summary-uplink">—</dd>
-          </div>
-          <div>
-            <dt>Plan rate</dt>
-            <dd id="summary-rate">100 Mbit/s</dd>
-          </div>
-          <div>
-            <dt>Mode</dt>
-            <dd id="summary-mode">HALO</dd>
-          </div>
+        <dl class="summary">
+          <div><dt>Internet</dt><dd id="summary-uplink">—</dd></div>
+          <div><dt>Plan speed</dt><dd id="summary-rate">100 Mbit/s</dd></div>
+          <div><dt>Mode</dt><dd id="summary-mode">HALO</dd></div>
         </dl>
 
-        <div class="callout">
-          <strong>Temporary host networking changes</strong>
-          <ul id="change-list"></ul>
-          <p class="hint">Everything listed above is snapshotted before start and automatically restored and verified against that snapshot when you stop the gateway.</p>
-        </div>
+        <ul class="changes" id="change-list"></ul>
 
-        <label class="approve-row" for="approve-checkbox">
+        <label class="approve" for="approve-checkbox">
           <input type="checkbox" id="approve-checkbox">
-          <span>I approve these temporary network changes</span>
+          <span>I approve these temporary changes</span>
         </label>
 
-        <div class="callout callout-error is-hidden" id="start-error"></div>
+        <div class="note note-error is-hidden" id="start-error"></div>
 
         <div class="actions">
-          <button type="button" class="btn btn-secondary" id="step4-back">Back</button>
-          <button type="button" class="btn btn-primary" id="start-btn" disabled>Start gateway</button>
+          <button type="button" class="btn btn-quiet" id="step4-back">Back</button>
+          <button type="button" class="btn btn-go" id="start-btn" disabled>Start gateway</button>
         </div>
       </section>
 
       <!-- Step 5: Starting -->
-      <section class="card is-hidden" id="step-5">
-        <div class="card-head">
-          <h2>5. Starting gateway</h2>
-        </div>
-
-        <div id="starting-panel" class="status-panel">
-          <div class="spinner" aria-hidden="true"></div>
+      <section class="panel is-hidden" id="step-5" aria-labelledby="h-step-5">
+        <div id="starting-panel" class="starting">
+          <span class="pulse" aria-hidden="true"></span>
           <div>
-            <strong>Starting HALO-Walk gateway…</strong>
-            <p class="hint">Taking a snapshot of your host network, creating the hotspot, and waiting for the gateway API to become ready (up to 120 seconds).</p>
+            <h2 id="h-step-5">Starting the gateway</h2>
+            <p class="lede">Saving your current network settings, opening HALO-Walk-WiFi and starting the dashboard. This takes up to two minutes.</p>
           </div>
         </div>
 
         <div id="ready-panel" class="is-hidden">
-          <div class="callout callout-ok">
-            <strong>Halo Gateway is running</strong>
-            <p>Your temporary hotspot and shaper are active. Open the Gateway page on the dashboard to see the Wi-Fi passphrase and QR code.</p>
+          <div class="ready">
+            <span class="ready-mark" aria-hidden="true"></span>
+            <div>
+              <h2>Halo Gateway is running</h2>
+              <p class="lede">Join <strong>HALO-Walk-WiFi</strong> from your phone or TV. The dashboard shows the Wi-Fi password and a QR code to scan.</p>
+            </div>
           </div>
-          <pre class="log-box is-hidden" id="ready-line"></pre>
-          <div class="actions actions-left">
-            <a class="btn btn-primary" id="dashboard-link" href="http://10.43.0.1:8080/ui/#/dashboard/gateway" target="_blank" rel="noopener noreferrer">Open Gateway Dashboard</a>
-            <a class="btn btn-secondary" id="explainer-link" href="http://10.43.0.1:8080/" target="_blank" rel="noopener noreferrer">What is Halo Gateway? (3D explainer)</a>
+          <pre class="log is-hidden" id="ready-line"></pre>
+          <div class="actions actions-start">
+            <a class="btn btn-go" id="dashboard-link" href="http://10.43.0.1:8080/ui/#/dashboard/gateway" target="_blank" rel="noopener noreferrer">Open the dashboard</a>
+            <a class="btn btn-quiet" id="explainer-link" href="http://10.43.0.1:8080/" target="_blank" rel="noopener noreferrer">See how Halo works</a>
           </div>
-          <div class="callout">
-            <strong>Next steps</strong>
-            <ul>
-              <li>Join your phone or test devices to <strong>HALO-Walk-WiFi</strong> using the QR code or passphrase shown on the Gateway dashboard page.</li>
-              <li>When you are done, stop the gateway cleanly using the <strong>Stop gateway</strong> button on the Gateway page or by running <code>sudo halo-gateway stop</code>.</li>
-              <li>This setup wizard will exit automatically in 60 seconds while leaving the gateway running.</li>
-            </ul>
-          </div>
+          <ul class="next">
+            <li>To stop, press <strong>Stop gateway</strong> on the dashboard, or run <code>sudo halo-gateway stop</code>. Your network settings are restored.</li>
+            <li>This setup page closes in 60 seconds. The gateway keeps running.</li>
+          </ul>
         </div>
 
         <div id="failed-panel" class="is-hidden">
-          <div class="callout callout-error">
-            <strong>Gateway failed to start</strong>
+          <h2>The gateway didn't start</h2>
+          <div class="note note-error">
             <p id="failed-error">The gateway did not reach a ready state.</p>
           </div>
-          <pre class="log-box is-hidden" id="journal-tail"></pre>
-          <div class="callout">
-            <strong>Restore and recovery guidance</strong>
-            <ul>
-              <li>If the gateway is still running or shutting down, run <code>sudo halo-gateway stop</code>.</li>
-              <li>Verify your host networking is clean: <code>ip -br link show halo_ap</code> (must not exist), <code>sudo nft list tables</code> (no <code>halo</code> or <code>halo_wifi_nat</code>), and <code>tc qdisc show</code>.</li>
-              <li>If anything remains, inspect the snapshot diff with <code>sudo hw/restore.sh hw/results/&lt;timestamp&gt;/host</code> or follow <code>hw/RECOVERY.md</code>.</li>
-            </ul>
-          </div>
+          <pre class="log is-hidden" id="journal-tail"></pre>
+          <p class="note-title">To make sure your network is back to normal</p>
+          <ul class="next">
+            <li>Run <code>sudo halo-gateway stop</code> in case it is still shutting down.</li>
+            <li>Check that nothing is left: <code>ip -br link show halo_ap</code> should report that the device does not exist, and <code>sudo nft list tables</code> should not list <code>halo</code> or <code>halo_wifi_nat</code>.</li>
+            <li>If something remains, follow <code>hw/RECOVERY.md</code> in the source repository.</li>
+          </ul>
         </div>
       </section>
     </main>

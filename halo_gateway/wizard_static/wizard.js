@@ -11,7 +11,17 @@
     radio_ap: "Wi-Fi card can host a network",
     ethernet: "Ethernet port",
     python_runtime: "Halo runtime",
+    virtualization: "Physical machine or VM",
   };
+
+  // doctor details are key=value strings; show the uplink in words
+  function friendlyDetail(id, detail) {
+    if (id !== "uplink") return detail;
+    const kv = Object.fromEntries(detail.split(",").map((p) => p.trim().split("=")).filter((p) => p.length === 2));
+    if (!kv.if) return detail;
+    const kind = kv.kind === "ethernet" ? "Ethernet" : "Wi-Fi";
+    return kv.ssid ? `${kind} ${kv.if}, connected to "${kv.ssid}"` : `${kind} ${kv.if}`;
+  }
   const token = new URLSearchParams(window.location.search).get("t") || "";
 
   let currentStep = 1;
@@ -60,21 +70,22 @@
     const badge = byId("verdict-badge");
     const title = byId("verdict-title");
     const desc = byId("verdict-desc");
-    badge.textContent = verdict;
+    badge.textContent = { LIVE_CAPABLE: "Ready", DEMO_ONLY: "Demo only" }[verdict] || "Not ready";
+    badge.title = verdict;
     badge.className = "badge";
 
     if (verdict === "LIVE_CAPABLE") {
       badge.classList.add("badge-pass");
-      title.textContent = "This laptop is ready for live gateway mode.";
-      desc.textContent = "All required system checks passed. You can continue to configure and start the gateway.";
+      title.textContent = "This laptop can run Halo Gateway.";
+      desc.textContent = "Every required check passed. Continue to choose your internet connection.";
     } else if (verdict === "DEMO_ONLY") {
       badge.classList.add("badge-warn");
-      title.textContent = "Demo mode only — live Wi-Fi gateway cannot start yet.";
-      desc.textContent = "Core QoS tools are installed, but live Wi-Fi gateway requirements (Wi-Fi uplink or simultaneous AP radio) are not satisfied.";
+      title.textContent = "This laptop can run Demo Mode, but not the live gateway.";
+      desc.textContent = "The traffic tools are installed, but the Wi-Fi card cannot host a network while staying online, or there is no internet connection.";
     } else {
       badge.classList.add("badge-fail");
-      title.textContent = "Host is not ready yet.";
-      desc.textContent = "One or more required kernel modules, commands, or NetworkManager checks failed. Fix the items below and click Re-check.";
+      title.textContent = "This laptop isn't ready yet.";
+      desc.textContent = "Some required checks failed. Fix the items below, then press Check again.";
     }
 
     setVisible(byId("demo-callout"), verdict === "DEMO_ONLY");
@@ -82,7 +93,7 @@
     if (demoHintEl) {
       const demoHint = report.demo_hint || "";
       demoHintEl.textContent = demoHint;
-      setVisible(demoHintEl, Boolean(demoHint));
+      setVisible(demoHintEl, Boolean(demoHint) && verdict !== "LIVE_CAPABLE");
     }
 
     const checks = Array.isArray(report.checks) ? report.checks : [];
@@ -107,19 +118,19 @@
       statusBadge.className = "badge";
       if (check.ok) {
         statusBadge.classList.add("badge-pass");
-        statusBadge.textContent = "PASS";
+        statusBadge.textContent = "Passed";
       } else if (check.severity === "required") {
         statusBadge.classList.add("badge-fail");
-        statusBadge.textContent = "FAIL";
+        statusBadge.textContent = "Failed";
       } else {
         statusBadge.classList.add("badge-warn");
-        statusBadge.textContent = "FAIL (optional)";
+        statusBadge.textContent = "Optional";
       }
       tdStatus.appendChild(statusBadge);
       tr.appendChild(tdStatus);
 
       const tdDetail = document.createElement("td");
-      tdDetail.textContent = check.detail || "";
+      tdDetail.textContent = friendlyDetail(rawId, check.detail || "");
       tr.appendChild(tdDetail);
 
       const tdHint = document.createElement("td");

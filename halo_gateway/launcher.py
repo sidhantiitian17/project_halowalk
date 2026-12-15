@@ -106,16 +106,17 @@ def change_list(report, *, uplink=None, environ=None):
     else:
         wifi_dev = (parsed["interface"] if parsed["kind"] == "wifi" else "") or common.WIFI_STA
         uplink_label = f"Wi-Fi uplink {wifi_dev}"
-        channel_note = f"on the uplink channel ({uplink_detail})"
+        channel_note = f"on the same channel as {wifi_dev}"
     ipv6 = wifi_ap.ipv6_enabled(os.environ if environ is None else environ)
     return [
-        f"Create Wi-Fi AP interface {common.WIFI_AP} with SSID {wifi_ap.SSID} {channel_note}",
-        "Install nftables tables 'halo' and 'halo_wifi_nat'",
-        "Enable IPv4 forwarding sysctl (net.ipv4.ip_forward=1)",
+        f"Open the Wi-Fi network {wifi_ap.SSID} (interface {common.WIFI_AP}) {channel_note}",
+        "Add firewall rules that let devices on it reach the internet through this laptop "
+        "(nftables tables 'halo' and 'halo_wifi_nat')",
+        "Turn on IPv4 forwarding (net.ipv4.ip_forward=1)",
         *((f"IPv6 (HALO_IPV6=on): add {wifi_ap.AP_ADDRESS6} to {common.WIFI_AP}, announce it to clients, "
            f"masquerade it out of the uplink and enable {wifi_ap.FORWARD6}=1",) if ipv6 else ()),
-        f"Install CAKE qdiscs on {common.WIFI_AP} and {uplink_label}",
-        "All host changes are snapshotted before start and restored/verified on stop.",
+        f"Add traffic shaping (CAKE) to {common.WIFI_AP} and to the {uplink_label}",
+        "Your current network settings are saved first, then restored and checked when you stop the gateway.",
     ]
 
 
