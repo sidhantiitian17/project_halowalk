@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+cd /opt/halo-gateway/app && exec /opt/halo-gateway/venv/bin/python -B -m halo_gateway "$@"

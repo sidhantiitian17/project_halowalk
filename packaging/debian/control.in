@@ -1,0 +1,13 @@
+Package: halo-gateway
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: amd64
+Installed-Size: @INSTALLED_SIZE@
+Maintainer: HALO-Walk team <halo-walk@example.invalid>
+Depends: python3 (>= 3.12), python3-venv, hostapd, dnsmasq-base, nftables, iproute2, conntrack, iw, network-manager, iperf3, iputils-ping, fping, ethtool, curl, kmod, procps, util-linux, systemd, make, gcc, libc6-dev
+# Recommends linux-modules-extra-generic for sch_cake, sch_htb, sch_netem, ifb, act_ctinfo, act_mirred, etc.
+Recommends: linux-modules-extra-generic
+Description: Adaptive QoS gateway for Ubuntu 24.04 laptops
+ HALO-Walk shapes household traffic using Linux CAKE, nftables, and a local
+ web dashboard. Runs on demand via `halo-gateway start` and never starts at boot.

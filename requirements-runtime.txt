@@ -1,0 +1,17 @@
+# Minimal runtime Python dependencies for HALO-Walk (versions pinned to match requirements-halo.txt).
+# Entry points traced transitively:
+#   - halo.api (halo/api.py -> fastapi, pydantic, starlette, uvicorn; client/laya_intent/ is stdlib)
+#   - halo.controller (halo/controller.py with --classifier heur -> stdlib only; xgboost/scikit-learn excluded)
+#   - hw.gateway (hw/gateway.py -> stdlib + spawns hw.controller, halo.watchdog, halo.api)
+#   - halo_gateway (halo_gateway/cli.py, halo_gateway/doctor.py -> stdlib)
+#   - scenarios/run.py (stdlib + spawns halo.controller, halo.watchdog, halo.api, halo.gen, rig/)
+#   - analysis.score_packet (analysis/score_packet.py -> analysis/analyze.py -> numpy, matplotlib, scipy)
+#   - scripts/demo_report.py (stdlib)
+# Excluded: xgboost, scikit-learn (ML classifier C4 only), pandas (unused), pytest, hypothesis (tests only).
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+fastapi==0.163.1
+uvicorn==0.54.0
+pydantic==2.13.5
+starlette==1.7.0

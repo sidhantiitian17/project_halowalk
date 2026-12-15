@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Halo Gateway
+Comment=Check HALO-Walk adaptive QoS gateway readiness
+Exec=sh -c 'halo-gateway doctor; printf "\nPress Enter to close..."; read -r _'
+Terminal=true
+Categories=Network;System;

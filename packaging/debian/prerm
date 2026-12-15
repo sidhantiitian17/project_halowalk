@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+case "${1:-}" in
+    remove|upgrade|deconfigure)
+        if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet halo-gateway; then
+            if ! /usr/bin/halo-gateway stop; then
+                echo "halo-gateway: failed to stop running halo-gateway unit cleanly; aborting removal." >&2
+                exit 1
+            fi
+        fi
+        ;;
+esac
+
+exit 0

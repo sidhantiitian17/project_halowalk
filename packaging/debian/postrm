@@ -1,0 +1,34 @@
+#!/bin/sh
+set -e
+
+VENV="/opt/halo-gateway/venv"
+RESULTS="/opt/halo-gateway/app/hw/results"
+DEMO="/opt/halo-gateway/app/demo"
+
+case "${1:-}" in
+    remove)
+        if [ -d "$VENV" ]; then
+            echo "halo-gateway: removing $VENV"
+            rm -rf "$VENV"
+        fi
+        ;;
+    purge)
+        if [ -d "$VENV" ]; then
+            echo "halo-gateway: removing $VENV"
+            rm -rf "$VENV"
+        fi
+        if [ -d "$RESULTS" ]; then
+            echo "halo-gateway: removing $RESULTS"
+            rm -rf "$RESULTS"
+        fi
+        if [ -d "$DEMO" ]; then
+            echo "halo-gateway: removing $DEMO"
+            rm -rf "$DEMO"
+        fi
+        rmdir /opt/halo-gateway/app/hw 2>/dev/null || true
+        rmdir /opt/halo-gateway/app 2>/dev/null || true
+        rmdir /opt/halo-gateway 2>/dev/null || true
+        ;;
+esac
+
+exit 0
