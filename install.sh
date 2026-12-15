@@ -33,8 +33,14 @@ say "Verifying checksum"
     || die "checksum mismatch: the download is incomplete or altered."
 chmod 0644 "$tmp/$DEB"
 
-say "Installing (you may be asked for your password)"
-sudo apt-get install -y "$tmp/$DEB"
+say "Updating package lists (you may be asked for your password)"
+sudo apt-get update -qq
+
+say "Installing Halo Gateway and its dependencies"
+# Answer iperf3's install question ahead of time (Halo starts iperf3 on demand, never as a boot service)
+# and keep apt non-interactive: when this script is piped from curl, nothing can answer a prompt.
+echo "iperf3 iperf3/start_daemon boolean false" | sudo debconf-set-selections
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$tmp/$DEB" </dev/null
 
 say "Halo Gateway $(dpkg-query -W -f='${Version}' halo-gateway) is installed."
 echo "    Open \"Halo Gateway\" from your app grid, or run: sudo halo-gateway setup"
