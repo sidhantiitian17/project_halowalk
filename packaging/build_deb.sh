@@ -84,6 +84,14 @@ install -m 0644 requirements-runtime.txt "$stage/opt/halo-gateway/requirements-r
     -d "$wheels" \
     -r requirements-runtime.txt
 
+# Explainer site (scroll story + interactive 3D household): the API serves /opt/halo-gateway/halowalk-site at "/".
+if ! command -v npm >/dev/null 2>&1; then
+    echo "npm (Node.js 22) is required to build the explainer site." >&2
+    exit 1
+fi
+[[ -d ui/node_modules ]] || npm --prefix ui ci
+HALO_SITE_OUT="$stage/opt/halo-gateway/halowalk-site" npm --prefix ui run -s build:site
+
 install -m 0755 packaging/halo-gateway "$stage/usr/bin/halo-gateway"
 install -m 0644 packaging/halo-gateway.desktop "$stage/usr/share/applications/halo-gateway.desktop"
 

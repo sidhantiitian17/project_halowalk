@@ -282,6 +282,13 @@ export function GatewayPage({ mode, gateway, reloadGateway }: {
 
   return (
     <div className="space-y-5">
+      <p className="text-[13px] text-slate-600">
+        New to Halo Gateway?{" "}
+        <a href="/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-700 underline">
+          See how it works, with an interactive 3D home
+        </a>{" "}
+        (opens the explainer in a new tab).
+      </p>
       {gateway.capacity_estimation === "plan_rate_only" && (
         <div role="note" className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-800">
           Shaping at the plan rate you set: automatic capacity estimation is off (Static mode, or HALO_RTT_REFLECTORS=off).
