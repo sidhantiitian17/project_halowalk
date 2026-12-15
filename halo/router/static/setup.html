@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up Halo Gateway</title>
+<link rel="stylesheet" href="/router-static/router.css">
+</head>
+<body>
+<main class="card">
+  <div class="brand"><div class="mark" aria-hidden="true">H</div><div><b>Halo Gateway</b><small>Household Adaptive Link Orchestration</small></div></div>
+  <ol class="steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+
+  <section data-step="1">
+    <span class="counter">Step 1 of 4</span>
+    <h1>Check this router</h1>
+    <p class="lead">Halo looks at what your router has. Nothing is changed yet.</p>
+    <ul class="checks" id="checks"><li><span class="name">Checking…</span></li></ul>
+    <div class="actions"><button class="btn btn-go" id="to2" disabled>Continue</button></div>
+  </section>
+
+  <section data-step="2" hidden>
+    <span class="counter">Step 2 of 4</span>
+    <h1>Your internet speed</h1>
+    <p class="lead">Enter the speed of your internet plan, or a recent speed test. Halo keeps a little below it so its queue stays in charge.</p>
+    <div class="row">
+      <div><label for="dl">Download (Mbit/s)</label><input id="dl" type="number" min="1" max="1000" step="1" value="100"></div>
+      <div><label for="ul">Upload (Mbit/s)</label><input id="ul" type="number" min="1" max="1000" step="1" value="20"></div>
+    </div>
+    <p class="hint">You can change this later on the dashboard's Gateway page.</p>
+    <div class="actions"><button class="btn btn-plain" data-back="1">Back</button><button class="btn btn-go" id="to3">Continue</button></div>
+  </section>
+
+  <section data-step="3" hidden>
+    <span class="counter">Step 3 of 4</span>
+    <h1>Review changes</h1>
+    <p class="lead">When you turn Halo on, it makes these changes. Turning Halo off puts every one of them back.</p>
+    <ul class="changes" id="changes"></ul>
+    <label class="approve"><input type="checkbox" id="approve"> I approve these changes to this router.</label>
+    <div class="actions"><button class="btn btn-plain" data-back="2">Back</button><button class="btn btn-go" id="enable" disabled>Turn on Halo</button></div>
+    <div class="msg bad" id="enable-error" role="alert"></div>
+  </section>
+
+  <section data-step="4" hidden>
+    <div class="done" id="waiting">
+      <span class="counter">Step 4 of 4</span>
+      <h1>Turning Halo on…</h1>
+      <p class="lead" id="wait-text">This takes a few seconds.</p>
+    </div>
+    <div class="done" id="ready" hidden>
+      <div class="tick" aria-hidden="true">✓</div>
+      <h1>Halo is running</h1>
+      <p class="lead">Every phone, laptop and TV on this router's network is now managed by Halo. Open the dashboard from any of them at the address below.</p>
+      <p><b id="address"></b></p>
+      <div class="actions">
+        <a class="btn btn-go" href="/ui/">Open the dashboard</a>
+        <a class="btn btn-plain" href="/about" target="_blank" rel="noopener">See how Halo works</a>
+      </div>
+    </div>
+    <div class="msg bad" id="run-error" role="alert"></div>
+  </section>
+</main>
+<script src="/router-static/setup.js"></script>
+</body>
+</html>

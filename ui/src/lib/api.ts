@@ -196,7 +196,13 @@ export async function autoConnect(): Promise<boolean> {
   if (!apiAvailable || session.token) return !!session.token
   const attempt = connection
   try {
-    const r = await fetch("/v1/session", { cache: "no-store", credentials: "omit" })
+    const r = await fetch("/v1/session", { cache: "no-store", credentials: "same-origin" })
+    if (r.status === 401) {
+      // On a router, Halo asks for the router password first: its /v1/session answers {"login": "/login"}
+      const j = await r.json().catch(() => null)
+      if (j && j.login === "/login") window.location.assign("/login")
+      return false
+    }
     if (!r.ok) return false
     const j = await r.json()
     if (attempt !== connection) return Boolean(session.token)
