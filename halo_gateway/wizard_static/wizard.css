@@ -117,14 +117,22 @@ code {
 .stepper-item.is-done .step-num {
   background: #5fd3c9; border-color: #5fd3c9; color: var(--ink); font-weight: 500;
 }
+.stepper-item.is-done::after {
+  content: "";
+  margin-left: auto;
+  width: 12px; height: 6px;
+  border-left: 2px solid #5fd3c9; border-bottom: 2px solid #5fd3c9;
+  transform: rotate(-45deg) translateY(-2px);
+}
 .stepper-item.is-active { color: #fff; font-weight: 500; }
 .stepper-item.is-active .step-num {
   border-color: #5fd3c9; color: #fff;
   box-shadow: 0 0 0 5px var(--ink), 0 0 0 7px rgba(95, 211, 201, 0.55);
 }
 
+.rail-wave { display: block; width: calc(100% + 64px); margin: auto -32px 0; height: auto; }
 .rail-foot {
-  margin: auto 0 0;
+  margin: 0;
   padding-top: 40px;
   font-size: 13px;
   color: #8796a2;
@@ -331,8 +339,8 @@ h2 {
 :focus-visible { outline: 3px solid #5fd3c9; outline-offset: 2px; }
 
 /* starting / ready */
-.starting, .ready { display: flex; gap: 20px; align-items: flex-start; }
-.pulse, .ready-mark {
+.starting { display: flex; gap: 20px; align-items: flex-start; }
+.pulse {
   flex: none;
   width: 44px; height: 44px;
   border-radius: 50%;
@@ -342,11 +350,6 @@ h2 {
   border: 3px solid var(--teal-soft);
   border-top-color: var(--teal);
   animation: spin 0.9s linear infinite;
-}
-.ready-mark {
-  border: 3px solid var(--ok);
-  box-shadow: 0 0 0 6px var(--ok-soft);
-  background: radial-gradient(circle, var(--ok) 0 7px, transparent 8px);
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -385,4 +388,68 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---------------------------------------------------------------- ready (step 5) */
+.ready-mark {
+  display: grid; place-items: center;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 10px var(--ok-soft), 0 0 0 11px #cde9dc;
+  margin: 4px 0 28px 10px;
+}
+.ready-mark svg { width: 34px; height: 34px; }
+.ready-title { font-size: 32px; letter-spacing: -0.01em; }
+
+.ready-log { margin-top: 4px; border-radius: 12px; background: var(--ink); overflow: hidden; }
+.ready-log-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px 0;
+  color: #fff; font-weight: 500;
+}
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 0 4px rgba(61, 220, 151, 0.18); }
+.copy-btn {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; color: #c9d4dc;
+  border: 0; border-radius: 6px; padding: 4px 8px;
+  font: 400 14px var(--font); cursor: pointer;
+}
+.copy-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.copy-btn svg { width: 16px; height: 16px; }
+.ready-log .log { margin: 0; border-radius: 0; background: transparent; padding: 10px 18px 16px; font-size: 13.5px; }
+
+.btn svg { width: 18px; height: 18px; margin-right: 8px; flex: none; }
+
+.next-dots { list-style: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+.next-dots li { position: relative; padding-left: 20px; color: var(--ink); }
+.next-dots li::before {
+  content: ""; position: absolute; left: 2px; top: 0.6em;
+  width: 8px; height: 8px; border-radius: 50%; background: #3ddc97;
+}
+
+/* device illustrations: shown beside the panel only once the gateway is running */
+.art { display: none; }
+@media (min-width: 1240px) {
+  .frame:has(#ready-panel:not(.is-hidden)) { grid-template-columns: 320px minmax(0, 820px) minmax(260px, 1fr); }
+  .frame:has(#ready-panel:not(.is-hidden)) .art {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    padding: 40px 32px 40px 0;
+  }
+  .art-router { width: 220px; }
+  .art-laptop { width: 250px; }
+  .art-row { display: flex; align-items: flex-end; gap: 18px; }
+  .art-pad { width: 150px; }
+  .art-phone { width: 92px; }
+}
+
+/* the running state gets a soft teal wash, as on the mockup */
+.frame:has(#ready-panel:not(.is-hidden)) {
+  background: radial-gradient(ellipse 60% 55% at 100% 0%, #d6f3ee 0%, transparent 70%),
+              radial-gradient(ellipse 50% 45% at 100% 100%, #d9f4ec 0%, transparent 70%), var(--bg);
+}
+.panel:has(#ready-panel:not(.is-hidden)) {
+  background: linear-gradient(200deg, #e4f6f1 0%, var(--surface) 38%);
+  box-shadow: 0 18px 50px -30px rgba(21, 33, 43, 0.35);
 }

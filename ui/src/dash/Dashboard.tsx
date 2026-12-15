@@ -169,8 +169,13 @@ export default function Dashboard({ page }: { page: string }) {
               </a>
             ))}
           </nav>
-          {IS_SITE && (
+          {IS_SITE ? (
             <a href="#top" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-sky-100 px-4 py-2.5 text-[13px] font-semibold text-sky-700">← Explainer homepage</a>
+          ) : (
+            <a href="/" target="_blank" rel="noopener noreferrer"
+               className="mt-3 flex min-h-10 items-center gap-3 rounded-lg border border-sky-200 px-3 py-2 text-[14px] font-semibold text-sky-700 hover:bg-sky-50">
+              <Icon d="M12 21a9 9 0 110-18 9 9 0 010 18zM12 16v-4M12 8h.01" />How Halo works (3D)
+            </a>
           )}
         </aside>
 

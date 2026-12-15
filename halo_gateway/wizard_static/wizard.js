@@ -285,10 +285,9 @@
       const readyLine = byId("ready-line");
       if (data.ready_line) {
         readyLine.textContent = data.ready_line;
-        setVisible(readyLine, true);
-      } else {
-        setVisible(readyLine, false);
       }
+      setVisible(readyLine, Boolean(data.ready_line));
+      setVisible(byId("ready-log"), Boolean(data.ready_line));
       byId("dashboard-link").href = data.dashboard_url || FALLBACK_DASHBOARD_URL;
       return true;
     }
@@ -370,6 +369,17 @@
   });
 
   byId("step4-back").addEventListener("click", () => showStep(3));
+  byId("copy-ready").addEventListener("click", async () => {
+    const label = byId("copy-ready-label");
+    try {
+      await navigator.clipboard.writeText(byId("ready-line").textContent);
+      label.textContent = "Copied";
+    } catch (_err) {
+      label.textContent = "Copy failed";
+    }
+    window.setTimeout(() => { label.textContent = "Copy"; }, 2000);
+  });
+
   byId("approve-checkbox").addEventListener("change", (ev) => {
     byId("start-btn").disabled = !ev.target.checked;
   });
