@@ -72,7 +72,7 @@ export interface GatewayStatus {
   environment: "live" | "emulated" | "none"
   mode: "halo" | "static" | null
   rate_mbit: number | null
-  capacity_estimation: "plan_rate_only" | "probing" | null
+  capacity_estimation: "plan_rate_only" | "rtt_probing" | "probing" | null
   ssid: string | null
   can_operate: boolean
 }

@@ -1284,7 +1284,8 @@ def gateway_status(request: Request, authorization: str = Header(default="")):
             "environment": env,
             "mode": os.environ.get("HALO_GATEWAY_MODE_NOW") or None,
             "rate_mbit": int(raw_rate) if raw_rate.isdigit() else None,
-            "capacity_estimation": "plan_rate_only",
+            "capacity_estimation": ("rtt_probing" if os.environ.get("HALO_RTT_PROBES") == "on"
+                                    and os.environ.get("HALO_GATEWAY_MODE_NOW") == "halo" else "plan_rate_only"),
             "ssid": os.environ.get("HALO_WIFI_SSID") or None,
         }
     else:

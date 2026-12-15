@@ -30,6 +30,9 @@ import sys
 import time
 import traceback
 
+import ipaddress
+
+from halo.rtt_probe import DEFAULT_HOSTS as RTT_DEFAULT_HOSTS
 from hw import common, run as hw, state, wifi_ap
 from hw.common import (
     PYTHON, STOP_SIGNALS, WIFI_AP, WIFI_STA, Runner, cleanup_signals, emit, on_signal, root_only, write_json,
@@ -47,6 +50,21 @@ CLASSES = {
     "ethernet": "gateway (all access-point clients, real ISP via the Ethernet uplink)",
 }
 
+
+
+def rtt_hosts(env=None):
+    """public IPv4 hosts for the live capacity estimator's ICMP round-trip probes (HALO_RTT_REFLECTORS, space or comma
+    separated; "off" disables adaptive estimation, so HALO holds the plan rate)"""
+    raw = (os.environ if env is None else env).get("HALO_RTT_REFLECTORS", "").replace(",", " ").split()
+    if raw == ["off"]:
+        return ()
+    hosts = tuple(raw) or RTT_DEFAULT_HOSTS
+    for h in hosts:
+        if ipaddress.ip_address(h).version != 4:
+            raise ValueError(f"HALO_RTT_REFLECTORS: IPv4 addresses only (live AP is IPv4-only): {h}")
+    if len(hosts) < 2:
+        raise ValueError("HALO_RTT_REFLECTORS: at least 2 hosts (the estimator needs 2 healthy reflectors)")
+    return hosts
 
 def class_description(kind):
     return CLASSES.get(kind, CLASS)
@@ -249,20 +267,21 @@ class Gateway:
         hw.mkdir(run, folder)
         hw.describe(run, folder, "physical", **{"class": class_description(self.uplink.kind)}, arm=mode,
                     plan_mbit=[rate, upload], lan=network.lan, wan=self.uplink.dev, subnet=network.subnet,
-                    gateway=True, uplink=self.uplink.kind, plan_note="deliberate plan-rate setting")
+                    gateway=True, uplink=self.uplink.kind, plan_note="deliberate plan-rate setting",
+                    rtt_reflectors=list(rtt_hosts()))
         with hw.checkpoint(run, folder / "host") as (baseline, journal), hw.services() as processes:
             if not run.dry:
                 state.check_original(baseline, wan=self.uplink.dev, lan=network.lan, wifi=True, uplink=self.uplink.dev)
             journal.claim(modules=True, uplink=self.uplink.dev)
             children = Children(run)
             hw.start_arm(children, folder, "physical", mode, self.uplink.dev, journal, processes, network=network,
-                         rates=(float(rate), upload))
+                         rates=(float(rate), upload), rtt_reflectors=rtt_hosts())
             api_env = {"HALO_LAN": network.lan, "HALO_WAN": self.uplink.dev, "HALO_LAN_CIDRS": network.subnet,
                        "HALO_STATE": str(folder / "halo-state"), "HALO_CTL_OUT": str(folder / "controller"),
                        "HALO_DATA_DIR": str(self.out / "api-data"), "HALO_API_TOKEN": self.token,
                        "HALO_DASHBOARD_AUTOLOGIN": "1", "HALO_API_BIND": network.host_source,
                        "HALO_API_ADMIN_TOKEN": self.admin,
-                       "HALO_ENVIRONMENT": "live",
+                       "HALO_ENVIRONMENT": "live", "HALO_RTT_PROBES": "on" if rtt_hosts() else "off",
                        "HALO_GATEWAY_CTL": str(CTL),
                        "HALO_GATEWAY_MODE_NOW": str(mode),
                        "HALO_GATEWAY_RATE_NOW": str(rate),

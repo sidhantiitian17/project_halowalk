@@ -579,6 +579,16 @@ sudo env HALO_PYTHON="$PWD/.venv/bin/python" \
   "$PWD/.venv/bin/python" -B -m hw.gateway
 ```
 
+> **Live capacity estimation (round-trip probes).** In `halo` mode the controller sends ICMP echo probes (20 per
+> second in total) to public hosts — `HALO_RTT_REFLECTORS`, default `1.1.1.1 8.8.8.8 9.9.9.9 208.67.222.222`, at least
+> two IPv4 addresses; `off` disables estimation so HALO holds the plan rate. A round trip cannot say which direction
+> is queued, so each reply counts for the direction(s) HALO has recently loaded, and delay that appears while HALO's
+> own traffic is light is ignored. The queue threshold calibrates itself from idle jitter (p99 + 5 ms, 15–60 ms):
+> on the development laptop's Wi-Fi, idle round trips showed p90 27 ms / p99 55 ms of jitter at this probe rate.
+> **Validation so far is emulated only** (2026-12-15, Ubuntu 24.04 VM, S2 50→10→50 Mbit/s, one repetition each):
+> adaptation 1.7 s and 1.8 s, call p99 102 / 123 ms, M4 Pass (one-way-probe reference run: 1.7 s, 111 ms); S1 steady
+> link: no rate changes. It has **not yet been validated on a real ISP**; the plan rate stays the ceiling.
+
 > **Ethernet uplink (`HALO_UPLINK=ethernet` or `auto` with wired default route).** When Ethernet carries the default route,
 > NAT and CAKE run between `halo_ap` and the wired interface, and the Wi-Fi radio only hosts `HALO-Walk-WiFi` (unless
 > `wlo1` is also associated, in which case the AP shares the station's channel; otherwise `HALO_AP_CHANNEL` sets the AP

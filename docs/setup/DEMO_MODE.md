@@ -7,8 +7,8 @@ namespaces that emulate a home: a laptop, the HALO gateway, a modem with a limit
 Use Demo Mode when:
 
 - `halo-gateway doctor` says **DEMO_ONLY** (for example, the Wi-Fi card cannot host a network), or
-- you want to see what the live mode in this release does not do: **automatic capacity estimation** when the link
-  speed drops. In live mode, Halo shapes at the plan rate you set.
+- you want to see **automatic capacity estimation** on a controlled, repeatable link-speed drop. Live mode also
+  estimates capacity (from round-trip delay to public hosts), but that has not yet been validated on a real ISP.
 
 Demo Mode changes kernel networking, so it runs **inside a virtual machine** by design. `halo-gateway demo` refuses to
 run on a physical machine, and you should not override that on a laptop you rely on.

@@ -284,7 +284,13 @@ export function GatewayPage({ mode, gateway, reloadGateway }: {
     <div className="space-y-5">
       {gateway.capacity_estimation === "plan_rate_only" && (
         <div role="note" className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-800">
-          Live mode shapes at the plan rate you set. Automatic capacity estimation runs only in emulated mode in this release.
+          Shaping at the plan rate you set: automatic capacity estimation is off (Static mode, or HALO_RTT_REFLECTORS=off).
+        </div>
+      )}
+      {gateway.capacity_estimation === "rtt_probing" && (
+        <div role="note" className="rounded-xl border border-sky-500/35 bg-sky-500/10 px-4 py-3 text-[13px] text-sky-800">
+          Capacity is estimated from round-trip delay to public hosts, with the plan rate as the ceiling. This method passed
+          the emulated capacity-drop test; it has not yet been validated on a real ISP connection.
         </div>
       )}
 

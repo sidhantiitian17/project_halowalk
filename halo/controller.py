@@ -21,6 +21,7 @@ from halo.enforcer import LAN, MON, STATE_DIR, WAN, Enforcer, grant_lock, overri
 from halo.estimator import DirEstimator, EstParams
 from halo.capture import MIRROR_SNAPLEN, open_mirror
 from halo.nflog import ipv4_samples, open_ipv4_samples
+from halo import rtt_probe as _rtt_probe
 from halo import sentinel as _sentinel
 from halo.probe_gov import CONFIRM_N, CONFIRM_WIN, ProbeGovernor, collapsed, decay_peak, ewma_alpha
 from halo.probe_metrics import PROBE_TIMEOUT_S, ProbeMetrics
@@ -322,6 +323,9 @@ class Ctl:
         self.est = {
             "dl": DirEstimator(est_params(os.environ.get("HALO_EST_DL", ""), r_min=a.rmin_dl, r_max=r_dl), rate=r_dl, behind=True),  # never above 95 % of plan
             "ul": DirEstimator(EstParams(r_min=a.rmin_ul, r_max=r_ul), rate=r_ul, behind=False)}
+        if not a.reflectors and getattr(a, "rtt_reflectors", None):
+            for e in self.est.values():          # round trips carry both directions' jitter (Wi-Fi power save, two
+                e.p.thresh_ms = a.rtt_thresh     # paths): measured idle p90 ~27 ms excess at 20 Hz, so 15 ms is too tight
         self.dev = {"dl": LAN, "ul": WAN}
         self.autorate = a.autorate
         self.promote_p = a.promote_p
@@ -390,6 +394,34 @@ class Ctl:
         self.probes.append((t, ul.last_delta, dl.last_delta, 0))
         if self.probe_metrics is not None:
             self.probe_metrics.reply(t, ri, rtt, up, down, ul.last_delta, dl.last_delta)
+
+    def _start_rtt_prober(self, ach):
+        """live gateway on a real ISP: ICMP round-trip probes to public hosts (halo/rtt_probe.py) stand in for the OWD
+        reflectors; each reply is attributed to the loaded direction(s) before it reaches the one-way estimators"""
+        a = self.a
+        base, attr = {}, _rtt_probe.Attributor()
+        cal = _rtt_probe.JitterCalibrator(start=a.rtt_thresh)
+
+        def reply(i, t, rtt):
+            b = base[i] = min(base.get(i, rtt), rtt)
+            e = self.est
+            up, dn = attr.split(t, rtt, b, (ach["ul"], e["ul"].rate, e["ul"].state),
+                                (ach["dl"], e["dl"].rate, e["dl"].state))
+            if up == dn == min(b, rtt) and a.rtt_calibrate:
+                th = cal.idle(rtt - b)
+                if th is not None and th != e["dl"].p.thresh_ms:
+                    for d in e.values():
+                        d.p.thresh_ms = th
+                    self.event("rtt_probe", msg="queue threshold %.1f ms (idle jitter p99 + 5 ms)" % th)
+            self._probe_reply(i, t, up, dn, rtt)
+
+        def loss(i, t):
+            self.probes.append((t, float("nan"), float("nan"), 1))
+
+        self.rtt = _rtt_probe.RttProber(a.rtt_reflectors, reply, loss, hz=a.rtt_hz)
+        self.rtt.start()
+        self.event("rtt_probe", msg="ICMP round-trip probes to %s at %.1f Hz (direction attributed by load)"
+                   % (", ".join(a.rtt_reflectors), a.rtt_hz))
 
     def send_probe(self, i):
         """one OWD probe to reflector i; callable from the prober thread (full rate / bursts) and from the rate loop (the
@@ -1558,6 +1590,8 @@ class Ctl:
         elif a.reflectors:
             threading.Thread(target=self.prober, daemon=True).start()
         ach = {"dl": 0.0, "ul": 0.0}
+        if not a.reflectors and getattr(a, "rtt_reflectors", None):
+            self._start_rtt_prober(ach)
         self.ach_hist = deque(maxlen=600)
         self.host_rate = {}
         req_f = os.path.join(STATE_DIR, "txn_request.json")
@@ -1731,6 +1765,13 @@ def main(*, enforcer_factory=Enforcer):
     p.add_argument("--voice-envelope", type=float, default=6.0, dest="voice_envelope")
     p.add_argument("--reflectors", nargs="*", default=["10.9.0.3", "10.9.0.4", "10.9.0.5", "fd00:9::6"],
                    help="HALO UDP timestamp reflectors. Pass the flag without addresses to disable active probes.")
+    p.add_argument("--rtt-reflectors", nargs="*", default=[], dest="rtt_reflectors",
+                   help="public hosts for ICMP round-trip probes, used only when --reflectors is empty (live gateway)")
+    p.add_argument("--rtt-hz", type=float, default=_rtt_probe.DEFAULT_HZ, dest="rtt_hz")
+    p.add_argument("--rtt-thresh", type=float, default=_rtt_probe.DEFAULT_THRESH_MS, dest="rtt_thresh",
+                   help="excess round-trip delay (ms) that counts as a queue in --rtt-reflectors mode (start value)")
+    p.add_argument("--rtt-calibrate", type=int, default=1, choices=[0, 1], dest="rtt_calibrate",
+                   help="recalibrate the RTT queue threshold from idle jitter (p99 + 5 ms, 15..60 ms)")
     p.add_argument("--probe-hz", type=float, default=20.0, dest="probe_hz")
     p.add_argument("--tick", type=float, default=0.1)
     p.add_argument("--quiet-probe-hz", type=float, default=2.0, dest="quiet_probe_hz",

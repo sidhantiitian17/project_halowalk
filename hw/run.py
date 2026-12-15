@@ -281,7 +281,7 @@ def install_static(run, journal, wan, rates, *, network=DEFAULT_NETWORK):
 
 
 def start_arm(run, out, mode, arm, wan, journal, processes, *, proof_flow=None,
-              network=DEFAULT_NETWORK, rates=None):
+              network=DEFAULT_NETWORK, rates=None, rtt_reflectors=()):
     shaping, marked = arm != "off", arm == "halo"
     rates = PLAN[mode] if rates is None else rates
     cfg = {"HALO_LAN": network.lan, "HALO_WAN": wan, "HALO_LAN_CIDRS": network.subnet,
@@ -313,6 +313,7 @@ def start_arm(run, out, mode, arm, wan, journal, processes, *, proof_flow=None,
     controller = processes.enter_context(run.service(
         PYTHON, "-m", "hw.controller", marker, str(handle), "--plan-dl", str(dl), "--plan-ul", str(ul), "--safe-dl", safe[0],
         "--safe-ul", safe[1], "--classifier", "heur", "--out", out / "controller", "--reflectors", *reflectors,
+        *(("--rtt-reflectors", *rtt_reflectors) if rtt_reflectors and not reflectors else ()),
         env=cfg, log=out / "controller.log"))
     probe = ("nft", "-j", "list", "map", "inet", "halo", "gate")
     if run.dry:

@@ -59,6 +59,12 @@ def test_gateway_environment_reporting(gw_env, monkeypatch):
     }
     assert gw_env.remote.get("/v1/gateway", headers=AUTH).json()["can_operate"] is False
 
+    monkeypatch.setenv("HALO_RTT_PROBES", "on")
+    assert gw_env.local.get("/v1/gateway", headers=AUTH).json()["capacity_estimation"] == "rtt_probing"
+    monkeypatch.setenv("HALO_GATEWAY_MODE_NOW", "static")    # static arm: no controller, no estimator
+    assert gw_env.local.get("/v1/gateway", headers=AUTH).json()["capacity_estimation"] == "plan_rate_only"
+    monkeypatch.delenv("HALO_RTT_PROBES")
+
     monkeypatch.delenv("HALO_GATEWAY_CTL")
     monkeypatch.setenv("HALO_ENVIRONMENT", "emulated")
     emulated = gw_env.local.get("/v1/gateway", headers=AUTH).json()

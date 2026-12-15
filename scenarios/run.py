@@ -118,6 +118,7 @@ def config(cfg, plan_dl, plan_ul, out, extra="", watchdog=True, safe=None, *, me
     if cfg == "C2U":
         return baselines.start_upstream(plan_dl, plan_ul, out, meta)
     flags = {"C2": "--classifier none", "C3": "--classifier heur", "C4": "--classifier ml"}[cfg]
+    extra = " ".join(filter(None, (extra, os.environ.get("HALO_CTL_EXTRA", ""))))   # e.g. RTT-probe validation runs
     CTL[0] = ns("gw", "%s -m halo.controller --plan-dl %s --plan-ul %s --safe-dl %s --safe-ul %s %s %s --out %s" % (
         PY, plan_dl, plan_ul, safe[0], safe[1], flags, extra, os.path.join(out, "ctl")), os.path.join(out, "ctl.log"))
     if watchdog:
