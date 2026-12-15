@@ -78,6 +78,12 @@
     }
 
     setVisible(byId("demo-callout"), verdict === "DEMO_ONLY");
+    const demoHintEl = byId("verdict-demo-hint");
+    if (demoHintEl) {
+      const demoHint = report.demo_hint || "";
+      demoHintEl.textContent = demoHint;
+      setVisible(demoHintEl, Boolean(demoHint));
+    }
 
     const checks = Array.isArray(report.checks) ? report.checks : [];
     const tbody = byId("checks-tbody");

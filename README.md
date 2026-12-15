@@ -541,6 +541,10 @@ sudo .venv/bin/python -m halo_gateway stop                        # touch /run/h
 sudo .venv/bin/python -m halo_gateway demo [--stages S1:C3]       # wrapper around scripts/demo.sh (--dry-run needs no root)
 ```
 
+**Demo Mode runs inside a virtual machine by design.** `halo-gateway demo` refuses to run on a physical machine (pass
+`--i-know` only on a dedicated test machine). To try it, install the `.deb` in an Ubuntu 24.04 VM and follow
+[Demo Mode](docs/setup/DEMO_MODE.md), which gives the tested QEMU/KVM steps.
+
 ### Guided setup
 
 For a step-by-step browser flow on the gateway laptop (or via the **Halo Gateway** desktop entry), run:

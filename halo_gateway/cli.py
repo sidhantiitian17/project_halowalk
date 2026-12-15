@@ -188,11 +188,33 @@ def cmd_demo(
     python_exe=sys.executable,
     environ=os.environ,
     exec_fn=os.execve,
+    vm_detect=None,
     **_,
 ):
     passthrough = list(args.args)
-    if "--dry-run" not in passthrough and "-h" not in passthrough and "--help" not in passthrough:
+    dry_or_help = "--dry-run" in passthrough or "-h" in passthrough or "--help" in passthrough
+    has_i_know = "--i-know" in passthrough
+    has_stages = any(arg == "--stages" or arg.startswith("--stages=") for arg in passthrough)
+
+    if not dry_or_help and not has_i_know:
+        detect = doctor._default_vm_detect if vm_detect is None else vm_detect
+        try:
+            in_vm = bool(detect())
+        except Exception:
+            in_vm = False
+        if not in_vm:
+            print("Demo Mode must run inside a virtual machine. See docs/setup/DEMO_MODE.md.", file=sys.stderr)
+            return 2
+
+    if not dry_or_help:
         root_check()
+
+    if not has_stages and "-h" not in passthrough and "--help" not in passthrough:
+        print(
+            "Running the full Demo Mode (S1, S2, S4, S6, S7; about 7-10 minutes). Use --stages S1:C3 for a quick run.",
+            flush=True,
+        )
+
     script = str(Path(repo_root) / "scripts/demo.sh")
     demo_env = dict(environ)
     if not demo_env.get("PYTHON"):

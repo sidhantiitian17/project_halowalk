@@ -329,6 +329,46 @@ def _check_python_runtime(import_check, repo_root):
     return _result("python_runtime", ok, "recommended", "; ".join(parts), " && ".join(hints))
 
 
+def _default_vm_detect():
+    try:
+        proc = subprocess.run(
+            ["systemd-detect-virt", "--vm"],
+            capture_output=True, text=True, timeout=2, check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    name = (proc.stdout or "").strip()
+    if proc.returncode == 0 and name and name != "none":
+        return name
+    return None
+
+
+def _check_virtualization(vm_detect):
+    try:
+        vm_name = vm_detect()
+    except Exception:
+        vm_name = None
+    if isinstance(vm_name, str) and vm_name.strip() and vm_name.strip() != "none":
+        return _result("virtualization", True, "recommended", f"virtual machine: {vm_name.strip()}")
+    return _result("virtualization", True, "recommended", "physical machine")
+
+
+def compute_demo_hint(verdict, in_vm):
+    """Return user-facing guidance for running Demo Mode based on verdict and virtualization."""
+    if in_vm:
+        return (
+            "This is a virtual machine: run `sudo halo-gateway demo` for Demo Mode "
+            "(live Wi-Fi gateway mode needs a physical laptop)."
+        )
+    if verdict == VERDICT_LIVE:
+        return "Demo Mode is also available inside an Ubuntu 24.04 VM: see docs/setup/DEMO_MODE.md."
+    return (
+        "Live mode is not possible on this laptop. "
+        "Demo Mode runs inside an Ubuntu 24.04 virtual machine: see docs/setup/DEMO_MODE.md."
+    )
+
+
 def compute_verdict(checks):
     """Compute LIVE_CAPABLE, DEMO_ONLY, or NOT_READY from doctor check results."""
     by_id = {check["id"]: check for check in checks}
@@ -354,10 +394,12 @@ def run_doctor(
     dns_lookup=None,
     radio_check=None,
     import_check=None,
+    vm_detect=None,
 ):
     """Run all read-only host readiness checks and return structured report with verdict and exit_code."""
     env = os.environ if environ is None else environ
     uplink_check, _kind, need_concurrency = _check_uplink(env, sysfs_net, route_lookup, link_lookup, dns_lookup)
+    vm_check = _check_virtualization(_default_vm_detect if vm_detect is None else vm_detect)
     checks = [
         _check_os(os_release_path),
         _check_modules(_default_module_exists if module_exists is None else module_exists),
@@ -367,11 +409,14 @@ def run_doctor(
         _check_radio(_default_radio_check if radio_check is None else radio_check, need_concurrency=need_concurrency),
         _check_ethernet(sysfs_net),
         _check_python_runtime(_default_import_check if import_check is None else import_check, repo_root),
+        vm_check,
     ]
     verdict = compute_verdict(checks)
+    in_vm = vm_check["detail"].startswith("virtual machine:")
     return {
         "verdict": verdict,
         "exit_code": VERDICT_EXIT[verdict],
+        "demo_hint": compute_demo_hint(verdict, in_vm),
         "checks": checks,
     }
 
@@ -388,4 +433,6 @@ def format_report(report):
     if hints:
         lines.extend(["", "Fix hints:", *hints])
     lines.extend(["", f"Verdict: {report['verdict']}"])
+    if report.get("demo_hint"):
+        lines.append(report["demo_hint"])
     return "\n".join(lines)

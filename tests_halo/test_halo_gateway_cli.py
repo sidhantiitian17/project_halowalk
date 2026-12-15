@@ -10,7 +10,7 @@ from halo_gateway import cli, doctor
 
 def _fake_doctor_kwargs(tmp_path, *, ubuntu=True, missing_mods=(), missing_cmds=(), nm=True,
                         ssid="VenueWiFi", routed=("wlo1",), radio_ok=True, ethernet=True,
-                        missing_pkgs=(), sentinel=True):
+                        missing_pkgs=(), sentinel=True, vm=None):
     tmp_path.mkdir(parents=True, exist_ok=True)
     os_release = tmp_path / "os-release"
     if ubuntu:
@@ -53,6 +53,7 @@ def _fake_doctor_kwargs(tmp_path, *, ubuntu=True, missing_mods=(), missing_cmds=
         "link_lookup": lambda _iface: link_text,
         "radio_check": radio_check,
         "import_check": lambda pkg: pkg not in set(missing_pkgs),
+        "vm_detect": lambda: vm,
     }
 
 
@@ -62,7 +63,7 @@ def test_doctor_live_capable_and_recommended_warnings(tmp_path):
     assert report["exit_code"] == 0
     assert [c["id"] for c in report["checks"]] == [
         "os", "kernel_modules", "commands", "network_manager",
-        "uplink", "radio_ap", "ethernet", "python_runtime",
+        "uplink", "radio_ap", "ethernet", "python_runtime", "virtualization",
     ]
     assert all(c["ok"] for c in report["checks"])
 
@@ -120,7 +121,7 @@ def test_doctor_cli_json_shape_and_exit_codes(capsys, tmp_path):
         code = cli.main(["doctor", "--json"], doctor_fn=lambda kw=_fake_doctor_kwargs(sub, **overrides): doctor.run_doctor(**kw))
         assert code == expected_code
         payload = json.loads(capsys.readouterr().out)
-        assert set(payload) == {"verdict", "exit_code", "checks"}
+        assert set(payload) == {"verdict", "exit_code", "demo_hint", "checks"}
         assert payload["verdict"] == expected_verdict
         assert payload["exit_code"] == expected_code
         for item in payload["checks"]:
@@ -432,6 +433,7 @@ def test_demo_wrapper_passes_args_and_gates_root(tmp_path):
         root_check=lambda: roots.append(True),
         repo_root=tmp_path,
         environ={"PATH": "/usr/bin", "PYTHON": "/custom/bin/python"},
+        vm_detect=lambda: "kvm",
         exec_fn=lambda path, argv, env: execs.append((path, argv, env)),
     )
     assert code == 0
@@ -490,3 +492,60 @@ def test_start_uplink_flag_and_change_list_for_ethernet(tmp_path):
     wifi_report = doctor.run_doctor(**_fake_doctor_kwargs(tmp_path / "cl_wifi"))
     wifi_changes = launcher.change_list(wifi_report)
     assert any("Wi-Fi uplink wlo1" in line for line in wifi_changes)
+
+
+def test_doctor_virtualization_check_and_demo_hint(tmp_path):
+    physical = doctor.run_doctor(**_fake_doctor_kwargs(tmp_path / "phys"))
+    vm_check = next(c for c in physical["checks"] if c["id"] == "virtualization")
+    assert vm_check["ok"] and vm_check["severity"] == "recommended"
+    assert vm_check["detail"] == "physical machine"
+    assert physical["verdict"] == "LIVE_CAPABLE"
+    assert "also available inside an Ubuntu 24.04 VM" in physical["demo_hint"]
+    assert "docs/setup/DEMO_MODE.md" in physical["demo_hint"]
+
+    demo_only = doctor.run_doctor(**_fake_doctor_kwargs(tmp_path / "demo", radio_ok=False))
+    assert demo_only["verdict"] == "DEMO_ONLY"
+    assert demo_only["demo_hint"].startswith("Live mode is not possible on this laptop.")
+
+    guest = doctor.run_doctor(**_fake_doctor_kwargs(tmp_path / "vm", radio_ok=False, vm="kvm"))
+    assert next(c for c in guest["checks"] if c["id"] == "virtualization")["detail"] == "virtual machine: kvm"
+    assert "This is a virtual machine" in guest["demo_hint"]
+    assert "sudo halo-gateway demo" in guest["demo_hint"]
+
+    text = doctor.format_report(demo_only)
+    assert text.splitlines()[-1] == demo_only["demo_hint"]
+    assert "Verdict: DEMO_ONLY" in text
+
+
+def test_doctor_virtualization_probe_failure_counts_as_physical(tmp_path):
+    kwargs = _fake_doctor_kwargs(tmp_path)
+    kwargs["vm_detect"] = lambda: (_ for _ in ()).throw(OSError("no systemd-detect-virt"))
+    report = doctor.run_doctor(**kwargs)
+    assert next(c for c in report["checks"] if c["id"] == "virtualization")["detail"] == "physical machine"
+
+
+def test_demo_refuses_on_physical_machine_before_root(tmp_path, capsys):
+    roots, execs = [], []
+    common = dict(root_check=lambda: roots.append(True), repo_root=tmp_path, environ={"PATH": "/usr/bin"},
+                  exec_fn=lambda path, argv, env: execs.append((path, argv, env)), vm_detect=lambda: None)
+
+    assert cli.main(["demo", "--stages", "S1:C3"], **common) == 2
+    assert "must run inside a virtual machine" in capsys.readouterr().err
+    assert not roots and not execs
+
+    assert cli.main(["demo", "--i-know", "--stages", "S1:C3"], **common) == 0
+    assert roots == [True]
+    assert execs[-1][1][1:] == ["--i-know", "--stages", "S1:C3"]
+
+    roots.clear()
+    assert cli.main(["demo", "--dry-run"], **common) == 0
+    assert not roots
+
+
+def test_demo_full_run_line_only_without_stages(tmp_path, capsys):
+    common = dict(root_check=lambda: None, repo_root=tmp_path, environ={"PATH": "/usr/bin"},
+                  exec_fn=lambda path, argv, env: None, vm_detect=lambda: "kvm")
+    cli.main(["demo"], **common)
+    assert "Running the full Demo Mode" in capsys.readouterr().out
+    cli.main(["demo", "--stages", "S1:C3"], **common)
+    assert "Running the full Demo Mode" not in capsys.readouterr().out
