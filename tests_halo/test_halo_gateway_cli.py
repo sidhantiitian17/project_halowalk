@@ -549,3 +549,16 @@ def test_demo_full_run_line_only_without_stages(tmp_path, capsys):
     assert "Running the full Demo Mode" in capsys.readouterr().out
     cli.main(["demo", "--stages", "S1:C3"], **common)
     assert "Running the full Demo Mode" not in capsys.readouterr().out
+
+
+def test_systemd_unit_receives_ipv6_and_probe_settings_and_approval_lists_ipv6(tmp_path):
+    """systemd-run starts the unit with a clean environment: options must be forwarded (live e2e found HALO_IPV6 lost)"""
+    from halo_gateway import launcher
+
+    env = {"HALO_IPV6": "on", "HALO_RTT_REFLECTORS": "1.1.1.1 9.9.9.9", "HALO_GATEWAY_MAX_S": "600"}
+    cmd = cli.build_systemd_run_cmd(tmp_path, "/opt/py", environ=env)
+    for key, value in env.items():
+        assert f"--setenv={key}={value}" in cmd
+    report = doctor.run_doctor(**_fake_doctor_kwargs(tmp_path / "v6"))
+    assert any("net.ipv6.conf.all.forwarding=1" in line for line in launcher.change_list(report, environ=env))
+    assert not any("IPv6" in line for line in launcher.change_list(report, environ={}))
