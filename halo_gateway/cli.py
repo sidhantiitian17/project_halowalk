@@ -180,12 +180,24 @@ def cmd_status(_args, *, ctl_dir=gateway.CTL, run_cmd=subprocess.run, **_):
     return 0
 
 
-def cmd_demo(args, *, root_check=common.root_only, repo_root=common.ROOT, exec_fn=os.execv, **_):
+def cmd_demo(
+    args,
+    *,
+    root_check=common.root_only,
+    repo_root=common.ROOT,
+    python_exe=sys.executable,
+    environ=os.environ,
+    exec_fn=os.execve,
+    **_,
+):
     passthrough = list(args.args)
     if "--dry-run" not in passthrough and "-h" not in passthrough and "--help" not in passthrough:
         root_check()
     script = str(Path(repo_root) / "scripts/demo.sh")
-    exec_fn(script, [script, *passthrough])
+    demo_env = dict(environ)
+    if not demo_env.get("PYTHON"):
+        demo_env["PYTHON"] = str(python_exe)
+    exec_fn(script, [script, *passthrough], demo_env)
     return 0
 
 

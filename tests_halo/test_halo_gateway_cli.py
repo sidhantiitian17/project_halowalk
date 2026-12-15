@@ -390,6 +390,8 @@ def test_status_reads_unit_state_and_control_files(tmp_path, capsys):
 
 
 def test_demo_wrapper_passes_args_and_gates_root(tmp_path):
+    import sys
+
     execs = []
     roots = []
 
@@ -397,33 +399,48 @@ def test_demo_wrapper_passes_args_and_gates_root(tmp_path):
         ["demo", "--dry-run", "--stages", "S1:C3"],
         root_check=lambda: roots.append(True),
         repo_root=tmp_path,
-        exec_fn=lambda path, argv: execs.append((path, argv)),
+        environ={"PATH": "/usr/bin"},
+        exec_fn=lambda path, argv, env: execs.append((path, argv, env)),
     )
     assert code == 0
     assert not roots
-    assert execs == [(str(tmp_path / "scripts/demo.sh"), [str(tmp_path / "scripts/demo.sh"), "--dry-run", "--stages", "S1:C3"])]
+    assert execs == [(
+        str(tmp_path / "scripts/demo.sh"),
+        [str(tmp_path / "scripts/demo.sh"), "--dry-run", "--stages", "S1:C3"],
+        {"PATH": "/usr/bin", "PYTHON": sys.executable},
+    )]
 
     execs.clear()
     code = cli.main(
         ["demo", "--help"],
         root_check=lambda: roots.append(True),
         repo_root=tmp_path,
-        exec_fn=lambda path, argv: execs.append((path, argv)),
+        environ={"PATH": "/usr/bin"},
+        exec_fn=lambda path, argv, env: execs.append((path, argv, env)),
     )
     assert code == 0
     assert not roots
-    assert execs == [(str(tmp_path / "scripts/demo.sh"), [str(tmp_path / "scripts/demo.sh"), "--help"])]
+    assert execs == [(
+        str(tmp_path / "scripts/demo.sh"),
+        [str(tmp_path / "scripts/demo.sh"), "--help"],
+        {"PATH": "/usr/bin", "PYTHON": sys.executable},
+    )]
 
     execs.clear()
     code = cli.main(
         ["demo", "--stages", "S1:C3"],
         root_check=lambda: roots.append(True),
         repo_root=tmp_path,
-        exec_fn=lambda path, argv: execs.append((path, argv)),
+        environ={"PATH": "/usr/bin", "PYTHON": "/custom/bin/python"},
+        exec_fn=lambda path, argv, env: execs.append((path, argv, env)),
     )
     assert code == 0
     assert roots == [True]
-    assert execs == [(str(tmp_path / "scripts/demo.sh"), [str(tmp_path / "scripts/demo.sh"), "--stages", "S1:C3"])]
+    assert execs == [(
+        str(tmp_path / "scripts/demo.sh"),
+        [str(tmp_path / "scripts/demo.sh"), "--stages", "S1:C3"],
+        {"PATH": "/usr/bin", "PYTHON": "/custom/bin/python"},
+    )]
 
 
 def test_doctor_ethernet_uplink_live_and_demo_verdicts(tmp_path):
