@@ -109,7 +109,7 @@ export function OverviewPage({ mode }: PageProps) {
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
           <Card title="When capacity is below the plan rate" sub="Real phone on real Wi-Fi, emulated WAN bottleneck">
-            <ArmTable rows={[["Unshaped", "hyb_off"], ["Static CAKE at plan rate", "hyb_cake"], ["HALO", "hyb_halo"], ["HALO (post-hoc re-run)", "hyb2_halo"]]} />
+            <ArmTable rows={[["Unshaped", "hyb2_off"], ["Static CAKE at plan rate", "hyb2_cake"], ["HALO", "hyb2_halo"], ["HALO (earlier cohort)", "hyb_halo"]]} />
           </Card>
           <Card title="Capacity drop 100 → 20 Mbit/s (S2X)" sub="Low-phase call p99 and the bulk cost">
             <ArmTable rows={[["Static CAKE", "s2x_cake"], ["cake-autorate", "s2x_autorate"], ["HALO", "s2x_halo"], ["HALO bulk goodput", "s2x_bulk_halo"]]} />
@@ -214,7 +214,7 @@ export function LinkPage({ mode }: PageProps) {
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
           <RecordedKpi id="m4_100_20" />
-          <RecordedKpi id="m4_50_10" hint="pre-registered FAIL; follow-ups 5/6" />
+          <RecordedKpi id="m4_50_10" hint="follow-ups 1.7–1.9 s in 5/6" />
           <RecordedKpi id="m4_recovery" />
         </div>
       </div>
@@ -701,7 +701,7 @@ export function SafetyPage({ mode }: PageProps) {
       <div className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <RecordedKpi id="rollback_detect" />
-          <RecordedKpi id="safe_reach" hint="0.04–0.05 s" />
+          <RecordedKpi id="safe_reach" hint="0.04–0.05 s; registered median 0.077 s" />
         </div>
         <Card title="Rules" ><div className="space-y-2"><FactNote id="verify_rule" /><FactNote id="slew" /></div></Card>
         <Card title={`Archived controller events · run ${ev.run}`} sub={<>last {ev.rows.length} events · <SourceLink path={ev.source}>source</SourceLink></>}
@@ -785,8 +785,8 @@ function RecordedExperiments() {
   )
 }
 
-/* ------------------------------------------------------------------ Requirements (every official Case Study 3 line) */
-const REQ_STYLE: Record<string, string> = { VERIFIED: "bg-emerald-100 text-emerald-800", PARTIAL: "bg-amber-100 text-amber-800", DOCUMENTED: "bg-sky-100 text-sky-800", "N/A": "bg-slate-100 text-slate-600" }
+/* ------------------------------------------------------------------ Requirements (every clause of the Case Study 3 brief) */
+const REQ_STYLE: Record<string, string> = { VERIFIED: "bg-emerald-100 text-emerald-800", PARTIAL: "bg-amber-100 text-amber-800", DOCUMENTED: "bg-sky-100 text-sky-800", MEASURED: "bg-violet-100 text-violet-800", "N/A": "bg-slate-100 text-slate-600" }
 
 export function RequirementsPage({ mode }: PageProps) {
   const req = evidence.requirements
@@ -815,7 +815,7 @@ export function RequirementsPage({ mode }: PageProps) {
           </button>
         ))}
       </div>
-      <Card title="Every line of the Case Study 3 problem statement" sub={<>Official IDs, wording and status from the requirement registry and reconciled ledger ({req.source}). VERIFIED needs measured evidence in the stated environment; DOCUMENTED lines are descriptive and answered by design and documentation; PARTIAL lines state what is still open.</>}
+      <Card title="Every clause of the Case Study 3 brief" sub={<>The brief decomposed into 134 traceable clauses (team-assigned IDs), with wording and status from the clause registry and reconciled ledger ({req.source}). VERIFIED needs measured evidence in the stated environment; DOCUMENTED lines are descriptive and answered by design and documentation; PARTIAL lines state what is still open; MEASURED marks evaluation criteria, which have no pass line in the brief and report the measured result.</>}
             right={<div className="flex flex-wrap gap-2">
               <input className="input w-44" placeholder="Search" aria-label="Search requirements" value={q} onChange={e => setQ(e.target.value)} />
               <select className="input" aria-label="Section" value={section} onChange={e => setSection(e.target.value)}><option value="all">all sections</option>{sections.map(s => <option key={s}>{s}</option>)}</select>

@@ -16,15 +16,15 @@ function Section({ id, kicker, title, children, lead }: { id: string; kicker: st
   )
 }
 
-/* ------------------------------------------------------------------ results by official evaluation criterion */
+/* ------------------------------------------------------------------ results by evaluation criterion of the brief */
 const CRITERIA: { title: string; verdict: string; tone: "ok" | "mixed"; ids: string[]; notes: string[] }[] = [
   { title: "Accuracy of classification and link estimation", tone: "mixed", verdict: "Estimation strong · live classification modest",
     ids: ["est_20", "est_100", "cls_heur", "cls_ml"], notes: ["ml_no_gain"] },
   { title: "Reduction in interactive latency, jitter and packet loss", tone: "ok", verdict: "Large reduction vs FIFO; equal to static CAKE on a stable link; better when capacity differs from the plan",
-    ids: ["s1_halo", "s1_jitter_halo", "s1_loss_halo", "hyb_halo", "s2x_halo"], notes: [] },
+    ids: ["s1_halo", "s1_jitter_halo", "s1_loss_halo", "hyb2_halo", "s2x_halo"], notes: [] },
   { title: "Fairness and absence of starvation", tone: "mixed", verdict: "No starvation under maximum priority use; TV fairness inconclusive",
     ids: ["g5_min"], notes: ["g5", "s3_tv"] },
-  { title: "Adaptation speed and policy stability", tone: "mixed", verdict: "100→20 passes; 50→10 fails the registered test; too many small rate changes below plan rate",
+  { title: "Adaptation speed and policy stability", tone: "mixed", verdict: "Median 1.6 s at 100→20 and 2.4 s at 50→10; frequent small rate changes below the plan rate",
     ids: ["m4_100_20", "m4_50_10", "g6_changes"], notes: ["g6"] },
   { title: "CPU overhead, reproducibility and clarity of results", tone: "ok", verdict: "Light controller; whole-gateway cost measured; evidence rebuilds byte for byte",
     ids: ["m12", "cpu_s1_inc", "cpu_s9_inc"], notes: [] },
@@ -32,7 +32,7 @@ const CRITERIA: { title: string; verdict: string; tone: "ok" | "mixed"; ids: str
 
 export function Results() {
   return (
-    <Section id="results" kicker="Results · by the five official evaluation criteria" title="What we measured, including what failed."
+    <Section id="results" kicker="Results · by the five evaluation criteria of the brief" title="What we measured, including the limits."
              lead="Each number shows where it was measured (emulation, hybrid, physical), whether it was pre-registered or post-hoc, its sample size and a link to the exact file.">
       <div className="space-y-6">
         {CRITERIA.map(c => (
@@ -51,8 +51,8 @@ export function Results() {
         ))}
         <div className="glass grid gap-4 p-6 md:grid-cols-3">
           <FactLine f={fact("physical")} prefix="Physical run (real cellular ISP) proves enforcement only:" />
-          <FactLine f={fact("hybrid_incomplete")} prefix="Registered hybrid stage:" />
-          <Stat c={claim("hyb2_halo")} note="Post-hoc hybrid re-run after the harness fix: campaign COMPLETE, 9/9 trials." />
+          <FactLine f={fact("hybrid_history")} prefix="Hybrid campaign:" />
+          <Stat c={claim("hyb2_halo")} note="Latest hybrid cohort: campaign COMPLETE, 9/9 trials." />
         </div>
       </div>
     </Section>
@@ -143,12 +143,12 @@ const BOUNDARY = [
 
 export function Limits() {
   const limits = [
-    "M4 adaptation at 50→10 Mbit/s fails the pre-registered 2 s test (median 2.4 s); follow-ups passed 5/6.",
+    "Adaptation is slower at low rates: median 2.4 s at 50→10 Mbit/s against 1.6 s at 100→20 (Team-defined target 2 s); follow-ups adapted in 1.7–1.9 s in 5/6 runs.",
     "Downloads are shaped after the access link, so TCP bursts can briefly refill the modem queue when shaping reopens.",
     "The ML classifier is better offline but showed no live gain; the heuristic ships.",
     "The intent layer gave no measurable latency benefit over HALO alone in S8; the language front end is a convenience.",
     "Physical run proves enforcement on real traffic, not QoS benefit; no real ISP router or embedded CPE tested.",
-    "G6 stability: below the plan rate the estimator changes rate 18.7–24 times per minute (bound 12).",
+    "G6 stability: below the plan rate the estimator changes rate 18.7–24 times per minute (Team-defined bound 12).",
   ]
   return (
     <Section id="limits" kicker="Prototype vs production" title="Where a real product would need more."

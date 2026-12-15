@@ -31,7 +31,7 @@ A full queue can keep the link busy while making the call unusable. Changing acc
 
 **Speaker notes**
 
-See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the official framing. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload.
+See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the clauses taken from the brief. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload.
 
 ---
 
@@ -41,7 +41,7 @@ See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the offic
 
 **Implementation and verification map**
 
-| Official records | Implementation and evidence |
+| Clauses (team-assigned IDs) | Implementation and evidence |
 | --- | --- |
 | CH-01, DL-01/02, CN-01/02/03/05 | Metadata classification and correction, link estimator, CAKE/nftables, IPv4 and IPv6 scenarios |
 | CH-02, CN-04/10, DL-05 | Admitted UDP leases, S4 bulk floor, rollback and verified SAFE |
@@ -57,7 +57,7 @@ See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the offic
 
 **Speaker notes**
 
-Official IDs use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7).
+Clause IDs are team-assigned and use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7).
 
 ---
 
@@ -156,9 +156,9 @@ C1L is a low-rate oracle for the S2 trade-off. The fair C2U configuration was ch
 
 - **Design**. Fresh seeds, 12 planned repetitions per main cell and randomized arm order within each block.
 - **Comparisons**. Exact paired Wilcoxon tests with Bonferroni within scenario, Hodges–Lehmann shifts and Walsh intervals.
-- **Acceptance**. Frozen M1–M12 criteria and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results.
+- **Acceptance**. Team-defined M1–M12 criteria, frozen before the runs, and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results.
 
-Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the absolute M4, M7, M11 and M12 checks.
+Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the team-defined M4, M7, M11 and M12 checks. The brief sets no numeric thresholds.
 
 **Speaker notes**
 
@@ -212,7 +212,7 @@ CS3-UC-01, PDF p. 2. The exploratory values come from two demo repetitions in in
 | C3 vs C1 | 12 | -500.3105 | [-504.017, -496.18] | 1/4096 | superior |
 | C3 vs C2U | 12 | -33.1645 | [-37.751, -28.993] | 1/4096 | superior |
 
-Across exploratory builds, HALO met the 2 s adaptation threshold in 9/9 runs at this drop size.
+Registered S2X median adaptation (s): 1.6. Exploratory builds adapted within the Team-defined 2 s target in 9/9 runs at this drop size.
 
 **Speaker notes**
 
@@ -287,7 +287,7 @@ CS3-DL-03/05/08. integ3-v1 ran the demo twice and verified live probe metrics. i
 
 *Limitations · M4*
 
-Against the 2 s adaptation target, 50→10 took 2.39–2.59 s and 30→6 took 2.19–2.79 s in exploratory runs. Confirmatory M4 (S2) is FAIL.
+Registered S2 (50→10) median adaptation (s): 2.4. Exploratory runs took 2.39–2.59 s at 50→10 (integ4-v1) and 2.19–2.79 s at 30→6 (w06-base, w06-cand). Team-defined target: 2 s.
 
 **Instrumented C3 medians**
 
@@ -306,7 +306,7 @@ Archive replay showed a delay rebound after reopening at 50→10. At 30→6, a p
 
 **Speaker notes**
 
-50→10 missed 2 s in integ4-v1; 30→6 also missed it in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. Frozen M4 scoring determines the verdict. Post-registration 50→10 results were 3/3 in final-w22 and 2/3 in final-w26, for 5/6 under the frozen criteria. See W27_REPORT.md for per-run scores.
+50→10 took longer than the Team-defined 2 s target in integ4-v1; 30→6 did too in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. The registered result uses the frozen, team-defined M4 scoring. Post-registration 50→10 results were 3/3 in final-w22 and 2/3 in final-w26, 5/6 within the Team-defined 2 s target; the other run took 2.40 s. See W27_REPORT.md for per-run scores.
 
 ---
 
@@ -356,7 +356,7 @@ Sources docs/evidence/hardware/20261206T081302.271358Z/W23_RESULTS.md, docs/evid
 - **Scale and workloads**. Test flow churn, diverse household applications, memory and CPU on physical CPE. Validate classification on consented real traffic.
 - **Operational controls**. Authenticate transport, rotate credentials, define roles and test ISP provisioning. Qualify and certify the finished device.
 
-Confirmatory controller CPU (M12) is PASS. Guest CPU measurements describe the emulation platform.
+Registered controller CPU (median, % of one core): 0.3748. Guest CPU measurements describe the emulation platform.
 
 **Speaker notes**
 

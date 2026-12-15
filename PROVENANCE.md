@@ -1,6 +1,6 @@
 # Submission provenance
 
-The implementation comes from the annotated Codebase tag `v4-submission`, which resolves to commit `f0749ea06d567d5335a787ddba547a3f2d8155bc`. The export used `git archive` and selected tracked paths. The six frozen directories preserve every tagged file byte for byte. Three upstream cake-autorate illustrations were added from the separate local upstream clone at `495038fd673a2146be08c2c4b76f77125c3c274b` to restore the vendored README’s image links. [File manifest](provenance/manifest.json) · [Consolidation report](W29_REPORT.md)
+The implementation comes from the annotated Codebase tag `v4-submission`, which resolves to commit `f0749ea06d567d5335a787ddba547a3f2d8155bc`. The export used `git archive` and selected tracked paths. The export copied the six frozen directories byte for byte; later changes are listed under [Deviations](#deviations-from-v4-submission-f0749ea). Three upstream cake-autorate illustrations were added from the separate local upstream clone at `495038fd673a2146be08c2c4b76f77125c3c274b` to restore the vendored README’s image links. [File manifest](provenance/manifest.json)
 
 The manifest identifies each shipped file by its repository-relative path, source path, source commit when applicable, and SHA-256. The workspace-relative prefix `halowalk/` locates campaign, memory and visualizer sources. `W29 consolidation` identifies original consolidation files. Retained reports and docs can differ from their source bytes because of redaction, citation relocation and historical labeling. The manifest hashes the packaged bytes. Its self-entry hashes the canonical JSON with that entry’s `sha256` field omitted, as described in the entry.
 
@@ -22,8 +22,16 @@ The manifest identifies each shipped file by its repository-relative path, sourc
 
 ## Deviations from `v4-submission` (`f0749ea`)
 
-The HALO product code (`halo/`) and the frozen analysis (`analysis/analyze.py`, `analysis/stats_core.py`) are byte-identical to the tag.
-These files differ, each change approved by the project owner on 2026-12-06 for the standalone submission:
+The frozen analysis (`analysis/analyze.py`, `analysis/stats_core.py`) is byte-identical to the tag.
+
+The HALO product code (`halo/`) was refined after the registered runs. `halo/api.py`, `classifier.py`, `controller.py`,
+`csrc/sentinel.c`, `dashboard_metrics.py`, `enforcer.py`, `estimator.py`, `gen.py`, `owner.py` and `policy.py` differ from
+the tag, and `halo/dashboard.html` was replaced by the `ui/` build served from `halo/ui_dist/`. The registered results
+come from the tagged code; results on the current code are reported separately in
+[FINAL_REPORT §6A](FINAL_REPORT.md#6a-results-on-the-final-code-post-registration). The manifest marks these files
+`modified_after_export`.
+
+These files also differ, each change approved by the project owner on 2026-12-06 to remove personal details:
 
 | File | Change | Reason |
 | --- | --- | --- |
@@ -34,6 +42,7 @@ These files differ, each change approved by the project owner on 2026-12-06 for 
 | `.env.example` | adds fictitious `HALO_VENUE_SSID=Example-Venue-5G`, `HALO_PHONE_USER=u0_a000` | documents the new variables |
 | `docs/setup/SETUP.md` | hardware commands pass the two variables | documents the new variables |
 | `tests_halo/test_hw_w23.py` | the tether-churn fixture's real carrier IPv6 prefix replaced by the documentation prefix `2001:db8:2441:3234::/64`; an autouse fixture supplies a fictitious venue SSID | remove public network addresses; the test logic is prefix-independent |
+| `analysis/evidence_trace.py`, `analysis/plans/documented_audit.json` | the license-audit path is `docs/audits/LICENSE_AUDIT.md` (the root stub was removed) | the replay uses the frozen-inputs copy, so the evidence digests are unchanged |
 | `research/design.md`, `research/requirements/requirements.json` | the earlier deck's file name (`.pptx`, not shipped) is written as plain text | the file name tripped the entropy scanner; requirement wording and IDs are unchanged |
 
 Measured results in the evidence were produced by the tagged harness; the changes above do not alter harness behaviour once the
@@ -67,3 +76,29 @@ Counts are substitutions in copied text, before citation relocation. The manifes
 Private rig addresses and generic hardware descriptions remain where needed to interpret test topology. The reports retain common infrastructure probe addresses, such as the resolver used in hardware measurements. The requested public subscriber ranges had zero matches in the selected text.
 
 The frozen files still contain a venue SSID in `hw/wifi_ap.py:31` and the Termux account identifier in `hw/run.py:70` and `tests_halo/test_hw.py:1187`. The SSID is in the frozen Wi-Fi guard, and the account name appears in historical hardware usage text and the matching test. These were recorded separately from substitutions to preserve the required frozen bytes. The retained MAC fixtures and upstream author credits also remain byte-identical. The frozen files contain alternate local home path examples in `analysis/analyze.py` and `scenarios/batch.sh`.
+
+## Test-suite history
+
+The README and FINAL_REPORT give only the current unit-suite result. Earlier recorded runs, oldest first:
+
+| Run | Revision | Result |
+| --- | --- | --- |
+| W24 integrated KVM guest | `7836872` | 649 passed, 2 xfailed ([log](docs/evidence/hardware/final-w24u-unit.txt)) |
+| `v4-submission` host re-run (2026-12-07) | `f0749ea` | 661 passed, 17 skipped, 1 xfailed ([log](docs/evidence/polish/v4-unit-host.txt)) |
+| W26 KVM guest | `a124901` | 667 passed, 2 xfailed ([W27](experiments/w27/W27_REPORT.md)) |
+| fix-w34 KVM guest | `adaa3f1` | 740 passed ([post-hoc runs](experiments/vm-post-hoc/README.md)) |
+| Host run, intent-layer work | — | 875 passed, 1 skipped, 1 xfailed |
+| Host run at the post-hoc merge (2026-12-07) | `340bf57` | 880 passed, 1 skipped, 1 xfailed |
+| Coverage run | — | 1028 passed, 1 skipped, 1 xfailed ([coverage](docs/evidence/coverage/README.md)) |
+| Fresh clone (2026-12-08) | `313ffd4` | 1078 passed, 1 skipped, 1 xfailed |
+| Host run (2026-12-15) | `9116684` | 1176 passed, 1 skipped, 1 xfailed |
+| Host run after removing the legacy-model test and fixing the F5 rollback report (2026-12-15) | working tree | 1177 passed |
+| Host run after removing the v1 demo-runner hygiene test (2026-12-15) | working tree | 1176 passed |
+
+The suite grew as features and regression tests were added; no earlier run is a measurement of the current tree.
+
+## Path redaction (2026-12-15)
+
+`docs/evidence/{g4-correction,g5-starvation,g6-stability}/score.json` and `docs/evidence/live-gateway-20261212/gateway.log`
+had the local home directory replaced by `$HOME/` in recorded run paths. Values and results are unchanged; none of these
+files is covered by `docs/evidence/DIGESTS.sha256`.

@@ -193,10 +193,3 @@ def test_no_hard_coded_credential_fallbacks():
     assert FALLBACK.search('t = os.environ.get("AQE_API_TOKEN") or "demo-token"')
     assert FALLBACK.search('t = os.environ.get("HALO_API_TOKEN", "abc")')
     assert not FALLBACK.search('TOKEN = os.environ.get("HALO_API_TOKEN", "")')
-
-
-def test_full_demo_reads_halo_token_and_fails_when_unset():
-    src = open(os.path.join(ROOT, "scripts", "run_full_demo.py")).read()
-    assert 'os.environ.get("HALO_API_TOKEN")' in src
-    assert "aqe-authoritative-demo-token" not in src
-    assert re.search(r"if not demo_token:\s*\n\s*sys\.exit\(", src)

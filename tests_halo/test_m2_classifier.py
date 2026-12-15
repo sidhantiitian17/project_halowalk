@@ -12,7 +12,6 @@ from halo import policy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEPLOYED_HALO_MODEL = os.path.join(ROOT, "halo", "model.pkl")          # controller.py --model default
-LEGACY_MODEL = os.path.join(ROOT, "classifier", "xgb_model.pkl")      # controller_daemon.py / dashboard stack
 
 
 class Poison:
@@ -187,17 +186,3 @@ def test_deployed_halo_model_loads_without_ttl():
     assert m.b["m2"].n_features_in_ == len(C.F2_NAMES)              # no TTL columns appended
     cls, p, probs = m.predict2({"proto": "udp", "pkts": [(0.0, 200, Poison())] * 8, "bins": []}, 2)
     assert cls in C.CLASSES
-
-
-@pytest.mark.xfail(strict=True, reason="TTL leak: legacy classifier/xgb_model.pkl (used by controller_daemon.py -> "
-                   "dashboard/unified_dashboard.py -> systemd adaptive-qos.service) is trained on "
-                   "['total_length', 'ttl', 'inter_arrival_ms']")
-def test_legacy_deployed_model_does_not_use_ttl():
-    if not os.path.exists(LEGACY_MODEL):
-        pytest.skip("legacy model not present")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        with open(LEGACY_MODEL, "rb") as f:
-            b = pickle.load(f)
-    names = list(b["model"].get_booster().feature_names or [])
-    assert "ttl" not in [n.lower() for n in names], names

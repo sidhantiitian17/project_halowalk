@@ -20,7 +20,7 @@ const SCENARIOS = {
   },
   hybrid: {
     title: "Real capacity below the plan rate (real phone, real Wi-Fi)",
-    claims: { fifo: "hyb_off", cake: "hyb_cake", halo: "hyb_halo" } as Record<Arm, string>,
+    claims: { fifo: "hyb2_off", cake: "hyb2_cake", halo: "hyb2_halo" } as Record<Arm, string>,
     queueAt: { fifo: "modem", cake: "modem", halo: "gateway" } as Record<Arm, "modem" | "gateway">,
     note: "Static CAKE was set at the 20 Mbit/s plan rate but the path delivered about 10 Mbit/s, so the queue stayed in front of the gateway. HALO estimated the real capacity and shaped just below it.",
   },
@@ -276,7 +276,7 @@ export function CapacityReplay() {
       </svg>
       <p className="mt-2 text-[12px] text-white/45">
         {rates.rows.length} archived rate changes. Below the plan rate the estimator keeps probing (the small saw-tooth): that is why the
-        post-hoc stability test G6 failed its changes-per-minute bound. The 50 Mbit/s phases sit at the plan cap.
+        post-hoc stability test G6 did not meet its team-defined changes-per-minute bound. The 50 Mbit/s phases sit at the plan cap.
       </p>
     </div>
   )

@@ -236,7 +236,7 @@ def build_slides(e):
                 "in 1.525–1.527 s and kill to SAFE in 0.048–0.054 s. See the raw citations in the evidence report."
                 if w26 else "")
     m4_followup = (" Post-registration 50→10 results were 3/3 in final-w22 and 2/3 in final-w26, "
-                   "for 5/6 under the frozen criteria. See W27_REPORT.md for per-run scores."
+                   "5/6 within the Team-defined 2 s target; the other run took 2.40 s. See W27_REPORT.md for per-run scores."
                    if w26 and vm else vm_followup)
     hardware = [mapping(e.validation.get(key)) for key in ("physical", "hybrid")]
     hardware_slides = ()
@@ -264,9 +264,9 @@ def build_slides(e):
                 ("Downloads, updates and backups", "Elastic traffic can use spare capacity and should keep making progress under load."),
             )),
             "A full queue can keep the link busy while making the call unusable. Changing access capacity makes a fixed shaper rate drift from the real bottleneck.",
-        ), "See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the official framing. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload."),
+        ), "See CS3-BG-01 through BG-06, CS3-CH-01 and CS3-UC-01 through UC-03 for the clauses taken from the brief. The rig exercises generated calls, gaming, TVs and downloads. See the evidence report for coverage of voice, software updates, cloud backup and the composite household workload."),
         Slide("Requirements", "From PDF requirements to evidence", (
-            Table("Implementation and verification map", ("Official records", "Implementation and evidence"), (
+            Table("Implementation and verification map", ("Clauses (team-assigned IDs)", "Implementation and evidence"), (
                 ("CH-01, DL-01/02, CN-01/02/03/05", "Metadata classification and correction, link estimator, CAKE/nftables, IPv4 and IPv6 scenarios"),
                 ("CH-02, CN-04/10, DL-05", "Admitted UDP leases, S4 bulk floor, rollback and verified SAFE"),
                 ("CH-03/04, DL-06", "Independent modules with documented interfaces, state transitions and failure handling"),
@@ -274,7 +274,7 @@ def build_slides(e):
                 ("CH-05", "Heuristic and optional ML path. The heuristic is the live C3 arm."),
             )),
             e.trace_table(),
-        ), "Official IDs use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7)."),
+        ), "Clause IDs are team-assigned and use the CS3 prefix. PDF modality distinguishes mandatory constraints, illustrative use cases and evaluation criteria. See docs/evidence/EVIDENCE.md for per-record implementation, modality and evidence status. NAT and routed IPv4 were exercised in integ-v1 and safe-integ1. IPv6 was exercised in integ3-v1 (S7)."),
         Slide("Architecture", "From household devices to decision and evidence", (
             "LAN devices → Gateway → Emulated modem and ISP → WAN services and probe reflectors",
             Cards((
@@ -324,9 +324,9 @@ def build_slides(e):
             Cards((
                 ("Design", "Fresh seeds, 12 planned repetitions per main cell and randomized arm order within each block."),
                 ("Comparisons", "Exact paired Wilcoxon tests with Bonferroni within scenario, Hodges–Lehmann shifts and Walsh intervals."),
-                ("Acceptance", "Frozen M1–M12 criteria and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results."),
+                ("Acceptance", "Team-defined M1–M12 criteria, frozen before the runs, and exact sign-test median intervals. Publish invalid and missing runs and retain adverse and inconclusive results."),
             )),
-            "Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the absolute M4, M7, M11 and M12 checks.",
+            "Primary questions cover S1 call delay, S2X post-drop delay and bulk goodput, S3 gaming and TV fairness, and the team-defined M4, M7, M11 and M12 checks. The brief sets no numeric thresholds.",
         ), "See .orchestra/runs/impl/confirm/PREREG.md and confirm_v2.json. Pair only matching repetitions and seeds. The scorer withholds decisions when planned blocks are incomplete. M2 retains its registered Mann–Whitney/Holm rule. " + confirm),
         Slide("UC-01 · S1", "A download starts during a call", (
             e.results("S1", ("C0", "C1", "C3"), (call, bulk)),
@@ -336,7 +336,7 @@ def build_slides(e):
         Slide("UC-02 · S2X", "Access capacity drops from 100 to 20 Mbit/s", (
             e.results("S2X", ("C1", "C2U", "C3"), (drop, bulk, ("t_adapt_s", "Adaptation (s)"))),
             e.paired("S2X", ("C1", "C2U"), drop[0]),
-            "Across exploratory builds, HALO met the 2 s adaptation threshold in 9/9 runs at this drop size.",
+            f"Registered S2X median adaptation (s): {e.acceptance_median('M4', 'S2X', 't_adapt_s')}. Exploratory builds adapted within the Team-defined 2 s target in 9/9 runs at this drop size.",
         ), "CS3-UC-02, PDF p. 2. Exploratory runs include integ-v1, w01-cand2 and w06-cand. W06 was an experimental branch. Low-phase added call p99 covers the step-down phase. Bulk goodput is for the full transfer. The 100→20 illustration uses S2X and the 50→10 M4 check uses S2. " + confirm),
         Slide("UC-03 · S3", "Three streaming TVs share a link with gaming", (
             e.results("S3", ("C1", "C3"), (game, fairness)),
@@ -363,10 +363,10 @@ def build_slides(e):
             "Open /ui from the rig LAN and load metrics with the API bearer token. The full demo exercises S1, S2, S4, S6 and IPv6 S7.",
         ), "CS3-DL-03/05/08. integ3-v1 ran the demo twice and verified live probe metrics. integ4-v1 verified that fairness populated after devices accumulated traffic. The dashboard fairness and S3 demand-normalized TV fairness measure different quantities."),
         Slide("Limitations · M4", "Frozen adaptation results on smaller links", (
-            f"Against the 2 s adaptation target, 50→10 took 2.39–2.59 s and 30→6 took 2.19–2.79 s in exploratory runs. Confirmatory M4 (S2) is {e.verdict('M4', 'S2')}.",
+            f"Registered S2 (50→10) median adaptation (s): {e.acceptance_median('M4', 'S2', 't_adapt_s')}. Exploratory runs took 2.39–2.59 s at 50→10 (integ4-v1) and 2.19–2.79 s at 30→6 (w06-base, w06-cand). Team-defined target: 2 s.",
             e.decomposition(),
             "Archive replay showed a delay rebound after reopening at 50→10. At 30→6, a physical drain limit was plausible. Instrumented queue samples test that explanation.",
-        ), "50→10 missed 2 s in integ4-v1; 30→6 also missed it in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. Frozen M4 scoring determines the verdict." + m4_followup),
+        ), "50→10 took longer than the Team-defined 2 s target in integ4-v1; 30→6 did too in w06-base and w06-cand. Archive replay found 0.28–0.34 s detection and about 0.10 s vote-to-cut. At 50→10, renewed delay after reopen supports a controller contribution. At 30→6, a physical drain limit was plausible and archive modem occupancy was unavailable because the sampler could not parse the output. Instrumented run m4diag1 tests that hypothesis. The optimistic zero-new-inflow full-drain model includes observed detection time and inherited backlog divided by the new link rate. Its residual includes everything outside the model, including ongoing arrivals and the latency window. The registered result uses the frozen, team-defined M4 scoring." + m4_followup),
         Slide("Limitations · trade-offs", "Traffic onset and bulk goodput still matter", (
             "With 32 simultaneous TCP slow starts, whole-call p99 reached 201–207 ms on static CAKE and 205–206 ms on HALO. The modem buffer sits ahead of the gateway’s download shaper.",
             Table("Exploratory 50→10 S2 trade-off", ("Arm", "Whole-transfer bulk (Mbit/s)", "Low-phase added call p99 (ms)"), (
@@ -384,7 +384,7 @@ def build_slides(e):
                 ("Scale and workloads", "Test flow churn, diverse household applications, memory and CPU on physical CPE. Validate classification on consented real traffic."),
                 ("Operational controls", "Authenticate transport, rotate credentials, define roles and test ISP provisioning. Qualify and certify the finished device."),
             )),
-            f"Confirmatory controller CPU (M12) is {e.verdict('M12', 'CPU')}. Guest CPU measurements describe the emulation platform.",
+            f"Registered controller CPU (median, % of one core): {e.acceptance_median('M12', 'CPU', 'cpu_pct_of_core')}. Guest CPU measurements describe the emulation platform.",
         ), "CS3-BG-06, CS3-CN-08 and CS3-DL-09. See docs/LIMITATIONS.md. The earlier integ-v1 exploratory measurement was 0.27% of one core across two guest runs. " + confirm),
         Slide("Reproduce", "Run the demo, score the evidence, rebuild the deck", (
             "Follow docs/SETUP.md for prerequisites, versions and kernel checks. Preview the demo locally and run the live command as root in a disposable Linux guest.",

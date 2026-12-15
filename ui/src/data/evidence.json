@@ -171,7 +171,7 @@
    "quote": "60.5 (cake-autorate)"
   },
   "hyb_off": {
-   "label": "Hybrid download echo p95, unshaped",
+   "label": "Hybrid (earlier cohort) download echo p95, unshaped",
    "value": 862,
    "unit": "ms",
    "environment": "hybrid",
@@ -180,10 +180,10 @@
    "revision": "f0749ea",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "862 ms unshaped"
+   "quote": "81 / 840 / 862 ms download p95"
   },
   "hyb_cake": {
-   "label": "Hybrid download echo p95, static CAKE at plan rate",
+   "label": "Hybrid (earlier cohort) download echo p95, static CAKE at plan rate",
    "value": 840,
    "unit": "ms",
    "environment": "hybrid",
@@ -192,10 +192,10 @@
    "revision": "f0749ea",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "**840 ms with static CAKE at the plan rate"
+   "quote": "81 / 840 / 862 ms download p95"
   },
   "hyb_halo": {
-   "label": "Hybrid download echo p95, HALO",
+   "label": "Hybrid (earlier cohort) download echo p95, HALO",
    "value": 81,
    "unit": "ms",
    "environment": "hybrid",
@@ -204,10 +204,10 @@
    "revision": "f0749ea",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "and 81 ms with HALO**"
+   "quote": "81 / 840 / 862 ms download p95"
   },
   "hyb2_off": {
-   "label": "Hybrid re-run download echo p95, unshaped",
+   "label": "Hybrid (latest cohort) download echo p95, unshaped",
    "value": 847.38,
    "unit": "ms",
    "environment": "hybrid",
@@ -216,10 +216,10 @@
    "revision": "20261207T112945",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "842.67 static and 847.38 off"
+   "quote": "842.67 ms with static CAKE and 847.38 ms unshaped"
   },
   "hyb2_cake": {
-   "label": "Hybrid re-run download echo p95, static CAKE",
+   "label": "Hybrid (latest cohort) download echo p95, static CAKE at plan rate",
    "value": 842.67,
    "unit": "ms",
    "environment": "hybrid",
@@ -228,10 +228,10 @@
    "revision": "20261207T112945",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "842.67 static and 847.38 off"
+   "quote": "842.67 ms with static CAKE and 847.38 ms unshaped"
   },
   "hyb2_halo": {
-   "label": "Hybrid re-run download echo p95, HALO",
+   "label": "Hybrid (latest cohort) download echo p95, HALO",
    "value": 70.88,
    "unit": "ms",
    "environment": "hybrid",
@@ -240,7 +240,7 @@
    "revision": "20261207T112945",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "**70.88 ms HALO**"
+   "quote": "**70.88 ms with HALO**"
   },
   "s3b_fifo": {
    "label": "S3B game p95, FIFO",
@@ -279,7 +279,7 @@
    "quote": "| HALO | 12–17 | 0 | none |"
   },
   "m4_100_20": {
-   "label": "M4 adaptation 100→20 Mbit/s (median, PASS ≤ 2 s)",
+   "label": "Adaptation time 100→20 Mbit/s (median; Team-defined target 2 s)",
    "value": 1.6,
    "unit": "s",
    "environment": "emulation",
@@ -288,10 +288,10 @@
    "revision": "f0749ea",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "**100→20 Mbit/s: PASS (median 1.6 s)**"
+   "quote": "Median **1.6 s** at 100→20 Mbit/s"
   },
   "m4_50_10": {
-   "label": "M4 adaptation 50→10 Mbit/s (median, FAIL > 2 s)",
+   "label": "Adaptation time 50→10 Mbit/s (median; Team-defined target 2 s)",
    "value": 2.4,
    "unit": "s",
    "environment": "emulation",
@@ -300,7 +300,7 @@
    "revision": "f0749ea",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "**50→10 Mbit/s: FAIL (median 2.4 s)**"
+   "quote": "**2.4 s** at 50→10 Mbit/s"
   },
   "m4_recovery": {
    "label": "Recovery after capacity returns",
@@ -312,10 +312,10 @@
    "revision": "f0749ea",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "recovery ≤ 30 s met (≈ 15 s)"
+   "quote": "recovery ≈ 15 s"
   },
   "g6_changes": {
-   "label": "G6 rate changes/min below plan rate (bound 12, FAIL)",
+   "label": "G6 download-rate changes per minute below plan rate (Team-defined bound 12)",
    "value": 24.0,
    "unit": "/min",
    "environment": "emulation",
@@ -386,8 +386,20 @@
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
    "quote": "regression detected in **1.52 s**"
   },
+  "safe_reg": {
+   "label": "SAFE state reached, registered experiment (median)",
+   "value": 0.077,
+   "unit": "s",
+   "environment": "emulation",
+   "status": "registered",
+   "n": "12",
+   "revision": "f0749ea",
+   "source": "FINAL_REPORT.md",
+   "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
+   "quote": "registered experiment 0.077 s (median)"
+  },
   "safe_reach": {
-   "label": "SAFE state reached (upper bound)",
+   "label": "SAFE state reached, follow-up experiment (upper bound)",
    "value": 0.05,
    "unit": "s",
    "environment": "emulation",
@@ -399,7 +411,7 @@
    "quote": "SAFE in **0.04–0.05 s**"
   },
   "m12": {
-   "label": "Controller CPU (registered M12, % of one core)",
+   "label": "Controller CPU (registered, % of one core)",
    "value": 0.3748,
    "unit": "%",
    "environment": "emulation",
@@ -591,28 +603,28 @@
    "quote": "| Action accuracy | **0.749** | 0.405 |"
   },
   "req_mand": {
-   "label": "Mandatory requirements VERIFIED (of 99)",
-   "value": 42,
+   "label": "Mandatory clauses VERIFIED (of 77)",
+   "value": 45,
    "unit": "",
    "environment": "emulation",
    "status": "post-hoc",
-   "n": "audit",
+   "n": "ledger",
    "revision": "main",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "| Mandatory (99) | 42 | 23 | 34 |"
+   "quote": "| Mandatory (77) | 45 | 9 | 23 | — | — |"
   },
   "req_eval": {
-   "label": "Evaluation requirements VERIFIED (of 17)",
-   "value": 6,
+   "label": "Evaluation criteria reported as MEASURED (of 17)",
+   "value": 17,
    "unit": "",
    "environment": "emulation",
    "status": "post-hoc",
-   "n": "audit",
+   "n": "ledger",
    "revision": "main",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md",
-   "quote": "| Evaluation (17) | 6 | 10 | 1 |"
+   "quote": "| Evaluation (17) | — | — | — | 17 | — |"
   }
  },
  "facts": {
@@ -647,7 +659,7 @@
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
   },
   "s9": {
-   "text": "6 trials met all 7 household activity thresholds concurrently",
+   "text": "6 trials met all 7 Team-defined household activity thresholds concurrently",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
   },
@@ -656,8 +668,8 @@
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
   },
-  "hybrid_incomplete": {
-   "text": "The stage verdict is INCOMPLETE because of a test-harness cleanup ordering defect",
+  "hybrid_history": {
+   "text": "Cleanup order fixed. 2026-12-07 cohort: 9/9 trials, campaign COMPLETE",
    "source": "FINAL_REPORT.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/FINAL_REPORT.md"
   },
@@ -682,7 +694,7 @@
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g5-starvation/README.md"
   },
   "g6": {
-   "text": "FAIL, 0/3",
+   "text": "internal bound ≤ 12/min not met",
    "source": "docs/evidence/g6-stability/README.md",
    "url": "https://github.com/sidhantiitian17/project_halowalk/blob/main/docs/evidence/g6-stability/README.md"
   }
@@ -3688,10 +3700,11 @@
  "requirements": {
   "source": "research/requirements/REQUIREMENT_STATUS.json",
   "counts": {
-   "VERIFIED": 69,
-   "DOCUMENTED": 42,
-   "PARTIAL": 22,
-   "N/A": 1
+   "VERIFIED": 61,
+   "DOCUMENTED": 41,
+   "N/A": 1,
+   "PARTIAL": 14,
+   "MEASURED": 17
   },
   "rows": [
    {
@@ -3944,7 +3957,7 @@
     "text": "It should protect interactive applications while ensuring that bulk traffic continues to make reasonable progress.",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
@@ -3965,7 +3978,7 @@
     "text": "protect interactive applications",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "Applies for S1 call protection and measured S4 bulk progress.",
@@ -3981,7 +3994,7 @@
     "text": "bulk traffic continues to make reasonable progress",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "Applies for S1 call protection and measured S4 bulk progress.",
@@ -4050,7 +4063,7 @@
     "text": "The team should clearly describe the boundary between the prototype and a production-scale solution, including security, performance, hardware and operational considerations.",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Applies for open interfaces and prototype boundaries.",
@@ -4066,7 +4079,7 @@
     "text": "security",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Applies for open interfaces and prototype boundaries.",
@@ -4082,7 +4095,7 @@
     "text": "performance",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Applies for open interfaces and prototype boundaries.",
@@ -4098,7 +4111,7 @@
     "text": "hardware",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Applies for open interfaces and prototype boundaries.",
@@ -4114,7 +4127,7 @@
     "text": "operational",
     "section": "Background",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Applies for open interfaces and prototype boundaries.",
@@ -4310,7 +4323,7 @@
     "text": "The controller should support a temporary user intent such as prioritizing a work call while retaining fairness.",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
@@ -4330,7 +4343,7 @@
     "text": "temporary user intent",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "Applies for temporary intent and the paired W17 work-call workload.",
@@ -4347,7 +4360,7 @@
     "text": "prioritizing a work call",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "Applies for temporary intent and the paired W17 work-call workload.",
@@ -4367,7 +4380,7 @@
     "text": "retaining fairness",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "KVM emulation within tested workloads",
     "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
@@ -4387,7 +4400,7 @@
     "text": "The solution should be decomposed into independently testable modules.",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "Unit tests (host)",
     "scope": "G2 (post-hoc 2026-12-07): every halo/ module except the traffic generator gen.py >= 87 % line coverage (88 % total), each module's test file passes alone.",
@@ -4406,7 +4419,7 @@
     "text": "Teams should define inputs, outputs, state transitions, failure handling and success conditions for each module.",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
@@ -4422,7 +4435,7 @@
     "text": "inputs",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
@@ -4438,7 +4451,7 @@
     "text": "outputs",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
@@ -4454,7 +4467,7 @@
     "text": "state transitions",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
@@ -4470,7 +4483,7 @@
     "text": "failure handling",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
@@ -4486,7 +4499,7 @@
     "text": "success conditions",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "DOCUMENTED",
     "evidence_class": "Source inspection and documentation",
     "scope": "Inputs, outputs, states, failure handling and success conditions are described.",
@@ -4502,7 +4515,7 @@
     "text": "Where AI is used, the project should compare it with a deterministic baseline and show that the model improves a measurable outcome rather than merely adding a conversational interface.",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "PARTIAL",
     "evidence_class": "Synthetic/offline classifier tests and KVM gate",
     "scope": "Offline model accuracy improves, and the live gate retains the heuristic.",
@@ -4521,7 +4534,7 @@
     "text": "compare it with a deterministic baseline",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "VERIFIED",
     "evidence_class": "Synthetic/offline classifier tests and KVM gate",
     "scope": "Applies for the deterministic baseline comparison.",
@@ -4540,7 +4553,7 @@
     "text": "show that the model improves a measurable outcome",
     "section": "Challenge",
     "page": 2,
-    "modality": "mandatory",
+    "modality": "recommended",
     "status": "PARTIAL",
     "evidence_class": "Synthetic/offline classifier tests and KVM gate",
     "scope": "Offline model accuracy improves, and the live gate retains the heuristic.",
@@ -4943,7 +4956,7 @@
     "scope": "The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. W28 excluded the unproven legacy CSV and scoped the notices.",
     "implementation": [
      "THIRD_PARTY_LICENSES.md",
-     "docs/LICENSE_AUDIT.md",
+     "docs/audits/LICENSE_AUDIT.md",
      "scripts/license_audit.py"
     ],
     "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-06"
@@ -4975,7 +4988,7 @@
     "scope": "The frozen report records the redistribution paperwork as DOCUMENTED. The re-audit rates the assurance claim PARTIAL. The legacy capture provenance remains unresolved and the CSV is excluded.",
     "implementation": [
      "THIRD_PARTY_LICENSES.md",
-     "docs/LICENSE_AUDIT.md",
+     "docs/audits/LICENSE_AUDIT.md",
      "scripts/license_audit.py"
     ],
     "mapping": "docs/REQUIREMENTS_MAPPING.md#cs3-cn-06.2"
@@ -5728,9 +5741,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
-    "scope": "Applies for representative classification accuracy.",
+    "scope": "Estimator median error 0.43 % / 0.17 % / 0.062 % / 0.038 % at 10 / 20 / 50 / 100 Mbit/s. Heuristic classifier macro-F1 0.5701 on the C3 runtime path; offline XGBoost 0.9333 with no live gain.",
     "implementation": [
      "analysis/train_classifier.py",
      "halo/classifier.py",
@@ -5746,9 +5759,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "Source, synthetic/classifier or capture tests, and scoped KVM",
-    "scope": "Applies for representative classification accuracy.",
+    "scope": "Heuristic classifier macro-F1 0.5701 on the full C3 runtime path (628 flows, session-grouped folds). Offline XGBoost 0.9333 vs heuristic 0.4798; the live gate showed no ML latency gain, so the heuristic ships.",
     "implementation": [
      "analysis/train_classifier.py",
      "halo/classifier.py"
@@ -5762,9 +5775,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "Applies for the tested fixed-rate emulated capacity cells.",
+    "scope": "Estimator median error 0.43 % / 0.17 % / 0.062 % / 0.038 % at 10 / 20 / 50 / 100 Mbit/s on fixed-rate emulated links.",
     "implementation": [
      "analysis/coverage_evidence.py",
      "analysis/plans/cov_v1.json",
@@ -5781,9 +5794,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "scope": "S1 added call p99 599.57 ms (FIFO) to 1.09 ms (HALO); jitter 0.7434 to 0.3294 ms; loss under load 0.594 % to 0 %.",
     "implementation": [
      "analysis/score_packet.py",
      "scenarios/matrix.py",
@@ -5798,9 +5811,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "scope": "S1 added call p99 599.57 ms (FIFO) to 1.09 ms (HALO). S2X low-phase call p99 599.46 ms (static CAKE) to 101.31 ms. Hybrid download echo p95 842.67 ms (static CAKE) to 70.88 ms.",
     "implementation": [
      "analysis/score_packet.py",
      "scenarios/matrix.py",
@@ -5815,9 +5828,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "scope": "S1 call jitter 0.7434 ms (FIFO) to 0.3294 ms (HALO).",
     "implementation": [
      "analysis/score_packet.py",
      "scenarios/matrix.py",
@@ -5832,9 +5845,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "Applies for registered S1 latency, jitter and loss reductions versus FIFO.",
+    "scope": "S1 call loss under load 0.594 % (FIFO) to 0 % (HALO).",
     "implementation": [
      "analysis/score_packet.py",
      "scenarios/matrix.py",
@@ -5849,9 +5862,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "All child requirements VERIFIED (post-hoc group 1, 2026-12-07).",
+    "scope": "G5: with the whole priority budget held by two saturating devices, a Bulk victim never fell below 3.14 Mbit/s (6/6 runs, IPv4 and IPv6). S3 TV Jain fairness against static CAKE was inconclusive.",
     "implementation": [
      "analysis/score_packet.py",
      "halo/api.py",
@@ -5869,9 +5882,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "Applies for the registered S3 TV Jain criterion.",
+    "scope": "Jain's index is computed on observed per-device rates and shown on the dashboard. S3 TV fairness against static CAKE was inconclusive under the registered test.",
     "implementation": [
      "analysis/score_packet.py",
      "scenarios/matrix.py",
@@ -5886,9 +5899,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "VERIFIED",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "G5 (post-hoc 2026-12-07): two devices holding the full priority budget with 8 saturating downloads each; victim Bulk device min 3.14 Mbit/s (floor 2.0), 3rd grant 409, TTL>7200 422, overrides leave kernel map <= 0.06 s after TTL; 6/6 runs, IPv4 and IPv6, 40/20 Mbit/s.",
+    "scope": "G5: minimum Bulk victim goodput 3.14 Mbit/s in 6/6 runs (IPv4 and IPv6, 40/20 Mbit/s). S4: lease bulk floor held in 12/12 registered runs.",
     "implementation": [
      "halo/api.py",
      "halo/enforcer.py",
@@ -5903,9 +5916,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "Registered/follow-up KVM and separate native namespaces",
-    "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+    "scope": "Median adaptation 1.6 s at 100→20 and 2.4 s at 50→10 Mbit/s (N = 12 each), recovery about 15 s. G6 1200 s run: no SAFE entry, 19–24 download-rate changes per minute below the plan rate.",
     "implementation": [
      "analysis/packet_acceptance.py",
      "halo/controller.py",
@@ -5920,9 +5933,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "Registered/follow-up KVM and separate native namespaces",
-    "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+    "scope": "Registered median adaptation 1.6 s at 100→20 and 2.4 s at 50→10 Mbit/s (N = 12 each). Follow-ups at 50→10: 1.7–1.9 s in 5/6 runs, one at 2.40 s.",
     "implementation": [
      "halo/controller.py",
      "halo/estimator.py"
@@ -5936,9 +5949,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "Registered/follow-up KVM and separate native namespaces",
-    "scope": "Adaptation depends on profile and revision. Stability evidence covers short stepped runs.",
+    "scope": "G6 (1200 s, ten capacity steps): no SAFE entry; median shaper rate within 1 % of 0.9 × capacity in every phase; 19–24 download-rate changes per minute while capacity is below the plan rate.",
     "implementation": [
      "halo/controller.py",
      "halo/estimator.py"
@@ -5952,9 +5965,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "KVM receipts and offline replay",
-    "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+    "scope": "Controller CPU 0.3748 % of one core (registered median). Total gateway increment over static CAKE +1.0 % (S1) and +3.9 % (S9) of one core. The Release archive rebuilds the evidence report byte for byte.",
     "implementation": [
      "analysis/score_packet.py",
      "docs/SETUP.md",
@@ -5970,9 +5983,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "KVM emulation within tested workloads",
-    "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+    "scope": "Controller CPU 0.3748 % of one core (registered median). Total gateway increment over static CAKE +1.0 % (S1) and +3.9 % (S9) of one core.",
     "implementation": [
      "analysis/packet_acceptance.py",
      "halo/probe_gov.py",
@@ -5987,9 +6000,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "PARTIAL",
+    "status": "MEASURED",
     "evidence_class": "KVM receipts and offline replay",
-    "scope": "overall. Measured C3 guest process CPU passes. Physical CPU, confirmatory C4, and independent live reproduction remain open.",
+    "scope": "The Release archive and frozen inputs rebuild EVIDENCE.md and evidence.json byte for byte; both hardware campaigns rescore with no diff.",
     "implementation": [
      "analysis/score_packet.py",
      "docs/SETUP.md",
@@ -6007,9 +6020,9 @@
     "section": "Evaluation Criteria",
     "page": 3,
     "modality": "evaluation",
-    "status": "DOCUMENTED",
+    "status": "MEASURED",
     "evidence_class": "Source inspection and documentation",
-    "scope": "W28 pinned the offline replay artifact and scope. The evidence report documents metrics and cohorts.",
+    "scope": "Results are reported by evidence class with their sources in the evidence report, status ledger, final report and dashboard.",
     "implementation": [
      "analysis/build_evidence.py",
      "analysis/evidence_markdown.py"

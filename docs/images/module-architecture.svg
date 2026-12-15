@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="960" viewBox="0 0 1300 960" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d"><title id="t">HALO-Walk module and data-flow view</title><desc id="d">Modules of the emulated test rig: user interface, analytics and control, emulated devices, gateway, emulated network, and data and evidence, with the main data flows.</desc>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2b3442"/></marker></defs>
+<rect width="1300" height="960" fill="#fff"/>
+<rect x="22" y="20" width="1256" height="140" rx="6" fill="#eef3fc" stroke="#4f7fd1" stroke-width="1.2"/>
+<text x="34" y="42" font-size="16" font-weight="700" fill="#1d2530">USER INTERFACE</text>
+<rect x="22" y="175" width="1256" height="145" rx="6" fill="#fdf4ec" stroke="#e8913a" stroke-width="1.2"/>
+<text x="34" y="197" font-size="16" font-weight="700" fill="#1d2530">ANALYTICS / CONTROL</text>
+<rect x="22" y="345" width="1256" height="100" rx="6" fill="#f1f2f5" stroke="#9aa3b2" stroke-width="1.2"/>
+<text x="34" y="367" font-size="16" font-weight="700" fill="#1d2530">DEVICES (emulated)</text>
+<rect x="22" y="480" width="1256" height="150" rx="6" fill="#eef8ef" stroke="#3e9d4f" stroke-width="1.2"/>
+<text x="34" y="502" font-size="16" font-weight="700" fill="#1d2530">GATEWAY (emulated)</text>
+<rect x="22" y="655" width="1256" height="120" rx="6" fill="#fdeeee" stroke="#d65252" stroke-width="1.2"/>
+<text x="34" y="677" font-size="16" font-weight="700" fill="#1d2530">NETWORK (emulated)</text>
+<rect x="22" y="805" width="1256" height="125" rx="6" fill="#eef3fc" stroke="#4f7fd1" stroke-width="1.2"/>
+<text x="34" y="827" font-size="16" font-weight="700" fill="#1d2530">DATA &amp; EVIDENCE</text>
+<rect x="40" y="58" width="285" height="90" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="56" y="82" font-size="15.5" font-weight="700" fill="#141b24">Demo / harness CLI</text>
+<text x="56" y="102" font-size="11.5" fill="#2f3845">reset · induce · collect · report</text>
+<rect x="355" y="58" width="285" height="90" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="371" y="82" font-size="15.5" font-weight="700" fill="#141b24">Flow table + correction</text>
+<text x="371" y="102" font-size="11.5" fill="#2f3845">class · confidence p · overrides</text>
+<rect x="670" y="58" width="285" height="90" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="686" y="82" font-size="15.5" font-weight="700" fill="#141b24">Intent API (bearer token)</text>
+<text x="686" y="102" font-size="11.5" fill="#2f3845">/v1/intents, /v1/overrides, /v1/flows,</text>
+<text x="686" y="117" font-size="11.5" fill="#2f3845">/v1/devices, /v1/intent-events,</text>
+<text x="686" y="132" font-size="11.5" fill="#2f3845">/v1/health, /v1/metrics</text>
+<rect x="985" y="58" width="285" height="90" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="1001" y="82" font-size="15.5" font-weight="700" fill="#141b24">Dashboard + result report</text>
+<text x="1001" y="102" font-size="11.5" fill="#2f3845">/ui · latency, jitter, loss, throughput,</text>
+<text x="1001" y="117" font-size="11.5" fill="#2f3845">queue depth, Jain · summary, tables, figs</text>
+<rect x="40" y="213" width="285" height="95" rx="5" fill="#fff" stroke="#e8913a" stroke-width="1.8"/>
+<text x="56" y="237" font-size="15.5" font-weight="700" fill="#141b24">Capacity estimator</text>
+<text x="56" y="257" font-size="11.5" fill="#2f3845">OWD vote per direction</text>
+<text x="56" y="272" font-size="11.5" fill="#2f3845">calm · fast · drain · reopen · settle</text>
+<text x="56" y="287" font-size="11.5" fill="#2f3845">rate R, capacity C · settle at 0.9 × C</text>
+<rect x="355" y="213" width="285" height="95" rx="5" fill="#fff" stroke="#e8913a" stroke-width="1.8"/>
+<text x="371" y="237" font-size="15.5" font-weight="700" fill="#141b24">Classifier</text>
+<text x="371" y="257" font-size="11.5" fill="#2f3845">Shipped: heuristic (sizes, timing, counters)</text>
+<text x="371" y="272" font-size="11.5" fill="#2f3845">Optional XGBoost: offline only</text>
+<text x="371" y="287" font-size="11.5" fill="#2f3845">abstains when no rule matches</text>
+<text x="371" y="302" font-size="11.5" fill="#2f3845">class, confidence p · promote at p ≥ 0.9</text>
+<rect x="670" y="213" width="285" height="95" rx="5" fill="#fff" stroke="#e8913a" stroke-width="1.8"/>
+<text x="686" y="237" font-size="15.5" font-weight="700" fill="#141b24">Policy FSM + shield</text>
+<text x="686" y="257" font-size="11.5" fill="#2f3845">class → CAKE tin · clamps · slew limit</text>
+<text x="686" y="272" font-size="11.5" fill="#2f3845">≤ 2 grants · 25 % priority budget</text>
+<text x="686" y="287" font-size="11.5" fill="#2f3845">Voice &gt; 6 Mbit/s → Video</text>
+<rect x="985" y="213" width="285" height="95" rx="5" fill="#fff" stroke="#e8913a" stroke-width="1.8"/>
+<text x="1001" y="237" font-size="15.5" font-weight="700" fill="#141b24">Verifier</text>
+<text x="1001" y="257" font-size="11.5" fill="#2f3845">Δ p95 one-way delay · 95 % bootstrap CI</text>
+<text x="1001" y="272" font-size="11.5" fill="#2f3845">loss · throughput</text>
+<text x="1001" y="287" font-size="11.5" fill="#2f3845">IMPROVED / NEUTRAL / REGRESSED</text>
+<rect x="40" y="375" width="560" height="64" rx="5" fill="#fff" stroke="#9aa3b2" stroke-width="1.8"/>
+<text x="56" y="399" font-size="15.5" font-weight="700" fill="#141b24">Emulated devices</text>
+<text x="56" y="419" font-size="11.5" fill="#2f3845">Laptop: video call · TV 1–3: adaptive video</text>
+<text x="56" y="434" font-size="11.5" fill="#2f3845">Console: gaming · PC: updates, backup</text>
+<rect x="40" y="518" width="285" height="100" rx="5" fill="#fff" stroke="#3e9d4f" stroke-width="1.8"/>
+<text x="56" y="542" font-size="15.5" font-weight="700" fill="#141b24">Flow observer + probes</text>
+<text x="56" y="562" font-size="11.5" fill="#2f3845">Header samples (NFLOG / mirror)</text>
+<text x="56" y="577" font-size="11.5" fill="#2f3845">conntrack counters</text>
+<text x="56" y="592" font-size="11.5" fill="#2f3845">OWD probes · 20 Hz busy / 2 Hz calm</text>
+<rect x="355" y="518" width="285" height="100" rx="5" fill="#fff" stroke="#3e9d4f" stroke-width="1.8"/>
+<text x="371" y="542" font-size="15.5" font-weight="700" fill="#141b24">nftables inet</text>
+<text x="371" y="562" font-size="11.5" fill="#2f3845">flow / device maps · intent timeouts</text>
+<text x="371" y="577" font-size="11.5" fill="#2f3845">marks · gate (mark → verdict)</text>
+<rect x="670" y="518" width="285" height="100" rx="5" fill="#fff" stroke="#3e9d4f" stroke-width="1.8"/>
+<text x="686" y="542" font-size="15.5" font-weight="700" fill="#141b24">Enforcer + watchdog</text>
+<text x="686" y="562" font-size="11.5" fill="#2f3845">atomic tc / nft batches · read-back</text>
+<text x="686" y="577" font-size="11.5" fill="#2f3845">LKG checkpoint · SAFE on crash / hang</text>
+<rect x="985" y="518" width="285" height="100" rx="5" fill="#fff" stroke="#3e9d4f" stroke-width="1.8"/>
+<text x="1001" y="542" font-size="15.5" font-weight="700" fill="#141b24">CAKE diffserv4</text>
+<text x="1001" y="562" font-size="11.5" fill="#2f3845">wan0 egress (upload) · lan0 egress,</text>
+<text x="1001" y="577" font-size="11.5" fill="#2f3845">ingress mode (download) · dual-srchost /</text>
+<text x="1001" y="592" font-size="11.5" fill="#2f3845">dual-dsthost · nat · ack-filter</text>
+<rect x="40" y="693" width="285" height="70" rx="5" fill="#fff" stroke="#d65252" stroke-width="1.8"/>
+<text x="56" y="717" font-size="15.5" font-weight="700" fill="#141b24">4 delay reflectors</text>
+<text x="56" y="737" font-size="11.5" fill="#2f3845">UDP echo · OWD probe targets</text>
+<rect x="355" y="693" width="285" height="70" rx="5" fill="#fff" stroke="#d65252" stroke-width="1.8"/>
+<text x="371" y="717" font-size="15.5" font-weight="700" fill="#141b24">WAN servers</text>
+<text x="371" y="737" font-size="11.5" fill="#2f3845">iperf3 · R/T servers</text>
+<rect x="670" y="693" width="285" height="70" rx="5" fill="#fff" stroke="#d65252" stroke-width="1.8"/>
+<text x="686" y="717" font-size="15.5" font-weight="700" fill="#141b24">ISP path</text>
+<text x="686" y="737" font-size="11.5" fill="#2f3845">netem 10 ms each way</text>
+<rect x="985" y="693" width="285" height="70" rx="5" fill="#fff" stroke="#d65252" stroke-width="1.8"/>
+<text x="1001" y="717" font-size="15.5" font-weight="700" fill="#141b24">Modem bottleneck</text>
+<text x="1001" y="737" font-size="11.5" fill="#2f3845">HTB line rate + 1.5 MB byte FIFO</text>
+<rect x="40" y="843" width="285" height="75" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="56" y="867" font-size="15.5" font-weight="700" fill="#141b24">Evidence</text>
+<text x="56" y="887" font-size="11.5" fill="#2f3845">raw runs · meta.json · seeds</text>
+<text x="56" y="902" font-size="11.5" fill="#2f3845">events · report.json</text>
+<rect x="355" y="843" width="285" height="75" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="371" y="867" font-size="15.5" font-weight="700" fill="#141b24">Telemetry</text>
+<text x="371" y="887" font-size="11.5" fill="#2f3845">10 Hz CSV · CAKE per-tin counters</text>
+<rect x="670" y="843" width="285" height="75" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="686" y="867" font-size="15.5" font-weight="700" fill="#141b24">Model + labels</text>
+<text x="686" y="887" font-size="11.5" fill="#2f3845">model.pkl · eval.json</text>
+<rect x="985" y="843" width="285" height="75" rx="5" fill="#fff" stroke="#4f7fd1" stroke-width="1.8"/>
+<text x="1001" y="867" font-size="15.5" font-weight="700" fill="#141b24">Event log + LKG store</text>
+<text x="1001" y="887" font-size="11.5" fill="#2f3845">events.jsonl · lkg.json</text>
+<text x="1001" y="902" font-size="11.5" fill="#2f3845">params · hash</text>
+<path d="M812.5,148 L812.5,213" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="820.5" y="168" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">intents</text>
+<path d="M497.5,213 L497.5,148" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M640,235 L670,235" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="655" y="207" font-size="12" font-weight="600" fill="#1d2530" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">class, p</text>
+<path d="M242.5,308 L242.5,326 L655,326 L655,290 L670,290" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="272.5" y="322" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">R, C</text>
+<path d="M812.5,308 L812.5,518" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="820.5" y="504" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">approved actions</text>
+<path d="M955,586.0 L970,586.0 L970,278.5 L985,278.5" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="977" y="504" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">read-back</text>
+<path d="M670,568.0 L640,568.0" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M325,568.0 L355,568.0" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M290,439 L290,518" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="298" y="492" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">LAN traffic</text>
+<path d="M317,518 L317,506 L625,506 L625,318 L457.5,318 L457.5,308" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="615" y="500" font-size="12" font-weight="600" fill="#1d2530" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="4">features</text>
+<path d="M40,538 L30,538" fill="none" stroke="#2b3442" stroke-width="1.4"/>
+<path d="M30,538 L30,320 L122.5,320 L122.5,308" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="40" y="334" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">OWD votes</text>
+<path d="M280,693 L280,618" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="288" y="679" font-size="12" font-weight="600" fill="#1d2530" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="4">OWD replies</text>
+<path d="M1127.5,618 L1127.5,693" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M985,728.0 L955,728.0" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M670,728.0 L640,728.0" fill="none" stroke="#2b3442" stroke-width="1.4" marker-end="url(#a)"/>
+</svg>

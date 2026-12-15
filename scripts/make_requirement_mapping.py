@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the README summary and full requirement mapping from repository sources."""
+"""Generate the full requirement mapping (docs/REQUIREMENTS_MAPPING.md) from repository sources."""
 
 import argparse
 import ast
@@ -19,7 +19,7 @@ GROUPS = {
     "DL": "Deliverables",
     "EV": "Evaluation",
 }
-STATUSES = ("VERIFIED", "PARTIAL", "DOCUMENTED", "N/A")
+STATUSES = ("VERIFIED", "PARTIAL", "DOCUMENTED", "MEASURED", "N/A")
 RELOCATED = {
     "docs/CAPTURE_AUDIT.md": "docs/audits/CAPTURE_AUDIT.md",
     "docs/CREDENTIAL_AUDIT.md": "docs/audits/CREDENTIAL_AUDIT.md",
@@ -117,14 +117,15 @@ def generate():
     assert Counter(row["status"] for row in entries) == ledger["counts"]
     imports = test_import_index()
     lines = [
-        "# Official requirement mapping",
+        "# Requirement mapping",
         "",
-        "Each row follows the official ID, including parent requirements and individual clauses. "
-        "The short text comes from the official registry clause or requirement text. The final verdict, "
-        "scope and evidence class come from the reconciled status ledger.",
-        "[Official registry](../research/requirements/requirements.json) · "
-        "[Status ledger](../research/requirements/REQUIREMENT_STATUS.json) · "
-        "[Re-audit](audits/AUDIT_FINAL2.md#verdict-by-official-requirement-id)",
+        "We decomposed the brief into 134 traceable clauses (team-assigned IDs), including parent clauses and "
+        "individual sub-clauses. The short text quotes the brief. The final verdict, scope and evidence class come "
+        "from the reconciled status ledger. Evaluation criteria have no pass line in the brief and are reported as "
+        "MEASURED with the result; clauses the brief words as \u201cshould\u201d are labelled recommended. Any bound "
+        "used in the evidence is Team-defined.",
+        "[Clause registry](../research/requirements/requirements.json) · "
+        "[Status ledger](../research/requirements/REQUIREMENT_STATUS.json)",
         "",
         "Test links marked “listed” come from the registry. The other test links directly import an "
         "implementation module and identify component-level tests. A dash means the inputs identify "
@@ -136,9 +137,9 @@ def generate():
         "",
         " · ".join(f"[{name}](#{name.lower().replace(' ', '-')})" for name in GROUPS.values()),
     ]
-    summary = ["| Group | IDs | VERIFIED | PARTIAL | DOCUMENTED | N/A |",
-               "| --- | ---: | ---: | ---: | ---: | ---: |"]
-    mandatory = ["| Official ID | Requirement | Final status |", "| --- | --- | --- |"]
+    summary = ["| Group | IDs | VERIFIED | PARTIAL | DOCUMENTED | MEASURED | N/A |",
+               "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    mandatory = ["| Clause ID | Requirement | Final status |", "| --- | --- | --- |"]
     for group, title in GROUPS.items():
         rows = [row for row in entries if row["id"].split("-")[1] == group]
         counts = Counter(row["status"] for row in rows)
@@ -149,14 +150,14 @@ def generate():
         )
         lines.extend([
             "", f"## {title}", "",
-            "| Official ID | Requirement | Implementation | tests_halo pointers | Runs and evidence | Final status, evidence class and scope |",
+            "| Clause ID | Requirement | Implementation | tests_halo pointers | Runs and evidence | Final status, evidence class and scope |",
             "| --- | --- | --- | --- | --- | --- |",
         ])
         for entry in rows:
             identifier = entry["id"]
             requirement = catalog[identifier]
             short_text = cell(requirement["clause"] or requirement["text"])
-            if entry["modality"] in {"mandatory", "evaluation"}:
+            if entry["modality"] in {"mandatory", "recommended", "evaluation"}:
                 mandatory.append(
                     f"| [{identifier}](docs/REQUIREMENTS_MAPPING.md#{identifier.lower()}) | "
                     f"{short_text} | {entry['status']} |"
@@ -182,9 +183,9 @@ def generate():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--summary", action="store_true", help="print the README summary")
-    modes.add_argument("--mandatory", action="store_true", help="print the README mandatory and evaluation rows")
-    modes.add_argument("--check", action="store_true", help="check the full mapping and the README tables")
+    modes.add_argument("--summary", action="store_true", help="print the summary table")
+    modes.add_argument("--mandatory", action="store_true", help="print the mandatory and evaluation rows")
+    modes.add_argument("--check", action="store_true", help="check that the full mapping is up to date")
     args = parser.parse_args()
     mapping, summary, mandatory = generate()
     if args.summary:
@@ -192,9 +193,8 @@ def main():
     elif args.mandatory:
         print(mandatory)
     elif args.check:
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        if OUTPUT.read_text(encoding="utf-8") != mapping or any(table not in readme for table in (summary, mandatory)):
-            parser.exit(1, "Requirement mapping or README tables are out of date.\n")
+        if OUTPUT.read_text(encoding="utf-8") != mapping:
+            parser.exit(1, "Requirement mapping is out of date.\n")
     else:
         OUTPUT.write_text(mapping, encoding="utf-8")
 

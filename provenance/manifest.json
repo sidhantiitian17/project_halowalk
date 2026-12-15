@@ -2,28 +2,23 @@
   "files": {
     ".env.example": {
       "modified_after_export": true,
-      "sha256": "830fbb0929544af698ce7b0e8e07a55e707b14828329f3162d64310509cd8033",
+      "sha256": "3a59eb70fea898ecb2b02a0a94a46ad67f2ad76a4e5c92848f9c17364c292730",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/.env.example",
       "source_sha256": "896abd6391f7efdc5efa855e14bf489976d5bd0d5d5ed48e9b0e08fe0b445864"
     },
     ".gitignore": {
-      "sha256": "5b082f2efeb024772899d2ae266600a5513e7ed52b555525436e41283dcdc3f5",
+      "modified_after_export": true,
+      "sha256": "3a3cce7d170067ccb9589d950daa54c9b45e439a1525a43068bf22b072e82ffc",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/.gitignore"
     },
     "FINAL_REPORT.md": {
+      "modified_after_export": true,
       "note": "final research report (2026-12-06)",
-      "sha256": "61718223499554edece1b2145e478fee6c720085c1457387ec1a82b010039985",
+      "sha256": "687ea0d2c62aec1ed8d992e34aa1ce8b92309d0438bbf1f668bc3f230c85a489",
       "source_commit": null,
       "source_path": null
-    },
-    "INDEX.md": {
-      "modified_after_export": true,
-      "sha256": "50de5876cb923977debe14c8255660867fbf76a489a7e90db377296cd7214506",
-      "source_commit": null,
-      "source_path": "W29 consolidation",
-      "source_sha256": "b95a7250ccfef456415e40aba2e2c81b7fde039d67fe19f07747c06f613b13bb"
     },
     "LICENSE.md": {
       "sha256": "81a8185d8d277d98cdfd493738fc3d348bb80fe9855a099353fc6c831229dcea",
@@ -37,20 +32,21 @@
     },
     "PROVENANCE.md": {
       "modified_after_export": true,
-      "sha256": "e72550ff1478613abf4a7ccc0c8fd4114b3f4e70c5d927bce26226a673ee1276",
+      "sha256": "a419827d871b8e1d58e2d06bfd7eb91254efa1a9eab4a22a697ad84856d9777f",
       "source_commit": null,
       "source_path": "W29 consolidation",
       "source_sha256": "7e368425bd7c059c2477e89aefc62de287d08e96fce3c3a044fea72d1b99242f"
     },
     "README.md": {
       "modified_after_export": true,
-      "sha256": "ea9d50406f512299d3db4499a637e806cb2c4dfcf4eeefaba527432e79daf095",
+      "sha256": "8652015cbbb51ac660a01539c81cc70316c1d1f8ca2cabcaafc3c6c3f21cce3d",
       "source_commit": null,
       "source_path": "W29 consolidation",
       "source_sha256": "f595e5a369a0aef5cb7b8ba0ac74661e516b0ce52ba5fe0638881efd8428ca91"
     },
     "THIRD_PARTY_LICENSES.md": {
-      "sha256": "527982080cd8b36076704e374db883abe06bce4919c96226c494c0623b5fbf29",
+      "modified_after_export": true,
+      "sha256": "ea8eeeeeb9fabbfe07eeefba82a2c9ecd108f82e28e3f1765a5fa927deaec4a0",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/THIRD_PARTY_LICENSES.md"
     },
@@ -58,11 +54,6 @@
       "sha256": "76ac6b9116c2a30c52706d098e5db58f93fa8813c951ddb76a4cb48f99eed209",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/VERSIONS.lock"
-    },
-    "W29_REPORT.md": {
-      "sha256": "e681b52566b6adabb4443a00df7438f645b9fed6c684f772b379af45939e300e",
-      "source_commit": null,
-      "source_path": "W29 consolidation"
     },
     "analysis/README.md": {
       "sha256": "2edbdf58ea0cf214020c8c4fd68e740510569bbf7189708bca019549fbaee5f3",
@@ -75,7 +66,8 @@
       "source_path": "Codebase/analysis/analyze.py"
     },
     "analysis/build_deck.py": {
-      "sha256": "483eadf7cc3f171c99cd45847e3b9a9bc2609f853a96b1e9e49ab218c56f6f93",
+      "modified_after_export": true,
+      "sha256": "29a88ebdb5b96b8ca7f2b51936893bb3780c64ce7edd300060f5ab5693474cfb",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/analysis/build_deck.py"
     },
@@ -105,7 +97,8 @@
       "source_path": "Codebase/analysis/evidence_markdown.py"
     },
     "analysis/evidence_trace.py": {
-      "sha256": "67591bbcb1082a09ba7c534d652c299edf5232bd296181b0ac0ea950204539ba",
+      "modified_after_export": true,
+      "sha256": "c2e8b6a6641a5209d2b1025ac04b43fa65469b8e2e13c6cddecfcd0853e5a334",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/analysis/evidence_trace.py"
     },
@@ -135,7 +128,8 @@
       "source_path": "Codebase/analysis/plans/cov_v1.json"
     },
     "analysis/plans/documented_audit.json": {
-      "sha256": "0f5fdf9d446bf84a39dc73f85550a4177a42d551f6d6f31596745faaeadf64dc",
+      "modified_after_export": true,
+      "sha256": "19042066e9afb994d77590774af388708d407bf87d57d683d94c894daef7be02",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/analysis/plans/documented_audit.json"
     },
@@ -155,7 +149,8 @@
       "source_path": "Codebase/analysis/score_arms.py"
     },
     "analysis/score_hw.py": {
-      "sha256": "13b831df8e225fe79bb30963fefc2b0203ebf7b5cf42b81173bec78150bdd239",
+      "modified_after_export": true,
+      "sha256": "edcf94a6621add6406dced363d125a1ae22b8fea599a11072bea80a2d7049ff2",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/analysis/score_hw.py"
     },
@@ -163,11 +158,6 @@
       "sha256": "4125ce9080543508580f824564cbf9947ad1a1e0927af6665c8aa5ad30adfe30",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/analysis/score_packet.py"
-    },
-    "analysis/stale_runs.py": {
-      "sha256": "a7af9804cc1281350d12b1f5b63fe384f54d2512e8faefcadb1ae2c8386e43d1",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/analysis/stale_runs.py"
     },
     "analysis/stats_core.py": {
       "sha256": "5f5a2eac70099bf851ab6a5e11fcb9c0f5226b26c3eb1d2c5545f73b4277772f",
@@ -180,56 +170,17 @@
       "source_path": "Codebase/analysis/train_classifier.py"
     },
     "docs/ARCHITECTURE_V2.md": {
-      "sha256": "4dd964282a3165b338bd9197880eaf29eb2e1611b181c67ec479dd6ab6f847b9",
+      "modified_after_export": true,
+      "sha256": "fafc49915c8a8235e50c4d095a16806b5b3082e3191396b24329b9efc9feea7d",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/ARCHITECTURE_V2.md"
     },
-    "docs/LICENSE_AUDIT.md": {
-      "sha256": "3f8e2e89de3a6f61add02d22b2d50c75018225b0d8d759021edb1a388eff2b7e",
-      "source_commit": null,
-      "source_path": "W29 consolidation"
-    },
     "docs/REQUIREMENTS_MAPPING.md": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "87284c785855382ca973fd9fcd5e7678154332445dc056a7698deee176b7ec5c",
+      "sha256": "c5c870930275157fe47838b1ed566b17b0f3198a12d37c99d380903365fba169",
       "source_commit": null,
       "source_path": null
-    },
-    "docs/architecture/README.md": {
-      "sha256": "a3c5c3ba51d45b7cf576d7d5564b3acd782bec5e6d7aebce79a26c374ecd3b53",
-      "source_commit": null,
-      "source_path": "W29 consolidation"
-    },
-    "docs/architecture/architecture.md": {
-      "sha256": "9e5969019b931fa46c524b57e85cf29b271a135548b95e2595ce8a42a16f6d66",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/architecture.md"
-    },
-    "docs/architecture/architecture.png": {
-      "sha256": "f88f541bb21a2610a8feacf26f30507a84c9c7a1512c447093054bfed0dcf762",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/architecture.png"
-    },
-    "docs/architecture/architecture.svg": {
-      "sha256": "2e845698ce2262255ec7b35446b12015593b0f82b825d76d00e3b33ade22bd70",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/architecture.svg"
-    },
-    "docs/audits/AUDIT_FINAL.md": {
-      "redactions": {
-        "Home paths": 36
-      },
-      "sha256": "d1f141385e7d14d9f48303e7f84fcf2cb3f3ab16927bba62c96b5d88a7eb7bd2",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/audit-final/AUDIT_FINAL.md"
-    },
-    "docs/audits/AUDIT_FINAL2.md": {
-      "redactions": {
-        "Home paths": 32
-      },
-      "sha256": "43921253d568daf0f4b67d9de001d79f2b5ab93cde9b8a0f2b206022ba16eaa5",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/audit-final2/AUDIT_FINAL2.md"
     },
     "docs/audits/CAPTURE_AUDIT.md": {
       "sha256": "98fbe6956b973e8c670675a4bf0fb2d077acefcc9e97f0afe07a4c83ca1ac111",
@@ -247,12 +198,14 @@
       "source_path": "Codebase/docs/CREDENTIAL_AUDIT.md"
     },
     "docs/audits/LICENSE_AUDIT.md": {
-      "sha256": "987ff118983fe072ab0cbb0b91742f3e7e68dfb6aa1d0c3d233ec47e685c4763",
+      "modified_after_export": true,
+      "sha256": "bfe27582bb1b160991dde5002f408e8010f9d7eb99590a7f4f237d1fa53bcd84",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/LICENSE_AUDIT.md"
     },
     "docs/audits/README.md": {
-      "sha256": "14aaa2590878501393b5e7e8c525829e068f4799501204824ba7f2b135cdc34a",
+      "modified_after_export": true,
+      "sha256": "094443545fb08f5b1e99acbc7779bba7b7680fe48c75caedd38cfe3559f28bf2",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
@@ -278,7 +231,8 @@
       "source_path": null
     },
     "docs/evidence/README.md": {
-      "sha256": "cccf0c5b995fc1c1e14b4291b1cbd7b5434691adf4c9c6d554c63de9e634c11e",
+      "modified_after_export": true,
+      "sha256": "202e38b43807de9d5e29ebec5739305c4f695aab24c7ef9573eeba3a491ceb24",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
@@ -325,7 +279,8 @@
       "source_path": "Codebase/docs/evidence/hardware/20261206T082959.527331Z/W23_RESULTS.md"
     },
     "docs/evidence/hardware/FAILURE_RESTORATION.md": {
-      "sha256": "ea0a3c927e9563f7944431fea781b28d44d5d653f3c7efe0e57108f09c011dae",
+      "modified_after_export": true,
+      "sha256": "2afe5d981b40aa090820e56fe0704320fd105398ad02be17c23e24e6ad38affc",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/evidence/hardware/FAILURE_RESTORATION.md"
     },
@@ -379,94 +334,39 @@
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/evidence/w17_digests.json"
     },
-    "docs/history/AUDIT_v2.md": {
-      "sha256": "d58b628d407c7224d1c572cf2ef618ecaf87b196702af8041c6e6b598528af4a",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/AUDIT_v2.md"
-    },
-    "docs/history/CODE_FREEZE.md5": {
-      "sha256": "c7cde5744680c86f6a9668d1eca33b00b4c6336a497a5a30b6884488f3f2aba6",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/CODE_FREEZE.md5"
-    },
-    "docs/history/README.md": {
-      "sha256": "d471a9f0ab17302431af6ea0b757b197befb52d4a1812bbacf2857aa85c5a729",
-      "source_commit": null,
-      "source_path": "W29 consolidation"
-    },
-    "docs/history/adaptive_qos_acceptance_checklist.md": {
-      "redactions": {
-        "Home paths": 2,
-        "Local username / personal workspace handle": 1
-      },
-      "sha256": "ac4e6415d24b9afd4ec8f498bb7b043f7afaf81e389abe07e04f26a312ff89e1",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/adaptive_qos_acceptance_checklist.md"
-    },
-    "docs/history/known_limitations.md": {
-      "sha256": "226f195d9e225c77718fd994416f2cd45482c3b7fb250bed2ca8302a1d38d422",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/known_limitations.md"
-    },
-    "docs/history/ps3_requirement_traceability_matrix.md": {
-      "sha256": "56c770ae1e84bd8fb9e20faf4b146b4093fc16fc0be64f3003d605b0854ee077",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/artifacts/05_user_acceptance_testing/ps3_requirement_traceability_matrix.md"
-    },
-    "docs/history/setup_guide.md": {
-      "redactions": {
-        "Local username / personal workspace handle": 1
-      },
-      "sha256": "77d585fd5a37dfc8096bafc2be0c46fdb90843c0c92e6a964f8c455545226ffd",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/setup_guide.md"
-    },
-    "docs/history/troubleshooting-v1.md": {
-      "sha256": "b81186717655cbce538b0ad5416ebd4b63ae6da5fa3628eaf0063502f9ea9b38",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/troubleshooting.md"
-    },
     "docs/images/SOURCES.md": {
       "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "edd6501a395b26f8663445769978e3da276a20c65e1eb6f4853cf4185e005686",
+      "sha256": "65d31d8b3248181e5b98f8470ca41443c74787ff3c1b582536b533121e67e0bd",
       "source_commit": null,
       "source_path": null,
       "source_sha256": "2f8d2fa968951ade99abe0db46e973466cd99d693acf6063c137f33d49937d9a"
     },
     "docs/images/dashboard-guest-s6.png": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "2b6aaa7ff9e0f709acbfa1c858cf087e7f130250ecc2d7c7dc58878c499066d5",
+      "sha256": "c94a1adf80487a7d9e1f9f3528fb79a9277e7c5e15eff57cbad5a11af733300d",
       "source_commit": null,
       "source_path": null
     },
     "docs/images/evidence-traceability.png": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "e5f882ca61a5f3b3c2a4fa955620556eb6e25bf05089a8cec94620a4cbaf9d0a",
-      "source_commit": null,
-      "source_path": null
-    },
-    "docs/images/historical-m01.png": {
-      "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "7fb876679ae563e4839df02e79d09a492e326399b419b4f015c2d9afcb2b5650",
-      "source_commit": null,
-      "source_path": null
-    },
-    "docs/images/historical-s1-dashboard.png": {
-      "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "dbf8d0ad09e3e152e9bcf49de16f95a8d5fa8c6ab8908b01b1be3d66fd581a96",
+      "sha256": "f514f10cef0cb73da727e17eebbcce313b10fcda650fe15dc01240080a9327f5",
       "source_commit": null,
       "source_path": null
     },
     "docs/images/kvm-follow-ups.png": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "f147b5a1933adb6331e2c4741b4388048cefd9a5f2eb3207669fabfa72e9879e",
+      "sha256": "e7d55de2e0ad9f528c075548ef94f0f388966312a4d51f9c07d845969ae25178",
       "source_commit": null,
       "source_path": null
     },
     "docs/images/kvm-registered.png": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "f91c897166decfbedb7282300d7ee16cabbb728624e86c5a295b4ba7c83a052f",
+      "sha256": "9d7e528a6f318e0ebc11ce6a35ede0e2dc042aa49a6de5e5e769a2ec131d25b1",
       "source_commit": null,
       "source_path": null
     },
@@ -483,20 +383,23 @@
       "source_path": null
     },
     "docs/images/readme-v4-follow-ups.svg": {
+      "modified_after_export": true,
       "note": "added after consolidation",
-      "sha256": "07d394cb9fe82c1ed6dd6c534f3124d297151422436268fbd12f8f0e683872d2",
+      "sha256": "e2fe65fc4cfe083438075631b8a02be0bacf5936e02b86d472bdbb46451e3c56",
       "source_commit": null,
       "source_path": null
     },
     "docs/images/readme-v4-hybrid.svg": {
+      "modified_after_export": true,
       "note": "added after consolidation",
-      "sha256": "4da2f66d6af58d0e142a3ef2fb926ae6480423f83d7917e15bb7557171bbaaa8",
+      "sha256": "b66e54752e8e168b081e3b202b620bef593af59eb08228a7e9affdd6acbe5b1c",
       "source_commit": null,
       "source_path": null
     },
     "docs/images/readme-v4-kvm.svg": {
+      "modified_after_export": true,
       "note": "added after consolidation",
-      "sha256": "ab5618efb76c2cd0b513f0f4261f32e6fcbf09543cd3d31a9488b021ba45608e",
+      "sha256": "a6aab6b6bed44b111233a15a88b5d7f103844d17d3dee21c5322ce1d71bf5195",
       "source_commit": null,
       "source_path": null
     },
@@ -506,15 +409,10 @@
       "source_commit": null,
       "source_path": null
     },
-    "docs/images/visualizer-archived.png": {
-      "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "c43ef96d237cba809836cd9aaa556644cf4102b18c1f853859986b7b63521e85",
-      "source_commit": null,
-      "source_path": null
-    },
     "docs/images/visualizer.png": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "f2d5baf75d2eb1229b7f388fd4e56c18e47939147a75dac29dd439cfbb7abbb2",
+      "sha256": "57d357d9fb5f189f86b78c59911f4f0efa342463a0f1de596d460874a986f242",
       "source_commit": null,
       "source_path": null
     },
@@ -532,18 +430,20 @@
     },
     "docs/limitations/LIMITATIONS.md": {
       "modified_after_export": true,
-      "sha256": "0ba481c45536dba5fdb341893639cea55301e83da959e8137436cf72ad13352f",
+      "sha256": "68c5158e42f52e49bd6ccdae28d80ede88235d4aff35d34e1e9cbdda3d5fc308",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/LIMITATIONS.md",
       "source_sha256": "dcf5ee3f4a0d7f65e59b77ca60a1f5cbd47f882b0e46232d0380e8f9b7c1b451"
     },
     "docs/presentation/index.html": {
-      "sha256": "9f174f97a3f3c2557e66a27affc2f2549e2a0ce7c584595d64500cbba94f51a3",
+      "modified_after_export": true,
+      "sha256": "35b23b81558b06766366f47ff19848a61cdd43e12cf837f718dcb16ba174a439",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/presentation/index.html"
     },
     "docs/presentation/slides.md": {
-      "sha256": "42be75c4690f8ca5be09ed7e7d61a27de7328474408236d74014518036d1d3b1",
+      "modified_after_export": true,
+      "sha256": "76490f5c97ec70cdcbec8dbf2b119dde2e08c61ddfabdfce594579f788622c63",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/presentation/slides.md"
     },
@@ -561,42 +461,21 @@
         "SSH file references": 1,
         "Termux user": 1
       },
-      "sha256": "62b8c4cfd3633d3ad9bd23b9c3a4eaf454c9b1206c8a1315979b0f393f3f4687",
+      "sha256": "81b1300b2fc8d52dc70537ff1546fe25642689679cf51a7ea964989f06bb8462",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/SETUP.md",
       "source_sha256": "75b6c98fe81ba35edc5d0fc701ae86f2cfe2d2ed27ad9f383acb417a9b2358df"
-    },
-    "docs/setup/kernel_build.md": {
-      "sha256": "36671c80fd3a77b93ac77bb8e55e7ab3cb16be6e1566baa241e12c092b0fd759",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/kernel_build.md"
     },
     "docs/setup/troubleshooting.md": {
       "sha256": "d595891ba8fe5a7d54274090b0bf3b6e78368c648de598e3b5bc37a05b1a60b5",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
-    "experiments/PLAN.md": {
-      "redactions": {
-        "MAC-derived interface names": 1,
-        "Private venue/device addresses": 5,
-        "SSH file references": 1,
-        "Venue SSID": 1
-      },
-      "sha256": "5712393c620939dcbf4bf5e6a5dcb15b3f5a72d3dd3355c2b4add31644331db4",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/PLAN.md"
-    },
     "experiments/README.md": {
-      "sha256": "c66c9077050bb2029aa16226f0c3cfe0bf0a53c072e03e47d6c4945f2ec57601",
+      "modified_after_export": true,
+      "sha256": "49c3fcf659b27a41d8cf7a495906df9340965942d0118a1f4718eb9d68c52d91",
       "source_commit": null,
       "source_path": "W29 consolidation"
-    },
-    "experiments/W30_REPORT.md": {
-      "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "0529293b7bb5345e2d24d29320b01a48ba1ec73277e40ee3ce01f6fbfedacfc3",
-      "source_commit": null,
-      "source_path": null
     },
     "experiments/recovery-smoke-f8cf1aa.txt": {
       "sha256": "6832ed48d7512a36d90bb8815e5c8d87680165ba884d7eb9ee97fa4141cd95cd",
@@ -618,11 +497,6 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w06-m4/W06_REPORT.md"
     },
-    "experiments/w06-m4/packet.md": {
-      "sha256": "dc19ea1c446282b0cd9a01dab375923f28a2afe583af2d8704e277c7775083f2",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w06-m4/packet.md"
-    },
     "experiments/w15-m4-floor/DIAGNOSTICS.md": {
       "sha256": "e05887c4de63d8f75c6d44886c8c10c8ff517065c2be6560ff9eb7dacc8e7ce0",
       "source_commit": null,
@@ -637,16 +511,6 @@
       "sha256": "b0ca940b2667210022354387f3574a3f1870cc349e1f972e0f5aff11914522f0",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w15-m4-floor/frozen_scores.txt"
-    },
-    "experiments/w15-m4-rebound-trial/PLAN.md": {
-      "sha256": "97f7252c3be286d8da2bd28129e2cdc6c1cd299617211adb74d60426f7aa38a1",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-rebound-trial/PLAN.md"
-    },
-    "experiments/w15-m4-tail-diag/NEXT_EXPERIMENT.md": {
-      "sha256": "6afc5db256966717cf4a26e80962acf37102ed69769e95884549fe278b9844db",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w15-m4-tail-diag/NEXT_EXPERIMENT.md"
     },
     "experiments/w15-m4-tail-diag/PLAN.md": {
       "sha256": "deacaca508fdfd3d831e82dcec82663a82632a27d94dd249a5c95b2bb591e78f",
@@ -668,25 +532,10 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w15-m4c/W15_REPORT.md"
     },
-    "experiments/w15-m4c/packet.md": {
-      "sha256": "f1617fe5856dfa321edeac141f88230d9f83f932d2c8fb53e8b2a83d3a8630b8",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w15-m4c/packet.md"
-    },
-    "experiments/w17-capture/packet.md": {
-      "sha256": "19a4d3dacc021297ccd26dfa3962f6e46ca80246f04b7fbaca09d9baeab1a4c7",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w17-capture/packet.md"
-    },
     "experiments/w17-cov/W17_REPORT.md": {
       "sha256": "4369dbb4c0c701f8387968584325b3a13079727c697b4e55145eefa16a6e558e",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w17-cov/W17_REPORT.md"
-    },
-    "experiments/w17-cov/packet.md": {
-      "sha256": "223c0e61e0044fea194427ad5d996a7192184cb5bb347944d00c5e83ea22ad77",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w17-cov/packet.md"
     },
     "experiments/w18-hw/W18_REPORT.md": {
       "redactions": {
@@ -695,27 +544,6 @@
       "sha256": "469bf7c3b63757ce231c71c39dc86adeaed25d20acecab69fe73c0be96870b0b",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w18-hw/W18_REPORT.md"
-    },
-    "experiments/w18-hw/packet.md": {
-      "redactions": {
-        "Email addresses": 1,
-        "Private venue/device addresses": 2,
-        "SSH file references": 1,
-        "Termux user": 1
-      },
-      "sha256": "4d6b30f89e0043189e586791885743aefcc0782c83d1c53ccbd62aeec169fa1e",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w18-hw/packet.md"
-    },
-    "experiments/w18b-hwfix/packet.md": {
-      "sha256": "5dfe4ddae2d6a09e0e838cdf8ef24c4dc17144e222bb2988e67dd52a69f7313d",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w18b-hwfix/packet.md"
-    },
-    "experiments/w19-hwrun/963a8c6-REVIEW.md": {
-      "sha256": "89f8420427ea4080bf5b992ec4de714ea540242a147411736c22c07fc01d4762",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/963a8c6-REVIEW.md"
     },
     "experiments/w19-hwrun/native-337dfa7-report.md": {
       "sha256": "3106e828e517a75557fc5495314f2d7550590962503e4851c366e3457e705cf1",
@@ -732,16 +560,6 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/native-header-canary-dea4d2d-receipt.txt"
     },
-    "experiments/w19-hwrun/packet.md": {
-      "redactions": {
-        "Email addresses": 1,
-        "SSH file references": 1,
-        "Termux user": 1
-      },
-      "sha256": "75b062310e8a9d3c3bef7291b008a5406622dfbcc3f5397e0b777e882cb2159d",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w19-hwrun/packet.md"
-    },
     "experiments/w20/W20_REPORT.md": {
       "redactions": {
         "Home paths": 2
@@ -750,20 +568,10 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w20/W20_REPORT.md"
     },
-    "experiments/w20/packet.md": {
-      "sha256": "cd4abcb8ca42a3fc5b07e01161807090106c38c217b24edf1dc3c6bb2a5c6475",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w20/packet.md"
-    },
     "experiments/w21/W21_REPORT.md": {
       "sha256": "78c9427ac14aad989685415333278993218e93b4e6e0d140044479b1751817f8",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w21/W21_REPORT.md"
-    },
-    "experiments/w21/packet.md": {
-      "sha256": "325814618f7e27dcdf6cdf44d7e2dfa17d6321a31d6438f0bed7e804cc36c2af",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w21/packet.md"
     },
     "experiments/w22/W22_REPORT.md": {
       "redactions": {
@@ -774,25 +582,10 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w22/W22_REPORT.md"
     },
-    "experiments/w22/packet.md": {
-      "redactions": {
-        "SSH file references": 1,
-        "Termux user": 1,
-        "Venue SSID": 1
-      },
-      "sha256": "7dfb059a6b0f0c0b4e011039f6b361f3e6bb0e1018b653ea906c77b8b93a3126",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w22/packet.md"
-    },
     "experiments/w22b/W22b_REPORT.md": {
       "sha256": "e4607eb0c3f74c52dc3d3ec5a1c2469259c61e556060eed0ccb3bd85f755ef3c",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w22b/W22b_REPORT.md"
-    },
-    "experiments/w22b/packet.md": {
-      "sha256": "57c349f5b451311b85573b2618a31ea75e2de8178bab01fda678cb2a0f620e15",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w22b/packet.md"
     },
     "experiments/w23/W23_REPORT.md": {
       "redactions": {
@@ -803,26 +596,10 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w23/W23_REPORT.md"
     },
-    "experiments/w23/packet.md": {
-      "redactions": {
-        "Private venue/device addresses": 2,
-        "SSH file references": 1,
-        "Termux user": 1,
-        "Venue SSID": 1
-      },
-      "sha256": "58f2c1f92733468db1d9532b13c88e0ac4e36b3b2c90761b112fcb4b70d32d48",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w23/packet.md"
-    },
     "experiments/w23b/W23b_REPORT.md": {
       "sha256": "f86d0f312ef593724f37caaa1bedb2ec2560cd46ed99e5429380b7f86623ea2c",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w23b/W23b_REPORT.md"
-    },
-    "experiments/w23b/packet.md": {
-      "sha256": "05cd9032317a64e19ce400b5742f2fb1a2192d12cd60bb780aaf8e65153870ab",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w23b/packet.md"
     },
     "experiments/w23c/W23c_REPORT.md": {
       "redactions": {
@@ -832,23 +609,10 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w23c/W23c_REPORT.md"
     },
-    "experiments/w23c/packet.md": {
-      "redactions": {
-        "Private venue/device addresses": 2
-      },
-      "sha256": "b56d357d045f09049acc9b482ea78356f6a6840892a6a7cec9eeae8226602f35",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w23c/packet.md"
-    },
     "experiments/w24/W24_REPORT.md": {
       "sha256": "22b19e300e839798644f366171b02389cd3af969ae5aac8e79715be5eb0996a9",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w24/W24_REPORT.md"
-    },
-    "experiments/w24/packet.md": {
-      "sha256": "a6dafc8ccde19fb57e704b7097698e34dc85c3f08420ef7d06f0a1dc0c8b58c7",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w24/packet.md"
     },
     "experiments/w25/W25_REPORT.md": {
       "redactions": {
@@ -859,11 +623,6 @@
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/W25_REPORT.md"
     },
-    "experiments/w25/packet.md": {
-      "sha256": "fb9b4d60d1034db332fb95a5f8a85b9dfb6eb9e1f60867ac891f65dbc88966d7",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w25/packet.md"
-    },
     "experiments/w26/W26_REPORT.md": {
       "redactions": {
         "Home paths": 1
@@ -872,30 +631,16 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w26/W26_REPORT.md"
     },
-    "experiments/w26/packet.md": {
-      "sha256": "45bd74cb8096de145f29d4e12c706d92ff9c6ff01c0256f469ef3e46afe1483c",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w26/packet.md"
-    },
     "experiments/w27/W27_REPORT.md": {
-      "sha256": "cb7763f30970c5e699b4afc9c66226df1a74c2baf0ee7d55e1b7aeab3ea62df2",
+      "modified_after_export": true,
+      "sha256": "77a9177a1e3175339d57bcf17bbd61c23536fbefb4e7374aab208eec3bed8aad",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/W27_REPORT.md"
-    },
-    "experiments/w27/packet.md": {
-      "sha256": "c9ddc93fbd2a71d2021e376c113d3679bdbd1fc3583fefe047d4045af1a4f7ae",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w27/packet.md"
     },
     "experiments/w28/W28_REPORT.md": {
       "sha256": "536b9f5325c856c66ed95fc58ede5ff4884acc107b4e0f667b14390d6d21a5ed",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/runs/impl/w28/W28_REPORT.md"
-    },
-    "experiments/w28/packet.md": {
-      "sha256": "bccdc10e54c663e500d6ba2595567ae48e9369a1b852f8ec913ace33a3743a56",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/runs/impl/w28/packet.md"
     },
     "halo/__init__.py": {
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -903,7 +648,8 @@
       "source_path": "Codebase/halo/__init__.py"
     },
     "halo/api.py": {
-      "sha256": "d3ada0cca74059acb12a1f8876f5956cf6f78d215e23671ae230a2c965381e73",
+      "modified_after_export": true,
+      "sha256": "753a09e5d2804e52e925477f0e474c175ebeac7adda0d86c10114653b7c7cf4a",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/api.py"
     },
@@ -913,42 +659,44 @@
       "source_path": "Codebase/halo/capture.py"
     },
     "halo/classifier.py": {
-      "sha256": "9c603c016202236ab6401a68511baf02252f4c0683e7be435571833f2c0ff254",
+      "modified_after_export": true,
+      "sha256": "1b26274508482cc8e626c6c79efed3c5cacd01bbf829a45e6b6bcd4d8e44cd7f",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/classifier.py"
     },
     "halo/controller.py": {
-      "sha256": "a57dcbfed784644c05161d3c333d68ec7e28b7f59423c9ae7aa1b9f79d29f266",
+      "modified_after_export": true,
+      "sha256": "502bcba8b86da7ee31d2d16411da78660d2bd7f7ab55d337133b9e870a0447b1",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/controller.py"
     },
     "halo/csrc/sentinel.c": {
-      "sha256": "83e06ca0ba14790cc99607fe9ec99fe039c4eadf22bd4adf8f925e0e970c5858",
+      "modified_after_export": true,
+      "sha256": "41fde6a05ac928c4ad21dbe2e067df3d1a16e1b832ddfa3ec29a50c9ff851aba",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/csrc/sentinel.c"
     },
-    "halo/dashboard.html": {
-      "sha256": "d05a8076158cb503b8265a3bececb35c33f49f98487091c51ed1f0c72573273c",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/halo/dashboard.html"
-    },
     "halo/dashboard_metrics.py": {
-      "sha256": "a394813b0a04eddff2d69e8e0a66c9f047dcabeee580b7e2cac24dcbb9b938e7",
+      "modified_after_export": true,
+      "sha256": "a37264dd5efc968b8a2f7fc66cc38e2f93d2b19cf8739ca6c6d0f1269fe9de72",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/dashboard_metrics.py"
     },
     "halo/enforcer.py": {
-      "sha256": "0ce0f1595c4a25e9e6af21ba95d3d7ac9ec1d1ddaf9f642d45b0203f8ffa2854",
+      "modified_after_export": true,
+      "sha256": "9a872d95b213090dccae5d285f9b81b0fe2a442012b9d7f55fe9d3981544eb89",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/enforcer.py"
     },
     "halo/estimator.py": {
-      "sha256": "46b3b6632c8ebb3d17e28b920c8dfeaf3b07f6404657efa25925381dcab8e134",
+      "modified_after_export": true,
+      "sha256": "cbf4b273c754e971baaf11bb3e2d627612cf87520928f96351345d4ce8763fd1",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/estimator.py"
     },
     "halo/gen.py": {
-      "sha256": "88f3fe810bbce4a783369f02b4b4f177ab321ef90cc2cc611fe76af5bbcba6d0",
+      "modified_after_export": true,
+      "sha256": "29da7ccd7d53cac1dfec7677f1706a9ee1caadbb8d014378407bf429db42234e",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/gen.py"
     },
@@ -963,12 +711,14 @@
       "source_path": "Codebase/halo/nflog.py"
     },
     "halo/owner.py": {
-      "sha256": "5322dea34904272656c8e692d6dd72ec65de4d9780c27cbfbfbcf543e08af8a1",
+      "modified_after_export": true,
+      "sha256": "1bf7caa333989b99b5b95274eb12634c98db32a1649b53b0cdc647a1ecb9e1c0",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/owner.py"
     },
     "halo/policy.py": {
-      "sha256": "ce305a173ca99f948b23eea042c1c17796fb225a328b34a27cb97a3cdf22b620",
+      "modified_after_export": true,
+      "sha256": "6139903bfc460f8ab4ef9d40ec17551f9ac6161c1fda53212815d762bdf85c90",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/halo/policy.py"
     },
@@ -1003,7 +753,8 @@
       "source_path": "Codebase/hw/RECOVERY.md"
     },
     "hw/common.py": {
-      "sha256": "8749fce01b0f85df71507fa613d5cbe7fd520274ff2fb55dd9ebb717877fed5c",
+      "modified_after_export": true,
+      "sha256": "a135fa096612336e171ef65c0fde02979bf7bac52db2fdb3298dc13f38a92bc3",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/hw/common.py"
     },
@@ -1065,12 +816,14 @@
       "source_path": "Codebase/hw/run_usb_physical.sh"
     },
     "hw/run_venue_hybrid.sh": {
-      "sha256": "7d954517d76e6e83bbc162a3c53007c74ef8f33c8d4712e569c4cf67f938730f",
+      "modified_after_export": true,
+      "sha256": "60eebf9a2e12b7da76844cbed7e2007cb584c68550965a3eee9a2acec343968a",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/hw/run_venue_hybrid.sh"
     },
     "hw/run_w23.py": {
-      "sha256": "bc44739aaf5c3ea0878ebef86945228913213a2a573c07a1c287850f8d57cc37",
+      "modified_after_export": true,
+      "sha256": "857b58d59038d183a8e3816cada036e92aa7d6b72f4c54f45a3e9cfccc582fa7",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/hw/run_w23.py"
     },
@@ -1090,13 +843,14 @@
       "source_path": "Codebase/hw/snapshot.sh"
     },
     "hw/state.py": {
-      "sha256": "f8b47600bb2a38299d2dd778d83ca0cbbc4a5f41bdc75db7c151417a2dc6e37d",
+      "modified_after_export": true,
+      "sha256": "477b3a0895a5c7b35a9828f8ad8ef123b9c1b0d786b99b8443b093499e84f124",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/hw/state.py"
     },
     "hw/wifi_ap.py": {
       "modified_after_export": true,
-      "sha256": "3e64a3b099b192ceb6db3ed871345933267a9b197dc519da16a484e9e862c01b",
+      "sha256": "5f288406cda1d29c6e9eda0b601f5c253d8eedc85557e7624109832f88aa73dd",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/hw/wifi_ap.py",
       "source_sha256": "addfb40d5c2138a84fd4b6ebb5e35c668879585ece0d5eb0536758872991cd62"
@@ -1111,23 +865,14 @@
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/requirements-halo.txt"
     },
-    "research/CONTRADICTIONS.md": {
-      "sha256": "06f04ecdd73f6ae56ba5b12f834e92d272a7264085f389bdc946ac6b3f254a7b",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/CONTRADICTIONS.md"
-    },
     "research/PRIORITY_SCHEME.md": {
       "sha256": "818ad998761cf08930eed687d091240657c4f7c67dbf6e58bf7206adfc181100",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/PRIORITY_SCHEME.md"
     },
-    "research/Problem statement design feedback.md": {
-      "sha256": "49aea28330621468d97f1e401f534f1dc0e3ed937e112895db1deba761c30eac",
-      "source_commit": null,
-      "source_path": "halowalk/Problem statement design feedback.md"
-    },
     "research/README.md": {
-      "sha256": "46f30537992c7068d8feceaa75336d27b72e6a95223f2a82706bc001eec7557b",
+      "modified_after_export": true,
+      "sha256": "f549d000f7c226b7552b4d1468f5017bab4376807c5accb4551843a550f0445a",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
@@ -1135,39 +880,6 @@
       "sha256": "8251d39d8738cb96e1e4ef2f4f97ef552735b46d842d5398a2e60d4158a86a9d",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/REFERENCES.md"
-    },
-    "research/case_study_analysis/CONTEXT (1).md": {
-      "sha256": "885ed2838b0717d317e8b1fc996cf4dde4071d9d54845a2a57555237ec514b1d",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/case_study_analysis/CONTEXT (1).md"
-    },
-    "research/case_study_analysis/CONTEXT_GAP_ANALYSIS.md": {
-      "sha256": "62de2bfb2741ff42310986136f48e406507df6d591b2ae85ee527a49e62b7297",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/case_study_analysis/CONTEXT_GAP_ANALYSIS.md"
-    },
-    "research/case_study_analysis/FINAL_DEMO_REPORT.md": {
-      "sha256": "8d29e00f258c3441dd087ade7a539acb2155ba5f52b9d4f93898463ed8efd099",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/case_study_analysis/FINAL_DEMO_REPORT.md"
-    },
-    "research/case_study_analysis/IMPLEMENTATION_PLAN.md": {
-      "sha256": "462fe09233e1d8b18cea166c412d1dc3887c6c1caf42e2dd06156f5f80503ac2",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/case_study_analysis/IMPLEMENTATION_PLAN.md"
-    },
-    "research/case_study_analysis/PS3_COMPLIANCE_CRITICAL_ANALYSIS.md": {
-      "redactions": {
-        "Home paths": 1
-      },
-      "sha256": "cf5a02e56f421b759a199555961e3a7740e6c95be240219d8b3e8e8db41d0bc0",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/case_study_analysis/PS3_COMPLIANCE_CRITICAL_ANALYSIS.md"
-    },
-    "research/case_study_analysis/PS3_FINAL_VERIFICATION_REPORT.md": {
-      "sha256": "d3ff750e27becd595e230c087ddcc5ea30e9860c338dd285aaaa0bc28a1a8775",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/docs/case_study_analysis/PS3_FINAL_VERIFICATION_REPORT.md"
     },
     "research/design.md": {
       "modified_after_export": true,
@@ -1177,7 +889,8 @@
       "source_sha256": "d9c4869aafe81345b7eebc8aa2b2e3761dbb8b8cd274481520f13e6ec22663cd"
     },
     "research/evidence/README.md": {
-      "sha256": "55175831385ef2ca45a097cb1b9966f17f6b7f57089c0a59ff34040e7c38bd47",
+      "modified_after_export": true,
+      "sha256": "92a2198ae622b87075b577b5fc993d4360062d3b885925bc7f0079c953fefa5d",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
@@ -1282,178 +995,29 @@
       "source_commit": null,
       "source_path": "halowalk/.orchestra/memory/experiments/safe_state/results/r1_heldout.json"
     },
-    "research/experiments/safe_state/review/packet.md": {
-      "sha256": "16ec89922ce6a2bf09259348530e269d5df331d697d2880bf4fe0f6fb83569b3",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/experiments/safe_state/review/packet.md"
-    },
-    "research/history/NEXT_SESSION_20261129_pre_memory.md": {
-      "sha256": "10d2a6ed99bf92883d85ac4b8a93123a2abf946db452636ea155df7c03d08903",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/history/NEXT_SESSION_20261129_pre_memory.md"
-    },
-    "research/history/README.md": {
-      "sha256": "f579a9ccdfb788e7e67fdb4db2feabbde739fd59c2148149cde8ab6e041ec431",
-      "source_commit": null,
-      "source_path": "W29 consolidation"
-    },
     "research/m2_link_estimator.md": {
       "sha256": "3d853a7c955efc0bf42eba0527ce1f503768421d674aa8b61f85d8a2ff562b2a",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/docs/m2_link_estimator.md"
     },
-    "research/reports/S4_investigation_2026-11-29.md": {
-      "sha256": "063e4a5f90753e79527f6557ea3f01dea25e30db17c8434c8aab49533c8f4d3d",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/S4_investigation_2026-11-29.md"
-    },
-    "research/reports/s4_check_output.txt": {
-      "sha256": "2175f51aa3e167c3007072710b329810e4053897d8d6a329e392e6aea06eb1cb",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_check_output.txt"
-    },
-    "research/reports/s4_fix_20261129/score_eval.json": {
-      "redactions": {
-        "MAC addresses / literal MAC examples": 6
-      },
-      "sha256": "48068bfd814ede1339e8dffda7ddbe67fe0246ed377ca569f8631e77f24ad8f6",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_fix_20261129/score_eval.json"
-    },
-    "research/reports/s4_fix_20261129/score_regress.json": {
-      "sha256": "cd82995f1745fe965385133c880ddd95f5ab677f4a123c194e3f792736764741",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_fix_20261129/score_regress.json"
-    },
-    "research/reports/s4_r3_cause_20261129_battery/cause_score.json": {
-      "sha256": "6a46f8464a50e555d08d8813afcf5bd1ca4dff946e06c1836078ba24ad18010c",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_battery/cause_score.json"
-    },
-    "research/reports/s4_r3_cause_20261129_battery/h3_ablation_score.json": {
-      "sha256": "53aecaa2a40c22079664cd14031a720f2ea7c6c10eaaf129ceeb51a90e9d1198",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_battery/h3_ablation_score.json"
-    },
-    "research/reports/s4_r3_cause_20261129_mains/cause_score.json": {
-      "sha256": "8f5847f4697e6138f5bd5129f3ea4487f1d8f6b8cc186f477f7cf73cfeffcf83",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_mains/cause_score.json"
-    },
-    "research/reports/s4_r3_cause_20261129_mains/h3_ablation_score.json": {
-      "sha256": "6d3ddb41542537411e1832c7ee94d3563b3da2f4d5d9ae9c78b7177a0f8a68e8",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_r3_cause_20261129_mains/h3_ablation_score.json"
-    },
-    "research/reports/s4_r4_vm_20261129/h5_osc_76b038a_score.json": {
-      "sha256": "078024dad29119bc31f996d55171041a0042b8f3a8de37f819f2e255d9c1bf98",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_r4_vm_20261129/h5_osc_76b038a_score.json"
-    },
-    "research/reports/s4_r4_vm_20261129/targeted_3dbb6af_score.json": {
-      "sha256": "7a6bfbfc541fbb294488beb89b89399b6d67623a30e0c9f2d7ed799a676740c7",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_r4_vm_20261129/targeted_3dbb6af_score.json"
-    },
-    "research/reports/s4_vm_20261128/diagnosis.txt": {
-      "sha256": "9d129ca67d0ad3c24ddd09074ddb7e3d99d6e2b107e7a6424b8677e9d7043643",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_20261128/diagnosis.txt"
-    },
-    "research/reports/s4_vm_20261128/score_E0_gate.json": {
-      "sha256": "5ebe2a68eae36b4108b7d3a43e52787eb52e1fe98b1360b37ceb15f1ec6e5eb0",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_20261128/score_E0_gate.json"
-    },
-    "research/reports/s4_vm_rev3_20261128/score_e7b.json": {
-      "sha256": "a0d55b17dd1eaa937a9c3d5bb06b4fe6947c4905a4fbf3186ee1dac1054f4e5c",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_rev3_20261128/score_e7b.json"
-    },
-    "research/reports/s4_vm_rev3_20261128/score_main.json": {
-      "redactions": {
-        "MAC addresses / literal MAC examples": 6
-      },
-      "sha256": "914872defadc631e2eb1ad8fb7e12bc92828f46b1f0c1d288bf138b1c842c2fb",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reports/s4_vm_rev3_20261128/score_main.json"
-    },
     "research/requirements/REQUIREMENT_STATUS.json": {
-      "sha256": "6994fdf29e23c413ba4eb41795f2763ef9a4d33aa957c85b8d5c3e90b06f3cd0",
+      "modified_after_export": true,
+      "sha256": "78ad6e38e9328d9a9af3a0dc14cba441764610cb3a59279b9100b58731c58b00",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
     "research/requirements/REQUIREMENT_STATUS.md": {
-      "sha256": "3962bf604d94b2c6535bafa1ffbf9375fe3f169233ecc1114e2bd84d9a664b72",
+      "modified_after_export": true,
+      "sha256": "f5f0d635ed580507ba4e16fb75bec17a99906f0cc72d581f0174e9243f74e960",
       "source_commit": null,
       "source_path": "W29 consolidation"
     },
     "research/requirements/requirements.json": {
       "modified_after_export": true,
-      "sha256": "7d0f7f9ea8e691aad8c158113f9e537d6b3bdc6fcafee60e95c35d347728b76b",
+      "sha256": "d3b2dd0fa1d90b495bfe8cc3bf4333ba3f63490391c091dcdfc3cfdda3d65de7",
       "source_commit": null,
       "source_path": "halowalk/.orchestra/memory/requirements.json",
       "source_sha256": "7ae8a812c08215f8af54cab94eabad7c222e2d2f4fd2846ec519ec8873144854"
-    },
-    "research/reviews/s4_codex_architecture_2026-11-29.md": {
-      "sha256": "48afde8343d371f898b50a04997d96c497309addc50995310e489cf7becdf5e5",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_codex_architecture_2026-11-29.md"
-    },
-    "research/reviews/s4_codex_architecture_packet_2026-11-29.md": {
-      "sha256": "3e103a76c1c2e1f2e5620b37ddce1bf1caa15b5ff6b036ab02c1e7ff744aedd7",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_codex_architecture_packet_2026-11-29.md"
-    },
-    "research/reviews/s4_fix_codex_review1.md": {
-      "sha256": "cae55ba5139257c631f5d4176edf042f0f1d87f78ef59a8d08757c948686e89f",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_fix_codex_review1.md"
-    },
-    "research/reviews/s4_fix_codex_review2.md": {
-      "sha256": "ab12631ad7dca87803e2df3fdff6cac3856872a45805c0a6e24b411f1f975d6b",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_fix_codex_review2.md"
-    },
-    "research/reviews/s4_fix_hydrogen_packet.md": {
-      "sha256": "53128b4dc3780b90d86547f7c8a7b340634b5da4b3ac2f3f7c2219f9dc741637",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_fix_hydrogen_packet.md"
-    },
-    "research/reviews/s4_r3_codex_2026-11-29.md": {
-      "sha256": "dc31dbbb81ca49e21b194e5da9bf6d36eb76b4737b031ff99d4614fc69f8acd5",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_r3_codex_2026-11-29.md"
-    },
-    "research/reviews/s4_r4_codex_fresh2_2026-11-29.md": {
-      "sha256": "6ed113264cdd8d4bbb1013baeb9a72606001f764521a644c458e82801b372da7",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_r4_codex_fresh2_2026-11-29.md"
-    },
-    "research/reviews/s4_r4_codex_fresh_2026-11-29.md": {
-      "sha256": "74474efaf7d31b8e7375a36fb441315c86659c3b988beb99496bb914bf478c90",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_r4_codex_fresh_2026-11-29.md"
-    },
-    "research/reviews/s4_r5_codex_fresh_2026-11-29.md": {
-      "sha256": "ea3b3879d93532d637e9349f9bd95a8b62c17d68c952f9b7cdf5900f32ff48fc",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_r5_codex_fresh_2026-11-29.md"
-    },
-    "research/reviews/s4_security_review_2026-11-29.md": {
-      "sha256": "ff661a78c14458a9e2ea3f4c209de7207035271e09904d295345bc9ebd259027",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_security_review_2026-11-29.md"
-    },
-    "research/reviews/s4_split_codex_arch2_2026-11-29.md": {
-      "sha256": "cc607c1203344d5d4c25a37a19edfeaf2f5849d502e809aeabf7894cc5e5326f",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_split_codex_arch2_2026-11-29.md"
-    },
-    "research/reviews/s4_split_codex_arch_2026-11-29.md": {
-      "sha256": "ecd5791d7bfbd36b1aa0a25801cefe0c56cc35d2ac2d08efca5570afc600bd1b",
-      "source_commit": null,
-      "source_path": "halowalk/.orchestra/memory/reviews/s4_split_codex_arch_2026-11-29.md"
     },
     "research/sources/README.md": {
       "sha256": "b82503f1b2ce91e1167e68cfc7a82691e8fc9176a1b27b68b424c9b01805b4a1",
@@ -1661,7 +1225,8 @@
       "source_path": "Codebase/scenarios/fidelity.py"
     },
     "scenarios/matrix.py": {
-      "sha256": "6bc05e2a346649c0b414223a07b6935a478bfcece18d6c565a7a20088515f8d2",
+      "modified_after_export": true,
+      "sha256": "a4d5ecd1cdf00aa9102516b7d88db75b0f309da0c66b08db8a35f4bc194860ec",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/scenarios/matrix.py"
     },
@@ -1670,13 +1235,9 @@
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/scenarios/ovr_client.py"
     },
-    "scenarios/quick.py": {
-      "sha256": "eeeb01de45457fa5a39fd6035c18377d89954395c696ec24f71c7fa8e618633b",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/scenarios/quick.py"
-    },
     "scenarios/run.py": {
-      "sha256": "d58dd43632bf398d28956ff70d6491b2792e9fa0725afd3204b9ee3e80ca4575",
+      "modified_after_export": true,
+      "sha256": "879dbb9ef7f72451cacd1ab66b21bb24d4c0e50f292e47921b283092e17c7e1d",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/scenarios/run.py"
     },
@@ -1716,7 +1277,8 @@
       "source_path": "Codebase/scripts/evidence_archive.py"
     },
     "scripts/license_audit.py": {
-      "sha256": "7ed45d505e5c357c28a16baf998523f7efde0ffdbfd50ec30c0bd57d566343eb",
+      "modified_after_export": true,
+      "sha256": "b886123103fa224ea202ab99b1784d010124c49e116803bed88206e15852072d",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/scripts/license_audit.py"
     },
@@ -1726,21 +1288,18 @@
       "source_path": "Codebase/scripts/make_evidence_archive.sh"
     },
     "scripts/make_readme_figures.py": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "51a80100ff1662f68eb1e7abefa4be1e570bbdee09ec1d1d46945e576ab1234d",
+      "sha256": "9bb313623ae8d670d0259d65c46f0298ce2bbe490cc658394fe109d5ae075280",
       "source_commit": null,
       "source_path": null
     },
     "scripts/make_requirement_mapping.py": {
+      "modified_after_export": true,
       "note": "added for the detailed README (W30, 2026-12-06)",
-      "sha256": "cbc5a103981f4b44236f824d88096e8e00d54016e6866a8214e506510b47af91",
+      "sha256": "df0dc4718b90131200b13d9247aa3eeca1757a298420186707b39a5bf630d6cc",
       "source_commit": null,
       "source_path": null
-    },
-    "scripts/run_full_demo.py": {
-      "sha256": "3b1389b02276a04196d693a441b6180ed3bd42ea4479d17d1fb16a3f6b8fc092",
-      "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
-      "source_path": "Codebase/scripts/run_full_demo.py"
     },
     "tests_halo/conftest.py": {
       "sha256": "51ef34ddfd68a1b99ed731711f4702f9c250348c64c2d41f41f23acf63497249",
@@ -1753,7 +1312,8 @@
       "source_path": "Codebase/tests_halo/linksim.py"
     },
     "tests_halo/test_build_deck.py": {
-      "sha256": "37f67114e7527fba65e2ee82f36b4fbc25753bb8e2cbec5b6bdf8fb5f22b0498",
+      "modified_after_export": true,
+      "sha256": "416639ea734ae0aaeeab957e7d8b5d00d304a1f18e06f21a4792e94a7f3de4b0",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_build_deck.py"
     },
@@ -1788,7 +1348,8 @@
       "source_path": "Codebase/tests_halo/test_ctl_fastpath.py"
     },
     "tests_halo/test_dashboard.py": {
-      "sha256": "6c6e80a825d443c6d8a68bea0f62286906da65673c0b62418bfd0dbb74dc7f85",
+      "modified_after_export": true,
+      "sha256": "913816c44f0a2ecc9c3ecc456177d90463001227eb00704e217ab5bd1f5f42a1",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_dashboard.py"
     },
@@ -1804,14 +1365,14 @@
     },
     "tests_halo/test_hw.py": {
       "modified_after_export": true,
-      "sha256": "b5d50d8acbb6c2b08490bf2e95c0e301a3abe6a51f12868db118b5daeb9c0628",
+      "sha256": "b098631a6145fa965c27da58e5bb0073a164de181a8a3c384faa3db40191cd14",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_hw.py",
       "source_sha256": "5012f94bcb7e15bcff209a8fb6542ad2e2426462d2e27cbdee6af16240cb0902"
     },
     "tests_halo/test_hw_w23.py": {
       "modified_after_export": true,
-      "sha256": "4d0ab312fcf08b15f7690313e840f68ff6c03c7617c5b29d9c75be486221f459",
+      "sha256": "c107338d9b1f133122a16fe97b1bc5f61a40084753acb5c9a0ab6a1a3767184d",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_hw_w23.py",
       "source_sha256": "0e306ea44c8318d8988348f6c3c5fedd47bba6789327a3339c5b5b37690a39db"
@@ -1832,12 +1393,14 @@
       "source_path": "Codebase/tests_halo/test_m1_observer.py"
     },
     "tests_halo/test_m2_classifier.py": {
-      "sha256": "66e911c36e29467c7a4b9287c14b91bb70f0e3ebd1a9f8bb547d38694e6305b0",
+      "modified_after_export": true,
+      "sha256": "5bf62401bef163ce5dffbef08c56d955cc19868a40bfd98bdf854184bc71348c",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_m2_classifier.py"
     },
     "tests_halo/test_m3_estimator.py": {
-      "sha256": "a4f6a87368db76eeba08fac7613d8f40ceed8dc9ee5517dffaa5997d11dad1a7",
+      "modified_after_export": true,
+      "sha256": "4efc28cd5802d19a8b25ecfbcb7806aecb4bb727a99c955e379a371fb78323c1",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_m3_estimator.py"
     },
@@ -1847,12 +1410,14 @@
       "source_path": "Codebase/tests_halo/test_m4_adaptation.py"
     },
     "tests_halo/test_m4_api.py": {
-      "sha256": "c95e3a8c9c3b555ba4c18fe66e70859a4cc1df2dd1547755ac4af36ea9408fed",
+      "modified_after_export": true,
+      "sha256": "deb3db506def98a6bcd971538c66be3174c3bb882e52ad19f0c642af58b6c267",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_m4_api.py"
     },
     "tests_halo/test_m4_diagnostics.py": {
-      "sha256": "9420b9a52d5688607d61e2f65359816193b5fe65672a5a2ce29bb228b3400eaf",
+      "modified_after_export": true,
+      "sha256": "ea88b710c349d81b59e675a91250d348145982807228f40dd14c2e3c2650d9cf",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_m4_diagnostics.py"
     },
@@ -1867,7 +1432,8 @@
       "source_path": "Codebase/tests_halo/test_m5_policy.py"
     },
     "tests_halo/test_m6_enforcer.py": {
-      "sha256": "0a33028a3be94c63adae054597c0f2990f6322cb591c52e8c59d1914b599b351",
+      "modified_after_export": true,
+      "sha256": "f3bbebb907af3bfda0c25b4291fc175691411b99e38d5076b353a718e72aaed2",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_m6_enforcer.py"
     },
@@ -1882,23 +1448,26 @@
       "source_path": "Codebase/tests_halo/test_m8_watchdog.py"
     },
     "tests_halo/test_probe_gov.py": {
-      "sha256": "01937549b42a96dd97b231ea8dd2fed5ff6fd584a70ef0428f5768ebcd22c3ad",
+      "modified_after_export": true,
+      "sha256": "f3d2f7ec9c523cb9da964342201574127ee68c0820a5805a9ef5f1c0ea4eb0e5",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_probe_gov.py"
     },
     "tests_halo/test_probe_metrics.py": {
-      "sha256": "863787ed9e1b3de901e7c9a905d11efa11f75f6029917e76950eb0b1bbef71fb",
+      "modified_after_export": true,
+      "sha256": "e872cf01c8800d55a5f2a5701d6146ffab67cca1753c2dc8e8294ba1b0d6c319",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_probe_metrics.py"
     },
     "tests_halo/test_realtime_flow.py": {
-      "sha256": "615c4ce5d421ebc8883ae0e54a302ab4b16dcb7c59cae8939339d0dbf4cc7c64",
+      "modified_after_export": true,
+      "sha256": "5fc688cd326f28e722a25c0094bb36db11c218ecaa9e208b5cd11407e571a400",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_realtime_flow.py"
     },
     "tests_halo/test_repo_hygiene.py": {
       "modified_after_export": true,
-      "sha256": "6ce5d6a13600cdd86581ec122c91cf1f1a5943d59b939cd530216c17dd2b0944",
+      "sha256": "5485f060347c11f4efcfc7ca454c1b45bb5f1778ecb801b303e44acd270843d4",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_repo_hygiene.py",
       "source_sha256": "e004367dc5fe6fec7bad4919ecd897a6dc20e5cbd8123cb4a66c28f2fb6f848d"
@@ -1914,7 +1483,8 @@
       "source_path": "Codebase/tests_halo/test_s4_findings.py"
     },
     "tests_halo/test_s4_r5.py": {
-      "sha256": "2f3893c169351ec12a6b98bcf5237c670cd4327dc18ffca604765b1dcea3cace",
+      "modified_after_export": true,
+      "sha256": "25071997530f5aa4c8ee327b5cc02b1032588e0d262d19f70fb0cdca94419b51",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_s4_r5.py"
     },
@@ -1934,7 +1504,8 @@
       "source_path": "Codebase/tests_halo/test_score_packet.py"
     },
     "tests_halo/test_sentinel.py": {
-      "sha256": "562598f00604b5f45d2c41ff3dd95a49541074dffdb35bf72f1d03f5d57e118b",
+      "modified_after_export": true,
+      "sha256": "9427da41bc2192e671c624f710213f62edbd923d9212c6ba5a5174d17645249b",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_sentinel.py"
     },
@@ -1944,7 +1515,8 @@
       "source_path": "Codebase/tests_halo/test_tin_split.py"
     },
     "tests_halo/test_w14_evidence.py": {
-      "sha256": "f47dc1fa94b2d88457c85726dc53e31896215eca53442032eaa9b47c633f3174",
+      "modified_after_export": true,
+      "sha256": "820d13ef09aa6627d92790105fe6a3fdd90a2993fbb670ffc43838de1cab0011",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_w14_evidence.py"
     },
@@ -1962,101 +1534,6 @@
       "sha256": "d6b8cfc9f9db2bbf63b5017bc814856994c15ca891fca72286522410c6f98a2f",
       "source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",
       "source_path": "Codebase/tests_halo/test_w28_audit.py"
-    },
-    "visualizer/.gitignore": {
-      "sha256": "fe718e7babb14f3cbad2d97f08889b9ce5215ed3fe0e43b2b8cfbfb3b9b844e8",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/.gitignore"
-    },
-    "visualizer/README.md": {
-      "sha256": "0e5fc9a986e910d9ff09d3eb59b9bfd34a0d8726f26fff0d3c795faa71e1ce2e",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/README.md"
-    },
-    "visualizer/eslint.config.js": {
-      "sha256": "cf80a7510234dcd5ae594b30b44682b8b45ba13c0fcb5bf8928bea143802aa1c",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/eslint.config.js"
-    },
-    "visualizer/index.html": {
-      "sha256": "b3aeccdb93bfc2d33cbcf2f0d2e1f9ce6c5a4654ae788538b89096b9f45cf130",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/index.html"
-    },
-    "visualizer/package-lock.json": {
-      "sha256": "b00ebbe0340afc030595f6dc0a7bebd1c83ef356e541eb3839acba84153218fb",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/package-lock.json"
-    },
-    "visualizer/package.json": {
-      "sha256": "3c7f8e74b9d795e81483826674ec9272c6ded2f5ccdb56df74a31baf1256d2f9",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/package.json"
-    },
-    "visualizer/public/favicon.svg": {
-      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/public/favicon.svg"
-    },
-    "visualizer/public/icons.svg": {
-      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/public/icons.svg"
-    },
-    "visualizer/src/App.css": {
-      "sha256": "000a082bf6f49166e669026378071f4b5d9054eed743dc51095d61a7090c3b58",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/App.css"
-    },
-    "visualizer/src/App.tsx": {
-      "sha256": "94a8a176bbdc214ae3bef31a37a5ea63f0864e062d3a0bf224e6fd6a99627556",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/App.tsx"
-    },
-    "visualizer/src/assets/hero.png": {
-      "sha256": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/assets/hero.png"
-    },
-    "visualizer/src/assets/react.svg": {
-      "sha256": "35ef61ed53b323ae94a16a8ec659b3d0af3880698791133f23b084085ab1c2e5",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/assets/react.svg"
-    },
-    "visualizer/src/assets/vite.svg": {
-      "sha256": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/assets/vite.svg"
-    },
-    "visualizer/src/index.css": {
-      "sha256": "7a749f22422e920885d16cd1a67f1d300ab6bb5863eba02e43780916221cfe68",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/index.css"
-    },
-    "visualizer/src/main.tsx": {
-      "sha256": "6e9e5807fcbd48b75a96db5cbef36c996262196be42e6d4760dc86babbe61ad2",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/src/main.tsx"
-    },
-    "visualizer/tsconfig.app.json": {
-      "sha256": "8e5d12ba330e7d86409edec74b95451e0db22ee09b9426c94b5bf817571eddb0",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/tsconfig.app.json"
-    },
-    "visualizer/tsconfig.json": {
-      "sha256": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/tsconfig.json"
-    },
-    "visualizer/tsconfig.node.json": {
-      "sha256": "d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/tsconfig.node.json"
-    },
-    "visualizer/vite.config.ts": {
-      "sha256": "a12d4981145ad8ee111fdab5a20a3aae78940b8b0083ed66e84ff846dd3fa181",
-      "source_commit": null,
-      "source_path": "halowalk/halowalk-visualizer/vite.config.ts"
     }
   },
   "frozen_source_commit": "f0749ea06d567d5335a787ddba547a3f2d8155bc",

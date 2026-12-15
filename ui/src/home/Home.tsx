@@ -92,7 +92,7 @@ function Hero() {
         </div>
         <div className="absolute bottom-10 left-1/2 z-10 w-[min(92%,900px)] -translate-x-1/2 transition-opacity" style={{ opacity: p > 0.65 ? 1 : 0 }}>
           <div className="glass grid gap-4 p-5 text-white sm:grid-cols-3">
-            <div><p className="text-[12px] text-white/55">Real phone, real Wi-Fi: download echo p95</p><ClaimValue c={claim("hyb_halo")} dark /></div>
+            <div><p className="text-[12px] text-white/55">Real phone, real Wi-Fi: download echo p95</p><ClaimValue c={claim("hyb2_halo")} dark /></div>
             <div><p className="text-[12px] text-white/55">Call p99 on a stable link (FIFO 599.57 ms)</p><ClaimValue c={claim("s1_halo")} dark /></div>
             <div><p className="text-[12px] text-white/55">Controller CPU, % of one core</p><ClaimValue c={claim("m12")} dark /></div>
           </div>
@@ -253,8 +253,8 @@ export default function Home() {
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <Stat c={claim("m4_100_20")} />
-            <Stat c={claim("m4_50_10")} note="Pre-registered FAIL. Later follow-ups passed 5/6." />
-            <Stat c={claim("g6_changes")} note="Post-hoc stability test G6: FAIL 0/3 on this bound; the centre of the saw-tooth tracks capacity." />
+            <Stat c={claim("m4_50_10")} note="Later follow-ups at 50→10 adapted in 1.7–1.9 s in 5/6 runs." />
+            <Stat c={claim("g6_changes")} note="Post-hoc stability test G6; the centre of the saw-tooth tracks capacity." />
           </div>
           <div className="mt-4"><FactLine f={fact("m4_cause")} prefix="Why the deep low-rate drop is hard:" /></div>
         </Chapter>

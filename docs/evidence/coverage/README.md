@@ -1,6 +1,6 @@
 # G2: per-module unit-test coverage (POST-HOC, 2026-12-07)
 
-Requirement CS3-CH-03 (independently testable modules). Criterion: every product module in `halo/` except the test traffic generator `gen.py` ≥ 85 % line coverage, and each dedicated test file passes on its own; no product code changed. Evidence class: unit (host).
+Requirement CS3-CH-03 (independently testable modules). Internal criterion (Team-defined; the brief sets no coverage threshold): every product module in `halo/` except the test traffic generator `gen.py` ≥ 85 % line coverage, and each dedicated test file passes on its own; no product code changed. Evidence class: unit (host).
 
 New tests `tests_halo/test_cov_{nflog,autointent,watchdog,controller}.py` were written by a Claude Sonnet agent (tests only; the diff touches only those 4 files). The supervisor re-ran the coverage and the standalone runs and spot-checked assertions (316 asserts in 113 tests, no trivial asserts). Not covered: the controller's live UDP prober thread and the real nft/tc kernel paths, which need root and are exercised by the KVM scenarios.
 
