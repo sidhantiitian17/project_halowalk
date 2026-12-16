@@ -5,12 +5,13 @@
 <p align="center"><b>HALO: Household Adaptive Link Orchestration</b></p>
 
 <p align="center">An intent-aware adaptive QoS engine for mixed home broadband traffic (Tata Elxsi TELIPORT Season 4, Case Study 3),
-packaged so anyone can run it on an Ubuntu laptop: the laptop becomes a Wi-Fi gateway that keeps calls and games
-smooth while the rest of the household downloads, streams and backs up.</p>
+packaged so anyone can run it on an Ubuntu laptop, or directly on an OpenWrt router with one command: it keeps calls
+and games smooth while the rest of the household downloads, streams and backs up.</p>
 
 <p align="center">
   <a href="https://github.com/sidhantiitian17/project_halowalk/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sidhantiitian17/project_halowalk?label=release"></a>
   <img alt="Platform" src="https://img.shields.io/badge/Ubuntu-24.04%20LTS-E95420?logo=ubuntu&logoColor=white">
+  <img alt="Router" src="https://img.shields.io/badge/OpenWrt-25.x-00B5E2?logo=openwrt&logoColor=white">
 </p>
 
 ## Why Halo: the Case Study 3 problem, on your own devices
@@ -65,6 +66,44 @@ Installing changes nothing on your network. Halo Gateway only starts when you ru
 
 **You need:** a laptop running Ubuntu 24.04 LTS (amd64) with an administrator password, internet over Wi-Fi or
 Ethernet, and a Wi-Fi card that can host a network. The setup's first step checks all of this for you.
+
+## Install directly on your router (OpenWrt 25.x), with one command
+
+Halo can also run **on the router itself**, so every device in the home (Android, iPhone, Windows, Mac) is managed
+without a laptop. Log in to your router over SSH (`ssh root@192.168.1.1` from Windows, Mac or Linux) and run:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/sidhantiitian17/project_halowalk/main/install-openwrt.sh | sh
+```
+
+It downloads `halo-gateway.apk` from the latest release, checks its checksum, installs it with its dependencies
+(Python, CAKE, tc) from your router's own package feeds, and prints the dashboard address. Then, from any phone or
+computer on the router's network, open **http://halo.lan:8080**, sign in with the router's admin password, and follow
+the setup: check the router, enter your plan speed, review the changes, and turn Halo on. Nothing on the network
+changes until you approve it, and turning Halo off or uninstalling restores the router's previous settings. Halo also
+appears in the router's own LuCI menu under **Services**.
+
+**Which routers:**
+
+| Router | Status |
+|---|---|
+| OpenWrt **25.x** | Supported. Tested in an OpenWrt 25.12.6 x86-64 virtual machine only, not yet on router hardware. |
+| OpenWrt **24.10** | **No package yet: the one-command installer will fail on these routers.** |
+| ISP-supplied routers (Jio, Airtel, ACT and others) and RDK-B | Not possible: their firmware is locked, so no third-party software can be installed on them. |
+
+**Have only an ISP router?** Plug an OpenWrt router into one of its LAN ports, connect your devices to the OpenWrt
+router's Wi-Fi, and install Halo there. Your ISP router stays as it is.
+
+**You need:** OpenWrt 25.x with a router admin password set, about 30 MB of free storage and at least 60 MB of free
+memory (Halo checks this before turning on).
+
+**Known limits:**
+- The router's web page cannot install it: **System → Software → Upload Package** fails with "UNTRUSTED signature",
+  because the package is not signed with a key OpenWrt trusts. Use the SSH command above.
+- The package attached to the release was rebuilt after the VM tests and has not itself been re-tested.
+- The memory and storage figures and every result so far come from a virtual machine. Real router models, Wi-Fi
+  interaction and maximum throughput are not yet tested.
+- The router version runs the heuristic classifier and does not use the C fast path, to stay light.
 
 ## Use it
 
@@ -142,7 +181,8 @@ dashboard is served at `/ui` by the gateway API.
 
 ## Limitations
 
-- **Platform:** the installable gateway supports Ubuntu 24.04 LTS on amd64 only. It manages only devices joined to
+- **Platform:** the laptop gateway supports Ubuntu 24.04 LTS on amd64 only. The router version supports OpenWrt 25.x
+  only (no OpenWrt 24.10 package yet) and has been tested in a virtual machine, not on router hardware. It manages only devices joined to
   HALO-Walk-WiFi; the rest of the household stays on your router.
 - **Live capacity estimation** (round-trip probes to public servers) is validated in emulation only; on a real ISP the
   plan speed you enter is the ceiling. The Ethernet-uplink and IPv6 live paths are implemented but not yet tested on
