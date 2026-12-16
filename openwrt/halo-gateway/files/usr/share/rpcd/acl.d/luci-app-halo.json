@@ -1,0 +1,6 @@
+{
+	"luci-app-halo": {
+		"description": "Show Halo Gateway status and open its dashboard",
+		"read": { "ubus": { "service": [ "list" ] }, "uci": [ "halo" ] }
+	}
+}

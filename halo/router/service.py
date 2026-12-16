@@ -74,10 +74,12 @@ class Service:
 
     # ------------------------------------------------------------ environment
     def env(self, cfg, lan=None, wan=None):
+        lan, wan = lan or platform.lan_device(), wan or platform.wan_device()
         tok = router_token()
         e = dict(os.environ, PYTHONPATH=ROOT, HALO_STATE=STATE, HALO_GATEWAY_CTL=CTL,
                  HALO_API_TOKENS="router:%s" % tok, HALO_API_ADMINS="router", HALO_ENVIRONMENT="live",
-                 HALO_API_PORT=str(cfg["api_port"]), HALO_API_BIND="0.0.0.0", HALO_ROUTER="1")
+                 HALO_API_PORT=str(cfg["api_port"]), HALO_API_BIND="0.0.0.0", HALO_ROUTER="1",
+                 HALO_SITE_DIR=os.environ.get("HALO_SITE_DIR", os.path.join(ROOT, "site")))
         e.pop("HALO_API_TOKEN", None)
         if lan and wan:
             e.update(HALO_LAN=lan, HALO_WAN=wan, HALO_LAN_CIDRS=" ".join(platform.lan_cidrs()))
@@ -224,7 +226,23 @@ class Service:
                 self._healthy_since = None
         self.write_status(config())
 
+    @staticmethod
+    def ensure_dns():
+        """`halo.lan` -> the router's LAN address (dnsmasq host entry, kept in step when the LAN address changes)"""
+        ip = platform.lan_address()
+        if not ip or uci_get("dhcp.halo_lan.ip") == ip:
+            return
+        sh(["uci", "set", "dhcp.halo_lan=domain"])
+        sh(["uci", "set", "dhcp.halo_lan.name=halo"])
+        sh(["uci", "set", "dhcp.halo_lan.ip=%s" % ip])
+        sh(["uci", "commit", "dhcp"])
+        sh(["/etc/init.d/dnsmasq", "reload"])
+
     def run(self):
+        try:
+            self.ensure_dns()
+        except Exception as error:
+            log("dns_entry_failed", error=str(error)[:200])
         signal.signal(signal.SIGTERM, lambda *a: setattr(self, "stop", True))
         signal.signal(signal.SIGINT, lambda *a: setattr(self, "stop", True))
         if netstate.load_snapshot() is not None:

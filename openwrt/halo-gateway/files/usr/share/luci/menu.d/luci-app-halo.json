@@ -1,0 +1,8 @@
+{
+	"admin/services/halo": {
+		"title": "Halo Gateway",
+		"order": 5,
+		"action": { "type": "view", "path": "halo/overview" },
+		"depends": { "acl": [ "luci-app-halo" ] }
+	}
+}

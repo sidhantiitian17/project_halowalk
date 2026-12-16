@@ -1,0 +1,8 @@
+config halo 'main'
+	option enabled '0'
+	option mode 'halo'
+	option plan_dl '100'
+	option plan_ul '20'
+	option classifier 'heur'
+	option api_port '8080'
+	option failures '0'

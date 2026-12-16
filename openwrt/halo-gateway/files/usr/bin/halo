@@ -1,0 +1,9 @@
+#!/bin/sh
+# halo doctor | status | restore  (router helper; the dashboard does everything else)
+export PYTHONPATH=/usr/lib/halo
+case "$1" in
+	doctor) exec python3 -c 'import json; from halo.router import platform; d = platform.doctor(); print(d["verdict"]); [print(("ok  " if c["ok"] else ("warn" if c["severity"] == "warning" else "FAIL")), c["id"], "-", c["detail"], ("(" + c["fix_hint"] + ")") if c["fix_hint"] and not c["ok"] else "") for c in d["checks"]]' ;;
+	status) cat /var/run/halo/status.json 2>/dev/null || echo '{"running": false}'; echo ;;
+	restore) /etc/init.d/halo stop; exec python3 -c 'from halo.router import netstate; p = netstate.restore(); print("restored and verified" if not p else "problems: " + "; ".join(p))' ;;
+	*) echo "usage: halo doctor|status|restore"; exit 1 ;;
+esac

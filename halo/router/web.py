@@ -13,6 +13,29 @@ SESSION_S = 12 * 3600
 LOGIN_WINDOW_S, LOGIN_MAX = 60, 5
 UBUS_URL = os.environ.get("HALO_UBUS_URL", "http://127.0.0.1/ubus")
 _sessions, _attempts, _lock = {}, [], threading.Lock()
+# Sessions survive the API restarts the service does after enable/disable (kept in RAM-backed /var/run, mode 0600).
+SESSIONS_FILE = os.path.join(os.environ.get("HALO_ROUTER_RUN", "/var/run/halo"), "sessions.json")
+
+
+def _load_sessions():
+    try:
+        with open(SESSIONS_FILE) as f:
+            data = json.load(f)
+        return {k: float(v) for k, v in data.items() if isinstance(k, str) and len(k) >= 32}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def _save_sessions():
+    try:
+        os.makedirs(os.path.dirname(SESSIONS_FILE), mode=0o700, exist_ok=True)
+        tmp = SESSIONS_FILE + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(_sessions, f)
+        os.replace(tmp, SESSIONS_FILE)
+    except OSError:
+        pass
 _NOCACHE = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
 PAGE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
             "frame-ancestors 'self'; base-uri 'none'; form-action 'self'")
@@ -52,6 +75,7 @@ def new_session(now=None):
         for k in [k for k, t in _sessions.items() if t < now]:
             del _sessions[k]
         _sessions[sid] = now + SESSION_S
+        _save_sessions()
     return sid
 
 
@@ -155,6 +179,7 @@ def install(app, api):
             if k == "halo_sid":
                 with _lock:
                     _sessions.pop(v, None)
+                    _save_sessions()
         return JSONResponse({"ok": True}, headers={**_NOCACHE, "Set-Cookie": _cookie("", 0)})
 
     @app.get("/v1/session")
@@ -204,6 +229,7 @@ def install(app, api):
 
 
 def build_app():
+    _sessions.update(_load_sessions())
     app = lite_server.load_app()
     from halo import api
     return install(app, api)

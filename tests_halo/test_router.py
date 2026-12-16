@@ -186,6 +186,7 @@ def web(router, monkeypatch, tmp_path):
     monkeypatch.setattr(web, "check_router_password", lambda pw: pw == "right-pass")
     monkeypatch.setattr(web, "_attempts", [])
     monkeypatch.setattr(web, "_sessions", {})
+    monkeypatch.setattr(web, "SESSIONS_FILE", str(tmp_path / "run/sessions.json"))
     app = FastAPI()
 
     class FakeApi:
@@ -263,3 +264,13 @@ def test_root_password_detection(tmp_path):
     assert not platform.root_password_set(str(f))
     f.write_text("root:$1$abc$def:20000:0:99999:7:::\n")
     assert platform.root_password_set(str(f))
+
+
+def test_sessions_survive_an_api_restart(web, tmp_path):
+    from halo.router import web as w
+    client, _ = web
+    sid = re.search(r"halo_sid=([^;]+)", client.post("/v1/router/login", json={"password": "right-pass"}).headers["set-cookie"]).group(1)
+    assert oct(os.stat(w.SESSIONS_FILE).st_mode & 0o777) == "0o600"
+    w._sessions.clear()                                   # the API process restarts ...
+    w._sessions.update(w._load_sessions())                # ... and reloads the file at start
+    assert w.valid_session("halo_sid=" + sid)
